@@ -1,11 +1,41 @@
 class_name MapView
 extends Control
-## The navigation app's map: draws the whole town from the data in TownLayout
-## (roads, railway, lakes, fields, zones, the warehouse) and the player's position
-## and heading on top. North is up. It redraws every frame while it is visible.
+## The navigation app's map: a real top-down (orthographic) picture of the town, taken ONCE
+## the first time the map is opened (`ensure_snapshot`), with the player's position and
+## heading and a few labels drawn on top. North is up. The picture is never refreshed; only
+## the player's arrow is redrawn, and only when the player moved or turned.
+##
+## You can ZOOM (mouse wheel over the map, `zoom_in` / `zoom_out`) and MOVE the view (drag with the
+## left mouse button). The map app opens in the phone's sideways (landscape) mode to have room for it.
+##
+## How the picture is made: a temporary SubViewport that shares the game's 3D world gets an
+## orthographic camera looking straight down. Everything has a visibility range (the buildings and
+## trees fade out beyond 330 m), so the town is photographed in TILES x TILES pieces with the
+## camera close above each piece, then the pieces are stitched into one image. The pieces are drawn
+## unshaded with a camera environment of their own (no fog or sky), so the picture looks the same at any time of day.
+## Until the picture is ready (a few frames), the old drawn map from TownLayout is shown.
 
 ## Whose position to show.
 var player: Node3D = null
+
+var _snapshot: ImageTexture = null
+var _capturing: bool = false
+var _drawn_pose := Vector3(INF, INF, INF)
+var _zoom: float = 1.0
+var _centre := Vector2.ZERO        ## the world point in the middle of the view
+var _dragging: bool = false
+
+## The picture is cut into TILES x TILES pieces; the whole image is IMAGE_WIDTH pixels wide.
+const TILES := 4
+const IMAGE_WIDTH := 2048
+## How high the camera hangs above the ground while taking the picture.
+const CAMERA_HEIGHT := 150.0
+## Zoom limits (1 = the whole town fits in the view).
+const ZOOM_MIN := 1.0
+const ZOOM_MAX := 6.0
+const ZOOM_STEP := 1.25
+## How much closer "Me" zooms in on the player.
+const ME_ZOOM := 3.0
 
 const GROUND_COLOR := Color(0.36, 0.52, 0.32)
 const ROAD_COLOR := Color(0.86, 0.86, 0.88)
@@ -13,25 +43,183 @@ const LABEL_COLOR := Color.WHITE
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(222, 214)
+	custom_minimum_size = Vector2(160, 120)
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	clip_contents = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_DRAG
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_centre = TownLayout.BOUNDS.get_center()
+	resized.connect(func() -> void:
+		_clamp_centre()
+		queue_redraw())
 
 
+# ---- Zoom and move ------------------------------------------------------------------------
+
+func zoom_in() -> void:
+	_zoom_at(ZOOM_STEP, size / 2.0)
+
+
+func zoom_out() -> void:
+	_zoom_at(1.0 / ZOOM_STEP, size / 2.0)
+
+
+## The whole town in view.
+func reset_view() -> void:
+	_zoom = 1.0
+	_centre = TownLayout.BOUNDS.get_center()
+	queue_redraw()
+
+
+## Zoom in on the player (if not already zoomed in that far) and put them in the middle.
+func center_on_player() -> void:
+	if player == null:
+		return
+	_zoom = maxf(_zoom, ME_ZOOM)
+	_centre = Vector2(player.global_position.x, player.global_position.z)
+	_clamp_centre()
+	queue_redraw()
+
+
+func get_zoom() -> float:
+	return _zoom
+
+
+func _zoom_at(factor: float, at: Vector2) -> void:
+	var before := _to_world(at)
+	_zoom = clampf(_zoom * factor, ZOOM_MIN, ZOOM_MAX)
+	_centre += before - _to_world(at)    # the point under the mouse stays under the mouse
+	_clamp_centre()
+	queue_redraw()
+
+
+## Keeps the view inside the map (when the view is smaller than the map in a direction).
+func _clamp_centre() -> void:
+	var bounds := TownLayout.BOUNDS
+	var half := size / (2.0 * _scale())
+	for axis in 2:
+		var low := bounds.position[axis] + half[axis]
+		var high := bounds.end[axis] - half[axis]
+		_centre[axis] = bounds.get_center()[axis] if low > high else clampf(_centre[axis], low, high)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var button := event as InputEventMouseButton
+		if button.button_index == MOUSE_BUTTON_WHEEL_UP and button.pressed:
+			_zoom_at(ZOOM_STEP, button.position)
+			accept_event()
+		elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN and button.pressed:
+			_zoom_at(1.0 / ZOOM_STEP, button.position)
+			accept_event()
+		elif button.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = button.pressed
+			accept_event()
+	elif event is InputEventMouseMotion and _dragging:
+		_centre -= (event as InputEventMouseMotion).relative / _scale()
+		_clamp_centre()
+		queue_redraw()
+		accept_event()
+
+
+## Redraw only when something changed: the player moved or turned, or the picture arrived.
 func _process(_delta: float) -> void:
-	if is_visible_in_tree():
+	if not is_visible_in_tree():
+		return
+	var pose := Vector3.ZERO
+	if player != null:
+		pose = Vector3(player.global_position.x, player.global_position.z, player.global_rotation.y)
+	if pose.distance_to(_drawn_pose) > 0.05:
+		_drawn_pose = pose
 		queue_redraw()
 
 
+func has_snapshot() -> bool:
+	return _snapshot != null
+
+
+## Takes the top-down picture (once). Safe to call every time the map opens.
+func ensure_snapshot() -> void:
+	if _snapshot != null or _capturing:
+		return
+	_capturing = true
+	await _capture()
+	_capturing = false
+	_drawn_pose = Vector3(INF, INF, INF)
+	queue_redraw()
+
+
+func _capture() -> void:
+	var bounds := TownLayout.BOUNDS
+	var tile_world := bounds.size / float(TILES)
+	var image_size := Vector2i(IMAGE_WIDTH, roundi(IMAGE_WIDTH * bounds.size.y / bounds.size.x))
+	var tile_pixels := Vector2i(image_size.x / TILES, image_size.y / TILES)
+	var image := Image.create(tile_pixels.x * TILES, tile_pixels.y * TILES, false, Image.FORMAT_RGB8)
+	var viewport := SubViewport.new()
+	viewport.size = tile_pixels
+	viewport.msaa_3d = Viewport.MSAA_4X
+	viewport.debug_draw = Viewport.DEBUG_DRAW_UNSHADED   # plain colours: no sun, shadows or glare, the same at any hour
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(viewport)
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.keep_aspect = Camera3D.KEEP_HEIGHT
+	camera.size = tile_world.y
+	camera.near = 1.0
+	camera.far = CAMERA_HEIGHT + 80.0
+	camera.environment = _flat_environment()
+	# The project interpolates movement between physics ticks; a camera that jumps from tile to tile must not.
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	viewport.add_child(camera)
+	camera.make_current()
+	for ty in TILES:
+		for tx in TILES:
+			var centre := bounds.position + Vector2((tx + 0.5) * tile_world.x, (ty + 0.5) * tile_world.y)
+			camera.global_position = Vector3(centre.x, CAMERA_HEIGHT, centre.y)
+			camera.rotation_degrees = Vector3(-90.0, 0.0, 0.0)   # straight down, screen up = north (-z)
+			camera.reset_physics_interpolation()
+			viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var piece := viewport.get_texture().get_image()
+			piece.convert(Image.FORMAT_RGB8)
+			image.blit_rect(piece, Rect2i(Vector2i.ZERO, tile_pixels), Vector2i(tx * tile_pixels.x, ty * tile_pixels.y))
+	viewport.queue_free()
+	image.generate_mipmaps()
+	_snapshot = ImageTexture.create_from_image(image)
+
+
+## No fog, no sky: just a flat background colour.
+func _flat_environment() -> Environment:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.2, 0.3, 0.2)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color.WHITE
+	env.ambient_light_energy = 1.0
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	return env
+
+
 # World (x, z) metres -> pixel in this control; the map keeps its proportions.
-func _scale() -> float:
+# Pixels per metre when the whole town just fits, and with the zoom.
+func _fit_scale() -> float:
 	var bounds := TownLayout.BOUNDS
 	return minf(size.x / bounds.size.x, size.y / bounds.size.y)
 
 
+func _scale() -> float:
+	return maxf(_fit_scale(), 0.0001) * _zoom
+
+
 func _to_map(p: Vector2) -> Vector2:
-	var bounds := TownLayout.BOUNDS
-	var s := _scale()
-	return (size - bounds.size * s) / 2.0 + (p - bounds.position) * s
+	return size / 2.0 + (p - _centre) * _scale()
+
+
+func _to_world(m: Vector2) -> Vector2:
+	return _centre + (m - size / 2.0) / _scale()
 
 
 func _rect_to_map(rect: Rect2) -> Rect2:
@@ -55,41 +243,58 @@ func _ellipse_to_map(center: Vector2, radius: Vector2) -> PackedVector2Array:
 
 func _draw() -> void:
 	var s := _scale()
-	# Ground and zones
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.2, 0.3, 0.2))
+	if _snapshot != null:
+		draw_texture_rect(_snapshot, _rect_to_map(TownLayout.BOUNDS), false)
+	else:
+		_draw_schematic(s)
+		_text("Loading map...", Vector2(8, size.y - 8), Color.WHITE)
+	# Places (the markers keep their size while zooming)
+	draw_circle(_to_map(Vector2(0, 12)), 3.0 + _zoom * 0.4, Color(1.0, 0.85, 0.2))
+	_label("Warehouse", Vector2(0, -34))
+	# The two shady venues (opening hours: see the Places app).
+	draw_circle(_to_map(TownLayout.GAMBLING_SPOT), 2.6 + _zoom * 0.4, Color(1.0, 0.25, 0.3))
+	draw_circle(_to_map(TownLayout.CLUB_SPOT), 2.6 + _zoom * 0.4, Color(1.0, 0.3, 0.9))
+	_label("Industrial", Vector2(30, -80))
+	_label("Neighbourhood", Vector2(36, 150), 1.0, true)
+	_label("Station", TownLayout.STATION_SPOT + Vector2(-12, -6))
+	_label("Lakes", Vector2(195, 175))
+	_label("Farmland", Vector2(250, 20))
+	# more names appear when zoomed in
+	_label("Central park", Vector2(49.5, 114), 2.0)
+	_label("Home", Vector2(32.0, 124.0), 2.0)
+	_label("Back room", TownLayout.GAMBLING_SPOT + Vector2(0, 8), 2.0)
+	_label("Club", TownLayout.CLUB_SPOT + Vector2(0, 8), 2.0)
+	_label("West park", Vector2(-46, 100), 2.0)
+	_label("Diner", Vector2(104.5, 138), 2.0)
+	_label("Police", Vector2(34, 68), 2.0)
+	_label("Shops", Vector2(0, 90), 2.0)
+	_label("Suburb", Vector2(51, 150), 2.0)
+	# North marker
+	_text("N", Vector2(size.x - 14, 14), Color.WHITE)
+	_draw_scale_bar()
+	# You
+	if player != null:
+		_draw_player()
+
+
+## The drawn map from the layout data, shown while the real picture is being taken.
+func _draw_schematic(s: float) -> void:
 	draw_rect(_rect_to_map(TownLayout.BOUNDS), GROUND_COLOR)
 	for field in TownLayout.FIELDS:
 		draw_rect(_rect_to_map(field.rect), field.color)
 	draw_rect(_rect_to_map(TownLayout.INDUSTRIAL), Color(0.52, 0.52, 0.55))
 	draw_rect(_rect_to_map(TownLayout.NEIGHBOURHOOD), Color(0.78, 0.7, 0.58, 0.8))
-	# Lakes (the beach lake gets a sand rim)
 	for lake in TownLayout.LAKES:
 		if lake.beach:
 			draw_colored_polygon(_ellipse_to_map(lake.center - Vector2(0, 6), lake.radius + Vector2(9, 9)), Color(0.83, 0.77, 0.57))
 		draw_colored_polygon(_ellipse_to_map(lake.center, lake.radius), Color(0.2, 0.36, 0.62))
-	# Roads and the railway
 	for road in TownLayout.ROADS:
 		draw_polyline(_polyline_to_map(road.points), ROAD_COLOR, maxf(road.width * s, 1.6), true)
 	draw_polyline(_polyline_to_map(TownLayout.RAIL), Color(0.12, 0.12, 0.14), 2.2, true)
 	draw_polyline(_polyline_to_map(TownLayout.RAIL), Color(0.9, 0.9, 0.9), 0.8, true)
-	# Places
 	draw_rect(_rect_to_map(Rect2(-10, -31.7, 63.5, 41.7)), Color(0.15, 0.3, 0.75))
 	draw_rect(_rect_to_map(Rect2(53.5, -29, 22, 29)), Color(0.15, 0.3, 0.75))
-	draw_circle(_to_map(Vector2(0, 12)), 3.0, Color(1.0, 0.85, 0.2))
-	_label("Warehouse", Vector2(0, -34))
-	# The two shady venues (opening hours: see the Places app).
-	draw_circle(_to_map(TownLayout.GAMBLING_SPOT), 2.6, Color(1.0, 0.25, 0.3))
-	draw_circle(_to_map(TownLayout.CLUB_SPOT), 2.6, Color(1.0, 0.3, 0.9))
-	_label("Industrial", Vector2(30, -80))
-	_label("Neighbourhood", Vector2(36, 150))
-	_label("Station", TownLayout.STATION_SPOT + Vector2(-12, -6))
-	_label("Lakes", Vector2(195, 175))
-	_label("Farmland", Vector2(250, 20))
-	# North marker
-	_text("N", Vector2(size.x - 14, 14), Color.WHITE)
-	# You
-	if player != null:
-		_draw_player()
 
 
 func _draw_player() -> void:
@@ -104,7 +309,24 @@ func _draw_player() -> void:
 	draw_polyline(PackedVector2Array([tip, left, right, tip]), Color.WHITE, 1.2, true)
 
 
-func _label(text: String, world: Vector2) -> void:
+## A scale bar at the bottom left: the longest round length that fits in 150 pixels.
+func _draw_scale_bar() -> void:
+	var metres := 10.0
+	for length: float in [10.0, 20.0, 50.0, 100.0, 200.0]:
+		if length * _scale() <= 150.0:
+			metres = length
+	var width := metres * _scale()
+	var from := Vector2(12.0, size.y - 14.0)
+	draw_line(from + Vector2(0, 1.5), from + Vector2(width, 1.5), Color.BLACK, 5.0)
+	draw_line(from, from + Vector2(width, 0), Color.WHITE, 2.0)
+	draw_line(from + Vector2(0, -4), from + Vector2(0, 4), Color.WHITE, 2.0)
+	draw_line(from + Vector2(width, -4), from + Vector2(width, 4), Color.WHITE, 2.0)
+	_text("%d m" % int(metres), from + Vector2(width + 6.0, 4.0), Color.WHITE)
+
+
+func _label(text: String, world: Vector2, min_zoom: float = 1.0, hide_when_zoomed: bool = false) -> void:
+	if _zoom < min_zoom or (hide_when_zoomed and _zoom >= 2.0):
+		return
 	var at := _to_map(world)
 	var font := ThemeDB.fallback_font
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x

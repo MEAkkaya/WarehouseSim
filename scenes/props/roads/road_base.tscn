@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/road_block.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/road_base.glb" id="2_model"]
+
+[node name="road_base" type="Node3D"]
+script = ExtResource("1_script")
+end_point = Vector3(3, 0, -6)
+end_turn_degrees = 0.0
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

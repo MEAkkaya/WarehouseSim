@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ua1hjbb73r4g"
-path="res://.godot/imported/sidewalk.glb-7878643ab52b9a19e1ce5edd2347eb7e.scn"
+uid="uid://b2e3gx3ys8yde"
+path="res://.godot/imported/burger.glb-565cc987c1dc53bbe5e12256bd8149c5.scn"
 
 [deps]
 
-source_file="res://assets/models/sidewalk.glb"
-dest_files=["res://.godot/imported/sidewalk.glb-7878643ab52b9a19e1ce5edd2347eb7e.scn"]
+source_file="res://assets/models/burger.glb"
+dest_files=["res://.godot/imported/burger.glb-565cc987c1dc53bbe5e12256bd8149c5.scn"]
 
 [params]
 

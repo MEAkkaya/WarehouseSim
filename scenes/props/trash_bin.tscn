@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/trashbin.glb" id="1_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_bin"]
+height = 0.88
+radius = 0.3
+
+[node name="TrashBin" type="StaticBody3D"]
+; Your street litter bin (assets/models/trashbin.glb), scaled x1.6 (the model is 0.54 m high, a street bin is about 0.9 m).
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0.02)
+shape = SubResource("CylinderShape3D_bin")

@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/bedsidetable.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(0.5265, 0.5085, 0.4635)
+
+[node name="BedsideTable" type="StaticBody3D"]
+; Your bedsidetable model scaled to real size (x0.45), origin = the middle of the bottom of its footprint, FRONT = +z. bedside table. Drawers face +z.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-0.45, 0, 0, 0, 0.45, 0, 0, 0, -0.45, -0.00225, 0, -0.01125)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25425, 0)
+shape = SubResource("Box_1")

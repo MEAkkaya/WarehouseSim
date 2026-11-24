@@ -1,12 +1,10 @@
 [gd_scene format=3 uid="uid://cbpykabpkunyn"]
 
-[ext_resource type="Script" uid="uid://bingid3bdwygl" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
 [ext_resource type="PackedScene" path="res://scenes/props/box.tscn" id="3_box"]
 [ext_resource type="PackedScene" path="res://scenes/props/shelf.tscn" id="4_shelf"]
 [ext_resource type="Resource" path="res://data/items/cereal.tres" id="5_cereal"]
 [ext_resource type="Resource" path="res://data/items/soup.tres" id="6_soup"]
 [ext_resource type="Resource" path="res://data/items/water.tres" id="7_water"]
-[ext_resource type="PackedScene" path="res://scenes/props/pallet.tscn" id="8_pallet"]
 [ext_resource type="PackedScene" path="res://scenes/props/box_dispenser.tscn" id="9_disp"]
 [ext_resource type="PackedScene" path="res://scenes/props/order_desk.tscn" id="10_desk"]
 [ext_resource type="PackedScene" path="res://scenes/props/box_small.tscn" id="11_small"]
@@ -15,11 +13,11 @@
 [ext_resource type="PackedScene" path="res://scenes/props/crate_stack.tscn" id="15_stack"]
 [ext_resource type="PackedScene" path="res://scenes/props/activity_spot.tscn" id="16_spot"]
 [ext_resource type="PackedScene" path="res://scenes/npc/black_market_npc.tscn" id="17_market"]
-[ext_resource type="Script" path="res://scripts/world/visit_generator.gd" id="18_visit"]
-[ext_resource type="Script" path="res://scripts/events/event_runner.gd" id="20_events"]
-[ext_resource type="Script" path="res://scripts/world/load_queue.gd" id="21_queue"]
-[ext_resource type="Script" path="res://scripts/npc/supervisor_manager.gd" id="19_supervisors"]
-[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
+[ext_resource type="Script" uid="uid://bkoijijhjbcxr" path="res://scripts/world/visit_generator.gd" id="18_visit"]
+[ext_resource type="Script" uid="uid://ckl4lv2hbko7u" path="res://scripts/npc/supervisor_manager.gd" id="19_supervisors"]
+[ext_resource type="Script" uid="uid://di7h0qljl7bhj" path="res://scripts/events/event_runner.gd" id="20_events"]
+[ext_resource type="Script" uid="uid://05lhtrbeba71" path="res://scripts/world/load_queue.gd" id="21_queue"]
+[ext_resource type="Script" uid="uid://byjxt72fav5l7" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.45, 0.45, 0.48, 1)
@@ -29,298 +27,298 @@ albedo_color = Color(0.82, 0.8, 0.74, 1)
 
 [node name="Warehouse" type="Node3D" unique_id=1489249576]
 
-[node name="FloorMain" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.75, 0, -10.85)
+[node name="FloorMain" type="CSGBox3D" parent="." unique_id=1993771211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.75, 0, -14.686426)
 use_collision = true
-size = Vector3(43.8, 0.2, 42)
+size = Vector3(43.8, 0.2, 49.67285)
 material = SubResource("Mat_floor")
 
-[node name="FloorStock" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.5, 0, -14.5)
+[node name="FloorStock" type="CSGBox3D" parent="." unique_id=1255842881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.3463, 0, -66.07785)
 use_collision = true
 size = Vector3(22.3, 0.2, 29.3)
 material = SubResource("Mat_floor")
 
-[node name="CorridorNorthWall" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 3.25, 2)
+[node name="CorridorNorthWall" type="CSGBox3D" parent="." unique_id=861191619]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 3.25, -4.826515)
 use_collision = true
 size = Vector3(5, 6.5, 0.2)
 material = SubResource("Mat_wall")
 
-[node name="CorridorNorthWallHeader" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.75, 4.55, 2)
+[node name="CorridorNorthWallHeader" type="CSGBox3D" parent="." unique_id=1364255644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.75, 4.55, -4.826515)
 use_collision = true
 size = Vector3(3.5, 3.9, 0.2)
 material = SubResource("Mat_wall")
 
-[node name="CorridorNorthWall2" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.25, 3.25, 2)
+[node name="CorridorNorthWall2" type="CSGBox3D" parent="." unique_id=1729385741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.25, 3.25, -4.826515)
 use_collision = true
 size = Vector3(25.5, 6.5, 0.2)
 material = SubResource("Mat_wall")
 
-[node name="CorridorNorthWallHeader2" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.75, 4.55, 2)
+[node name="CorridorNorthWallHeader2" type="CSGBox3D" parent="." unique_id=1166488893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.75, 4.55, -4.826515)
 use_collision = true
 size = Vector3(3.5, 3.9, 0.2)
 material = SubResource("Mat_wall")
 
-[node name="CorridorNorthWall3" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 3.25, 2)
+[node name="CorridorNorthWall3" type="CSGBox3D" parent="." unique_id=1336014947]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 3.25, -4.826515)
 use_collision = true
 size = Vector3(6, 6.5, 0.2)
 material = SubResource("Mat_wall")
 
-[node name="YRoomSouthWall" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 3.25, -20.9)
+[node name="YRoomSouthWall" type="CSGBox3D" parent="." unique_id=1814400557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 3.25, -27.726515)
 use_collision = true
 size = Vector3(3.5, 6.5, 0.2)
 material = SubResource("Mat_wall")
 
-[node name="YRoomSouthWallHeader" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.25, 4.55, -20.9)
+[node name="YRoomSouthWallHeader" type="CSGBox3D" parent="." unique_id=1231251904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.25, 4.55, -27.726515)
 use_collision = true
 size = Vector3(3.5, 3.9, 0.2)
 material = SubResource("Mat_wall")
 
-[node name="YRoomSouthWall2" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.25, 3.25, -20.9)
+[node name="YRoomSouthWall2" type="CSGBox3D" parent="." unique_id=1224805367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.25, 3.25, -27.726515)
 use_collision = true
 size = Vector3(32.5, 6.5, 0.2)
 material = SubResource("Mat_wall")
 
-[node name="YRoomSouthWallHeader2" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 4.55, -20.9)
+[node name="YRoomSouthWallHeader2" type="CSGBox3D" parent="." unique_id=53839789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 4.55, -27.726515)
 use_collision = true
 size = Vector3(3, 3.9, 0.2)
 material = SubResource("Mat_wall")
 
-[node name="YRoomSouthWall3" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 3.25, -20.9)
+[node name="YRoomSouthWall3" type="CSGBox3D" parent="." unique_id=958698527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 3.25, -27.726515)
 use_collision = true
 size = Vector3(1, 6.5, 0.2)
 material = SubResource("Mat_wall")
 
-[node name="UtilityBlock" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.75, 3.25, -9.45)
+[node name="UtilityBlock" type="CSGBox3D" parent="." unique_id=425711302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.75, 3.25, -16.276516)
 use_collision = true
 size = Vector3(6.5, 6.5, 22.9)
 material = SubResource("Mat_wall")
 
-[node name="SignZArea" type="Label3D" parent="."]
-script = ExtResource("paperlbl")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.75, 3.1, 2.15)
+[node name="SignZArea" type="Label3D" parent="." unique_id=182328908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.75, 3.1, -4.676515)
 pixel_size = 0.01
 text = "Z AREA"
 font_size = 64
-
-[node name="SignXArea" type="Label3D" parent="."]
 script = ExtResource("paperlbl")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.75, 3.1, 2.15)
+post_to_y = nan
+
+[node name="SignXArea" type="Label3D" parent="." unique_id=472373141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.75, 3.1, -4.676515)
 pixel_size = 0.01
 text = "X AREA"
 font_size = 64
-
-[node name="SignYAreaWest" type="Label3D" parent="."]
 script = ExtResource("paperlbl")
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.25, 3.1, -21.05)
+post_to_y = nan
+
+[node name="SignYAreaWest" type="Label3D" parent="." unique_id=210873795]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.25, 3.1, -27.876514)
 pixel_size = 0.01
 text = "Y AREA"
 font_size = 64
-
-[node name="SignReception" type="Label3D" parent="."]
 script = ExtResource("paperlbl")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3.2, 2.15)
+post_to_y = nan
+
+[node name="SignReception" type="Label3D" parent="." unique_id=1740507972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3.2, -4.676515)
 pixel_size = 0.014
 text = "RECEPTION"
 font_size = 64
-
-[node name="SignUtility" type="Label3D" parent="."]
 script = ExtResource("paperlbl")
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.75, 3, -21.05)
+post_to_y = nan
+
+[node name="SignUtility" type="Label3D" parent="." unique_id=198803714]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.75, 3, -27.876514)
 pixel_size = 0.012
 text = "UTILITY - KEEP OUT"
 font_size = 64
-
-[node name="SignSecondFloor" type="Label3D" parent="."]
 script = ExtResource("paperlbl")
-hang_length = 0.7
-two_sided = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.4, 5.6, -26.3)
+post_to_y = nan
+
+[node name="SignSecondFloor" type="Label3D" parent="." unique_id=1726056023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.4, 5.6, -33.126514)
 pixel_size = 0.01
 text = "2ND FLOOR - NO STAIRS"
 font_size = 64
+script = ExtResource("paperlbl")
+two_sided = true
+hang_length = 0.7
+post_to_y = nan
 
-[node name="MezzanineWest" type="CSGBox3D" parent="." groups=["mezzanine"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.75, 3.3, -26.3)
+[node name="MezzanineWest" type="CSGBox3D" parent="." unique_id=845212262 groups=["mezzanine"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.75, 3.3, -33.126514)
 use_collision = true
 size = Vector3(14.3, 0.2, 10.6)
 material = SubResource("Mat_wall")
 
-[node name="MezzanineEast" type="CSGBox3D" parent="." groups=["mezzanine"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.15, 3.3, -26.3)
+[node name="MezzanineEast" type="CSGBox3D" parent="." unique_id=252260902 groups=["mezzanine"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.15, 3.3, -33.126514)
 use_collision = true
 size = Vector3(14.5, 0.2, 10.6)
 material = SubResource("Mat_wall")
 
-[node name="StorageZ" parent="." instance=ExtResource("14_region")]
+[node name="StorageZ" parent="." unique_id=1134408368 instance=ExtResource("14_region")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.4, 0.1, -19.4)
 region_letter = "Z"
 corridor_count = 4
+columns_per_side = 9
 random_levels = true
 min_levels = 2
-columns_per_side = 9
 
-[node name="StorageX" parent="." instance=ExtResource("14_region")]
+[node name="StorageX" parent="." unique_id=261170943 instance=ExtResource("14_region")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 37.4, 0.1, -19.4)
-region_letter = "X"
-reverse_letters = true
 corridor_count = 4
+reverse_letters = true
+columns_per_side = 9
 random_levels = true
 min_levels = 2
-columns_per_side = 9
 
-[node name="StorageY" parent="." instance=ExtResource("14_region")]
+[node name="StorageY" parent="." unique_id=145384158 instance=ExtResource("14_region")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.1, -22.9)
 region_letter = "Y"
 corridor_count = 8
 reverse_letters = true
+levels = 5
 random_levels = true
 staircase_rows = Array[Vector2i]([Vector2i(3, 0), Vector2i(4, 1)])
-columns_per_side = 5
-levels = 5
 
-[node name="StorageU" parent="." instance=ExtResource("14_region")]
+[node name="StorageU" parent="." unique_id=2145827844 instance=ExtResource("14_region")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.4, 3.4, -22.9)
 region_letter = "U"
 corridor_count = 3
 levels = 2
 random_levels = true
-columns_per_side = 5
 
-[node name="StorageV" parent="." instance=ExtResource("14_region")]
+[node name="StorageV" parent="." unique_id=1278734605 instance=ExtResource("14_region")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 3.4, -22.9)
 region_letter = "V"
 corridor_count = 3
 levels = 2
 random_levels = true
-columns_per_side = 5
 
 [node name="OrderDesk" parent="." unique_id=12376103 instance=ExtResource("10_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.1, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.1, -1.8265152)
 
 [node name="BoxDispenser" parent="." unique_id=1730409124 instance=ExtResource("9_disp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.1, 0.1, 5.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.1, 0.1, -1.6265154)
 
-[node name="BoxDispenserSmall" parent="." instance=ExtResource("9_disp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.1, 0.1, 7)
+[node name="BoxDispenserSmall" parent="." unique_id=175155436 instance=ExtResource("9_disp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.1, 0.1, 0.1734848)
 box_scene = ExtResource("11_small")
 title = "SMALL BOXES"
 tint = Color(0.85, 0.72, 0.5, 1)
 prompt = "Take a small box"
 
-[node name="BoxDispenserBig" parent="." instance=ExtResource("9_disp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.1, 0.1, 8.8)
+[node name="BoxDispenserBig" parent="." unique_id=1150893044 instance=ExtResource("9_disp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.1, 0.1, 1.973485)
 box_scene = ExtResource("12_big")
 title = "BIG BOXES"
 tint = Color(0.55, 0.38, 0.2, 1)
 prompt = "Take a big box"
 
 [node name="Box1" parent="." unique_id=1569903437 instance=ExtResource("3_box")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.1, 0.1, 5.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.1, 0.1, -1.6265154)
 
 [node name="Box2" parent="." unique_id=393585612 instance=ExtResource("3_box")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.1, 0.1, 6.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.1, 0.1, -0.026515007)
 start_open = false
 
-[node name="CrateStack1" parent="." instance=ExtResource("15_stack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 0.1, -14)
+[node name="CrateStack1" parent="." unique_id=1413180530 instance=ExtResource("15_stack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.8463, 0.1, -65.57785)
 
-[node name="CrateStack2" parent="." instance=ExtResource("15_stack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 0.1, -14)
+[node name="CrateStack2" parent="." unique_id=1438185243 instance=ExtResource("15_stack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3463, 0.1, -65.57785)
 
-[node name="CrateStack3" parent="." instance=ExtResource("15_stack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0.1, -14)
+[node name="CrateStack3" parent="." unique_id=2042570598 instance=ExtResource("15_stack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.8463, 0.1, -65.57785)
 
-[node name="SignBackStorage" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 3.4, -14)
+[node name="SignBackStorage" type="Label3D" parent="." unique_id=2103321483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3463, 3.4, -65.57785)
 pixel_size = 0.006
 text = "EXTRA STOCK"
 font_size = 64
-hang_length = 2.8
-two_sided = true
 script = ExtResource("paperlbl")
+post_to_y = nan
 
 [node name="ShelfA1" parent="." unique_id=1270346234 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.3, 0.14, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1463, 0.14, -57.577847)
 item = ExtResource("5_cereal")
 
 [node name="ShelfA2" parent="." unique_id=1211739230 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.3, 0.65, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1463, 0.65, -57.577847)
 shelf_id = "A2"
 item = ExtResource("6_soup")
 initial_stock = 7
 
 [node name="ShelfA3" parent="." unique_id=667140350 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.3, 1.16, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1463, 1.16, -57.577847)
 shelf_id = "A3"
 item = ExtResource("7_water")
 initial_stock = 3
 
 [node name="ShelfB1" parent="." unique_id=761731666 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 0.14, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3463, 0.14, -57.577847)
 shelf_id = "B1"
 item = ExtResource("6_soup")
 initial_stock = 9
 
 [node name="ShelfB2" parent="." unique_id=944457373 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 0.65, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3463, 0.65, -57.577847)
 shelf_id = "B2"
 item = ExtResource("7_water")
 
 [node name="ShelfB3" parent="." unique_id=2125801642 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 1.16, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3463, 1.16, -57.577847)
 shelf_id = "B3"
 item = ExtResource("5_cereal")
 initial_stock = 5
 
 [node name="ShelfC1" parent="." unique_id=212002162 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.7, 0.14, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.546295, 0.14, -57.577847)
 shelf_id = "C1"
 item = ExtResource("7_water")
 initial_stock = 6
 
 [node name="ShelfC2" parent="." unique_id=1738694488 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.7, 0.65, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.546295, 0.65, -57.577847)
 shelf_id = "C2"
 item = ExtResource("5_cereal")
 initial_stock = 10
 
 [node name="ShelfC3" parent="." unique_id=773092202 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.7, 1.16, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.546295, 1.16, -57.577847)
 shelf_id = "C3"
 item = ExtResource("6_soup")
 
-[node name="SmokeSpot" parent="." instance=ExtResource("16_spot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, 0.1, -25)
-kind = 0
+[node name="SmokeSpot" parent="." unique_id=638097049 instance=ExtResource("16_spot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.8463, 0.1, -76.57785)
 
-[node name="PokerSpot" parent="." instance=ExtResource("16_spot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0.1, -2.5)
+[node name="PokerSpot" parent="." unique_id=794931519 instance=ExtResource("16_spot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.846298, 0.1, -54.077847)
 kind = 1
 duration = 4.0
 
-[node name="BlackMarketNPC" parent="." instance=ExtResource("17_market")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, 0.1, -2.5)
+[node name="BlackMarketNPC" parent="." unique_id=2061476036 instance=ExtResource("17_market")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.8463, 0.1, -54.077847)
 
-[node name="SupervisorManager" type="Node" parent="."]
+[node name="SupervisorManager" type="Node" parent="." unique_id=633834734]
 script = ExtResource("19_supervisors")
 
-[node name="VisitGenerator" type="Node" parent="."]
+[node name="VisitGenerator" type="Node" parent="." unique_id=1238142995]
 script = ExtResource("18_visit")
 
-[node name="EventRunner" type="Node" parent="."]
+[node name="EventRunner" type="Node" parent="." unique_id=299777361]
 script = ExtResource("20_events")
 
-[node name="LoadQueue" type="Node" parent="."]
+[node name="LoadQueue" type="Node" parent="." unique_id=646474518]
 script = ExtResource("21_queue")

@@ -120,3 +120,19 @@ in the lobby loads the interior; the inner door stays shut until it is ready, th
 slides down into the floor. Stepping onto the floor clocks you in; stepping back into
 the lobby clocks you out (what you carry stays behind); leaving to town deletes the
 interior. Logic: `scripts/world/warehouse_site.gd` (LobbyZone and WorkZone).
+
+## The town now (small-town layout, hand-editable)
+The neighbourhood was redone as an organic small town (the old grid of straight streets and ~55 block houses is gone). Everything below is a node under `Town` in
+`scenes/levels/world.tscn`: move, delete and add them in the editor.
+- **Roads** (`Town/Roads`, `TownRoad` Path3Ds): `EntranceStreet` (the spine from the warehouse, straight past the shops, then curving south-west to the station),
+  `HighStreet` (the main east-west street, bending past the park to the diner and the main road), `GreenStreet` (a loop round the central park),
+  `MapleLane` + `NorthLane` + `OrchardLane` (the west side, kept inside the playable area: x > -60), `HillCourt` (a cul-de-sac in the north-east), `TerraceRoad` (a long curve in the south, ending at the
+  main road) and `LakeRoad`. `IndustrialRoad`, `MainRoad` and the railway are unchanged.
+- **Town centre**: the **central park** (`Town/Props/CentralPark`: fountain, paths, benches, 3 trash bins, lamps, trees) with six apartment blocks around it
+  (`Town/Buildings/Apartments`; `HomeApartment` is the player's block, flat 3 on the first floor) and the two special apartment buildings (gambling room, night club) on its south side.
+- **Outer parts**: 9 American houses on flat lots along the outer streets (`Town/Buildings/AmericanHouses`, scene `american_lot_flat.tscn` = house + driveway + path + mailbox + bushes)
+  and the terraced suburb block with two more (`AmericanSuburb`, south). Everything must stay inside `TownLayout.BOUNDS` (x from -60): beyond it are the invisible walls.
+- **Sidewalks**: real nodes under `Town/Sidewalks/<road>/` (tiles `L001...` left side, `R001...` right side of the road, a trailing `r` = a ramp tile at a crossing). 2.0 m wide, 2.2 m long.
+  Set back every building from the road by at least `road half width + 2 m`. Only the town streets have them (not `MainRoad` / `IndustrialRoad`).
+- Not changed: the warehouse and industrial area, the shops column along the entrance street, the furniture shop, the west park, the diner, the station, lakes, fields, tunnels.
+

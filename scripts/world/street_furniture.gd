@@ -13,9 +13,10 @@ const G := TownLayout.GROUND_TOP
 const CHUNK := 60.0
 const LAMP_SPACING := 26.0
 const POLE_SPACING := 34.0
-## Distance from the edge of the road to the lamp / pole (the curb is 0.5 m wide).
-const LAMP_SET_BACK := 0.95
-const POLE_SET_BACK := 1.9
+## Distance from the edge of the road to the lamp (on the sidewalk, which is 2 m wide) / the pole
+## (behind the sidewalk).
+const LAMP_SET_BACK := 1.0
+const POLE_SET_BACK := 2.7
 const DASH_LENGTH := 2.4
 const DASH_PERIOD := 6.0
 const BAY_LENGTH := 6.0
@@ -167,23 +168,33 @@ func _build_poles(road: Dictionary) -> void:
 		if count > best_count:
 			best_count = count
 			best_side = side
-	var transforms: Array[Transform3D] = []
-	var chain: Array[Transform3D] = []      # the poles of the current unbroken run
-	var cables := PackedVector3Array()      # pairs of points (start, end), world space
+	# Poles come in unbroken runs (a pole that is blocked ends the run). A run of one pole would
+	# stand there with no cable to anything, so only runs of two or more are built.
+	var runs: Array[Array] = []
+	var run: Array = []
 	for spot in spots:
 		var normal: Vector2 = spot.normal
 		var p: Vector2 = spot.p + normal * best_side * (road.width / 2.0 + POLE_SET_BACK)
 		if _clear_of_things(p, road, 3.0):
-			var pole := _stand(p, normal)
-			transforms.append(pole)
-			_poles.append(p)
-			if not chain.is_empty():
-				for attach in StreetFixtures.POLE_ATTACH:
-					cables.append(chain[-1] * attach)
-					cables.append(pole * attach)
-			chain.append(pole)
+			run.append({"p": p, "pole": _stand(p, normal)})
 		else:
-			chain.clear()
+			runs.append(run)
+			run = []
+	runs.append(run)
+	var transforms: Array[Transform3D] = []
+	var cables := PackedVector3Array()      # pairs of points (start, end), world space
+	for r in runs:
+		if r.size() < 2:
+			continue
+		for k in r.size():
+			var pole: Transform3D = r[k].pole
+			transforms.append(pole)
+			_poles.append(r[k].p)
+			if k > 0:
+				var previous: Transform3D = r[k - 1].pole
+				for attach in StreetFixtures.POLE_ATTACH:
+					cables.append(previous * attach)
+					cables.append(pole * attach)
 	if transforms.is_empty():
 		return
 	_counts.pole += transforms.size()

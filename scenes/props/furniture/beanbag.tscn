@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/beanbag.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(0.7785, 0.7335, 0.801)
+
+[node name="Beanbag" type="StaticBody3D"]
+; Your beanbag model scaled to real size (x0.45), origin = the middle of the bottom of its footprint, FRONT = +z. beanbag.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.02475, 0.009, 0.018)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36675, 0)
+shape = SubResource("Box_1")

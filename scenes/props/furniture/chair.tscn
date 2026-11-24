@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/chair.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(0.459, 0.8865, 0.441)
+
+[node name="Chair" type="StaticBody3D"]
+; Your chair model scaled to real size (x0.45), origin = the middle of the bottom of its footprint, FRONT = +z. chair. You sit facing +z.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0, -0.0045, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44325, 0)
+shape = SubResource("Box_1")

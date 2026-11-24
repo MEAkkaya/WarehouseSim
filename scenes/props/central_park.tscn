@@ -1,0 +1,344 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/street_bench.tscn" id="bench"]
+[ext_resource type="PackedScene" path="res://scenes/props/trash_bin.tscn" id="bin"]
+[ext_resource type="PackedScene" path="res://scenes/props/street_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/props/tree.tscn" id="tree"]
+
+[sub_resource type="StandardMaterial3D" id="M_grass"]
+albedo_color = Color(0.33, 0.55, 0.28, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_grass2"]
+albedo_color = Color(0.38, 0.6, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_path"]
+albedo_color = Color(0.78, 0.76, 0.7, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_stone"]
+albedo_color = Color(0.62, 0.62, 0.6, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_water"]
+albedo_color = Color(0.35, 0.6, 0.8, 0.8)
+roughness = 0.15
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="M_flowerbed"]
+albedo_color = Color(0.35, 0.25, 0.18, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_flower_red"]
+albedo_color = Color(0.8, 0.15, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_flower_yellow"]
+albedo_color = Color(0.95, 0.8, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BM_8"]
+material = SubResource("M_grass")
+size = Vector3(26, 0.03, 13)
+
+[sub_resource type="BoxMesh" id="BM_9"]
+material = SubResource("M_grass2")
+size = Vector3(18, 0.03, 8)
+
+[sub_resource type="BoxMesh" id="BM_10"]
+material = SubResource("M_path")
+size = Vector3(2.2, 0.04, 21)
+
+[sub_resource type="BoxMesh" id="BM_11"]
+material = SubResource("M_path")
+size = Vector3(26, 0.04, 2.2)
+
+[sub_resource type="BoxMesh" id="BM_12"]
+material = SubResource("M_path")
+size = Vector3(2, 0.04, 9)
+
+[sub_resource type="CylinderMesh" id="CM_13"]
+material = SubResource("M_path")
+top_radius = 4.6
+bottom_radius = 4.6
+height = 0.05
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CM_14"]
+material = SubResource("M_stone")
+top_radius = 2.3
+bottom_radius = 2.3
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CS_15"]
+height = 0.5
+radius = 2.3
+
+[sub_resource type="CylinderMesh" id="CM_16"]
+material = SubResource("M_water")
+top_radius = 2
+bottom_radius = 2
+height = 0.04
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CM_17"]
+material = SubResource("M_stone")
+top_radius = 0.35
+bottom_radius = 0.35
+height = 1.6
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CM_18"]
+material = SubResource("M_stone")
+top_radius = 0.9
+bottom_radius = 0.9
+height = 0.18
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CM_19"]
+material = SubResource("M_water")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BM_20"]
+material = SubResource("M_flowerbed")
+size = Vector3(3, 0.18, 1.6)
+
+[sub_resource type="BoxMesh" id="BM_21"]
+material = SubResource("M_flower_red")
+size = Vector3(0.35, 0.25, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_22"]
+material = SubResource("M_flower_yellow")
+size = Vector3(0.35, 0.25, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_23"]
+material = SubResource("M_flowerbed")
+size = Vector3(2.4, 0.18, 1.4)
+
+[sub_resource type="BoxMesh" id="BM_24"]
+material = SubResource("M_flowerbed")
+size = Vector3(2, 0.18, 1.2)
+
+[node name="CentralPark" type="Node3D"]
+
+[node name="LawnMain" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -4)
+mesh = SubResource("BM_8")
+
+[node name="LawnSouth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.015, 6.5)
+mesh = SubResource("BM_9")
+
+[node name="Paths" type="Node3D" parent="."]
+
+[node name="PathNS" type="MeshInstance3D" parent="Paths"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.02, 0)
+mesh = SubResource("BM_10")
+
+[node name="PathEW" type="MeshInstance3D" parent="Paths"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -1.5)
+mesh = SubResource("BM_11")
+
+[node name="PathDiag" type="MeshInstance3D" parent="Paths"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 7.5, 0.02, 4.5)
+mesh = SubResource("BM_12")
+
+[node name="Plaza" type="MeshInstance3D" parent="Paths"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.025, -1.5)
+mesh = SubResource("CM_13")
+
+[node name="Fountain" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1.5)
+
+[node name="BasinBody" type="StaticBody3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Fountain/BasinBody"]
+mesh = SubResource("CM_14")
+
+[node name="Collision" type="CollisionShape3D" parent="Fountain/BasinBody"]
+shape = SubResource("CS_15")
+
+[node name="Water" type="MeshInstance3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("CM_16")
+
+[node name="Column" type="MeshInstance3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("CM_17")
+
+[node name="Bowl" type="MeshInstance3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("CM_18")
+
+[node name="Spout" type="MeshInstance3D" parent="Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+mesh = SubResource("CM_19")
+
+[node name="FlowerBeds" type="Node3D" parent="."]
+
+[node name="Bed" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.09, -6.5)
+mesh = SubResource("BM_20")
+
+[node name="Flowers" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0.3, -6.52061)
+mesh = SubResource("BM_21")
+
+[node name="Flowers2" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0.3, -6.4953)
+mesh = SubResource("BM_22")
+
+[node name="Flowers3" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.3, -6.44757)
+mesh = SubResource("BM_21")
+
+[node name="Flowers4" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0.3, -6.6892)
+mesh = SubResource("BM_22")
+
+[node name="Flowers5" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0.3, -6.49285)
+mesh = SubResource("BM_21")
+
+[node name="Bed2" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.09, 6.5)
+mesh = SubResource("BM_23")
+
+[node name="Flowers6" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.46, 0.3, 6.57793)
+mesh = SubResource("BM_21")
+
+[node name="Flowers7" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.98, 0.3, 6.67579)
+mesh = SubResource("BM_22")
+
+[node name="Flowers8" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.3, 6.25647)
+mesh = SubResource("BM_21")
+
+[node name="Flowers9" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.02, 0.3, 6.38204)
+mesh = SubResource("BM_22")
+
+[node name="Flowers10" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.54, 0.3, 6.2544)
+mesh = SubResource("BM_21")
+
+[node name="Bed3" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.09, 7.5)
+mesh = SubResource("BM_24")
+
+[node name="Flowers11" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 0.3, 7.68579)
+mesh = SubResource("BM_21")
+
+[node name="Flowers12" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0.3, 7.61606)
+mesh = SubResource("BM_22")
+
+[node name="Flowers13" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.3, 7.22513)
+mesh = SubResource("BM_21")
+
+[node name="Flowers14" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 0.3, 7.78932)
+mesh = SubResource("BM_22")
+
+[node name="Flowers15" type="MeshInstance3D" parent="FlowerBeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 0.3, 7.77885)
+mesh = SubResource("BM_21")
+
+[node name="Benches" type="Node3D" parent="."]
+
+[node name="Bench" parent="Benches" instance=ExtResource("bench")]
+transform = Transform3D(-0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, -0.34202, 4.54419, 0.03, 0.51792)
+
+[node name="Bench2" parent="Benches" instance=ExtResource("bench")]
+transform = Transform3D(-0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, -0.99619, -1.51422, 0.03, 4.37755)
+
+[node name="Bench3" parent="Benches" instance=ExtResource("bench")]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -6.81037, 0.03, -0.47548)
+
+[node name="Bench4" parent="Benches" instance=ExtResource("bench")]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3.49345, 0.03, -6.84722)
+
+[node name="Bench5" parent="Benches" instance=ExtResource("bench")]
+transform = Transform3D(0.64279, 0, -0.76604, 0, 1, 0, 0.76604, 0, 0.64279, 3.51966, 0.03, -5.29245)
+
+[node name="BenchNorth" parent="Benches" instance=ExtResource("bench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.03, -8.6)
+
+[node name="BenchSouth" parent="Benches" instance=ExtResource("bench")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.2, 0.03, 8.2)
+
+[node name="TrashBins" type="Node3D" parent="."]
+
+[node name="TrashBin" parent="TrashBins" instance=ExtResource("bin")]
+transform = Transform3D(-0.56767, 0, -0.82326, 0, 1, 0, 0.82326, 0, -0.56767, 2.4, 0.03, 5.4)
+
+[node name="TrashBin2" parent="TrashBins" instance=ExtResource("bin")]
+transform = Transform3D(-0.74777, 0, -0.66396, 0, 1, 0, 0.66396, 0, -0.74777, -4.4, 0.03, -6.4)
+
+[node name="TrashBin3" parent="TrashBins" instance=ExtResource("bin")]
+transform = Transform3D(0.54905, 0, 0.83579, 0, 1, 0, -0.83579, 0, 0.54905, 10.8, 0.03, -2.4)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp" parent="Lamps" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.03, -5.5)
+
+[node name="Lamp2" parent="Lamps" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.03, 2.4)
+
+[node name="Lamp3" parent="Lamps" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.03, 2.4)
+
+[node name="Lamp4" parent="Lamps" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.03, -5.5)
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="Tree" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(1.29423, 0, 0.12235, 0, 1.3, 0, -0.12235, 0, 1.29423, -11.5, 0.03, -9)
+
+[node name="Tree2" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(-1.08256, 0, -0.19512, 0, 1.1, 0, 0.19512, 0, -1.08256, -6, 0.03, -9.5)
+
+[node name="Tree3" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(1.30314, 0, 0.5117, 0, 1.4, 0, -0.5117, 0, 1.30314, 3.5, 0.03, -9.6)
+
+[node name="Tree4" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(0.44029, 0, 1.11631, 0, 1.2, 0, -1.11631, 0, 0.44029, 11.5, 0.03, -9)
+
+[node name="Tree5" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(0.05566, 0, 1.09859, 0, 1.1, 0, -1.09859, 0, 0.05566, 12, 0.03, -1)
+
+[node name="Tree6" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(1.27685, 0, 0.24426, 0, 1.3, 0, -0.24426, 0, 1.27685, 11.8, 0.03, 3)
+
+[node name="Tree7" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(-1.16932, 0, 0.26961, 0, 1.2, 0, -0.26961, 0, -1.16932, -12, 0.03, -2)
+
+[node name="Tree8" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(-1.3034, 0, 0.51103, 0, 1.4, 0, -0.51103, 0, -1.3034, -12, 0.03, 4)
+
+[node name="Tree9" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(0.6035, 0, -0.91966, 0, 1.1, 0, 0.91966, 0, 0.6035, -9, 0.03, 9.5)
+
+[node name="Tree10" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(-1.29063, 0, -0.15583, 0, 1.3, 0, 0.15583, 0, -1.29063, -2, 0.03, 9.5)
+
+[node name="Tree11" parent="Trees" instance=ExtResource("tree")]
+transform = Transform3D(-0.63601, 0, -0.77168, 0, 1, 0, 0.77168, 0, -0.63601, 4, 0.03, 8.6)

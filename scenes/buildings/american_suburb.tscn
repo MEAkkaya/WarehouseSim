@@ -1,0 +1,782 @@
+[gd_scene load_steps=79 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/terrace_block.gd" id="terrace"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/american_lot.tscn" id="lot"]
+[ext_resource type="PackedScene" path="res://assets/models/bush1.glb" id="bush"]
+[ext_resource type="PackedScene" path="res://scenes/props/tree.tscn" id="tree"]
+
+[sub_resource type="StandardMaterial3D" id="M_rock_a"]
+albedo_color = Color(0.5, 0.48, 0.45, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_rock_b"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_concrete"]
+albedo_color = Color(0.66, 0.66, 0.64, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="M_wood"]
+albedo_color = Color(0.5, 0.36, 0.22, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_mailbox"]
+albedo_color = Color(0.7, 0.1, 0.1, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BM_5"]
+material = SubResource("M_concrete")
+size = Vector3(1.8, 0.18978, 0.66667)
+
+[sub_resource type="BoxMesh" id="BM_6"]
+material = SubResource("M_concrete")
+size = Vector3(1.8, 0.36756, 0.66667)
+
+[sub_resource type="BoxMesh" id="BM_7"]
+material = SubResource("M_concrete")
+size = Vector3(1.8, 0.54533, 0.66667)
+
+[sub_resource type="BoxMesh" id="BM_8"]
+material = SubResource("M_concrete")
+size = Vector3(1.8, 0.72311, 0.66667)
+
+[sub_resource type="BoxMesh" id="BM_9"]
+material = SubResource("M_concrete")
+size = Vector3(1.8, 0.90089, 0.66667)
+
+[sub_resource type="BoxMesh" id="BM_10"]
+material = SubResource("M_concrete")
+size = Vector3(1.8, 1.07867, 0.66667)
+
+[sub_resource type="BoxMesh" id="BM_11"]
+material = SubResource("M_concrete")
+size = Vector3(1.8, 1.25644, 0.66667)
+
+[sub_resource type="BoxMesh" id="BM_12"]
+material = SubResource("M_concrete")
+size = Vector3(1.8, 1.43422, 0.66667)
+
+[sub_resource type="BoxMesh" id="BM_13"]
+material = SubResource("M_concrete")
+size = Vector3(1.8, 1.612, 0.66667)
+
+[sub_resource type="BoxMesh" id="BM_14"]
+material = SubResource("M_wood")
+size = Vector3(0.08, 1, 0.08)
+
+[sub_resource type="BoxMesh" id="BM_15"]
+material = SubResource("M_wood")
+size = Vector3(0.06, 0.06, 6.59697)
+
+[sub_resource type="SphereMesh" id="SM_16"]
+material = SubResource("M_rock_b")
+radius = 0.61875
+height = 0.71156
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_17"]
+radius = 0.495
+
+[sub_resource type="SphereMesh" id="SM_18"]
+material = SubResource("M_rock_a")
+radius = 0.72618
+height = 0.83511
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_19"]
+radius = 0.58095
+
+[sub_resource type="SphereMesh" id="SM_20"]
+material = SubResource("M_rock_a")
+radius = 0.62479
+height = 0.71851
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_21"]
+radius = 0.49984
+
+[sub_resource type="SphereMesh" id="SM_22"]
+material = SubResource("M_rock_a")
+radius = 0.75424
+height = 0.86738
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_23"]
+radius = 0.60339
+
+[sub_resource type="SphereMesh" id="SM_24"]
+material = SubResource("M_rock_a")
+radius = 0.78484
+height = 0.90257
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_25"]
+radius = 0.62788
+
+[sub_resource type="SphereMesh" id="SM_26"]
+material = SubResource("M_rock_b")
+radius = 0.8328
+height = 0.95772
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_27"]
+radius = 0.66624
+
+[sub_resource type="SphereMesh" id="SM_28"]
+material = SubResource("M_rock_b")
+radius = 0.53274
+height = 0.61265
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_29"]
+radius = 0.42619
+
+[sub_resource type="SphereMesh" id="SM_30"]
+material = SubResource("M_rock_a")
+radius = 1.09009
+height = 1.2536
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_31"]
+radius = 0.87207
+
+[sub_resource type="SphereMesh" id="SM_32"]
+material = SubResource("M_rock_a")
+radius = 0.66868
+height = 0.76898
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_33"]
+radius = 0.53494
+
+[sub_resource type="SphereMesh" id="SM_34"]
+material = SubResource("M_rock_b")
+radius = 0.89718
+height = 1.03176
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_35"]
+radius = 0.71775
+
+[sub_resource type="SphereMesh" id="SM_36"]
+material = SubResource("M_rock_b")
+radius = 0.526
+height = 0.6049
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_37"]
+radius = 0.4208
+
+[sub_resource type="SphereMesh" id="SM_38"]
+material = SubResource("M_rock_b")
+radius = 0.7929
+height = 0.91183
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_39"]
+radius = 0.63432
+
+[sub_resource type="SphereMesh" id="SM_40"]
+material = SubResource("M_rock_b")
+radius = 0.52358
+height = 0.60212
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_41"]
+radius = 0.41887
+
+[sub_resource type="SphereMesh" id="SM_42"]
+material = SubResource("M_rock_b")
+radius = 0.64029
+height = 0.73633
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_43"]
+radius = 0.51223
+
+[sub_resource type="SphereMesh" id="SM_44"]
+material = SubResource("M_rock_b")
+radius = 0.72009
+height = 0.8281
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_45"]
+radius = 0.57607
+
+[sub_resource type="SphereMesh" id="SM_46"]
+material = SubResource("M_rock_a")
+radius = 0.64149
+height = 0.73772
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_47"]
+radius = 0.51319
+
+[sub_resource type="SphereMesh" id="SM_48"]
+material = SubResource("M_rock_a")
+radius = 0.6051
+height = 0.69586
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_49"]
+radius = 0.48408
+
+[sub_resource type="SphereMesh" id="SM_50"]
+material = SubResource("M_rock_a")
+radius = 0.66275
+height = 0.76216
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_51"]
+radius = 0.5302
+
+[sub_resource type="SphereMesh" id="SM_52"]
+material = SubResource("M_rock_b")
+radius = 0.65923
+height = 0.75811
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_53"]
+radius = 0.52738
+
+[sub_resource type="SphereMesh" id="SM_54"]
+material = SubResource("M_rock_a")
+radius = 0.58351
+height = 0.67103
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_55"]
+radius = 0.4668
+
+[sub_resource type="SphereMesh" id="SM_56"]
+material = SubResource("M_rock_b")
+radius = 0.71465
+height = 0.82184
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_57"]
+radius = 0.57172
+
+[sub_resource type="SphereMesh" id="SM_58"]
+material = SubResource("M_rock_b")
+radius = 0.75376
+height = 0.86683
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_59"]
+radius = 0.60301
+
+[sub_resource type="SphereMesh" id="SM_60"]
+material = SubResource("M_rock_b")
+radius = 0.89113
+height = 1.0248
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_61"]
+radius = 0.7129
+
+[sub_resource type="SphereMesh" id="SM_62"]
+material = SubResource("M_rock_a")
+radius = 0.6059
+height = 0.69679
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_63"]
+radius = 0.48472
+
+[sub_resource type="SphereMesh" id="SM_64"]
+material = SubResource("M_rock_a")
+radius = 0.77603
+height = 0.89243
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_65"]
+radius = 0.62082
+
+[sub_resource type="SphereMesh" id="SM_66"]
+material = SubResource("M_rock_b")
+radius = 0.83818
+height = 0.96391
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_67"]
+radius = 0.67054
+
+[sub_resource type="SphereMesh" id="SM_68"]
+material = SubResource("M_rock_a")
+radius = 0.70108
+height = 0.80624
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_69"]
+radius = 0.56086
+
+[sub_resource type="SphereMesh" id="SM_70"]
+material = SubResource("M_rock_a")
+radius = 1.4
+height = 1.61
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_71"]
+radius = 1.12
+
+[sub_resource type="SphereMesh" id="SM_72"]
+material = SubResource("M_rock_b")
+radius = 1.2
+height = 1.38
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="SS_73"]
+radius = 0.96
+
+[node name="AmericanSuburb" type="Node3D"]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+script = ExtResource("terrace")
+
+[node name="Lots" type="Node3D" parent="."]
+
+[node name="LotA" parent="Lots" instance=ExtResource("lot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0.912, 1)
+
+[node name="LotB" parent="Lots" instance=ExtResource("lot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0.912, 1)
+
+[node name="Stairs" type="Node3D" parent="."]
+
+[node name="Step" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09489, -18.66667)
+mesh = SubResource("BM_5")
+
+[node name="Step2" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18378, -18)
+mesh = SubResource("BM_6")
+
+[node name="Step3" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27267, -17.33333)
+mesh = SubResource("BM_7")
+
+[node name="Step4" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36156, -16.66667)
+mesh = SubResource("BM_8")
+
+[node name="Step5" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45044, -16)
+mesh = SubResource("BM_9")
+
+[node name="Step6" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53933, -15.33333)
+mesh = SubResource("BM_10")
+
+[node name="Step7" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62822, -14.66667)
+mesh = SubResource("BM_11")
+
+[node name="Step8" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71711, -14)
+mesh = SubResource("BM_12")
+
+[node name="Step9" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.806, -13.33333)
+mesh = SubResource("BM_13")
+
+[node name="RailPostLow" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.512, -19.2)
+mesh = SubResource("BM_14")
+
+[node name="RailPostHigh" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.112, -12.8)
+mesh = SubResource("BM_14")
+
+[node name="Rail" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 0.97014, -0.24254, 0, 0.24254, 0.97014, -1, 1.612, -16)
+mesh = SubResource("BM_15")
+
+[node name="RailPostLow2" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.512, -19.2)
+mesh = SubResource("BM_14")
+
+[node name="RailPostHigh2" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.112, -12.8)
+mesh = SubResource("BM_14")
+
+[node name="Rail2" type="MeshInstance3D" parent="Stairs"]
+transform = Transform3D(1, 0, 0, 0, 0.97014, -0.24254, 0, 0.24254, 0.97014, 1, 1.612, -16)
+mesh = SubResource("BM_15")
+
+[node name="Nature" type="Node3D" parent="."]
+
+[node name="Rocks" type="Node3D" parent="Nature"]
+
+[node name="Rock" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.87072, 0, 0.49179, 0, 1, 0, -0.49179, 0, -0.87072, -22.5304, 0.13575, -19.54331)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock"]
+mesh = SubResource("SM_16")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock"]
+shape = SubResource("SS_17")
+
+[node name="Rock2" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.68167, 0, -0.73166, 0, 1, 0, 0.73166, 0, -0.68167, -21.84686, 1.75724, -12.75271)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock2"]
+mesh = SubResource("SM_18")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock2"]
+shape = SubResource("SS_19")
+
+[node name="Rock3" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.95747, 0, 0.28853, 0, 1, 0, -0.28853, 0, 0.95747, -18.27637, 0.13696, -19.47301)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock3"]
+mesh = SubResource("SM_20")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock3"]
+shape = SubResource("SS_21")
+
+[node name="Rock4" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.79758, 0, 0.60321, 0, 1, 0, -0.60321, 0, 0.79758, -14.4562, 0.16285, -19.89399)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock4"]
+mesh = SubResource("SM_22")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock4"]
+shape = SubResource("SS_23")
+
+[node name="Rock5" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.73321, 0, -0.68, 0, 1, 0, 0.68, 0, -0.73321, -14.9657, 1.76897, -12.72206)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock5"]
+mesh = SubResource("SM_24")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock5"]
+shape = SubResource("SS_25")
+
+[node name="Rock6" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.64505, 0, 0.76414, 0, 1, 0, -0.76414, 0, -0.64505, -9.8977, 0.17856, -19.30049)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock6"]
+mesh = SubResource("SM_26")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock6"]
+shape = SubResource("SS_27")
+
+[node name="Rock7" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.98749, 0, -0.15765, 0, 1, 0, 0.15765, 0, -0.98749, -10.89646, 1.71855, -12.17614)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock7"]
+mesh = SubResource("SM_28")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock7"]
+shape = SubResource("SS_29")
+
+[node name="Rock8" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.99719, 0, -0.07491, 0, 1, 0, 0.07491, 0, -0.99719, -4.88518, 0.23002, -19.74086)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock8"]
+mesh = SubResource("SM_30")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock8"]
+shape = SubResource("SS_31")
+
+[node name="Rock9" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.09142, 0, -0.99581, 0, 1, 0, 0.99581, 0, 0.09142, -5.63435, 1.74574, -12.05338)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock9"]
+mesh = SubResource("SM_32")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock9"]
+shape = SubResource("SS_33")
+
+[node name="Rock10" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.90811, 0, 0.41873, 0, 1, 0, -0.41873, 0, 0.90811, 3.62329, 0.19144, -19.37423)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock10"]
+mesh = SubResource("SM_34")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock10"]
+shape = SubResource("SS_35")
+
+[node name="Rock11" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.60228, 0, -0.79828, 0, 1, 0, 0.79828, 0, -0.60228, 3.15661, 1.7172, -12.24237)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock11"]
+mesh = SubResource("SM_36")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock11"]
+shape = SubResource("SS_37")
+
+[node name="Rock12" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.98997, 0, 0.14129, 0, 1, 0, -0.14129, 0, 0.98997, 9.22067, 0.17058, -19.74386)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock12"]
+mesh = SubResource("SM_38")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock12"]
+shape = SubResource("SS_39")
+
+[node name="Rock13" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.68756, 0, 0.72612, 0, 1, 0, -0.72612, 0, 0.68756, 7.83851, 1.71672, -12.70632)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock13"]
+mesh = SubResource("SM_40")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock13"]
+shape = SubResource("SS_41")
+
+[node name="Rock14" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.81505, 0, 0.5794, 0, 1, 0, -0.5794, 0, -0.81505, 12.34921, 0.14006, -19.21572)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock14"]
+mesh = SubResource("SM_42")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock14"]
+shape = SubResource("SS_43")
+
+[node name="Rock15" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.99639, 0, -0.08493, 0, 1, 0, 0.08493, 0, 0.99639, 11.39085, 1.75602, -12.45558)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock15"]
+mesh = SubResource("SM_44")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock15"]
+shape = SubResource("SS_45")
+
+[node name="Rock16" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.11313, 0, 0.99358, 0, 1, 0, -0.99358, 0, 0.11313, 16.7655, 0.1403, -19.79232)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock16"]
+mesh = SubResource("SM_46")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock16"]
+shape = SubResource("SS_47")
+
+[node name="Rock17" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.60954, 0, 0.79275, 0, 1, 0, -0.79275, 0, 0.60954, 16.86386, 1.73302, -12.3287)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock17"]
+mesh = SubResource("SM_48")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock17"]
+shape = SubResource("SS_49")
+
+[node name="Rock18" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.96312, 0, 0.26906, 0, 1, 0, -0.26906, 0, -0.96312, 21.20301, 0.14455, -19.71325)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock18"]
+mesh = SubResource("SM_50")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock18"]
+shape = SubResource("SS_51")
+
+[node name="Rock19" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.79576, 0, 0.60562, 0, 1, 0, -0.60562, 0, 0.79576, -20.81942, 1.59762, -8.16444)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock19"]
+mesh = SubResource("SM_52")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock19"]
+shape = SubResource("SS_53")
+
+[node name="Rock20" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.7708, 0, 0.63708, 0, 1, 0, -0.63708, 0, 0.7708, -15.53488, 1.63413, -8.45959)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock20"]
+mesh = SubResource("SM_54")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock20"]
+shape = SubResource("SS_55")
+
+[node name="Rock21" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.75533, 0, -0.65534, 0, 1, 0, 0.65534, 0, -0.75533, -9.69257, 1.60792, -8.15993)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock21"]
+mesh = SubResource("SM_56")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock21"]
+shape = SubResource("SS_57")
+
+[node name="Rock22" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.80052, 0, -0.59931, 0, 1, 0, 0.59931, 0, -0.80052, -5.37605, 1.63575, -8.27426)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock22"]
+mesh = SubResource("SM_58")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock22"]
+shape = SubResource("SS_59")
+
+[node name="Rock23" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.99485, 0, 0.1014, 0, 1, 0, -0.1014, 0, -0.99485, -0.04619, 1.65148, -8.20716)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock23"]
+mesh = SubResource("SM_60")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock23"]
+shape = SubResource("SS_61")
+
+[node name="Rock24" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.99474, 0, -0.10245, 0, 1, 0, 0.10245, 0, -0.99474, 4.19829, 1.6097, -8.29442)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock24"]
+mesh = SubResource("SM_62")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock24"]
+shape = SubResource("SS_63")
+
+[node name="Rock25" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.05114, 0, -0.99869, 0, 1, 0, 0.99869, 0, 0.05114, 9.66377, 1.64172, -8.28295)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock25"]
+mesh = SubResource("SM_64")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock25"]
+shape = SubResource("SS_65")
+
+[node name="Rock26" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.83841, 0, -0.54503, 0, 1, 0, 0.54503, 0, 0.83841, 14.24894, 1.68258, -8.44539)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock26"]
+mesh = SubResource("SM_66")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock26"]
+shape = SubResource("SS_67")
+
+[node name="Rock27" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.75743, 0, -0.65292, 0, 1, 0, 0.65292, 0, -0.75743, 18.8959, 1.60785, -8.17506)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock27"]
+mesh = SubResource("SM_68")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock27"]
+shape = SubResource("SS_69")
+
+[node name="Rock28" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.05227, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.05227, -3.4, 0.362, -19.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock28"]
+mesh = SubResource("SM_70")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock28"]
+shape = SubResource("SS_71")
+
+[node name="Rock29" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.33787, 0, 0.94119, 0, 1, 0, -0.94119, 0, 0.33787, -3.9, 0.84533, -17)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock29"]
+mesh = SubResource("SM_72")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock29"]
+shape = SubResource("SS_73")
+
+[node name="Rock30" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(0.06663, 0, 0.99778, 0, 1, 0, -0.99778, 0, 0.06663, 3.4, 0.362, -19.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock30"]
+mesh = SubResource("SM_70")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock30"]
+shape = SubResource("SS_71")
+
+[node name="Rock31" type="StaticBody3D" parent="Nature/Rocks"]
+transform = Transform3D(-0.81154, 0, 0.5843, 0, 1, 0, -0.5843, 0, -0.81154, 3.9, 0.84533, -17)
+
+[node name="Mesh" type="MeshInstance3D" parent="Nature/Rocks/Rock31"]
+mesh = SubResource("SM_72")
+
+[node name="Collision" type="CollisionShape3D" parent="Nature/Rocks/Rock31"]
+shape = SubResource("SS_73")
+
+[node name="Bushes" type="Node3D" parent="Nature"]
+
+[node name="Bush" parent="Nature/Bushes" instance=ExtResource("bush")]
+transform = Transform3D(0.43403, 0, -1.24655, 0, 1.31995, 0, 1.24655, 0, 0.43403, -20, 1.612, -9.6)
+
+[node name="Bush2" parent="Nature/Bushes" instance=ExtResource("bush")]
+transform = Transform3D(-1.63692, 0, 0.07429, 0, 1.6386, 0, -0.07429, 0, -1.63692, -9, 1.612, -9.6)
+
+[node name="Bush3" parent="Nature/Bushes" instance=ExtResource("bush")]
+transform = Transform3D(1.6705, 0, -0.10928, 0, 1.67407, 0, 0.10928, 0, 1.6705, 8, 1.612, -9.6)
+
+[node name="Bush4" parent="Nature/Bushes" instance=ExtResource("bush")]
+transform = Transform3D(-1.29622, 0, 0.22841, 0, 1.31619, 0, -0.22841, 0, -1.29622, 21, 1.612, -9.6)
+
+[node name="Bush5" parent="Nature/Bushes" instance=ExtResource("bush")]
+transform = Transform3D(-1.08347, 0, -0.84194, 0, 1.37214, 0, 0.84194, 0, -1.08347, -22.5, 0.64729, -3)
+
+[node name="Bush6" parent="Nature/Bushes" instance=ExtResource("bush")]
+transform = Transform3D(0.56174, 0, -1.45703, 0, 1.56156, 0, 1.45703, 0, 0.56174, -22.5, 0.64729, 4)
+
+[node name="Bush7" parent="Nature/Bushes" instance=ExtResource("bush")]
+transform = Transform3D(-0.98762, 0, 1.36801, 0, 1.68726, 0, -1.36801, 0, -0.98762, -22.5, 0.54141, 10)
+
+[node name="Bush8" parent="Nature/Bushes" instance=ExtResource("bush")]
+transform = Transform3D(1.09428, 0, 0.60642, 0, 1.25108, 0, -0.60642, 0, 1.09428, 22.5, 0.64729, -3)
+
+[node name="Bush9" parent="Nature/Bushes" instance=ExtResource("bush")]
+transform = Transform3D(-1.34475, 0, 0.25582, 0, 1.36887, 0, -0.25582, 0, -1.34475, 22.5, 0.64729, 4)
+
+[node name="Bush10" parent="Nature/Bushes" instance=ExtResource("bush")]
+transform = Transform3D(-1.68258, 0, 0.18412, 0, 1.69262, 0, -0.18412, 0, -1.68258, 22.5, 0.54141, 10)
+
+[node name="Trees" type="Node3D" parent="Nature"]
+
+[node name="Tree" parent="Nature/Trees" instance=ExtResource("tree")]
+transform = Transform3D(-1.23114, 0, -1.02191, 0, 1.6, 0, 1.02191, 0, -1.23114, -18, 1.612, -11.5)
+
+[node name="Tree2" parent="Nature/Trees" instance=ExtResource("tree")]
+transform = Transform3D(1.3999, 0, 0.01679, 0, 1.4, 0, -0.01679, 0, 1.3999, -7, 1.612, -11)
+
+[node name="Tree3" parent="Nature/Trees" instance=ExtResource("tree")]
+transform = Transform3D(1.43076, 0, -0.91812, 0, 1.7, 0, 0.91812, 0, 1.43076, 4.5, 1.612, -11.5)
+
+[node name="Tree4" parent="Nature/Trees" instance=ExtResource("tree")]
+transform = Transform3D(-0.83537, 0, 1.24586, 0, 1.5, 0, -1.24586, 0, -0.83537, 14, 1.612, -11)
+
+[node name="Tree5" parent="Nature/Trees" instance=ExtResource("tree")]
+transform = Transform3D(-0.87099, 0, -1.09608, 0, 1.4, 0, 1.09608, 0, -0.87099, 21, 1.612, -11.5)
+
+[node name="Tree6" parent="Nature/Trees" instance=ExtResource("tree")]
+transform = Transform3D(0.65928, 0, -1.12042, 0, 1.3, 0, 1.12042, 0, 0.65928, -21, 0.67867, -16.5)
+
+[node name="Tree7" parent="Nature/Trees" instance=ExtResource("tree")]
+transform = Transform3D(0.9482, 0, 0.88934, 0, 1.3, 0, -0.88934, 0, 0.9482, 22, 0.812, -16)
+
+[node name="Tree8" parent="Nature/Trees" instance=ExtResource("tree")]
+transform = Transform3D(-0.68815, 0, 0.58004, 0, 0.9, 0, -0.58004, 0, -0.68815, 0.1, 0.912, 5.5)
+
+[node name="Tree9" parent="Nature/Trees" instance=ExtResource("tree")]
+transform = Transform3D(-0.28751, 0, -1.16505, 0, 1.2, 0, 1.16505, 0, -0.28751, -22, 0.387, 12.5)
+
+[node name="Tree10" parent="Nature/Trees" instance=ExtResource("tree")]
+transform = Transform3D(0.3757, 0, 1.13967, 0, 1.2, 0, -1.13967, 0, 0.3757, 22, 0.312, 13)

@@ -37,6 +37,7 @@ Status: DONE / PARTLY / LATER (needs models, or needs a design decision).
   lit marquee). LATER.
 
 ## Public places
+- **Central park** in the middle of town, surrounded by apartments: DONE (fountain, paths, benches, bins; docs/MAP.md). The old west park stays.
 - **Green park with benches**: DONE (first version: lawn, paths, benches, trees, lamps), see `Town/Park` in the scene.
 - **Dog park**: PARTLY (a fenced pen inside the park, empty: no dogs yet).
 - **Skatepark**: LATER (ramps: a curved quarter-pipe needs a model or a generated mesh).
@@ -56,6 +57,48 @@ Status: DONE / PARTLY / LATER (needs models, or needs a design decision).
   - **"State property" dialogue while fishing**: when you fish (the lakes are the place; fishing itself does
     not exist yet), the dialogue about the fish/the lake being state property appears. The exact wording and
     who says it are for the user to give when we build fishing.
+
+## Ground and terrain (design notes from the user; the layout is not final)
+- DONE as a first example: `TerraceBlock` (scripts/world/terrace_block.gd), used by the suburb block (see docs/BUILDING_SIZES.md). The rest of the town is still one flat slab (the slab's mesh was tilted in the editor, which made the generated ground sit at 1.4 m: it is flat again).
+- The ground is NOT one flat plane and NOT one slope: use SEVERAL ground planes, flat, then a slope, then flat, then a slope, so there are small height differences
+  and the town is not fully flat. Where something must be flat (a building, a plaza, a car park) its own flat ground mesh is put there.
+- The joins between planes are hidden with stairs or natural objects (rocks, bushes, retaining walls, trees) around the slopey planes so it looks natural.
+- Roads come as meshes (straight, turn, intersection...) and proper sidewalks; the user makes them. Houses stand on their own flat pad.
+- Rules that follow from the player: it cannot climb steps (only slopes up to 45 degrees), so every doorstep must be level or a ramp.
+
+## Story and mystery (LATER; the user has a plan that connects them, so no details here)
+- Hospital
+- Library
+- Well into the sewers
+- Blood moon
+- Warehouse ventilation into the backrooms
+- Friend raccoon Jimothy
+
+## Your city models, placed to look at them (first pass)
+Models in `assets/models/`: bench, trash bin, dumpster (`trashbin2`), CCTV camera, air conditioner, door, police station.
+Each has a small wrapper scene (`scenes/props/street_bench.tscn`, `trash_bin.tscn`, `dumpster.tscn`, `cctv_camera.tscn`,
+`ac_unit.tscn`, `shop_door.tscn`, `scenes/buildings/police_station.tscn`) that holds the scale, the facing (front = +z) and a
+simple collision. They sit in `Town/Props/StreetStuff` (groups Benches, TrashBins, Dumpsters, Cameras, AcUnits, Doors) and
+`Town/Buildings/PoliceStation`: police station north of the shopping street (14, 79.5) facing the road, benches on the
+lawn and in front of the shops near the spawn, dumpsters/AC units/doors in the alleys between the shops, cameras on shop walls. Benches are also spread around town (`StreetStuff/CityBenches`: 15, one every ~30 m along the neighbourhood streets, found by walking the roads and skipping buildings/lakes) and in the park (`ParkBenches`; the 8 old park benches now use the new bench model too). Trash bins are only in the park for now (`ParkBins`, 4), none on the streets.
+Scale used (the models come out small): bench x1.6, trash bin x1.6, camera x1.5, AC x1.3, door x1.3; police station x2 (about 9 x 10 x 13.5 m; the user found x1.0 and x1.6 too small, it can go bigger), dumpster x1.0.
+The street lamp model is not in the folder yet (the town still uses the generated lamps).
+
+## Road blocks and decals: first version built (see docs/SYSTEMS.md "Road blocks, asphalt and decals")
+Built: `RoadBlock` scenes for the 3 models (base, corner1, curvy1) that snap end to start, the asphalt material, 3 decal scenes (manhole, tire tracks, asphalt damage), 38 decals placed on the real roads.
+**Models still needed** (all 6 m wide, start edge on z = 0 with the road running towards -Z, same origin on every piece; the current left-corner origin works, `start_point` says where the middle is): corner with MORE SEGMENTS (16+ per 90 degrees; today the curves look faceted), a
+second corner radius (tight, for side streets), left-hand versions are not needed (the script mirrors), a T-junction, a 4-way crossing, a road end/dead end (cul-de-sac turning circle), a 3 m road-to-driveway
+apron, a narrow lane (4 m) for back streets, and a ramp/step piece for the sidewalk crossing. Also apply the scale in Blender (they carry a (3, 1, 1.5) object scale today), unwrap the corner UVs (corner1's
+curve section is flattened to a line in UV space) and keep the UV direction along the road the same on every piece.
+
+## Plan: chainable road blocks and decals (recommendations)
+- **Decals = Godot `Decal` nodes** (Forward+), not transparent planes and not per-model baking: they project onto any surface (curved, stepped, several overlapping), no z-fighting, nothing to bake. Keep them thin,
+  give them a distance fade (`distance_fade_begin/length`, about 40-60 m), and keep moving things (player, cars, NPCs, items) off the decals' `cull_mask` (put them on visual layer 2).
+  Use for: tire marks, oil stains, cracks, manholes, puddles, mold and dirt on walls, dark rings under bins. Not for lane lines on curves (a decal is a straight projection): those belong in the road block's UVs.
+- **Road blocks**: model them at REAL size in Blender (1 unit = 1 m, one standard width, for example 6 m = two 3 m lanes), apply scale before export, origin = the middle of the start edge, road runs towards -Z, and
+  mirror pieces in Blender (do not use negative scale in Godot). Texel density the same on every block. A block scene = mesh + `Marker3D` Start/End + a lane `Path3D` curve per lane (for the cars), so a chain is a
+  chain of lane curves. Make the lane marking texture start and end in the middle of a gap, so any two blocks join with a normal-looking dash. Asphalt grain: world-space triplanar; markings: UV.
+- Scaling a block in Godot scales the painted lines and the texture too (a 15 cm line x3 = 45 cm), so scale in Blender. Corner proportions from the test (centre-line radius 1.25x and 2.25x the width) are good for streets.
 
 ## How the done parts are made (so they can be tuned or replaced)
 See docs/SYSTEMS.md "Street furniture". Short version: `scripts/world/street_furniture.gd` reads the roads and

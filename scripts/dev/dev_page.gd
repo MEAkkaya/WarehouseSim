@@ -26,7 +26,7 @@ const FONT := 13
 const PLACES := [
 	{"name": "Start (neighbourhood)", "at": Vector2(4, 100), "look": Vector2(30, 100)},
 	{"name": "Warehouse entrance", "at": Vector2(0, 17), "look": Vector2(0, 0)},
-	{"name": "Home", "at": Vector2(24, 98), "look": Vector2(31.4, 98)},
+	{"name": "Home (apartment)", "at": Vector2(39.0, 110.8), "look": Vector2(32.0, 110.8)},
 	{"name": "Gambling apartment", "at": Vector2(42, 136), "look": Vector2(42, 130)},
 	{"name": "Club apartment", "at": Vector2(60, 136), "look": Vector2(60, 130)},
 	{"name": "Park", "at": Vector2(-46, 128), "look": Vector2(-46, 110)},

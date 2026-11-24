@@ -8,7 +8,7 @@ extends Node3D
 ##   - reads those nodes (TownLayout.scan), so nothing generated lands on them,
 ##   - cuts the night club's stair shaft into the ground slab,
 ##   - puts an invisible fence round the lakes,
-##   - lays sidewalks along every road and scatters vegetation (TownScenery, MultiMesh),
+##   - scatters vegetation (TownScenery, MultiMesh); the sidewalks are real nodes (Town/Sidewalks),
 ##   - adds street lamps, utility poles with cables and road markings (StreetFurniture),
 ##   - builds the world border and the scenery beyond it (Landscape: forested hills, mountains and
 ##     the hillsides of the tunnels; HillForest: their trees with two levels of detail).
@@ -237,7 +237,7 @@ func _build_lakes() -> void:
 			barrier.add_child(shape)
 
 
-# ---- Sidewalks and vegetation ----------------------------------------------------------
+# ---- Vegetation ----------------------------------------------------------
 
 func _build_scenery() -> void:
 	var scenery := TownScenery.new()

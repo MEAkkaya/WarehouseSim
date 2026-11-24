@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="1_door"]
+
+[node name="FlatDoor" type="StaticBody3D"]
+script = ExtResource("1_door")
+prompt_text = "Door"
+door_size = Vector2(0.95, 2.05)
+locked = false
+locked_text = "Locked"
+door_name = "door"
+; A hinged door (scripts/props/swing_door.gd) using your door.glb, 0.95 x 2.05 m. ORIGIN = THE HINGE (bottom of the hinge edge), leaf along +x, glass faces +z.

@@ -89,5 +89,16 @@ Goal: the push-your-luck loop works with packing alone. Decide here whether the 
 ## Phase 8 - More mischief, slapstick fighting, audio, polish
 - [ ] SKIPPED (need assets or design input): audio, slapstick fighting (animations), stealing/hiding mischief, polish
 
+- [x] Example American house (2 floors, attic, garage, boxes only) as a size reference: scenes/buildings/american_house.tscn, docs/BUILDING_SIZES.md (two placed in the town on a terraced block)
+- [x] Terraced ground example (flat/slope/flat/slope block with stairs, rocks, bushes, trees) and two American houses in the neighbourhood, 25 small houses removed
+- [x] User's city models placed for a look: police station, benches, bins, dumpsters, CCTV, AC units, doors (see docs/TOWN_IDEAS.md)
+- [x] Bedroom models placed in the American house (beds, wardrobes, desks with computers, chairs, beanbag, books); doors you can open (`SwingDoor`, can be locked)
+- [x] Apartment block (3 floors, 2 small flats each): we live in flat 3 on the first floor; the other five flat doors are locked and nothing is built behind them
+- [x] New small-town layout: fewer, curving roads; sidewalks as real editor nodes (your sidewalk tiles); 9 American houses on the outer streets; six apartment blocks round a new central park in the middle; stray poles removed (docs/MAP.md)
+- [x] Phone map is a real top-down orthographic picture of the town, taken once when the map first opens, with zoom and drag; the Map app turns the phone sideways (docs/SYSTEMS.md "The phone map")
+- [ ] Later: more sideways apps (Graphics settings in two columns, Stats), a bigger/clearer police-station colour on the map (it is black unshaded)
+- [ ] Later: build the insides of the other flats (one at a time, only when something happens there), populate the houses with these models
+- [ ] Later: apply the terraced ground to more of the town (roads and sidewalks would need to follow the heights)
+
 ## Release checklist
 - [ ] Remove the Dev tools (cheats app): delete `scripts/dev/` and every `DEV-ONLY` line in `scripts/ui/phone.gd` - see docs/DEV_TOOLS.md

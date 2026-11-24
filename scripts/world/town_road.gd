@@ -7,7 +7,7 @@ extends Path3D
 ## at the ground's height, y = 0.09, with the points at y = 0).
 ##
 ## The game reads these nodes at start (TownLayout.scan): the neighbourhood's houses keep
-## off them, the sidewalks are laid along them, the map draws them.
+## off them, the map draws them. (The sidewalks are tiles you place yourself: Town/Sidewalks.)
 ##
 ## A `@tool` script, so the strip also shows in the editor. Keep it free of anything that
 ## needs the game (autoloads and so on).
@@ -41,6 +41,10 @@ enum Kind { ROAD, RAIL }
 @export_enum("None", "Left", "Right", "Both") var parking: int = 0
 
 const ROAD_COLOR := Color(0.27, 0.27, 0.3)
+## Road surfaces use the asphalt material and lie on visual layer 2, so the road decals
+## (tire marks, cracks, manholes) land on the road only (see RoadBlock.ROAD_LAYER).
+const ASPHALT: Material = preload("res://assets/materials/asphalt.tres")
+const ROAD_LAYER := 2
 const BALLAST_COLOR := Color(0.42, 0.4, 0.38)
 const STEEL_COLOR := Color(0.12, 0.12, 0.14)
 
@@ -107,6 +111,9 @@ func _piece(at: Vector3, size: Vector3, yaw: float, color: Color) -> void:
 	var piece := MeshInstance3D.new()
 	piece.mesh = _unit_box
 	piece.material_override = _materials[color]
+	if kind == Kind.ROAD:
+		piece.material_override = ASPHALT
+		piece.layers = ROAD_LAYER
 	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	piece.scale = size
 	piece.position = at

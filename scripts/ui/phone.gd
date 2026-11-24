@@ -13,6 +13,12 @@ extends Control
 ##
 ## A return button at the bottom middle of the phone (or Esc again) puts it away.
 ##
+## SIDEWAYS (landscape) apps: a page that has the meta "landscape" (`page.set_meta("landscape", true)`)
+## wants the phone turned. Opening it turns the phone a quarter turn, moves it to the middle of the
+## screen and enlarges it (the page is then laid out in a wide screen, the return button on the right);
+## leaving it (Back, another page, or putting the phone away) turns it back. The Map app does this.
+## Only the layout code is shared: build the page as usual and add the meta.
+##
 ## The game does NOT pause while the phone is out (unless you use the Pause app) -
 ## using it at work is a good way to get caught. Settings and Main Menu do not count as
 ## phone use for the supervisors. While it is open the mouse is free to tap the apps,
@@ -28,11 +34,21 @@ const APP_SIZE := 64.0
 const APP_GAP := 12.0
 const ICON_FOLDER := "res://assets/icons/phone/"
 const MARGIN := 24.0
+## Sideways mode: how long the quarter turn takes, and how much of the screen the phone may fill (x: width, y: height).
+const TURN_SECONDS := 0.45
+const LANDSCAPE_FILL := Vector2(0.84, 0.88)
+const SHELL_RADIUS := 30
+const SHELL_MARGIN := 9
+const SCREEN_RADIUS := 22
+const SCREEN_MARGIN := 14
 
 ## How long the slide up/down takes, in seconds.
 @export var slide_seconds: float = 0.35
 
 var is_open: bool = false
+## True while the phone lies sideways (a landscape app is open).
+var is_landscape: bool:
+	get: return _landscape
 
 var _tween: Tween = null
 var _home_page: Control
@@ -68,6 +84,14 @@ var _progress_label: Label
 var _unpaid_label: Label
 var _map: MapView
 var _player: Player = null
+var _landscape: bool = false      ## the layout is the wide one (phone turned)
+var _turn: float = 0.0            ## 0 = upright, 1 = turned a quarter (only while the turn plays)
+var _turning: bool = false
+var _queued_page: Control = null
+var _body: BoxContainer
+var _return_button: Button
+var _shell_style: StyleBoxFlat
+var _screen_style: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -76,12 +100,13 @@ func _ready() -> void:
 	while node != null and not node is Player:
 		node = node.get_parent()
 	_player = node as Player
-	set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)   # the pose (position, size, turn) is set in _apply_pose
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS   # the phone works while the game is paused (Pause app)
 	_build_ui()
 	_apply_slide(0.0)
 	visible = false
+	get_viewport().size_changed.connect(func() -> void: _apply_pose.call_deferred())
 	GameState.time_changed.connect(_refresh)
 	GameState.bank_changed.connect(_refresh)
 	GameState.multiplier_changed.connect(_refresh)
@@ -108,6 +133,13 @@ func open() -> void:
 		return
 	is_open = true
 	visible = true
+	if _turn > 0.0 or _landscape or _turning:    # (opened again in the middle of putting it away)
+		_turning = false
+		_queued_page = null
+		_landscape = false
+		_turn = 0.0
+		_apply_frame_style()
+	_pages_box.modulate.a = 1.0
 	_show_page(_home_page)
 	_refresh_paused_label()
 	_refresh()
@@ -127,7 +159,7 @@ func close() -> void:
 		get_tree().paused = false   # putting the phone away resumes a paused game
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_update_phone_use()
-	_slide_to(0.0)
+	_put_away()
 
 
 ## Settings and Main Menu are not "using the phone": the supervisors do not mind.
@@ -142,6 +174,24 @@ func _is_settings_page(page: Control) -> bool:
 
 func _update_phone_use() -> void:
 	GameState.set_phone_open(counts_as_phone_use())
+
+
+## Turns the phone back upright if it lies sideways, then slides it down and hides it.
+func _put_away() -> void:
+	_turning = false
+	_queued_page = null
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	if _landscape or _turn > 0.0:
+		if _landscape:
+			_landscape = false
+			_turn = 1.0
+			_apply_frame_style()
+			_apply_page(_home_page)
+		_tween.tween_method(_set_turn, _turn, 0.0, TURN_SECONDS * 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_tween.tween_method(_apply_slide, _slide, 0.0, slide_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_callback(func() -> void: visible = false)
 
 
 func _slide_to(target: float) -> void:
@@ -159,10 +209,62 @@ var _slide: float = 0.0
 ## 0 = hidden below the screen edge, 1 = fully up.
 func _apply_slide(amount: float) -> void:
 	_slide = amount
-	offset_left = -WIDTH - MARGIN
-	offset_right = -MARGIN
-	offset_top = lerpf(12.0, -HEIGHT - MARGIN, amount)
-	offset_bottom = offset_top + HEIGHT
+	_apply_pose()
+
+
+func _set_turn(value: float) -> void:
+	_turn = value
+	_apply_pose()
+
+
+## The area the phone lives in (the HUD).
+func _area() -> Vector2:
+	var parent := get_parent_control()
+	return parent.size if parent != null else get_viewport_rect().size
+
+
+## How much bigger the phone is when it lies sideways: as large as the screen allows (at least x1).
+func _landscape_scale() -> float:
+	var area := _area()
+	return clampf(minf(area.x * LANDSCAPE_FILL.x / HEIGHT, area.y * LANDSCAPE_FILL.y / WIDTH), 1.0, 2.4)
+
+
+## Position, size, rotation and scale of the phone from the slide (0..1) and the turn (0..1).
+## Upright: WIDTH x HEIGHT at the bottom right. While turning, the upright phone rotates a quarter turn
+## counter-clockwise (its bottom goes to the right), grows and moves to the middle of the screen. Then the
+## wide layout takes over: HEIGHT x WIDTH times the scale, no rotation, which looks exactly the same.
+func _apply_pose() -> void:
+	var area := _area()
+	var k := _landscape_scale()
+	if _landscape:
+		size = Vector2(HEIGHT, WIDTH) * k
+		pivot_offset = size / 2.0
+		rotation = 0.0
+		scale = Vector2.ONE
+		position = (area - size) / 2.0
+		return
+	size = Vector2(WIDTH, HEIGHT)
+	pivot_offset = size / 2.0
+	var top := area.y + lerpf(12.0, -HEIGHT - MARGIN, _slide)
+	var rest := Vector2(area.x - MARGIN - WIDTH / 2.0, top + HEIGHT / 2.0)
+	var centre := rest.lerp(area / 2.0, _turn)
+	rotation = -PI / 2.0 * _turn
+	scale = Vector2.ONE * lerpf(1.0, k, _turn)
+	position = centre - size / 2.0
+
+
+## The bezel and the screen margins grow with the phone when it lies sideways, so the turn and the
+## wide layout look the same where they meet.
+func _apply_frame_style() -> void:
+	var k := _landscape_scale() if _landscape else 1.0
+	_shell_style.set_corner_radius_all(roundi(SHELL_RADIUS * k))
+	_shell_style.set_content_margin_all(SHELL_MARGIN * k)
+	_screen_style.set_corner_radius_all(roundi(SCREEN_RADIUS * k))
+	_screen_style.set_content_margin_all(SCREEN_MARGIN * k)
+	_body.vertical = not _landscape                                   # screen above the bar / screen left of the bar
+	_body.add_theme_constant_override("separation", roundi(6 * k))
+	_return_button.custom_minimum_size = Vector2(20, 76) * k if _landscape else Vector2(76, 20)
+	_apply_pose()
 
 
 func _refresh(_a: Variant = null, _b: Variant = null) -> void:
@@ -203,6 +305,49 @@ func _money(amount: int) -> String:
 
 
 func _show_page(page: Control) -> void:
+	if _turning:
+		_queued_page = page       # (shown when the turn is over)
+		return
+	var wants_landscape := page.has_meta("landscape")
+	if is_open and visible and wants_landscape != _landscape:
+		_turn_to(page, wants_landscape)
+	else:
+		_apply_page(page)
+
+
+## Turns the phone for `page`. To sideways: the upright phone (still showing its old page) turns, grows and moves
+## to the middle, the old page fades out at the end, then the wide layout shows the new page. Back to upright: the
+## new page is shown in the turned phone, which turns back to the corner.
+func _turn_to(page: Control, to_landscape: bool) -> void:
+	_turning = true
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	if to_landscape:
+		_tween.tween_method(_set_turn, _turn, 1.0, TURN_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		_tween.parallel().tween_property(_pages_box, "modulate:a", 0.0, TURN_SECONDS * 0.4).set_delay(TURN_SECONDS * 0.6)
+		_tween.tween_callback(func() -> void:
+			_landscape = true
+			_apply_frame_style()
+			_apply_page(page))
+		_tween.tween_property(_pages_box, "modulate:a", 1.0, 0.2)
+	else:
+		_landscape = false
+		_turn = 1.0
+		_apply_frame_style()
+		_apply_page(page)
+		_pages_box.modulate.a = 0.0
+		_tween.tween_method(_set_turn, 1.0, 0.0, TURN_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		_tween.parallel().tween_property(_pages_box, "modulate:a", 1.0, TURN_SECONDS * 0.4).set_delay(TURN_SECONDS * 0.4)
+	_tween.tween_callback(func() -> void:
+		_turning = false
+		if _queued_page != null:
+			var queued := _queued_page
+			_queued_page = null
+			_show_page(queued))
+
+
+func _apply_page(page: Control) -> void:
 	if _is_settings_page(_current_page) and not _is_settings_page(page):
 		GameSettings.save_settings()
 	_current_page = page
@@ -213,6 +358,7 @@ func _show_page(page: Control) -> void:
 		_graphics_panel.refresh()
 	if page == _map_page:
 		_map.player = _player
+		_map.ensure_snapshot()   # the top-down picture, taken once (the first time the map opens)
 	if page == _settings_page:
 		_volume_slider.set_value_no_signal(GameSettings.master_volume)
 		_fullscreen_box.set_pressed_no_signal(GameSettings.fullscreen)
@@ -227,16 +373,20 @@ func _show_page(page: Control) -> void:
 func _build_ui() -> void:
 	var shell := PanelContainer.new()
 	shell.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shell.add_theme_stylebox_override("panel", _style(Color(0.06, 0.06, 0.08), 30, 9))
+	_shell_style = _style(Color(0.06, 0.06, 0.08), SHELL_RADIUS, SHELL_MARGIN)
+	shell.add_theme_stylebox_override("panel", _shell_style)
 	add_child(shell)
-	var body := VBoxContainer.new()   # the screen, and under it the return button on the bezel
-	body.add_theme_constant_override("separation", 6)
-	shell.add_child(body)
+	_body = BoxContainer.new()   # the screen, and next to it the return button on the bezel (below it when upright)
+	_body.vertical = true
+	_body.add_theme_constant_override("separation", 6)
+	shell.add_child(_body)
 	var screen := PanelContainer.new()
 	screen.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	screen.add_theme_stylebox_override("panel", _style(Color(0.1, 0.14, 0.22), 22, 14))
-	body.add_child(screen)
-	body.add_child(_make_return_button())
+	screen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_screen_style = _style(Color(0.1, 0.14, 0.22), SCREEN_RADIUS, SCREEN_MARGIN)
+	screen.add_theme_stylebox_override("panel", _screen_style)
+	_body.add_child(screen)
+	_body.add_child(_make_return_button())
 	var pages := VBoxContainer.new()
 	pages.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	screen.add_child(pages)
@@ -302,16 +452,30 @@ func _build_ui() -> void:
 	_add_spacer(_bank_page)
 	_bank_page.add_child(_make_back_button())
 
-	# Map app
+	# Map app: a SIDEWAYS app (the phone turns, see the header). A bar with the zoom buttons above the map.
 	_map_page = VBoxContainer.new()
 	_map_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_map_page.set_meta("landscape", true)
 	pages.add_child(_map_page)
-	_make_label(_map_page, "MAP", 22)
+	var map_bar := HBoxContainer.new()
+	map_bar.add_theme_constant_override("separation", 6)
+	_map_page.add_child(map_bar)
+	_make_label(map_bar, "MAP", 22)
+	var map_hint := _make_label(map_bar, "   Wheel: zoom   Drag: move", 13)
+	map_hint.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
+	map_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var map_gap := Control.new()
+	map_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_bar.add_child(map_gap)
 	_map = MapView.new()
+	_add_map_button(map_bar, "-", "Zoom out", func() -> void: _map.zoom_out())
+	_add_map_button(map_bar, "+", "Zoom in", func() -> void: _map.zoom_in())
+	_add_map_button(map_bar, "Me", "Zoom in on you", func() -> void: _map.center_on_player())
+	_add_map_button(map_bar, "All", "Show the whole town", func() -> void: _map.reset_view())
+	_add_map_button(map_bar, "Back", "Back to the home screen", func() -> void: _show_page(_home_page), 70.0)
 	_map_page.add_child(_map)
-	_make_label(_map_page, "Red arrow: you.  Yellow dot: warehouse door.  Red / pink dots: back room and club.", 12).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_add_spacer(_map_page)
-	_map_page.add_child(_make_back_button())
+	var map_legend := _make_label(_map_page, "Red arrow: you.  Yellow dot: warehouse door.  Red / pink dots: back room and club.", 12)
+	map_legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Notice board: the fixed rules and the boss' event of the day
 	_rules_page = VBoxContainer.new()
@@ -555,6 +719,7 @@ func _refresh_paused_label() -> void:
 func _make_return_button() -> CenterContainer:
 	var row := CenterContainer.new()
 	var button := Button.new()
+	_return_button = button
 	button.custom_minimum_size = Vector2(76, 20)
 	button.focus_mode = Control.FOCUS_NONE
 	button.tooltip_text = "Put the phone away (Esc)"
@@ -565,6 +730,17 @@ func _make_return_button() -> CenterContainer:
 	button.pressed.connect(close)
 	row.add_child(button)
 	return row
+
+
+## A small button of the map app's top bar.
+func _add_map_button(bar: Control, text: String, tip: String, on_pressed: Callable, width: float = 40.0) -> void:
+	var button := Button.new()
+	button.text = text
+	button.tooltip_text = tip
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(width, 32)
+	button.pressed.connect(on_pressed)
+	bar.add_child(button)
 
 
 ## Every app's Back button returns to the home screen (Esc puts the phone away).

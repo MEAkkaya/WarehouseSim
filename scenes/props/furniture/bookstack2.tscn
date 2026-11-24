@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/bookstack2.glb" id="1_model"]
+
+[node name="Bookstack2" type="Node3D"]
+; Your bookstack2 model scaled to real size (x0.45), origin = the middle of the bottom of its footprint, FRONT = +z. flat stack of books. No collision.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.0045, 0, 0.00225)

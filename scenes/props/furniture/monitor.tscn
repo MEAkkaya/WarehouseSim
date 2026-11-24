@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/monitor.glb" id="1_model"]
+
+[node name="Monitor" type="Node3D"]
+; Your monitor model scaled to real size (x0.45), origin = the middle of the bottom of its footprint, FRONT = +z. monitor. The screen faces +z. No collision (it stands on a desk).
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0, 0, 0)

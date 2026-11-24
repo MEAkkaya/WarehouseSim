@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/wardrobe.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(1.017, 2.2995, 0.7785)
+
+[node name="Wardrobe" type="StaticBody3D"]
+; Your wardrobe model scaled to real size (x0.45), origin = the middle of the bottom of its footprint, FRONT = +z. wardrobe. Doors face +z.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0, 0, -0.45, 0, 0.45, 0, 0.45, 0, 0, 0, 0.0045, 0.07875)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14975, 0)
+shape = SubResource("Box_1")

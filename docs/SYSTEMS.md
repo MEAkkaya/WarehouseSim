@@ -117,6 +117,7 @@ can be climbed without knocking the stock off.
   Still numbers in TownLayout: the playable area, the neighbourhood zone, the woods, KEEP_OUT.
 - Data you can edit in the Inspector without code: data/items, data/events, data/furniture.
 
+- **Terraced ground** (`scripts/world/terrace_block.gd`, class `TerraceBlock`, a MeshInstance3D): a rectangle of ground whose height follows a profile along z (flat, slope, flat, slope), tapering to the normal ground at the sides. A generated mesh with a trimesh collider, vertex-coloured grass, no shadows. Used by `scenes/buildings/american_suburb.tscn`. Roads, curbs and the old ground stay at y = 0.09: only put blocks BETWEEN streets, and put things on them at `height + 0.012`.
 - **Graphics settings** (`scripts/core/game_settings.gd` data + presets, `scripts/core/graphics.gd` autoload `Graphics`, `scripts/ui/graphics_panel.gd` UI): Low / Medium / High / Custom and
   every option behind them, in the phone's Settings app > "Graphics..." and in the main menu's Settings. Everything applies live, no restart; saved in `user://settings.cfg` ([graphics]).
   Options: SDFGI, SSAO, SSIL (Environment flags), sun shadows (off/low/medium/high: atlas size, distance, softness), clouds and wind (two shader globals in project.godot
@@ -142,7 +143,7 @@ can be climbed without knocking the stock off.
 - **Street furniture** (`scripts/world/street_furniture.gd`, shapes in `street_fixtures.gd`, no models): made at game start from
   the TownRoad nodes. Each road has switches in the Inspector: `street_lamps` (every 26 m, alternating sides, a lit panel and a pool
   of light at night, driven by the sun height), `utility_poles` (a pole every 34 m on one side, three cables with sag between
-  neighbouring poles; on in the scene for EntranceStreet, MainRoad, IndustrialRoad and NorthSouthStreet1/3/5), `center_line` (dashed
+  neighbouring poles; on in the scene for EntranceStreet, HighStreet, MainRoad and IndustrialRoad), `center_line` (dashed
   centre line, off for LakeRoad) and `parking` (painted bays on the left/right/both sides; EntranceStreet has both). Things keep off
   crossing streets, the railway, lakes, the warehouse yard, buildings and props. Lamps and bays are MultiMesh chunks; poles have thin
   colliders. Hand-placed lamps: `scenes/props/street_lamp.tscn` (script StreetLamp, `@tool`, arm along local +X). If you make a
@@ -229,3 +230,50 @@ There is no floating text that turns to face you. Every sign, name tag and shelf
 a Label3D that grows a real sheet of paper behind its text. Wall signs are stuck on the wall, shelf labels are tags on the shelf edge,
 NPC names are badges on their chests, signs in the middle of a room hang from the ceiling on two strings (the corridor letters of the
 shelf regions) or stand on a post (props, town signs). After changing `text` at run time call `set_paper_text()` so the sheet is refitted.
+
+## Doors you can open (SwingDoor)
+`scripts/props/swing_door.gd` (class `SwingDoor`, an `Interactable`) wraps your `door.glb`. Click to open and click again to close; it swings away from you
+and shuts itself when you walk more than 9 m away. The node's origin is the HINGE (bottom of the hinge edge), the leaf runs along +x, the glass faces +z.
+Exports: `door_size`, `locked`, `locked_text`, `open_angle`, `door_name`. A locked door shows "Locked (door of flat 4)" and rattles when clicked. Scenes:
+`scenes/props/flat_door.tscn` (0.95 x 2.05, unlocked) and `shop_door.tscn` (1.3 x 2.1, locked: the shops are empty). The American house has a front and a back
+door, the apartment block a front door, the bathroom door and flat 3's door (all open) and five locked flat doors.
+
+## Furniture models and the player's home
+Your bedroom models live as small wrapper scenes in `scenes/props/furniture/` (scale, facing, collision). `scenes/props/home_bed.tscn` is the bed with the sleeping script
+(`home_bed.gd`), now in flat 3 of the apartment block (docs/BUILDING_SIZES.md). Sleeping and the weekly rent work as before.
+
+## Sidewalks and poles (changed)
+- **Sidewalks are nodes now**, no longer generated at game start. Tiles of your `sidewalk_base.glb` (and `sidewalk_ramp.glb` at street crossings) sit under `Town/Sidewalks/<road>/`
+  (scenes `scenes/props/sidewalk_tile.tscn` and `sidewalk_tile_ramp.tscn`: the model plus a box collider; the tile is 2.0 m across the sidewalk and 2.2 m along the street, 8.7 cm high, local Z runs
+  along the street). A sidewalk runs 1 m to 3 m beside the road edge. Plants and lamps keep off that strip (`TownScenery.SIDEWALK_WIDTH`, `StreetFurniture.LAMP_SET_BACK`).
+- **Utility poles** (`StreetFurniture`, still generated): a pole is only built when it can be joined by cables to a neighbour (runs of one pole are dropped), and stands 2.7 m behind the road
+  edge, behind the sidewalk.
+
+## The phone map (top-down picture) and the sideways phone
+`scripts/ui/map_view.gd` (`MapView`) shows a real orthographic top-down picture of the town. It is taken ONCE, the first time the map app opens (`ensure_snapshot`, about 16 frames):
+a temporary SubViewport shares the game world, a camera looks straight down at each of 4 x 4 tiles of the playable area (the buildings and trees have a 330 m visibility range, so one
+camera high above everything would see nothing at the corners), drawn unshaded with no fog or sky so it looks the same at any time of day; the tiles are stitched into a 2048 px image.
+The camera must not use physics interpolation (the project turns it on): it would glide between the tiles and the picture would not fit together.
+It is never refreshed (a new scene = a new map); only the player's arrow, labels and venue dots are redrawn, and only when the player moves or turns. While the picture is
+being taken the old drawn schematic (from `TownLayout`) is shown. Tuning: `TILES`, `IMAGE_WIDTH`, `CAMERA_HEIGHT`, `ZOOM_MIN/MAX/STEP` at the top of the script.
+**Zoom and move**: mouse wheel over the map zooms about the cursor (x1 to x6), dragging with the left button moves the view, and the bar has `-`, `+`, `Me` (zoom in on you), `All` (the whole town)
+and `Back`. More place names appear when zoomed in (`_label(text, world, min_zoom)`), and there is a scale bar.
+
+**Sideways (landscape) phone** (`scripts/ui/phone.gd`): a page with the meta `landscape` (`page.set_meta("landscape", true)`) makes the phone turn. Opening it plays a quarter turn
+(`TURN_SECONDS`): the upright phone rotates counter-clockwise, grows and moves to the middle of the screen, then the wide layout takes over (HEIGHT x WIDTH times a scale that fills about
+84% x 88% of the screen, the return button on the right) and the page fades in. Back, another page or putting the phone away turns it back (`_turn_to`, `_put_away`, `_apply_pose`). The
+bezel and margins grow with the phone, so the turn and the wide layout look the same where they meet. The Map is the only sideways app so far.
+
+## Road blocks, asphalt and decals
+- **`RoadBlock`** (`scripts/world/road_block.gd`, scenes in `scenes/props/roads/`): one chainable piece of road. The child `Model` (the .glb) only supplies geometry; the script builds the visible copy itself
+  (hidden `Surface` node, never saved): it puts the asphalt on it, puts it on visual layer 2 and, when `mirrored` is on, flips the mesh sideways (a reversed copy: negative scale would render black). Every piece
+  is 6 m wide, starts on local z = 0 (middle of the start edge = `start_point`) and runs towards -Z. `end_point` and `end_turn_degrees` (positive = left) say where the road leaves. `snap_after(previous)` puts
+  a piece exactly on the end of the previous one (in the editor: the "Snap to previous piece" button on the node). Checked: a ring of 4 corners + 4 straights closes with a 0.000004 m gap, S-curves chain flush.
+- **Asphalt** (`assets/materials/asphalt.tres`): grey with a tileable fine grain (generated: `asphalt_albedo.png`, `asphalt_normal.png`), world-space triplanar, so the UVs of the models do not matter and the
+  texture is the same on every piece. `TownRoad` (the current box roads) uses it too.
+- **Decals** (`scenes/props/decals/`): `manhole_cover` (your texture + normal), `tire_tracks` (two wheel tracks, long axis along -Z), `asphalt_damage` (a 4 m patch). Tire tracks and damage need an albedo/alpha
+  mask because a Decal blends its normal map with the albedo's alpha: `decal_tire_tracks.png` and `decal_asphalt_damage.png` are derived from your normal maps (script in the scratchpad, easy to redo). The
+  road decals have `cull_mask = 2` and the road surfaces are on visual layer 2, so decals land on the road only: not on grass, sidewalks, people or cars (those stay on layer 1). Distance fade 45-60 m.
+  `Town/Props/RoadDecals` holds 38 of them (18 manholes, 8 tire tracks, 12 damage patches), all plain nodes to move or delete in the editor.
+- The texture import flags for your normal maps were set (normal map on, VRAM compression, mipmaps); the .png.import files record it.
+

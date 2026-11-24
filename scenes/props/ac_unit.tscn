@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/acunit.glb" id="1_model"]
+
+[node name="AcUnit" type="Node3D"]
+; Your air conditioner (assets/models/acunit.glb), scaled x1.3 and turned so the fan faces +z.
+; The origin is the middle of the BOTTOM of its back plate: put it against a wall facing +z. No collision (it hangs high).
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0, 0, 1.3, 0, 1.3, 0, -1.3, 0, 0, 0, 0.17, 0.09)

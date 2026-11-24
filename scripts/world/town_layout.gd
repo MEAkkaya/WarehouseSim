@@ -15,7 +15,7 @@ const BOUNDS := Rect2(-60, -95, 420, 395)
 
 ## The zone the generator fills with houses and apartment blocks (on a lattice, skipping
 ## everything that is in the way: roads, lakes, your buildings).
-const NEIGHBOURHOOD := Rect2(-32, 88, 135, 125)
+const NEIGHBOURHOOD := Rect2(-72, 68, 200, 150)
 ## Woods (random trees): between the neighbourhood and the lakes and north of them.
 const WOODS: Array[Rect2] = [Rect2(104, 118, 40, 110), Rect2(150, 70, 70, 36), Rect2(100, 230, 60, 55)]
 
@@ -50,7 +50,6 @@ const KEEP_OUT: Array[Rect2] = [
 	Rect2(76, -40, 6, 60),      # a buffer east of the extra stock room
 	Rect2(86, 86, 44, 44),
 	Rect2(-17, 88, 34, 46),
-	Rect2(18, 90, 16, 14),
 ]
 
 # Sample points along roads/rail for fast "is this rectangle on a road?" checks.

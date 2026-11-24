@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/bench.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bench"]
+size = Vector3(1.77, 0.81, 0.62)
+
+[node name="StreetBench" type="StaticBody3D"]
+; Your bench model (assets/models/bench.glb), scaled x1.6 (the model is 1.1 m wide, a real bench is about 1.8 m).
+; The front (the side you sit facing) is +z.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.405, 0)
+shape = SubResource("BoxShape3D_bench")

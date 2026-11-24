@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/sidewalk_base.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(2, 0.087, 2.2)
+
+[node name="SidewalkTile" type="StaticBody3D"]
+; One sidewalk tile (your sidewalk_base.glb): 2.0 m across the sidewalk x 2.2 m along the street, 8.7 cm high. Origin = the middle of the bottom. The local Z axis runs ALONG the street.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0435, 0)
+shape = SubResource("Box_1")

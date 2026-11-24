@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/trashbin2.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bins"]
+size = Vector3(1.92, 1.28, 0.98)
+
+[node name="Dumpster" type="StaticBody3D"]
+; Your pair of wheelie bins (assets/models/trashbin2.glb) at its own size. The model is turned 90 degrees so the
+; recycling-sign side faces +z (stand the dumpster with its back against a wall at -z).
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, -0.024)
+shape = SubResource("BoxShape3D_bins")

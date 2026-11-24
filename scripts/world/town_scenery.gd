@@ -1,12 +1,12 @@
 class_name TownScenery
 extends Node3D
-## Fills the town with vegetation and puts a sidewalk (curb) along both sides of every
-## street. TownBuilder creates it after the buildings, so it knows what is already
-## standing. Everything is placed with MultiMesh (one draw call per 60 m chunk, hidden
-## when far away), from your models in assets/models:
-##   sidewalk.glb / sidewalk_corner.glb  curb pieces along the roads (corners at bends and ends)
+## Fills the town with vegetation. TownBuilder creates it after the buildings, so it knows
+## what is already standing. Everything is placed with MultiMesh (one draw call per 60 m
+## chunk, hidden when far away), from your models in assets/models:
 ##   tree2.glb, bush1.glb, grass.glb     scattered over the open ground, thick in the woods,
 ##                                       a belt of trees along the world border
+## The SIDEWALKS are no longer made here: they are real nodes under Town/Sidewalks in
+## world.tscn (tiles of sidewalk_base.glb / sidewalk_ramp.glb) that you see and move in the editor.
 ## Random but seeded: the same town every run. Change the numbers in the "Density"
 ## section to make it fuller or emptier.
 
@@ -15,19 +15,12 @@ const CHUNK := 60.0
 ## Size of the cells of the "is this spot free?" grid, in metres.
 const CELL := 2.0
 
-const SIDEWALK := "res://assets/models/sidewalk.glb"
-const SIDEWALK_CORNER := "res://assets/models/sidewalk_corner.glb"
 const TREE := "res://assets/models/tree2.glb"
 const BUSH := "res://assets/models/bush1.glb"
 const GRASS := "res://assets/models/grass.glb"
 
-## Why a curb piece may or may not stand somewhere (see `_curb_state`).
-enum CurbState { OK, AT_STREET, BLOCKED }
-
-## Length of one sidewalk piece (the model's long side) and the curb's width, in metres.
-const PIECE_LENGTH := 1.346
-const CURB_WIDTH := 0.464
-const CURB_HEIGHT := 0.41
+## Width of the sidewalk strip along every street (see Town/Sidewalks): plants keep off it.
+const SIDEWALK_WIDTH := 2.0
 
 # ---- Density: one thing per this many square metres of FREE ground (smaller = fuller) --
 # (Streets, buildings, lakes, the railway, farm fields and the industrial estate are not
@@ -59,7 +52,7 @@ var _taken := PackedByteArray()
 var _cols: int = 0
 var _rows: int = 0
 var _origin: Vector2 = Vector2.ZERO
-var _counts := {"sidewalk": 0, "corner": 0, "tree": 0, "bush": 0, "grass": 0}
+var _counts := {"tree": 0, "bush": 0, "grass": 0}
 
 
 ## Build time statistics, for the tests.
@@ -75,7 +68,6 @@ func build() -> void:
 	_blocked.resize(_cols * _rows)
 	_taken.resize(_cols * _rows)
 	_collect_streets()
-	_build_sidewalks()
 	_mark_blocked()
 	_build_vegetation()
 
@@ -86,121 +78,6 @@ func build() -> void:
 func _collect_streets() -> void:
 	for road in TownLayout.ROADS:
 		_streets.append({"points": road.points, "half": road.width / 2.0})
-
-
-# ---- Sidewalks -------------------------------------------------------------------------
-
-func _build_sidewalks() -> void:
-	var pieces: Array[Transform3D] = []
-	var corners: Array[Transform3D] = []
-	for street in _streets:
-		var points: PackedVector2Array = street.points
-		var offset: float = street.half + CURB_WIDTH / 2.0 + 0.05
-		for side: float in [-1.0, 1.0]:
-			for e in points.size() - 1:
-				_sidewalk_edge(street, points, e, side, offset, pieces, corners)
-			# A corner block at every bend of the street.
-			for v in range(1, points.size() - 1):
-				var n1 := _normal(points[v - 1], points[v])
-				var n2 := _normal(points[v], points[v + 1])
-				var p := points[v] + (n1 + n2).normalized() * offset * side
-				if _curb_state(p, p, street) == CurbState.OK:
-					corners.append(_transform_at(p, _yaw_of((points[v] - points[v - 1]).normalized()), 1.0))
-	_batch(SIDEWALK, pieces, view_distance, true)
-	_batch(SIDEWALK_CORNER, corners, view_distance, true)
-	_counts.sidewalk = pieces.size()
-	_counts.corner = corners.size()
-	_add_curb_colliders(pieces)
-
-
-func _normal(a: Vector2, b: Vector2) -> Vector2:
-	var dir := (b - a).normalized()
-	return Vector2(-dir.y, dir.x)
-
-
-## Rotation about Y that turns the models' long axis (local Z) along `dir` (x, z).
-func _yaw_of(dir: Vector2) -> float:
-	return atan2(dir.x, dir.y)
-
-
-func _transform_at(p: Vector2, yaw: float, z_scale: float) -> Transform3D:
-	var basis := Basis(Vector3.UP, yaw).scaled_local(Vector3(1.0, 1.0, z_scale))
-	return Transform3D(basis, Vector3(p.x, G, p.y))
-
-
-func _sidewalk_edge(street: Dictionary, points: PackedVector2Array, e: int, side: float,
-		offset: float, pieces: Array[Transform3D], corners: Array[Transform3D]) -> void:
-	var a := points[e]
-	var b := points[e + 1]
-	var length := a.distance_to(b)
-	var dir := (b - a) / length
-	var normal := Vector2(-dir.y, dir.x)
-	var count := maxi(1, roundi(length / PIECE_LENGTH))
-	var step := length / count
-	var yaw := _yaw_of(dir)
-	# Straight curb is always the plain sidewalk model. The corner model is only used at
-	# real corners: where the street bends (above) and where the curb turns the corner into
-	# a street that crosses or joins this one (the run ends AT a street).
-	var previous := CurbState.BLOCKED
-	for k in count:
-		var centre := a + dir * ((k + 0.5) * step)
-		var p := centre + normal * offset * side
-		var state := _curb_state(p, centre, street)
-		if state == CurbState.OK:
-			pieces.append(_transform_at(p, yaw, step / PIECE_LENGTH))
-			if previous == CurbState.AT_STREET:  # a run starts right after a crossing street
-				corners.append(_transform_at(p - dir * (step / 2.0 + CURB_WIDTH / 2.0 - 0.02), yaw, 1.0))
-		elif state == CurbState.AT_STREET and previous == CurbState.OK:  # a run ends at a crossing street
-			corners.append(_transform_at(p - dir * (step / 2.0 - CURB_WIDTH / 2.0 + 0.02), yaw, 1.0))
-		previous = state
-
-
-## May a curb piece stand at `p` (`centre` = the street's centre line point next to it)?
-## OK, AT_STREET (another street crosses or joins here: the curb turns a corner), or
-## BLOCKED (a railway, a lake, the border... the curb just stops).
-func _curb_state(p: Vector2, centre: Vector2, street: Dictionary) -> CurbState:
-	if not TownLayout.BOUNDS.grow(-1.0).has_point(p):
-		return CurbState.BLOCKED
-	# Not in front of the warehouse, in the truck yard or at the station.
-	for index in [0, 1, 2]:
-		if TownLayout.KEEP_OUT[index].has_point(p):
-			return CurbState.BLOCKED
-	if TownLayout.distance_to_polyline(p, TownLayout.RAIL) < TownLayout.RAIL_HALF_WIDTH + 1.2:
-		return CurbState.BLOCKED
-	for lake in TownLayout.LAKES:
-		if TownLayout.ellipse_value(p, lake.center, lake.radius) < 1.05:
-			return CurbState.BLOCKED
-	# Not across another street (leave the crossing open).
-	for other in _streets:
-		if other != street and TownLayout.distance_to_polyline(p, other.points) < other.half + 1.0:
-			return CurbState.AT_STREET
-	return CurbState.OK
-
-
-## Invisible ramps over the curbs (about 34 degrees), so walking across a street is not
-## stopped by a 41 cm step. Visually it is still the curb model.
-func _add_curb_colliders(pieces: Array[Transform3D]) -> void:
-	var ramp := 0.6
-	var top := CURB_WIDTH / 2.0
-	var half_length := PIECE_LENGTH / 2.0
-	var points := PackedVector3Array()
-	for z in [-half_length, half_length]:
-		points.append_array([Vector3(-top - ramp, 0.0, z), Vector3(-top, CURB_HEIGHT, z),
-				Vector3(top, CURB_HEIGHT, z), Vector3(top + ramp, 0.0, z)])
-	var shape := ConvexPolygonShape3D.new()
-	shape.points = points
-	var bodies := {}
-	for piece in pieces:
-		var key := Vector2i(floori(piece.origin.x / CHUNK), floori(piece.origin.z / CHUNK))
-		if not bodies.has(key):
-			var body := StaticBody3D.new()
-			body.name = "SidewalkColliders_%d_%d" % [key.x, key.y]
-			add_child(body)
-			bodies[key] = body
-		var collision := CollisionShape3D.new()
-		collision.shape = shape
-		collision.transform = Transform3D(piece.basis.orthonormalized(), piece.origin)
-		(bodies[key] as StaticBody3D).add_child(collision)
 
 
 # ---- The "free spot" grid --------------------------------------------------------------
@@ -250,7 +127,7 @@ func _mark_blocked() -> void:
 			var steps := maxi(1, int(a.distance_to(b) / 1.5))
 			for s in steps + 1:
 				var spot := a.lerp(b, float(s) / steps)
-				_mark_circle(_blocked, spot, street.half + CURB_WIDTH + 0.9)
+				_mark_circle(_blocked, spot, street.half + SIDEWALK_WIDTH + 0.9)
 	for rect in occupied:
 		_mark_rect(_blocked, rect.grow(0.8))
 	for rect in TownLayout.KEEP_OUT:

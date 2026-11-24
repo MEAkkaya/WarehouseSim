@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/camera.glb" id="1_model"]
+
+[node name="CctvCamera" type="Node3D"]
+; Your security camera (assets/models/camera.glb), scaled x1.5. Wall mounted, no collision. Place it where the bracket meets the wall.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)

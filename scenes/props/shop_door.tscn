@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="1_door"]
+
+[node name="ShopDoor" type="StaticBody3D"]
+script = ExtResource("1_door")
+prompt_text = "Door"
+door_size = Vector2(1.3, 2.1)
+locked = true
+locked_text = "Closed"
+door_name = "shop door"
+; A hinged door (scripts/props/swing_door.gd) using your door.glb. The ORIGIN IS THE HINGE (bottom of the hinge edge), the leaf runs
+; along +x and its glass faces +z. These shop doors are locked: the shops are empty boxes. Untick "Locked" on a door to make it open.
