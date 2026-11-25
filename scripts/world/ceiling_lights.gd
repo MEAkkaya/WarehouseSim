@@ -7,8 +7,8 @@ extends Node3D
 
 ## Distance between two lamps and how far they reach, in metres.
 @export var spacing: float = 8.0
-@export var light_range: float = 10.0
-@export var energy: float = 0.9
+@export var light_range: float = 13.0
+@export var energy: float = 1.1
 
 var _lamps: Array[OmniLight3D] = []
 

@@ -1,13 +1,25 @@
 extends WarehouseEvent
-## Security Upgrade: lasers are installed across the aisles. Low beams must be jumped,
-## high beams crawled under (crouch), or climb over the shelves instead. Touching a
-## beam - with your body or with the box you carry - sets off the alarm: your
-## multiplier is lost and the supervisors come running.
+## Security Upgrade: lasers are installed. Every beam runs from a wall (or a shelf, or the roof) to the
+## surface on the other side, however far that is: west-east, north-south, and some standing upright from
+## the floor to the roof. Low beams must be jumped, high beams crawled under (crouch), the upright ones
+## walked round (they cross aisles and corridors), or climb over the shelves instead. Touching a beam -
+## with your body or with the box you carry - sets off the alarm: your multiplier is lost and the
+## supervisors come running.
 
 const BEAM_HEIGHTS: Array[float] = [0.35, 0.8, 1.55, 1.7]
 const COOLDOWN := 4.0
+## How many beams of each kind, and the shortest beam worth putting up (metres).
+const COUNT_WEST_EAST := 6
+const COUNT_NORTH_SOUTH := 6
+const COUNT_UPRIGHT := 5
+const MIN_LENGTH := 5.0
+const MIN_UPRIGHT_LENGTH := 5.0
+const REACH := 80.0
+## How close (metres) the body's axis may come to a beam, and the carried box's middle.
+const BEAM_THICKNESS := 0.03
+const BOX_REACH := 0.35
 
-# Each beam: {from: Vector3, to: Vector3} in world coordinates (a horizontal segment).
+# Each beam: {from: Vector3, to: Vector3} in world coordinates (any direction).
 var _beams: Array[Dictionary] = []
 var _cooldown: float = 0.0
 var _material: StandardMaterial3D
@@ -21,28 +33,68 @@ func _start() -> void:
 	_material.emission_energy_multiplier = 3.0
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	for region in ground_regions():
-		for corridor in region.corridor_count:
-			var x_centre := corridor * region.pitch + region.pitch / 2.0
-			var half_width := region.aisle_width / 2.0
-			for k in 2:
-				# Two beams per aisle, on different columns, at different heights.
-				var depth := rng.randi_range(1, region.columns_per_side - 1) if k == 0 else rng.randi_range(0, 1)
-				var z := -(depth + 0.5) * Shelf.LENGTH
-				var y := BEAM_HEIGHTS[rng.randi() % BEAM_HEIGHTS.size()]
-				var start := region.to_global(Vector3(x_centre - half_width, y + 0.1, z))
-				var finish := region.to_global(Vector3(x_centre + half_width, y + 0.1, z))
-				_make_beam(start, finish)
+	_place_beams(rng, COUNT_WEST_EAST, Vector3.RIGHT)
+	_place_beams(rng, COUNT_NORTH_SOUTH, Vector3.BACK)
+	_place_beams(rng, COUNT_UPRIGHT, Vector3.UP)
+
+
+## Puts up `count` beams along `axis`: pick a free spot (on the work floor or in an aisle), shoot a ray
+## both ways to the first solid surface, and stretch the beam between the two hits.
+func _place_beams(rng: RandomNumberGenerator, count: int, axis: Vector3) -> void:
+	var placed := 0
+	var attempts := 0
+	while placed < count and attempts < count * 40:
+		attempts += 1
+		var spot := random_work_floor_point(rng) if rng.randf() < 0.4 else random_aisle_point(rng)
+		var origin := spot
+		if axis == Vector3.UP:
+			origin.y = 0.6   # (the beam stands on the floor: the way down is short, so it is not tested for length)
+		else:
+			origin.y = BEAM_HEIGHTS[rng.randi() % BEAM_HEIGHTS.size()] + 0.1
+		var first := _surface(origin, axis)
+		var second := _surface(origin, -axis, axis == Vector3.UP)
+		if first == Vector3.INF or second == Vector3.INF:
+			continue
+		var length := first.distance_to(second)
+		if length < (MIN_UPRIGHT_LENGTH if axis == Vector3.UP else MIN_LENGTH):
+			continue
+		_make_beam(first, second)
+		placed += 1
+
+
+## The first solid surface from `origin` along `direction` (Vector3.INF if the way is free or the spot
+## itself is inside something). Loose items are ignored.
+func _surface(origin: Vector3, direction: Vector3, allow_close: bool = false) -> Vector3:
+	var space := interior.get_world_3d().direct_space_state
+	var skip: Array[RID] = []
+	if player != null:
+		skip.append(player.get_rid())
+	for _try in 8:
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * REACH)
+		query.exclude = skip
+		query.collision_mask = 1
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			return Vector3.INF
+		var collider := hit.collider as Object
+		if collider is WorldItem:
+			skip.append((collider as CollisionObject3D).get_rid())
+			continue
+		var point: Vector3 = hit.position
+		return Vector3.INF if (point.distance_to(origin) < 0.2 and not allow_close) else point
+	return Vector3.INF
 
 
 func _make_beam(from: Vector3, to: Vector3) -> void:
 	_beams.append({"from": from, "to": to})
 	var beam := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(from.distance_to(to), 0.025, 0.025)
+	mesh.size = Vector3(0.025, 0.025, from.distance_to(to))
 	mesh.material = _material
 	beam.mesh = mesh
-	beam.position = (from + to) / 2.0
+	var direction := (to - from).normalized()
+	var up := Vector3.UP if absf(direction.y) < 0.9 else Vector3.RIGHT
+	beam.transform = Transform3D(Basis.looking_at(direction, up), (from + to) / 2.0)
 	add_to_interior(beam)
 
 
@@ -52,28 +104,60 @@ func _physics_process(delta: float) -> void:
 		return
 	var shape := player.get_node("CollisionShape3D") as CollisionShape3D
 	var capsule := shape.shape as CapsuleShape3D
-	var feet := player.global_position.y + capsule.radius
-	var head := player.global_position.y + capsule.height - capsule.radius
-	var box_point := Vector3.ZERO
+	# The body: the capsule's axis (a vertical segment).
+	var feet := player.global_position + Vector3.UP * capsule.radius
+	var head := player.global_position + Vector3.UP * (capsule.height - capsule.radius)
 	var has_box := player.carried != null
+	var box_point := Vector3.ZERO
 	if has_box:
 		box_point = player.carried.global_position + Vector3.UP * player.carried.stack_height * 0.5
 	for beam in _beams:
 		var from: Vector3 = beam.from
 		var to: Vector3 = beam.to
-		# The body: the beam must cross the vertical axis of the capsule (with its radius).
-		var dz := absf(player.global_position.z - from.z)
-		if dz < capsule.radius and player.global_position.x >= from.x - capsule.radius \
-				and player.global_position.x <= to.x + capsule.radius:
-			var reach := sqrt(maxf(0.0, capsule.radius * capsule.radius - dz * dz))
-			if from.y >= feet - reach and from.y <= head + reach:
-				_alarm("your body touched a laser")
-				return
-		# The carried box.
-		if has_box and absf(box_point.z - from.z) < 0.3 and box_point.x >= from.x - 0.3 \
-				and box_point.x <= to.x + 0.3 and absf(box_point.y - from.y) < 0.3:
+		if _segment_distance(feet, head, from, to) < capsule.radius + BEAM_THICKNESS:
+			_alarm("your body touched a laser")
+			return
+		if has_box and _point_distance(box_point, from, to) < BOX_REACH:
 			_alarm("the box you carry touched a laser")
 			return
+
+
+## Shortest distance between the segments p1-q1 and p2-q2.
+static func _segment_distance(p1: Vector3, q1: Vector3, p2: Vector3, q2: Vector3) -> float:
+	var d1 := q1 - p1
+	var d2 := q2 - p2
+	var r := p1 - p2
+	var a := d1.dot(d1)
+	var e := d2.dot(d2)
+	var f := d2.dot(r)
+	var s := 0.0
+	var t := 0.0
+	if a <= 0.00001 and e <= 0.00001:
+		return p1.distance_to(p2)
+	if a <= 0.00001:
+		t = clampf(f / e, 0.0, 1.0)
+	else:
+		var c := d1.dot(r)
+		if e <= 0.00001:
+			s = clampf(-c / a, 0.0, 1.0)
+		else:
+			var b := d1.dot(d2)
+			var denominator := a * e - b * b
+			s = clampf((b * f - c * e) / denominator, 0.0, 1.0) if denominator > 0.00001 else 0.0
+			t = (b * s + f) / e
+			if t < 0.0:
+				t = 0.0
+				s = clampf(-c / a, 0.0, 1.0)
+			elif t > 1.0:
+				t = 1.0
+				s = clampf((b - c) / a, 0.0, 1.0)
+	return (p1 + d1 * s).distance_to(p2 + d2 * t)
+
+
+static func _point_distance(point: Vector3, from: Vector3, to: Vector3) -> float:
+	var ab := to - from
+	var t := clampf((point - from).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+	return point.distance_to(from + ab * t)
 
 
 func _alarm(reason: String) -> void:

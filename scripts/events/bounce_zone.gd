@@ -1,7 +1,8 @@
 class_name BounceZone
 extends Area3D
-## Fitness equipment installed by the boss: a trampoline throws the player upwards,
-## a treadmill acts as a conveyor belt that carries them along while they stand on it.
+## Fitness equipment installed by the boss: a trampoline throws the player (and any loose item) upwards,
+## a treadmill acts as a conveyor belt that carries them along while they stand on it - and so it carries
+## the loose items lying on it.
 
 enum Kind { TRAMPOLINE, TREADMILL }
 
@@ -49,9 +50,16 @@ func build() -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if body is Player and kind == Kind.TRAMPOLINE:
 		(body as Player).velocity.y = bounce_speed
+	elif body is RigidBody3D and kind == Kind.TRAMPOLINE and not (body as RigidBody3D).freeze:
+		# An item thrown or dropped on the trampoline bounces (a little off to the side, spinning).
+		var rigid := body as RigidBody3D
+		rigid.sleeping = false
+		rigid.linear_velocity = Vector3(rigid.linear_velocity.x * 0.6 + randf_range(-1.0, 1.0), bounce_speed * 0.9,
+				rigid.linear_velocity.z * 0.6 + randf_range(-1.0, 1.0))
+		rigid.angular_velocity = Vector3(randf_range(-6.0, 6.0), randf_range(-6.0, 6.0), randf_range(-6.0, 6.0))
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if kind != Kind.TREADMILL:
 		return
 	var direction := (global_transform.basis * belt_direction).normalized()
@@ -59,4 +67,10 @@ func _physics_process(_delta: float) -> void:
 		if body is Player and (body as Player).is_on_floor():
 			(body as Player).add_wind(direction * belt_speed)
 		elif body is RigidBody3D and not (body as RigidBody3D).freeze:
-			(body as RigidBody3D).apply_central_force(direction * 6.0)
+			# Loose items ride the belt: their speed along it is pulled to the belt's speed.
+			var rigid := body as RigidBody3D
+			var velocity := rigid.linear_velocity
+			velocity.x = move_toward(velocity.x, direction.x * belt_speed, 16.0 * delta)
+			velocity.z = move_toward(velocity.z, direction.z * belt_speed, 16.0 * delta)
+			rigid.linear_velocity = velocity
+			rigid.sleeping = false

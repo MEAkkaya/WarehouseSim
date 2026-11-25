@@ -11,7 +11,7 @@ extends ScrollContainer
 ## ============================================================================================
 ##
 ## The phone's "Dev" app: cheats for testing - skip time, change the clock speed, money,
-## energy, clock in/out, blackout, and teleport to the places of the town.
+## energy, clock in/out, blackout, start any warehouse event, and teleport to the places of the town.
 
 ## False in a release export: the phone then does not even build the app.
 static var AVAILABLE: bool = OS.is_debug_build()
@@ -26,6 +26,8 @@ const FONT := 13
 const PLACES := [
 	{"name": "Start (neighbourhood)", "at": Vector2(4, 100), "look": Vector2(30, 100)},
 	{"name": "Warehouse entrance", "at": Vector2(0, 17), "look": Vector2(0, 0)},
+	{"name": "Inside: corridor", "at": Vector2(20, 6), "look": Vector2(30, -3)},
+	{"name": "Inside: Y room", "at": Vector2(30, -28.6), "look": Vector2(30, -38)},
 	{"name": "Home (apartment)", "at": Vector2(39.0, 110.8), "look": Vector2(32.0, 110.8)},
 	{"name": "Gambling apartment", "at": Vector2(42, 136), "look": Vector2(42, 130)},
 	{"name": "Club apartment", "at": Vector2(60, 136), "look": Vector2(60, 130)},
@@ -37,6 +39,8 @@ var player: Player = null
 var _position_label: Label
 var _clock_label: Label
 var _infinite_energy: bool = false
+var _event_label: Label
+var _events: Array[EventData] = []
 
 
 func _ready() -> void:
@@ -96,6 +100,20 @@ func _ready() -> void:
 	infinite.toggled.connect(func(on: bool) -> void: _infinite_energy = on)
 	column.add_child(infinite)
 
+	_section(column, "Warehouse event")
+	_event_label = _label(column, "")
+	_event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var hint := _label(column, "Events play while you are inside the warehouse (go in with the teleports below). Starting one from outside makes it run the next time you go in.")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_color_override("font_color", Color(0.7, 0.7, 0.75))
+	var events := _grid(column)
+	for event in _all_events():
+		_button(events, event.title, func() -> void: _start_event(event))
+	_button(events, "End the event", func() -> void: _start_event(null))
+	_button(events, "Random mix of 2", func() -> void: _start_event(Career.random_combo(2)))
+	_button(events, "Random mix of 3", func() -> void: _start_event(Career.random_combo(3)))
+	_button(events, "Today's real event", func() -> void: Career.pick_event())
+
 	_section(column, "Teleport")
 	var places := _grid(column)
 	for place: Dictionary in _all_places():
@@ -114,6 +132,8 @@ func _process(_delta: float) -> void:
 	if player != null:
 		var p := player.global_position
 		_position_label.text = "You are at x %.1f   y %.1f   z %.1f" % [p.x, p.y, p.z]
+	var current := Career.todays_event
+	_event_label.text = "Event now: %s" % (current.title if current != null else "none (quiet day)")
 
 
 # ---- Cheats --------------------------------------------------------------------------------
@@ -133,6 +153,26 @@ func _set_speed(minutes_per_second: float) -> void:
 func _add_multiplier(amount: float) -> void:
 	GameState.multiplier += amount
 	GameState.multiplier_changed.emit(GameState.multiplier, GameState.shift_earnings)
+
+
+## Every event of data/events, by title (the same files the daily draw uses).
+func _all_events() -> Array[EventData]:
+	if _events.is_empty():
+		for file in DirAccess.get_files_at("res://data/events/"):
+			var name := file.trim_suffix(".remap")
+			if name.ends_with(".tres"):
+				var event := load("res://data/events/" + name) as EventData
+				if event != null:
+					_events.append(event)
+		_events.sort_custom(func(a: EventData, b: EventData) -> bool: return a.title < b.title)
+	return _events
+
+
+## Makes `event` today's event (null = none): the EventRunner in the warehouse interior ends the old
+## one and starts this one at once; with the warehouse unloaded it starts when you next go in.
+func _start_event(event: EventData) -> void:
+	Career.todays_event = event
+	Career.event_changed.emit(event)
 
 
 ## The fixed places plus the tunnels and lakes of the current town layout.

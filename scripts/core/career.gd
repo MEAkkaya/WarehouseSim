@@ -20,6 +20,10 @@ const CAUGHT_BAN_HOURS: float = 3.0
 ## Chance that a day has a special event at all (one event at most per day). 0.32 means
 ## about two days in three are quiet, and an event comes roughly every third day.
 const EVENT_CHANCE: float = 0.32
+## On an event day, the chance that the boss orders SEVERAL events at once, and the chance that a
+## combination has three events instead of two.
+const COMBO_CHANCE: float = 0.4
+const TRIPLE_CHANCE: float = 0.3
 ## A new game starts quietly: no events on the first this-many days.
 const EVENT_FREE_DAYS: int = 3
 ## Rent is paid once a week, at the midnight that starts Monday (a new game starts on a
@@ -114,8 +118,23 @@ func pick_event() -> void:
 		event_changed.emit(null)
 		return  # the first days of a new game are always quiet
 	if not _event_pool.is_empty() and _rng.randf() < EVENT_CHANCE:
-		todays_event = _event_pool[_rng.randi() % _event_pool.size()]
+		if _event_pool.size() >= 3 and _rng.randf() < COMBO_CHANCE:
+			todays_event = random_combo(3 if _rng.randf() < TRIPLE_CHANCE else 2, _rng)
+		else:
+			todays_event = _event_pool[_rng.randi() % _event_pool.size()]
 	event_changed.emit(todays_event)
+
+
+## Several different events at once (`count` of them, picked with `rng`), as one EventData.
+func random_combo(count: int, rng: RandomNumberGenerator = null) -> EventData:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var pool := _event_pool.duplicate()
+	var parts: Array[EventData] = []
+	for k in mini(count, pool.size()):
+		parts.append(pool.pop_at(rng.randi() % pool.size()))
+	return EventData.combo(parts)
 
 
 ## Text for the phone's notice board: the fixed rules and today's event.

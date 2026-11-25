@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/barrel.glb" id="1_model"]
+
+[sub_resource type="CylinderShape3D" id="Shape_1"]
+radius = 0.28
+height = 0.77
+
+[node name="Barrel" type="StaticBody3D"]
+; Your barrel (assets/models/barrel.glb), 0.77 m high. Scale the root node for other sizes (uniform scale only). Origin = middle of the bottom.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, -0.02)
+shape = SubResource("Shape_1")

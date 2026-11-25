@@ -1,10 +1,14 @@
 class_name LoadingYard
 extends Node3D
-## The loading line: the conveyor belt (it starts in the corridor and ends in the yard
-## outside), a robot arm that lifts each box from the end of the belt onto a pallet, and the
-## trucks. When the pallet is full it slides to the truck at the bay, the truck takes it and
-## drives off, the next truck backs in, and a new empty pallet is waiting. The truck is the model
-## assets/models/truck.glb: its animations "Open" / "Close" move the rear door.
+## The loading line: the conveyor belt (along the corridor's south wall, inside the warehouse), a
+## robot arm that lifts each box from the end of the belt onto a pallet, and the trucks. All of it
+## stands next to the LOADING GAP in the south wall (WarehouseLayout.GAP_X, closed by the
+## GarageDoor). When the pallet is full the garage door rolls up, the pallet slides out through the
+## gap into the truck at the bay (which stands with its rear to the gap), the doors close, the
+## truck drives off south and east and the next truck backs in. A new empty pallet is waiting. If
+## the player is outside (the warehouse interior is not loaded) none of this is shown inside: the
+## door stays shut and the pallet just goes. The truck is the model assets/models/truck.glb: its
+## animations "Open" / "Close" move the rear door.
 ##
 ## Everything is built in code from the numbers in WarehouseLayout (placeholders: swap in
 ## models later). It lives in the world scene (not in the warehouse interior), so the yard
@@ -46,7 +50,7 @@ func _ready() -> void:
 	bay_truck = _make_truck(WarehouseLayout.TRUCK_BAY)
 	parked_truck = _make_truck(WarehouseLayout.TRUCK_QUEUE)
 	# A sign over the end of the belt.
-	var sign_label := ApartmentKit.label(self, "LOADING LINE", Vector3(WarehouseLayout.PALLET_SPOT.x, 3.4, WarehouseLayout.PALLET_SPOT.z + 3.0), 0.012, Color(1.0, 0.8, 0.3), true)
+	var sign_label := ApartmentKit.label(self, "LOADING LINE", Vector3(WarehouseLayout.ROBOT_BASE.x - 1.5, 3.4, WarehouseLayout.ROBOT_BASE.z - 2.4), 0.012, Color(1.0, 0.8, 0.3), true)
 	sign_label.outline_size = 12
 
 
@@ -128,8 +132,8 @@ const TRUCK_SCALE := 0.7
 const TRUCK_WHEELS_BELOW := 0.367     ## model units: how far the wheels reach below the origin
 const TRUCK_REAR := 5.08              ## model units: the rear end of the cargo area (local +Z)
 const TRUCK_BED := 1.9                ## model units: the cargo floor above the ground
-## The truck faces east (cab at the east end): its rear (local +Z) points west, to the pallet.
-const TRUCK_YAW := -PI / 2.0
+## The truck stands with its rear (local +Z) to the north, to the loading gap; the cab points south.
+const TRUCK_YAW := PI
 
 
 ## A truck standing at `at` (x, z), cab to the east, door closed. `decor` = a parked truck
@@ -171,36 +175,95 @@ func _door(truck: Node3D, open: bool) -> void:
 	await player.animation_finished
 
 
-## The full pallet goes to the truck, the truck leaves, the next one backs in.
+## True while the warehouse interior is loaded, i.e. while somebody can see the inside.
+func _inside_visible() -> bool:
+	var site := get_tree().get_first_node_in_group("warehouse_site")
+	return site != null and site.get("interior") != null
+
+
+func _garage_door() -> GarageDoor:
+	return get_tree().get_first_node_in_group("garage_doors") as GarageDoor
+
+
+## The full pallet goes out through the gap to the truck, the truck leaves, the next one backs in.
 func _send_pallet_off() -> void:
 	var full := pallet
 	var truck := bay_truck
-	# The pallet is lifted to the height of the cargo floor and slid to the rear of the truck.
-	var rear_x := truck.global_position.x - TRUCK_REAR * TRUCK_SCALE
+	var show_inside := _inside_visible()
+	var door := _garage_door() if show_inside else null
+	# The pallet is slid out through the gap, lifted to the height of the cargo floor and pushed in.
+	var rear_z := truck.global_position.z - TRUCK_REAR * TRUCK_SCALE
 	var bed_y := TownLayout.GROUND_TOP + TRUCK_BED * TRUCK_SCALE
 	await _door(truck, true)
-	var slide := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	slide.tween_property(full, "global_position", Vector3(rear_x - 1.2, TownLayout.GROUND_TOP, truck.global_position.z), 2.0)
-	slide.tween_property(full, "global_position:y", bed_y, 0.8)
-	await slide.finished
-	# ...and goes in, along the cargo floor.
-	var into := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	into.tween_property(full, "global_position:x", rear_x + 3.2, 1.6)
-	await into.finished
+	if door != null:
+		await door.open()
+		var slide := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		slide.tween_property(full, "global_position", Vector3(truck.global_position.x, TownLayout.GROUND_TOP, rear_z - 1.2), 2.2)
+		slide.tween_property(full, "global_position:y", bed_y, 0.8)
+		await slide.finished
+		# ...and goes in, along the cargo floor.
+		var into := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		into.tween_property(full, "global_position:z", rear_z + 3.2, 1.6)
+		await into.finished
+		door.close()
 	_new_pallet()  # the next pallet waits at the robot while the truck gets ready
 	await _door(truck, false)
+	if door != null:
+		while door.is_open:
+			await get_tree().process_frame
 	full.queue_free()
 	trucks_loaded += 1
 	Stats.add(&"trucks_loaded")
-	# The truck pulls out to the east; the next one backs in from the east.
+	# The truck pulls out south to the street and east; the next one backs in the same way.
 	bay_truck = null
-	var drive := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	drive.tween_property(truck, "global_position:x", truck.global_position.x + 90.0, 4.5)
-	await drive.finished
+	var route := _route(truck.global_position.x)
+	await _drive(truck, route, 7.0, false)
 	truck.queue_free()
 	var next := _make_truck(WarehouseLayout.TRUCK_BAY)
-	next.global_position.x += 90.0
 	bay_truck = next
-	var arrive := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	arrive.tween_property(next, "global_position:x", WarehouseLayout.TRUCK_BAY.x, 6.0)
-	await arrive.finished
+	await _drive(next, route, 8.0, true)
+
+
+## The truck's way from the bay: straight south, a rounded left turn onto the street, then east.
+## Points are world (x, z).
+func _route(bay_x: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var radius := WarehouseLayout.TRUCK_ROUTE_RADIUS
+	var turn_z := WarehouseLayout.TRUCK_ROUTE_Z
+	points.append(Vector2(bay_x, WarehouseLayout.TRUCK_BAY.z))
+	points.append(Vector2(bay_x, turn_z))
+	for i in range(1, 9):
+		var angle := PI - (PI / 2.0) * i / 8.0
+		points.append(Vector2(bay_x + radius + radius * cos(angle), turn_z + radius * sin(angle)))
+	points.append(Vector2(WarehouseLayout.TRUCK_ROUTE_END_X, turn_z + radius))
+	return points
+
+
+## Drives `truck` along `route` (cab first; with `backwards` from the far end to the bay, so it
+## reverses in) in `seconds`, slowing down towards the bay.
+func _drive(truck: Node3D, route: PackedVector2Array, seconds: float, backwards: bool) -> void:
+	var length := 0.0
+	for i in route.size() - 1:
+		length += route[i].distance_to(route[i + 1])
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if not backwards else Tween.EASE_OUT)
+	var from := length if backwards else 0.0
+	var to := 0.0 if backwards else length
+	var place := func(distance: float) -> void: _place_on_route(truck, route, distance)
+	place.call(from)
+	tween.tween_method(place, from, to, seconds)
+	await tween.finished
+
+
+## Puts the truck `distance` metres along the route, its cab pointing the way the route goes.
+func _place_on_route(truck: Node3D, route: PackedVector2Array, distance: float) -> void:
+	var left := distance
+	for i in route.size() - 1:
+		var segment := route[i].distance_to(route[i + 1])
+		if left <= segment or i == route.size() - 2:
+			var direction := (route[i + 1] - route[i]).normalized()
+			var point := route[i] + direction * clampf(left, 0.0, segment)
+			truck.global_position = Vector3(point.x, truck.global_position.y, point.y)
+			truck.rotation.y = atan2(-direction.x, -direction.y)
+			return
+		left -= segment

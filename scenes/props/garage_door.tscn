@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/garage_door.gd" id="1_script"]
+
+[node name="GarageDoor" type="StaticBody3D"]
+; A roller-shutter garage door (scripts/props/garage_door.gd), 6.5 m x 4.5 m: put it in the plane of a wall, its origin in the middle of the gap at floor level.
+script = ExtResource("1_script")

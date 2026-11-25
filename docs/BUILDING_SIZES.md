@@ -113,3 +113,15 @@ Origin = the middle of the bottom, front = +z. Real sizes: single bed 1.15 x 2.0
 bedside table 0.53 x 0.46 x 0.51, wardrobe 1.02 x 0.78 x 2.3, desk 1.26 x 0.80 x 0.77, table 1.26 x 0.77 x 0.77, chair 0.46 x 0.44 x 0.89,
 beanbag 0.78 x 0.80, monitor 0.59 wide, keyboard 0.42 wide. The bedrooms of the American house use them too.
 
+## New props (your models, wrapped in scenes/props)
+| Model | Size (m) | Notes |
+|---|---|---|
+| barrel | 0.55 x 0.77 x 0.55 | scale the root 0.8-1.35 for variety |
+| crate | 0.93 cube | scale 0.6-1.5, small ones stacked on big ones |
+| brick_patch | 2.23 wide x 1.08 high x 0.08 thick | no collision; scale 1-1.8 on big walls |
+| electric unit (ecunit) | 1.88 wide x 1.88 high x 2.93 deep | doors face +z |
+| loader (forklift) | 2.4 long x 1.0 wide x 1.45 high | forks point +x |
+| water tower | 5 x 5 footprint, 12.4 high | solid legs only |
+| chimney | 1.38 x 1.38, 8.07 high | factory size; scale 0.35 for a house |
+| garage door (script) | 6.5 x 4.5 | the loading gap |
+| vent_base / vent_corner / vent_door | duct 2.1 m square, base 2.15 m long; grille 2.1 x 2.1 x 0.05 | used at scale 0.6; the corner opens to +x and -z |

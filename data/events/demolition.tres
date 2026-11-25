@@ -7,5 +7,5 @@
 script = ExtResource("1_event")
 id = &"demolition"
 title = "Demolition Inspection"
-description = "A giant wrecking ball tests the building. Time your movement between its swings, or wake up outside."
+description = "Several giant wrecking balls sweep the corridor just above the floor. Time your movement between their swings. A hit leaves you nearly dead and you wake up outside."
 effect_script = ExtResource("2_effect")

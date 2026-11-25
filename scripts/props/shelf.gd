@@ -182,7 +182,5 @@ func _fix_lattice_material() -> void:
 
 
 func _refresh_label() -> void:
-	if item != null:
-		_label.set_paper_text("%s - %s" % [shelf_id, item.display_name])
-	else:
-		_label.set_paper_text(shelf_id)
+	# Only the shelf's position: checking that it is the right product is the player's job.
+	_label.set_paper_text(shelf_id)

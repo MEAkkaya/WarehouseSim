@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/crate.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(0.93, 0.93, 0.93)
+
+[node name="Crate" type="StaticBody3D"]
+; Your crate (assets/models/crate.glb), 0.93 m. Scale the root node to make bigger or smaller ones (uniform scale only). Origin = middle of the bottom.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.465, 0.02)
+shape = SubResource("Shape_1")

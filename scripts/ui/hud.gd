@@ -38,6 +38,7 @@ func _ready() -> void:
 	set_bill(null)
 	toast_label.visible = false
 	_build_vitals()
+	_build_screen_effects()
 	_build_fade()
 	_build_quest_log()
 	_build_throw_bar()
@@ -102,7 +103,8 @@ Retirement: achieved. The company would like you to know that you will be missed
 
 var _payout_text: String = ""
 var _fade: ColorRect
-var _heat_bar: ProgressBar
+var _screen_effects: ColorRect
+var _hurt_tween: Tween = null
 var _was_exhausted: bool = false
 
 
@@ -164,31 +166,35 @@ func _build_fade() -> void:
 	$Root.add_child(_fade)
 
 
-## The burning-floor bar (Emergency Floor Heating event): `fraction` 0..1, or a
-## negative number to hide it.
+## The full-screen effects (assets/shaders/screen_effects.gdshader): the orange burn glow and the red
+## hit flash. Below the black fade, above the game.
+func _build_screen_effects() -> void:
+	_screen_effects = ColorRect.new()
+	_screen_effects.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_screen_effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var material := ShaderMaterial.new()
+	material.shader = load("res://assets/shaders/screen_effects.gdshader")
+	_screen_effects.material = material
+	$Root.add_child(_screen_effects)
+
+
+## The burning floor (Emergency Floor Heating event): `fraction` 0..1 is how hot you are (an orange,
+## flickering glow round the screen); a negative number switches it off.
 func set_heat(fraction: float) -> void:
-	if _heat_bar == null:
-		if fraction < 0.0:
-			return
-		_heat_bar = ProgressBar.new()
-		_heat_bar.custom_minimum_size = Vector2(230, 16)
-		_heat_bar.position = Vector2(60, 118)
-		_heat_bar.show_percentage = false
-		_heat_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = Color(1.0, 0.45, 0.1)
-		fill.set_corner_radius_all(5)
-		_heat_bar.add_theme_stylebox_override("fill", fill)
-		var heat_label := Label.new()
-		heat_label.text = "HEAT"
-		heat_label.position = Vector2(-48, -3)
-		heat_label.add_theme_color_override("font_outline_color", Color.BLACK)
-		heat_label.add_theme_constant_override("outline_size", 6)
-		_heat_bar.add_child(heat_label)
-		_heat_bar.max_value = 1.0
-		$Root.add_child(_heat_bar)
-	_heat_bar.visible = fraction >= 0.0
-	_heat_bar.value = maxf(fraction, 0.0)
+	if _screen_effects != null:
+		(_screen_effects.material as ShaderMaterial).set_shader_parameter("burn", maxf(fraction, 0.0))
+
+
+## A red flash from the screen edges when something hits you (`strength` 0..1), fading out in `seconds`.
+func flash_hurt(strength: float = 0.9, seconds: float = 0.9) -> void:
+	if _screen_effects == null:
+		return
+	var material := _screen_effects.material as ShaderMaterial
+	if _hurt_tween != null:
+		_hurt_tween.kill()
+	material.set_shader_parameter("hurt", strength)
+	_hurt_tween = create_tween()
+	_hurt_tween.tween_method(func(v: float) -> void: material.set_shader_parameter("hurt", v), strength, 0.0, seconds)
 
 
 ## Fades the screen to `alpha` (1 = black, 0 = clear). `await` it to wait.

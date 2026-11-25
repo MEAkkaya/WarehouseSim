@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/watertower.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(0.5, 12.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(0.5, 12.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(0.5, 12.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_4"]
+size = Vector3(0.5, 12.4, 0.5)
+
+[node name="WaterTower" type="StaticBody3D"]
+; Your water tower (assets/models/watertower.glb): 12.4 m high, 5 m wide. Origin = middle of the bottom. The 4 legs are solid; you can walk between them.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 6.2, 2.1)
+shape = SubResource("Shape_1")
+
+[node name="Collision2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 6.2, 2.1)
+shape = SubResource("Shape_2")
+
+[node name="Collision3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 6.2, -2.1)
+shape = SubResource("Shape_3")
+
+[node name="Collision4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 6.2, -2.1)
+shape = SubResource("Shape_4")

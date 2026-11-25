@@ -317,7 +317,8 @@ func _on_passed_out() -> void:
 	var player := _player
 	player.frozen = true
 	player.hud.phone.close()
-	await player.hud.fade_to(1.0, 1.2)
+	await player.fall_over(1.0)   # the camera drops to the floor and tips onto its side
+	await player.hud.fade_to(1.0, 0.9)
 	var pay := roundi(GameState.get_pending_payout() * GameState.PASSED_OUT_PAY_FACTOR)
 	GameState.shift_pay_factor = GameState.PASSED_OUT_PAY_FACTOR
 	# Moving out of the zones makes the warehouse clock the player out and pay the
@@ -325,7 +326,9 @@ func _on_passed_out() -> void:
 	player.teleport_to(wake_position, 0.0)
 	GameState.wake_up()
 	await get_tree().create_timer(0.6).timeout
-	await player.hud.fade_to(0.0, 1.0)
+	player.faint_blend = 1.0   # you wake up lying on the ground...
+	player.hud.fade_to(0.0, 1.0)
+	await player.get_up(1.8)   # ...and get up
 	player.frozen = false
 	player.hud.show_message("You passed out at work and woke up outside. Half pay: $%d" % pay, 6.0)
 
@@ -376,13 +379,20 @@ func _on_knocked_out(reason: String) -> void:
 	player.frozen = true
 	player.hud.phone.close()
 	player.start_activity_cancel()
+	await player.fall_over(0.9)   # the camera drops to the floor and tips onto its side
 	await player.hud.fade_to(1.0, 0.8)
 	var pay := roundi(GameState.get_pending_payout() * GameState.PASSED_OUT_PAY_FACTOR)
 	GameState.shift_pay_factor = GameState.PASSED_OUT_PAY_FACTOR
 	player.teleport_to(wake_position, 0.0)
 	GameState.advance_hours(1.0)
+	# Some knock-outs (the wrecking ball, the burning floor) leave you almost dead.
+	if GameState.knockout_health >= 0.0:
+		GameState.damage(GameState.health - GameState.knockout_health)
+		GameState.knockout_health = -1.0
 	await get_tree().create_timer(0.6).timeout
-	await player.hud.fade_to(0.0, 0.8)
+	player.faint_blend = 1.0   # you wake up lying on the ground...
+	player.hud.fade_to(0.0, 0.8)
+	await player.get_up(1.8)   # ...and get up
 	player.frozen = false
 	_knocked_out_busy = false
 	player.hud.show_message("You %s and woke up outside an hour later. Half pay: $%d" % [reason, pay], 6.0)

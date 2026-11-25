@@ -61,11 +61,21 @@ passage from the Y room, the extra stock room (x 59.5..75.5, restocking crates a
   supervisors/workers walk fixed paths and some events use the work-floor rectangles.
 - `CeilingLights`: lamps in every room (they go out in a power outage). `WarehouseOutside`: plaza, parking lot with cars,
   loading-yard pavement.
-- `LoadingYard` (world scene): `ConveyorBelt` (scripts/props/conveyor_belt.gd) runs from the packing area along the
-  corridor and through a small opening in the south wall; you put a CLOSED box on it where you aim; at the end the box is
-  checked (pay / multiplier) and `RobotArm` stacks it on the pallet (8 boxes). A full pallet slides to the truck at the
-  bay (rear door opens with the truck model's "Open" animation, "Close" after), the truck drives off and the next one
-  backs in. The truck is assets/models/truck.glb (scaled 0.7 in loading_yard.gd); the belt, robot and pallet are placeholders.
+- `LoadingYard` (world scene): the loading line is INSIDE the corridor, at the south wall, next to the LOADING GAP (x 23..29.5):
+  `ConveyorBelt` (scripts/props/conveyor_belt.gd) runs along the wall from x 14.5 east to x 22.2; you put a CLOSED box on it where
+  you aim; at the end the box is checked (pay / multiplier) and `RobotArm` (inside, at (23.9, 6.9)) stacks it on the pallet (8
+  boxes) that waits in front of the gap. A full pallet is pushed out through the gap into the truck at the bay: the truck stands
+  OUTSIDE with its rear to the gap (rear door opens with the truck model's "Open" animation), the `GarageDoor` rolls up for it and
+  closes again, the truck drives off south, round a rounded turn onto the street (z 40) and east (`_route`, `_drive`), and the next one
+  backs in along the same way. If the player is outside (the interior is not loaded) the door stays shut and the pallet just goes
+  (nobody can see the inside). The truck is assets/models/truck.glb (scaled 0.7 in loading_yard.gd); the belt, robot and pallet are
+  placeholders. All the positions are in `WarehouseLayout` (BELT_PATH, ROBOT_BASE, PALLET_SPOT, TRUCK_BAY, TRUCK_ROUTE_*).
+- `GarageDoor` (scripts/props/garage_door.gd, scenes/props/garage_door.tscn): a roller shutter (6.5 x 4.5 m) for a wall gap. `open()` /
+  `close()` are coroutines (the shutter shrinks up into the wall above the gap, no collision while open). Group "garage_doors".
+- New models (scenes/props, each a wrapper with collision): `electric_unit` (1 in the warehouse corridor), `forklift` (1 in the corridor),
+  `water_tower` (2, by the farms), `crate` and `barrel` (scale the root for other sizes; 26 + 13 placed in `Town/Props/Clutter`),
+  `chimney` (4, on the factory roofs: `Town/Buildings/Industrial/Chimneys`), `brick_patch` (43 on outside walls: `Town/Props/BrickPatches`,
+  origin on the wall surface, faces +z: turn it to the way the wall faces).
 - Thrown/dropped items use continuous collision detection (fast items no longer slip through walls) and a safety net
   puts back items that fall out of the world.
 
@@ -276,4 +286,70 @@ bezel and margins grow with the phone, so the turn and the wide layout look the 
   road decals have `cull_mask = 2` and the road surfaces are on visual layer 2, so decals land on the road only: not on grass, sidewalks, people or cars (those stay on layer 1). Distance fade 45-60 m.
   `Town/Props/RoadDecals` holds 38 of them (18 manholes, 8 tire tracks, 12 damage patches), all plain nodes to move or delete in the editor.
 - The texture import flags for your normal maps were set (normal map on, VRAM compression, mipmaps); the .png.import files record it.
+
+## Items with models
+`data/items/*.tres` are loaded automatically (ItemCatalog), so a new `.tres` is stocked on shelves, ordered and sold with no code.
+Items with a real model so far: the bars and whey powders, the pills, and the soda can (`soda.tres`, assets/models/sodacan1.fbx,
+`model_scale` 0.0325: the FBX is 3.7 m tall, the can is 12 cm; it has no colours yet, only white/grey). Toothpaste still uses its
+placeholder box (there is no toothpaste model in assets/models yet).
+
+## Shelf labels and where the regions stand
+- A shelf label shows only the shelf's position ("ZD 03 03"), never the product: checking that it is the right item is the player's job
+  (`Shelf._refresh_label`). Orders still say what to pick and where.
+- The shelf regions (StorageZ/X/Y/U/V in warehouse.tscn) were moved 6.83 m north to follow the moved walls (Z and X now stand in the rooms
+  z -27.7..-4.8, Y in z -39.5..-27.7). With them the supervisor route, the third work loop and the ventilation event's fans moved the same
+  way (they use fixed coordinates: if you move regions again, change `WarehouseLayout.SUPERVISOR_ROUTE`, `WORK_LOOPS` and
+  `ventilation_event.gd` too).
+
+## Ground normal maps (bumps without colour)
+All are world-space (triplanar: no UVs, no stretching) and set by `TerrainDetail` (scripts/world/terrain_detail.gd: the tile size in metres
+and the strength of each are constants at the top). Imported as normal maps with compression and mipmaps.
+| Surface | Texture | Where |
+|---|---|---|
+| main grass | sparse_grass_nor_gl_1k + grass_albedo.png (a generated soft colour mottling: dry/lush patches, 6 m repeat) | the town's ground, the field patches, the terrace blocks, the lake banks (the 7 green materials in world.tscn have the values set by hand) |
+| hills and cliffs | rocky_terrain_normalGL | the Landscape (strongest on the cliff faces) |
+| beach sand | gravel_floor_02_nor_gl_1k | the lake beds' sand cells: `LakeBasin` builds two surfaces, sand and the rest |
+| pedestrian paths | concrete_rock_path_nor_gl_1k | all sidewalk tiles (`SidewalkTile`, one shared material) and the park paths |
+| farm tracks | mud_cracked_nor_gl_1k | `TownRoad.dirt` roads: sandy colour, no lamps or centre line |
+Farm tracks (5 `TownRoad` nodes with `dirt` on, under Town/Roads): FarmTrackNorth and FarmTrackMiddle leave the main road along the
+hedgerow rows between the fields (z -35 and z 45.6), FarmTrackBarns goes up to the north barns, FarmTrackEast runs down between the
+fields to the south barn, and FarmTrackBarn2 branches off to the middle barn. They are 3.4 m wide and lie 2 cm above the ground so they
+show over the field slabs. Move or add them in the editor like any road (tick `dirt`).
+
+**The ground slab is rebuilt at start** (`TownBuilder._build_ground` cuts the lake and club holes out of it): the pieces now use the slab's OWN
+material from world.tscn. Before, they got a plain colour, which is why the ground looked fully green and flat whatever you set on the
+Ground node. Edit the grass on `Town/Ground`'s mesh material.
+
+**The suburb (two houses) is flat now:** `american_suburb.tscn` had a terraced hill (TerraceBlock) with stairs and boulder walls under the two
+houses; all of it is gone and the lots, bushes and trees stand on the ground (y 0). An invisible `Footprint` box keeps the scenery generator
+off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for other hills.)
+
+## Events: what changed (all in scripts/events, scripts/player/player.gd)
+- **Combinations:** an event day is now a mix of 2 (or 3) events 40 % of the time (`Career.random_combo`, `EventData.combo`): a made-up
+  `EventData` whose `combined` list runs all parts at once (`EventRunner` starts each effect). The old Workplace Safety Training event was deleted.
+- **Demolition:** 6 wrecking balls (`wrecking_ball_event.BALLS`) hang on chains long enough that the ball's bottom sweeps 30 cm above the floor
+  (the ceiling went up to 8.5 m, so the old 4.9 m chain was out of reach). The hit is tested against the real player capsule (sphere vs capsule,
+  `Pendulum._hit_direction`): violent knockback, camera shake, red flash, hit points drop to 5, then the knock-out (`GameState.knockout_health`
+  is what you wake up with, set by the event).
+- **Falling over:** passing out and knock-outs now play `Player.fall_over()` (the camera drops to the floor and tips onto its side, random side),
+  you wake up lying outside and `get_up()`.
+- **Earthquake:** the shake lasts 1 s (`add_shake(amount, seconds)`); every shelf item within 32 m (nearest 650, 90 per frame) is un-frozen and thrown
+  up and sideways, and 6 stacks collapse. (Shelf items are frozen; walking or jumping on shelves does not move them, by design.)
+- **Emergency Floor Heating:** 1.5 s on the floor fills the heat; the orange screen glow (assets/shaders/screen_effects.gdshader, `Hud.set_heat`) replaces
+  the bar. Full heat burns 16 hit points per second (no more instant knock-out; at 0 hp you are knocked out and wake with 8 hp). Heat cools off the floor.
+- **Floor waxing:** grip 0.03 (was 0.1): you build speed slowly and slide metres.
+- **Exercise hour:** 16 trampolines + 16 treadmills, 70 % in the shelf aisles (lined up with the aisle). Loose items bounce on trampolines and
+  ride on treadmills. The loading belt (`ConveyorBelt`) carries the player standing on it the way the boxes go, at the belt speed.
+- **Security lasers:** each beam runs between two solid surfaces (ray cast both ways): 6 west-east, 6 north-south, 5 upright floor-to-roof;
+  any direction is tested segment-to-segment against the player's capsule.
+- **Ventilation:** 9 `FanZone`s bolted to walls (a ray from inside a room finds a CSG wall), turned 20-45 degrees sideways and tilted 10-35 degrees.
+- **Player feel:** a walking camera bob (`STEP_LENGTH`, `BOB_*`); crouching in the AIR pulls the feet up (the body moves up by the height
+  difference and the camera height follows, so the camera does not drop) and standing up in the air lets them down again.
+
+## Pushing items, crouching in the air (changed)
+- `Player._push_items` now queries with the body's real collision capsule (+4 cm skin) instead of a sphere in front of the feet: only an item
+  that touches the body is pushed, so brushing a boltless shelf from the side no longer moves its items. A shelf item the body touches is woken
+  (`WorldItem.release`) and becomes a normal physics item; shelf items nobody touches stay frozen (they are frozen for speed: thousands of
+  free bodies cost too much), which is why items you place by hand have physics at once and shelf stock does not.
+- Crouching in the air only pulls the legs up: the slower crouch walking speed applies only while standing on the ground, so the air speed is kept.
 

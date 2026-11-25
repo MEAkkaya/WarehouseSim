@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/trash_bin.tscn" id="bin"]
 [ext_resource type="PackedScene" path="res://scenes/props/street_lamp.tscn" id="lamp"]
 [ext_resource type="PackedScene" path="res://scenes/props/tree.tscn" id="tree"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_rock_path_nor_gl_1k.png" id="path_normal"]
 
 [sub_resource type="StandardMaterial3D" id="M_grass"]
 albedo_color = Color(0.33, 0.55, 0.28, 1)
@@ -16,6 +17,12 @@ roughness = 1.0
 [sub_resource type="StandardMaterial3D" id="M_path"]
 albedo_color = Color(0.78, 0.76, 0.7, 1)
 roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("path_normal")
+uv1_scale = Vector3(0.4545, 0.4545, 0.4545)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="M_stone"]
 albedo_color = Color(0.62, 0.62, 0.6, 1)

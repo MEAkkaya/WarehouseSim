@@ -21,10 +21,12 @@ func _ready() -> void:
 	_pave(YARD, Color(0.4, 0.4, 0.43))
 	_parking_lines()
 	_cars()
-	# Markings in the loading yard: a yellow line along the truck bay.
-	var line := ApartmentKit.box(self, Vector3(WarehouseLayout.TRUCK_BAY.x, G + 0.03, WarehouseLayout.TRUCK_BAY.z + 2.0),
-			Vector3(17.5, 0.02, 0.2), Color(0.95, 0.8, 0.15), false)
+	# Markings in the loading yard: a yellow line in front of the loading gap, and the bay's side lines.
+	var bay := WarehouseLayout.TRUCK_BAY
+	var line := ApartmentKit.box(self, Vector3(bay.x, G + 0.03, 11.0), Vector3(7.0, 0.02, 0.2), Color(0.95, 0.8, 0.15), false)
 	line.name = "BayLine"
+	for side: float in [-1.7, 1.7]:
+		ApartmentKit.box(self, Vector3(bay.x + side, G + 0.03, bay.z + 1.0), Vector3(0.15, 0.02, 12.0), Color(0.95, 0.95, 0.95), false)
 	ApartmentKit.label(self, "PARKING", Vector3(-9.0, 2.4, 27.5), 0.015, Color.WHITE)
 	ApartmentKit.label(self, "LOADING YARD - DELIVERIES", Vector3(27.0, 5.4, 23.9), 0.014, Color(1.0, 0.85, 0.3))
 

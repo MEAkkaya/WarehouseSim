@@ -32,6 +32,7 @@ const BED_DEEP := Color(0.07, 0.1, 0.12)
 var lakes: Array[Dictionary] = []
 
 var _material: StandardMaterial3D = null
+var _sand_material: StandardMaterial3D = null
 
 
 ## The numbers of one lake. `sand` = the disc that marks the sand patch (or null).
@@ -94,23 +95,34 @@ func build(index: int) -> void:
 			var dz := (h_south - h_north) / (CELL * float(mini(j + 1, nz) - maxi(j - 1, 0)))
 			normals.append(Vector3(-dx, 1.0, -dz).normalized())
 			colors.append(_color(p, h))
+	# Two surfaces: the grass, mud and underwater bed (the grass normal map) and the cells of the
+	# beach sand (the gravel normal map).
 	var indices := PackedInt32Array()
+	var sand_indices := PackedInt32Array()
 	for j in nz:
 		for i in nx:
 			var a := j * stride + i
 			var b := a + 1
 			var c := a + stride
 			var d := c + 1
-			indices.append_array([a, b, c, b, d, c])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = indices
+			var cell := [a, b, c, b, d, c]
+			if _in_sand(rect.position + (Vector2(i, j) + Vector2(0.5, 0.5)) * CELL):
+				sand_indices.append_array(cell)
+			else:
+				indices.append_array(cell)
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, _get_material())
+	for surface in 2:
+		var surface_indices := indices if surface == 0 else sand_indices
+		if surface_indices.is_empty():
+			continue
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_INDEX] = surface_indices
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, _get_material() if surface == 0 else _get_sand_material())
 	var body := StaticBody3D.new()
 	body.name = "Bed_%s" % info.name
 	add_child(body)
@@ -130,7 +142,18 @@ func _get_material() -> StandardMaterial3D:
 		_material.vertex_color_use_as_albedo = true
 		_material.vertex_color_is_srgb = true
 		_material.roughness = 1.0
+		TerrainDetail.apply_grass(_material)
 	return _material
+
+
+func _get_sand_material() -> StandardMaterial3D:
+	if _sand_material == null:
+		_sand_material = StandardMaterial3D.new()
+		_sand_material.vertex_color_use_as_albedo = true
+		_sand_material.vertex_color_is_srgb = true
+		_sand_material.roughness = 1.0
+		TerrainDetail.apply_gravel(_sand_material)
+	return _sand_material
 
 
 func _in_sand(p: Vector2) -> bool:

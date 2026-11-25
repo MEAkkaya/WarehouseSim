@@ -30,6 +30,10 @@ var _lengths: Array[float] = []
 var _total: float = 0.0
 ## The box waiting at the end of the belt for the robot (nothing moves past it).
 var _waiting_at_end: Box = null
+## Treadmill zones along the belt (one per straight piece) and the direction each one runs: standing
+## on the belt carries the player the way the boxes go, at the belt's speed.
+var _zones: Array[Area3D] = []
+var _zone_directions: Array[Vector3] = []
 
 
 func _ready() -> void:
@@ -92,6 +96,19 @@ func _build() -> void:
 		shape.shape = box
 		shape.transform = Transform3D(holder.basis, Vector3(centre.x, belt_top / 2.0, centre.z))
 		add_child(shape)
+		# The belt top as a zone (a thin box just above the surface) that finds the player standing on it.
+		var zone := Area3D.new()
+		zone.collision_layer = 0
+		zone.collision_mask = 2
+		var zone_shape := CollisionShape3D.new()
+		var zone_box := BoxShape3D.new()
+		zone_box.size = Vector3(belt_width, 0.3, length)
+		zone_shape.shape = zone_box
+		zone.add_child(zone_shape)
+		zone.transform = Transform3D(holder.basis, Vector3(centre.x, belt_top + 0.15, centre.z))
+		add_child(zone)
+		_zones.append(zone)
+		_zone_directions.append(direction)
 
 
 ## The point of the belt (world) at `distance` metres from its start, and the direction there.
@@ -199,6 +216,14 @@ func _place(box: Box, distance: float) -> void:
 	var direction := direction_at(distance)
 	box.global_position = Vector3(point.x, belt_top, point.z)
 	box.global_basis = Basis.looking_at(direction, Vector3.UP)
+
+
+func _physics_process(_delta: float) -> void:
+	for i in _zones.size():
+		for body in _zones[i].get_overlapping_bodies():
+			var player := body as Player
+			if player != null and player.is_on_floor():
+				player.add_wind(global_transform.basis * _zone_directions[i] * speed)
 
 
 func _process(delta: float) -> void:

@@ -7,5 +7,5 @@
 script = ExtResource("1_event")
 id = &"exercise_hour"
 title = "Mandatory Exercise Hour"
-description = "The boss has installed trampolines and treadmills to encourage employee fitness. Participation is not optional."
+description = "The boss has installed trampolines and treadmills - between the shelves too - to encourage employee fitness. Items bounce and ride along as well. Participation is not optional."
 effect_script = ExtResource("2_effect")

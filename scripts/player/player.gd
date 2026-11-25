@@ -150,9 +150,26 @@ var _wind_next: Vector3 = Vector3.ZERO
 ## Hot floor event: how long the feet have touched the burning floor in a row.
 var hot_floor_active: bool = false
 var hot_floor_time: float = 0.0
-const HOT_FLOOR_LIMIT := 2.0
-## Earthquake event: camera shake, fades out.
+const HOT_FLOOR_LIMIT := 1.5
+## At full heat the burning floor hurts instead of knocking you out: hit points per second.
+const HOT_FLOOR_DAMAGE := 16.0
+var _burn_flash_timer: float = 0.0
+## Metres per step for the walking bob, and its size (metres up and down / sideways, and the roll).
+const STEP_LENGTH := 1.5
+const BOB_VERTICAL := 0.02
+const BOB_SIDEWAYS := 0.012
+const BOB_ROLL_DEGREES := 0.3
+## Earthquake event: camera shake, fades out (`shake_decay` per second).
 var shake: float = 0.0
+var shake_decay: float = 0.6
+## Falling over (passing out, a knock-out): 0 = on your feet, 1 = lying on the floor, the camera on its
+## side. `faint_side` is the side you fall to (+1 / -1). See fall_over / get_up.
+var faint_blend: float = 0.0
+var faint_side: float = 1.0
+var _faint_tween: Tween = null
+## Walking bob: the phase moves with the distance walked, the strength follows the speed.
+var _step_phase: float = 0.0
+var _step_strength: float = 0.0
 var _flashlight: SpotLight3D = null
 
 ## Cycling: speed factor outside, and the bike prop that was picked up.
@@ -212,7 +229,8 @@ func _ready() -> void:
 # `_process` runs once per rendered frame (200 Hz on a 200 Hz monitor).
 func _process(delta: float) -> void:
 	_update_throw(delta)
-	shake = maxf(0.0, shake - delta * 0.6)
+	shake = maxf(0.0, shake - delta * shake_decay)
+	_update_step_bob(delta)
 	_flashlight.visible = GameState.blackout and GameState.on_shift
 	var target_eye := (crouch_height - (stand_height - eye_height)) if _crouching else eye_height
 	_eye = lerpf(_eye, target_eye, 1.0 - exp(-crouch_camera_speed * delta))
@@ -265,6 +283,19 @@ func _update_carry_sway(delta: float) -> void:
 	_hand_anchor.transform = _hand_rest * sway * Transform3D(Basis(Vector3.BACK, hand_roll), hand_offset)
 
 
+## The walking bob of the camera: a small bounce with every step and a slower sway side to side, stronger when
+## sprinting, gentle when crouched, gone in the air, on a bike or lying down.
+func _update_step_bob(delta: float) -> void:
+	var ground_speed := Vector2(velocity.x, velocity.z).length()
+	var walking := is_on_floor() and ground_speed > 0.4 and not frozen and not riding_bike and sleep_blend < 0.05
+	var target := clampf(ground_speed / sprint_speed, 0.0, 1.0) if walking else 0.0
+	if _crouching:
+		target *= 0.5
+	_step_strength = lerpf(_step_strength, target, 1.0 - exp(-9.0 * delta))
+	if walking:
+		_step_phase += ground_speed / STEP_LENGTH * TAU * delta
+
+
 func _update_camera() -> void:
 	# The body's position smoothed between physics ticks, for this exact frame.
 	var body_pos := get_global_transform_interpolated().origin
@@ -276,6 +307,15 @@ func _update_camera() -> void:
 		var breath := sin(Time.get_ticks_msec() / 1000.0 * 1.3) * 0.012 * sleep_blend  # slow breathing
 		var lying := Transform3D(Basis.from_euler(Vector3(sleep_pitch, _yaw, 0.0)), sleep_eye + Vector3.UP * breath)
 		head.global_transform = head.global_transform.interpolate_with(lying, sleep_blend)
+	if _step_strength > 0.001:
+		var bob := Vector3.UP * sin(_step_phase) * BOB_VERTICAL + head.global_basis.x * sin(_step_phase * 0.5) * BOB_SIDEWAYS
+		head.global_position += bob * _step_strength
+		head.global_basis = head.global_basis * Basis(Vector3.BACK, deg_to_rad(BOB_ROLL_DEGREES) * sin(_step_phase * 0.5) * _step_strength)
+	if faint_blend > 0.0:
+		# Fallen over: the camera drops to the floor and tips onto its side.
+		var f := faint_blend
+		head.global_position = body_pos + Vector3.UP * lerpf(_eye, 0.2, f) - head.global_basis.x * (faint_side * 0.45 * f)
+		head.global_basis = head.global_basis * Basis(Vector3.BACK, faint_side * deg_to_rad(84.0) * f)
 	if shake > 0.01:
 		head.global_position += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * shake * 0.04
 
@@ -663,27 +703,34 @@ func detach_bill_from_box() -> void:
 
 ## The player is much heavier than any item: walking into a loose item from the side
 ## pushes it along at our speed, in the direction we move - but never up or down, so
-## you can still jump onto items and stand on them. (Items still on a shelf are fixed
-## in place, so shelves can be climbed without knocking the stock off.)
+## you can still jump onto items and stand on them.
 ##
-## Instead of waiting for the capsule to bump into the item (which would lift us over
-## low items), we look for loose items just in front of our feet every physics frame.
+## The items touched are found with the body's OWN collision capsule (a shape query of the same shape,
+## place and size, plus a 4 cm skin), so the pushing box and the hitbox are the same thing. Items on a
+## shelf are frozen (thousands of free bodies would be too slow): the first time the body touches one it is
+## woken up (`WorldItem.release`) and from then on behaves like any loose item.
 ## Returns true if something was pushed.
 func _push_items(move_velocity: Vector3) -> bool:
-	var pushing := Vector3(move_velocity.x, 0.0, move_velocity.z)
-	if pushing.length() < 0.1:
-		return false
-	var direction := pushing.normalized()
+	# The test shape IS the body's collision capsule (its real size and place, crouching included) with a
+	# 4 cm skin: only an item that really touches the body is touched at all.
+	var body_shape := $CollisionShape3D as CollisionShape3D
 	var query := PhysicsShapeQueryParameters3D.new()
-	var reach := SphereShape3D.new()
-	reach.radius = 0.8
-	query.shape = reach
-	query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * 0.3)
+	query.shape = body_shape.shape
+	query.transform = body_shape.global_transform
+	query.margin = 0.04
 	query.exclude = [get_rid()]
+	var pushing := Vector3(move_velocity.x, 0.0, move_velocity.z)
+	var direction := pushing.normalized() if pushing.length() >= 0.1 else Vector3.ZERO
 	var pushed := false
-	for hit in get_world_3d().direct_space_state.intersect_shape(query, 16):
+	for hit in get_world_3d().direct_space_state.intersect_shape(query, 24):
 		var item := hit.collider as WorldItem
-		if item == null or item.freeze:
+		if item == null:
+			continue
+		if item.freeze:
+			# An item on a shelf is frozen (thousands of free bodies would be too slow). Touching it with
+			# the body wakes it up: from now on it is a normal physics object that can be pushed or fall.
+			item.release()
+		if direction == Vector3.ZERO:
 			continue
 		var offset := item.global_position - global_position
 		offset.y = 0.0
@@ -917,8 +964,29 @@ func knockback(impulse: Vector3) -> void:
 	velocity += impulse
 
 
-func add_shake(amount: float) -> void:
+## Shakes the camera. With `seconds` > 0 the shake dies out in about that long.
+func add_shake(amount: float, seconds: float = 0.0) -> void:
 	shake = minf(3.0, shake + amount)
+	shake_decay = shake / seconds if seconds > 0.0 else 0.6
+
+
+## Falls over: the camera drops and tips onto its side (the player is frozen by the caller). `await` it.
+func fall_over(seconds: float = 0.9) -> void:
+	faint_side = 1.0 if randf() < 0.5 else -1.0
+	if _faint_tween != null:
+		_faint_tween.kill()
+	_faint_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_faint_tween.tween_property(self, "faint_blend", 1.0, seconds)
+	await _faint_tween.finished
+
+
+## Gets back up from lying (after waking). `await` it.
+func get_up(seconds: float = 1.6) -> void:
+	if _faint_tween != null:
+		_faint_tween.kill()
+	_faint_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_faint_tween.tween_property(self, "faint_blend", 0.0, seconds)
+	await _faint_tween.finished
 
 
 ## Hot floor event: you may touch the burning floor for only 2 seconds in a row;
@@ -932,14 +1000,22 @@ func _check_hot_floor(delta: float) -> void:
 			var collision := get_slide_collision(i)
 			if collision.get_normal().y > 0.7 and (collision.get_collider() as Node).is_in_group("hot_floor"):
 				on_hot_ground = true
-		if on_hot_ground:
-			hot_floor_time += delta
-		else:
-			hot_floor_time = 0.0
+	if on_hot_ground:
+		hot_floor_time = minf(hot_floor_time + delta, HOT_FLOOR_LIMIT)
+	else:
+		hot_floor_time = maxf(0.0, hot_floor_time - delta * (2.0 if is_on_floor() else 0.6))   # the feet cool down
 	hud.set_heat(hot_floor_time / HOT_FLOOR_LIMIT)
-	if hot_floor_time >= HOT_FLOOR_LIMIT:
-		hot_floor_time = 0.0
-		GameState.knocked_out.emit("burned your feet on the hot floor")
+	if on_hot_ground and hot_floor_time >= HOT_FLOOR_LIMIT:
+		# Fully heated: the floor now burns you, point by point.
+		GameState.damage(HOT_FLOOR_DAMAGE * delta)
+		_burn_flash_timer -= delta
+		if _burn_flash_timer <= 0.0:
+			_burn_flash_timer = 0.55
+			hud.flash_hurt(0.45, 0.5)
+		if GameState.health <= 0.0:
+			hot_floor_time = 0.0
+			GameState.knockout_health = 8.0
+			GameState.knocked_out.emit("burned your feet on the hot floor")
 
 
 ## Switches the hot-floor mechanic on or off (the event calls this).
@@ -975,15 +1051,29 @@ func teleport_to(position: Vector3, yaw: float) -> void:
 
 
 ## Crouch while the key is held; stand back up only when there is room above.
+## On the ground the upper body sinks towards the feet. In the AIR (as in Counter-Strike) the feet are
+## pulled up to the body instead, so the camera does not drop: the body is moved up by the difference
+## and the camera height changes with it; standing up in the air lets the feet down again.
 func _update_crouch() -> void:
 	var wants := Input.is_action_pressed("crouch") and not riding_bike  # no crouching on a bike
+	var growth := stand_height - crouch_height
 	if wants and not _crouching:
 		_crouching = true
 		_set_body_height(crouch_height)
+		if not is_on_floor():
+			global_position.y += growth
+			_eye = crouch_height - (stand_height - eye_height)
+			reset_physics_interpolation()
 	elif not wants and _crouching:
+		if not is_on_floor() and not test_move(global_transform, Vector3.DOWN * growth):
+			# In the air with room below: the feet go back down, the head stays where it is.
+			_crouching = false
+			_set_body_height(stand_height)
+			global_position.y -= growth
+			_eye = eye_height
+			reset_physics_interpolation()
 		# Is there a ceiling in the way of growing back to full height?
-		var growth := stand_height - crouch_height
-		if not test_move(global_transform, Vector3.UP * growth):
+		elif not test_move(global_transform, Vector3.UP * growth):
 			_crouching = false
 			_set_body_height(stand_height)
 
@@ -1022,8 +1112,8 @@ func _physics_process(delta: float) -> void:
 
 	var sprinting := Input.is_action_pressed("sprint") and not frozen
 	var speed := sprint_speed if sprinting else walk_speed
-	if _crouching:
-		speed = walk_speed * crouch_speed_factor
+	if _crouching and is_on_floor():
+		speed = walk_speed * crouch_speed_factor   # (crouched on the ground: slow. In the air the legs are only pulled up: no change in speed)
 	if riding_bike:
 		speed = walk_speed * bike_speed_factor
 	speed *= get_carry_speed_factor()

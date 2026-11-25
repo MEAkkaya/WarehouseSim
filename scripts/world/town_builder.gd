@@ -66,7 +66,7 @@ func _yaw_between(a: Vector2, b: Vector2) -> float:
 
 ## A single solid box (visible, optionally with collision).
 func _solid_box(parent: Node3D, center: Vector3, size: Vector3, color: Color,
-		yaw: float = 0.0, collide: bool = true) -> void:
+		yaw: float = 0.0, collide: bool = true, material: Material = null) -> void:
 	var holder: Node3D
 	if collide:
 		holder = StaticBody3D.new()
@@ -80,7 +80,7 @@ func _solid_box(parent: Node3D, center: Vector3, size: Vector3, color: Color,
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = size
-	mesh.material = _material(color)
+	mesh.material = material if material != null else _material(color)
 	mesh_instance.mesh = mesh
 	holder.add_child(mesh_instance)
 	holder.position = center
@@ -129,7 +129,7 @@ func _collect_footprints(node: Node) -> void:
 # ---- Ground, lakes -------------------------------------------------------------------
 
 ## The ground slab in the scene is one big box. The night club's stair shaft and the lakes are
-## holes in it, so the slab is replaced by pieces around the holes (same colour, same height).
+## holes in it, so the slab is replaced by pieces around the holes (same material, same height).
 func _build_ground() -> void:
 	var ground := _town.get_node_or_null("Ground") as StaticBody3D
 	if ground == null:
@@ -144,6 +144,7 @@ func _build_ground() -> void:
 	var rect := TownLayout.footprint(mesh_node)
 	var box := mesh_node.global_transform * mesh_node.get_aabb()
 	var color := Color(0.36, 0.52, 0.32)
+	var slab_material: Material = mesh_node.mesh.material
 	if mesh_node.mesh.material is StandardMaterial3D:
 		color = (mesh_node.mesh.material as StandardMaterial3D).albedo_color
 	var pieces: Array[Rect2] = [rect]
@@ -161,7 +162,7 @@ func _build_ground() -> void:
 	var group := _group("Ground")
 	for piece in pieces:
 		_solid_box(group, Vector3(piece.get_center().x, box.position.y + box.size.y / 2.0, piece.get_center().y),
-				Vector3(piece.size.x, box.size.y, piece.size.y), color)
+				Vector3(piece.size.x, box.size.y, piece.size.y), color, 0.0, true, slab_material)   # (the slab's own grass material: bumps and colour patches)
 
 
 ## `rect` minus `hole`, as up to four rectangles (or `rect` itself when they do not touch).

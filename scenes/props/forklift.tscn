@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/loader.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(2.4, 1.45, 1.0)
+
+[node name="Forklift" type="StaticBody3D"]
+; Your loader / forklift (assets/models/loader.glb), 2.4 m long. Origin = near the middle of the bottom; the forks point to +x.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.725, 0)
+shape = SubResource("Shape_1")

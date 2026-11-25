@@ -17,19 +17,27 @@ Two apartment blocks stand on the neighbourhood's south street at (42, 130) and 
 shady **Back Room** (top floor, Mon-Fri) and the one with the **Underground Club** (back door in the yard on its
 north side, Fri-Sun nights). Both are marked on the phone map; opening hours are in the Places app.
 
-## Warehouse layout (the big version)
+## Warehouse layout (the big version, as the walls stand after the last editor changes)
 ```
- z=-31.7  +---------------------- Y room (8 corridors, YA at the east) ----------------+   +-----------+
-          |  2nd floor over both ends, open in the middle                             |===| EXTRA     |
- z=-20.9  +-----------+---------+------------------+-------+------------------------+   | STOCK     |
-          |  Z room   | utility |      X room (XA at the south door)                 |   |           |
- z=2      +--[door]---+---------+--------------------[door]------------------------+   +-----------+
-          | HALL |      CORRIDOR (belt, desk, boxes)                                  |
- z=10     +--[door]-+----+--[belt hole]----------------------------------------------+
-          x=10  (hall + office are west of x=10)                                     x=53.5   (stock x 59.5..75.5)
+ z=-80.7  +---------------- EXTRA STOCK ROOM (x 23.2..45.5) --------------+
+          |  crates, shelves, the black market NPC                         |
+ z=-51.4  +-----------------------[ opening ]----------------------------+
+          z -51.4..-39.5          | passage x 33.6..42.1 (floor in warehouse.tscn, walls + roof in the shell)
+ z=-39.5  +-------------------------[ opening ]-----------------------------+
+          |  Y room (8 corridors), 2nd floor over both ends                |   x 9.85..53.65
+ z=-27.7  +-----------+---------+------------------+-------+---------------+
+          |  Z room   | utility |      X room                                |
+ z=-4.8   +--[door]---+---------+--------------------[door]----------------+
+          | HALL |      CORRIDOR (desk, dispensers, belt, robot, pallet)    |
+ z=10     +--[door]-+----+----+--[LOADING GAP x 23..29.5, garage door]----+
+          x=10  (hall + office are west of x=10)                            x=53.5
 ```
+All walls and the roof: walls are 8.5 m high and reach the roof (the underside of the roof is `WarehouseLayout.CEILING` = 8.5).
+The OUTER shell (outer walls, roofs, the walls around the stock room and the passage, the garage door) is in `world.tscn`
+(`WarehouseShell`, always loaded); the rooms' floors and inner walls are in `warehouse.tscn` (loaded while you are inside).
+When you move one of them, move the other (the shell follows the floors).
 Aisles between the shelf rows are 2.6 m wide (`StorageRegion.aisle_width`), the rooms have 2-3 m of free floor around the shelves.
-Outside: plaza + parking (west), loading yard (belt end, robot, pallet, trucks) south of the corridor.
+Outside: plaza + parking (west), the loading yard (the trucks) south of the corridor, in front of the loading gap.
 Older layouts are kept for reference in docs/old_layout/.
 
 ## Storeroom regions (built: `scripts/world/storage_region.gd`)

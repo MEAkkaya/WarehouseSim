@@ -5,7 +5,7 @@ extends WarehouseEvent
 
 
 func _start() -> void:
-	player.friction_factor = 0.1
+	player.friction_factor = 0.03   # about a third of the old grip: you slide metres before you stop
 
 
 func _stop() -> void:

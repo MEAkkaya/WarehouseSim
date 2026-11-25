@@ -7,5 +7,5 @@
 script = ExtResource("1_event")
 id = &"earthquake"
 title = "Earthquake Aftershock"
-description = "Aftershocks are collapsing shelves. Dig through the piles for the item you need, or use them as stepping stones."
+description = "A violent aftershock shakes every shelf: products are thrown into the air and rain down on the floor, and whole stacks collapse. Dig through the piles for the item you need."
 effect_script = ExtResource("2_effect")

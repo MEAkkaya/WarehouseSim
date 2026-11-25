@@ -7,5 +7,5 @@
 script = ExtResource("1_event")
 id = &"floor_heating"
 title = "Emergency Floor Heating"
-description = "The floor is dangerously hot. You may touch it for only 2 seconds in a row. Jump onto shelves, pallets, boxes - anything that is not floor."
+description = "The floor is dangerously hot. After 1.5 seconds on it the heat burns you hit point by point (the screen glows orange). Jump onto shelves, pallets, boxes - anything that is not floor."
 effect_script = ExtResource("2_effect")

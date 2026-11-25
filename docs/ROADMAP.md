@@ -43,7 +43,7 @@ Goal: the push-your-luck loop works with packing alone. Decide here whether the 
 
 ## Phase 5 - Crazy-boss events (replaces the old "daily rules")
 - [x] `EventData` resources (data/events): at most ONE absurd event per day, about two days in three have none (`Career.EVENT_CHANCE` = 0.32, so an event comes roughly every third day); announced by the boss, listed on the phone's notice board
-- [x] 13 events: Security Upgrade (lasers), Emergency Floor Heating, Floor Waxing Day, Power Outage (flashlight), Dementia (shuffled shelves), Low Gravity, Storage Overflow (box maze), Ventilation Inspection (fans/updrafts), Demolition Inspection (wrecking ball), Workplace Safety Training (blocked doors + obstacle course), Pest Control (rats), Earthquake Aftershock (collapsing shelves), Mandatory Exercise Hour (trampolines/treadmills)
+- [x] 12 events (Workplace Safety Training was removed; some days now mix 2-3 events): Security Upgrade (wall-to-wall lasers), Emergency Floor Heating (screen burn, damage), Floor Waxing Day (ice), Power Outage (flashlight), Dementia (shuffled shelves), Low Gravity, Storage Overflow (box maze), Ventilation Inspection (wall fans at odd angles), Demolition Inspection (6 low wrecking balls), Pest Control (rats), Earthquake Aftershock (items thrown off the shelves), Mandatory Exercise Hour (trampolines/treadmills everywhere)
 
 ## Phase 6 - NPC employees, ranking, black market
 - [x] Numeric ranking (Ranking app on the phone, bonus for best employee at midnight) and visible walking co-workers (placeholder capsules)

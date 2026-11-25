@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/brick_patch.glb" id="1_model"]
+
+[node name="BrickPatch" type="Node3D"]
+; Your brick patch (assets/models/brick_patch.glb): 2.2 m wide, 1.1 m high, 8 cm thick, no collision. Origin = bottom edge, on the wall surface (the back half sinks into the wall); it faces +z. Rotate it to face the way the wall faces.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

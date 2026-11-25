@@ -30,6 +30,8 @@ signal notice(text: String)
 ## Something at work knocked the player out (wrecking ball, burning floor...). The
 ## warehouse carries them outside, like passing out but without the energy loss.
 signal knocked_out(reason: String)
+## Set before emitting `knocked_out`: the hit points you wake up with (negative = leave them as they are).
+var knockout_health: float = -1.0
 ## Emitted once when energy runs out while on shift (the warehouse then carries
 ## the player out - see WarehouseSite).
 signal passed_out

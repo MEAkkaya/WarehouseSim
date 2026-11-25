@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/chimney.glb" id="1_model"]
+
+[sub_resource type="CylinderShape3D" id="Shape_1"]
+radius = 0.66
+height = 8.07
+
+[node name="Chimney" type="StaticBody3D"]
+; Your chimney / smoke stack (assets/models/chimney.glb): 1.4 m wide, 8.1 m high (scale 0.35 for a house chimney). Origin = middle of the bottom.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.035, 0)
+shape = SubResource("Shape_1")
