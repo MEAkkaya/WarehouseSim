@@ -113,13 +113,6 @@ func _collect_occupied() -> void:
 
 
 func _collect_footprints(node: Node) -> void:
-	if node is ApartmentBuilding:
-		var spot := Vector2((node as Node3D).global_position.x, (node as Node3D).global_position.z)
-		_occupied.append(_rect_of(spot.x, spot.y, 9.0, 8.0))
-		if node is ClubApartment:
-			# the club's back door opens on a yard where no house stands
-			_occupied.append(_rect_of(spot.x, spot.y - 8.5, 11.0, 9.0))
-		return
 	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
 		_occupied.append(TownLayout.footprint(node as MeshInstance3D))
 	for child in node.get_children():
@@ -229,6 +222,8 @@ func _build_lakes() -> void:
 		for k in segments:
 			var a := Vector2(cos(TAU * k / segments), sin(TAU * k / segments)) * radius + center
 			var b := Vector2(cos(TAU * (k + 1) / segments), sin(TAU * (k + 1) / segments)) * radius + center
+			if _at_pier_gate((a + b) / 2.0):
+				continue   # the fishing pier crosses the shore here
 			var shape := CollisionShape3D.new()
 			var box := BoxShape3D.new()
 			box.size = Vector3(a.distance_to(b) + 0.5, 4.0, 2.0)
@@ -236,6 +231,16 @@ func _build_lakes() -> void:
 			shape.transform = Transform3D(Basis(Vector3.UP, _yaw_between(a, b)),
 					Vector3((a.x + b.x) / 2.0, 1.0, (a.y + b.y) / 2.0))
 			barrier.add_child(shape)
+
+
+## True if the shore barrier at `p` (x, z) would block a pier: the piers put a node in the group "pier_gate" where
+## they cross the shore.
+func _at_pier_gate(p: Vector2) -> bool:
+	for node in get_tree().get_nodes_in_group("pier_gate"):
+		var gate := node as Node3D
+		if gate != null and Vector2(gate.global_position.x, gate.global_position.z).distance_to(p) < 4.0:
+			return true
+	return false
 
 
 # ---- Vegetation ----------------------------------------------------------

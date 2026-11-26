@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"paint_can"
+display_name = "Paint Can"
+warehouse = false
+size = 2
+weight = 1.8
+price = 14
+placeholder_size = Vector3(0.18, 0.2, 0.18)
+placeholder_color = Color(0.8, 0.2, 0.2, 1)

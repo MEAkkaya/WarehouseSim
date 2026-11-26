@@ -323,14 +323,14 @@ func _on_passed_out() -> void:
 	GameState.shift_pay_factor = GameState.PASSED_OUT_PAY_FACTOR
 	# Moving out of the zones makes the warehouse clock the player out and pay the
 	# reduced amount.
-	player.teleport_to(wake_position, 0.0)
+	_wake_in_clinic(player)
 	GameState.wake_up()
 	await get_tree().create_timer(0.6).timeout
 	player.faint_blend = 1.0   # you wake up lying on the ground...
 	player.hud.fade_to(0.0, 1.0)
 	await player.get_up(1.8)   # ...and get up
 	player.frozen = false
-	player.hud.show_message("You passed out at work and woke up outside. Half pay: $%d" % pay, 6.0)
+	player.hud.show_message("You passed out at work and woke up in the town clinic. Half pay: $%d" % pay, 6.0)
 
 
 ## Caught breaking the rules (the multiplier is already halved, see Career.catch). The
@@ -369,6 +369,16 @@ func _on_caught(reason: String, by: Node3D) -> void:
 var _knocked_out_busy: bool = false
 
 
+## Whoever faints or is knocked out wakes up in the town clinic, in the bed marked by the "wake_spot" node
+## (without a clinic they wake up at `wake_position`, outside the warehouse).
+func _wake_in_clinic(player: Player) -> void:
+	var spot := get_tree().get_first_node_in_group("wake_spot") as Node3D
+	if spot != null:
+		player.teleport_to(spot.global_position, spot.global_rotation.y)
+	else:
+		player.teleport_to(wake_position, 0.0)
+
+
 ## Something at work knocked the player out (wrecking ball, burning floor...): they
 ## wake up outside after an hour, with half pay.
 func _on_knocked_out(reason: String) -> void:
@@ -383,7 +393,7 @@ func _on_knocked_out(reason: String) -> void:
 	await player.hud.fade_to(1.0, 0.8)
 	var pay := roundi(GameState.get_pending_payout() * GameState.PASSED_OUT_PAY_FACTOR)
 	GameState.shift_pay_factor = GameState.PASSED_OUT_PAY_FACTOR
-	player.teleport_to(wake_position, 0.0)
+	_wake_in_clinic(player)
 	GameState.advance_hours(1.0)
 	# Some knock-outs (the wrecking ball, the burning floor) leave you almost dead.
 	if GameState.knockout_health >= 0.0:
@@ -395,4 +405,4 @@ func _on_knocked_out(reason: String) -> void:
 	await player.get_up(1.8)   # ...and get up
 	player.frozen = false
 	_knocked_out_busy = false
-	player.hud.show_message("You %s and woke up outside an hour later. Half pay: $%d" % [reason, pay], 6.0)
+	player.hud.show_message("You %s and woke up in the town clinic an hour later. Half pay: $%d" % [reason, pay], 6.0)

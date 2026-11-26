@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/shelf.glb" id="1_model"]
+
+[node name="WallShelf" type="Node3D"]
+; Your older shelf model (assets/models/shelf.glb: a long board with two brackets) as a WALL SHELF: 2.1 m long, 0.4 m deep, 5 cm thick.
+; Origin = the middle of the BACK edge at the top of the board (put it against a wall); the front is +z; the board runs along x. No collision.
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0, 0, -0.3, 0, 0.3, 0, 0.2, 0, 0, 0, -0.024, 0)

@@ -97,4 +97,8 @@ func _add_worker(worker: WalkingNPC) -> void:
 
 
 func _load_items() -> Array[ItemData]:
-	return ItemCatalog.get_all()
+	var items: Array[ItemData] = []
+	for item in ItemCatalog.get_all():
+		if item.warehouse:   # (tools, vegetables, medicine and fish are only sold in the town)
+			items.append(item)
+	return items

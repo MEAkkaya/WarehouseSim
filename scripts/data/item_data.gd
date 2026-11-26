@@ -22,6 +22,12 @@ extends Resource
 ## rule violation.
 @export var edible: bool = false
 @export var energy_restore: float = 0.0
+## Hit points restored when it is eaten or used (E key). The pharmacy sells the strong ones, the market and
+## the fish the weak ones.
+@export var health_restore: float = 0.0
+## False = the item is never stocked on the warehouse shelves or ordered: it is only sold in the town's shops
+## (tools, fishing gear, vegetables, medicine).
+@export var warehouse: bool = true
 ## Optional real model (one model = one item). It is centred and stood on its feet
 ## automatically, so the model's own origin does not matter.
 ## Leave empty to use the placeholder cuboid below.

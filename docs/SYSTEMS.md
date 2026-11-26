@@ -191,16 +191,12 @@ New event = a script + a .tres, no other changes.
 ## Bike
 - No jumping or crouching while riding. A collision barrier on layer 4 (`no_bikes`) blocks the warehouse door; `Player.mount_bike` adds layer 4 to the player's mask, `dismount_bike` removes it.
 
-## Apartments and night spots
-- The neighbourhood replaces about 1 in 6 houses with an apartment block (shop on the ground floor, flats above;
-  decoration only). Two are hand-made (scripts/world/apartment_kit.gd builds them from boxes):
-  - `GamblingApartment` at TownLayout.GAMBLING_SPOT: corner shop (PurchaseCounter) on the ground floor, stairs past
-    two floors of locked flats, and on the top floor "The Back Room" (slots, poker, roulette = `GamblingMachine`).
-    Its door is a `TimedDoor`, unlocked **Monday-Friday**.
-  - `ClubApartment` at TownLayout.CLUB_SPOT (its lights, the door lamp and the dance floor tiles are on ONLY while it is open): record shop in front; a plain back door (in a yard where no house stands)
-    leads down stairs into the **Underground Club** (bar, dance floor with `DanceFloor`, disco lights). The back door
-    is unlocked **Friday-Sunday, 20:00-06:00**. The stair shaft is a hole in the town's ground
-    (TownLayout.ground_holes(); TownBuilder cuts the ground slab around it); the club has its own ceiling.
+## Apartments and the gambling flat
+- The neighbourhood has standard apartment blocks (scenes/buildings/apartment_block.tscn: 6 flats, only flat 3 has an interior; the rest are locked masses).
+  `Town/Buildings/Apartments/AptGamble` uses scenes/buildings/apartment_block_gamble.tscn instead: its first-floor left flat is "The Back Room"
+  (slots, poker, roulette = `GamblingMachine`, red light) behind a `TimedDoor`, unlocked **Monday-Friday**. `AptSouthEast` next to it is a standard block.
+  The old hand-made GamblingApartment/ClubApartment (corner shop, stairs, the Underground Club with its dance floor and the club's ground hole) were
+  removed; there is no night club for now (ApartmentBuilding, DanceFloor, TownLayout.CLUB_SPOT are gone; `PurchaseCounter` is still there).
 - `TimedDoor` (scripts/props/timed_door.gd): exports `venue_name`, `open_days`, `open_from`, `open_to`. Locked doors
   always open from the inside. Every TimedDoor is listed (with open/closed) in the phone's **Places** app. To add a
   venue: build a room, put a TimedDoor in its doorway.
@@ -352,4 +348,14 @@ off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for othe
   (`WorldItem.release`) and becomes a normal physics item; shelf items nobody touches stay frozen (they are frozen for speed: thousands of
   free bodies cost too much), which is why items you place by hand have physics at once and shelf stock does not.
 - Crouching in the air only pulls the legs up: the slower crouch walking speed applies only while standing on the ground, so the air speed is kept.
+
+## Shops, clinic, fishing (new)
+- `ShopBasket` (extends `ShopStand`): the market's produce basket (grocery_basket model, `basket_scale` 0.27).
+- `ShopStand`, `Atm`, `ClinicDesk`, `FishingSpot`, `WaterWell` (scripts/props): all `Interactable`s that build their own box. Buying needs a free hotbar slot and money
+  (`GameState.spend_money`); eating (E) now also heals (`ItemData.health_restore`).
+- Fainting (energy) and knock-outs (wrecking ball, burning floor) wake you up in the clinic ward: `WarehouseSite._wake_in_clinic` finds the node in the group
+  "wake_spot" (without one it uses `wake_position`). Being caught by a supervisor still throws you out at the warehouse door.
+- The lake shore barrier has a gap where a node of the group "pier_gate" is (`TownBuilder._at_pier_gate`), so a pier can cross it.
+- `TownRoad.dirt` tracks: FishingTrack leads to the fishing shop. The building generator (make_town_buildings.py, townlib.py) is not in the project: ask for a
+  regeneration, or edit the scenes by hand.
 

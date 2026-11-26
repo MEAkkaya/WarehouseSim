@@ -20,10 +20,8 @@ const NEIGHBOURHOOD := Rect2(-72, 68, 200, 150)
 const WOODS: Array[Rect2] = [Rect2(104, 118, 40, 110), Rect2(150, 70, 70, 36), Rect2(100, 230, 60, 55)]
 
 ## The two special apartment buildings (centre of the footprint, front faces south).
-## The club's back door is on its north side, in a yard where no house stands.
-## (Read from the nodes Town/Buildings/GamblingApartment and ClubApartment.)
-static var GAMBLING_SPOT := Vector2(42, 130)
-static var CLUB_SPOT := Vector2(60, 130)
+## The apartment block with the gambling flat (read from the node Town/Buildings/Apartments/AptGamble).
+static var GAMBLING_SPOT := Vector2(44.5, 127.5)
 ## Where the train waits (the node Town/Buildings/Station).
 static var STATION_SPOT := Vector2(121.5, 108)
 
@@ -108,12 +106,9 @@ static func scan(town: Node) -> void:
 	var paving := town.get_node_or_null("IndustrialPaving") as MeshInstance3D
 	if paving != null and paving.mesh != null:
 		INDUSTRIAL = footprint(paving)
-	var gambling := town.get_node_or_null("Buildings/GamblingApartment") as Node3D
+	var gambling := town.get_node_or_null("Buildings/Apartments/AptGamble") as Node3D
 	if gambling != null:
 		GAMBLING_SPOT = Vector2(gambling.global_position.x, gambling.global_position.z)
-	var club := town.get_node_or_null("Buildings/ClubApartment") as Node3D
-	if club != null:
-		CLUB_SPOT = Vector2(club.global_position.x, club.global_position.z)
 	var station := town.get_node_or_null("Buildings/Station") as Node3D
 	if station != null:
 		STATION_SPOT = Vector2(station.global_position.x, station.global_position.z)
@@ -125,9 +120,9 @@ static func footprint(node: MeshInstance3D) -> Rect2:
 	return Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 
 
-## Holes in the town's ground slab (x, z): the stair shaft down to the night club.
+## Holes in the town's ground slab (x, z): none now (the night club and its stair shaft are gone).
 static func ground_holes() -> Array[Rect2]:
-	return [Rect2(CLUB_SPOT.x + 2.5, CLUB_SPOT.y - 2.6, 1.7, 5.8)]
+	return []
 
 
 ## Shortest distance from `p` to a polyline.

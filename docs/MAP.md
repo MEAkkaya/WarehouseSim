@@ -12,10 +12,14 @@ Sketch by the designer: [map_stub.png](map_stub.png). Not to scale.
   regions (X east, Z west, Y north across the top), and a separate **Storage**
   room to the east (bulk boxes for restocking, Phase 3).
 
-## Night spots (south of the shopping street)
-Two apartment blocks stand on the neighbourhood's south street at (42, 130) and (60, 130): the one with the
-shady **Back Room** (top floor, Mon-Fri) and the one with the **Underground Club** (back door in the yard on its
-north side, Fri-Sun nights). Both are marked on the phone map; opening hours are in the Places app.
+## The gambling flat
+Two standard apartment blocks stand on the neighbourhood's south street at (44.5, 127.5) and (60.5, 128.5). In the first one the first-floor
+left flat is the shady **Back Room** (Mon-Fri); it is marked on the phone map and listed in the Places app. The night club was removed for now.
+
+## Police station
+`scenes/buildings/town/PoliceStation.tscn` (16 x 12 m) at (34, 74.5) on High Street, replacing the model that was removed: lobby with a front desk,
+benches and wanted posters; behind a locked door three holding cells with bars; an open office area (3 desks), the chief's office (locked) and
+two patrol cars and a flag pole outside. The front door and the office door open; the cells and the chief's room are locked.
 
 ## Warehouse layout (the big version, as the walls stand after the last editor changes)
 ```
@@ -144,3 +148,22 @@ The neighbourhood was redone as an organic small town (the old grid of straight 
   Set back every building from the road by at least `road half width + 2 m`. Only the town streets have them (not `MainRoad` / `IndustrialRoad`).
 - Not changed: the warehouse and industrial area, the shops column along the entrance street, the furniture shop, the west park, the diner, the station, lakes, fields, tunnels.
 
+## Town buildings (the main street and the lake)
+The six single-rectangle shops (Town/Buildings/Shops) and House03 are gone. In their place, `Town/Buildings/TownCentre` holds 12 buildings made by
+a generator (scenes/buildings/town/*.tscn, plain nodes: boxes, your furniture models, SwingDoors). Front = +z in each scene; sizes in metres (width x depth).
+| Building | Size | Where | Inside |
+|---|---|---|---|
+| Bank | 16 x 14 | west side of the entrance street, z 95-109 | teller counter with glass, desks, queue posts; the VAULT (5 x 5.5 m, concrete, locked door + a viewing window: gold bars, cash pallets, deposit boxes); an ATM in the wall outside |
+| Library | 15 x 12 | west side, z 112-125 | 12 wall bookcases, 6 double-sided rows (coloured book blocks), reading tables, librarian desk, children's corner |
+| Pharmacy | 10 x 8 | east side, z 98-106 | 7 stands: painkillers, bandages, first-aid kit, cough syrup (health) and the three energy pills |
+| Bakery, Barber, Pub, Post office, Church | 8x8, 7x8, 10x12, 9x10, 9x17 (the church at x 70-80, z 63-80) | east side z 107-124 and z 127-148, the church east of the hardware store | LOCKED (nothing inside to do): dark shutters instead of windows, a CLOSED sign |
+| Market | 14 x 11 | north side of High Street, x 43-57 | 8 vegetable and 3 fruit stands (apple, orange, banana: also stocked in the warehouse) (small health + energy), produce tables, fridges, checkout |
+| Hardware store | 11 x 11 | north side of High Street, x 59-70 | 8 stands: screwdriver, hammer, duct tape, padlock, paint, rope, crowbar, ladder; tool shelves |
+| Town Clinic | 18 x 13 | east side of the entrance street, south of the post office, z 150-168 | waiting room, reception (pay $25 for full health), 2 exam rooms, a ward with 2 beds: the `WakeSpot` marker is where you wake up after fainting or a knock-out |
+| Fishing shop | 9 x 9 | north shore of the beach lake | rod, bait tin, tackle box; aquarium, rod rack |
+Outside the lake: the **fishing pier** (`scenes/props/fishing_pier.tscn`, 20 m into the lake; with a rod in your hotbar the spot at its end catches a perch or a trout in 7 s),
+a dirt track from the main road to the shop, and the farm's **well** (`water_well.tscn`, +8 energy, a minute to refill) by the middle barn.
+The shop products are `ShopStand` nodes (scripts/props/shop_stand.gd): click to buy one for the item's price (off shift only). The market's produce is on `ShopBasket` nodes instead (scripts/props/shop_basket.gd, a ShopStand drawn as the grocery_basket model at scale 0.27 with the produce heaped inside). Items for the shops are in
+data/items with `warehouse = false` (never stocked on the warehouse shelves): 4 medicines, 8 vegetables, fishing gear, 2 fish, 8 tools. `ItemData.health_restore`
+makes any item heal.
+(House01 and House04 were removed to make room for the clinic and the church.)

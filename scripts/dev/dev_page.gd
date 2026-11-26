@@ -29,8 +29,14 @@ const PLACES := [
 	{"name": "Inside: corridor", "at": Vector2(20, 6), "look": Vector2(30, -3)},
 	{"name": "Inside: Y room", "at": Vector2(30, -28.6), "look": Vector2(30, -38)},
 	{"name": "Home (apartment)", "at": Vector2(39.0, 110.8), "look": Vector2(32.0, 110.8)},
-	{"name": "Gambling apartment", "at": Vector2(42, 136), "look": Vector2(42, 130)},
-	{"name": "Club apartment", "at": Vector2(60, 136), "look": Vector2(60, 130)},
+	{"name": "Bank", "at": Vector2(-4.5, 102), "look": Vector2(-14, 102)},
+	{"name": "Clinic", "at": Vector2(0.5, 159), "look": Vector2(10.5, 159)},
+	{"name": "Library", "at": Vector2(-4.8, 118.5), "look": Vector2(-13, 118.5)},
+	{"name": "Pharmacy", "at": Vector2(4.8, 102), "look": Vector2(11, 102)},
+	{"name": "Market", "at": Vector2(50, 83), "look": Vector2(50, 75)},
+	{"name": "Hardware store", "at": Vector2(64.5, 83), "look": Vector2(64.5, 75)},
+	{"name": "Fishing shop and pier", "at": Vector2(176, 92.5), "look": Vector2(176, 104)},
+	{"name": "Gambling flat (apartments)", "at": Vector2(44.5, 135.5), "look": Vector2(44.5, 127.5)},
 	{"name": "Park", "at": Vector2(-46, 128), "look": Vector2(-46, 110)},
 ]
 

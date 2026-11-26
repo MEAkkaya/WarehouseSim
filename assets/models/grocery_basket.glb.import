@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bm32haq2dmu8a"
-path="res://.godot/imported/policestation.glb-1269f84a4b3ade8e8f501830b713431b.scn"
+uid="uid://cddfiyyui8kdm"
+path="res://.godot/imported/grocery_basket.glb-1bbb0c5778d88c26f19fa50305da0792.scn"
 
 [deps]
 
-source_file="res://assets/models/policestation.glb"
-dest_files=["res://.godot/imported/policestation.glb-1269f84a4b3ade8e8f501830b713431b.scn"]
+source_file="res://assets/models/grocery_basket.glb"
+dest_files=["res://.godot/imported/grocery_basket.glb-1bbb0c5778d88c26f19fa50305da0792.scn"]
 
 [params]
 

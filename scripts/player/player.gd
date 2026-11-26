@@ -885,7 +885,13 @@ func _finish_eating() -> void:
 		return
 	inventory.remove_selected()
 	GameState.restore_energy(entry.item.energy_restore)
-	GameState.notice.emit("Ate %s: +%d energy" % [entry.item.display_name, roundi(entry.item.energy_restore)])
+	var text := "Ate %s:" % entry.item.display_name
+	if entry.item.health_restore > 0.0:
+		GameState.heal(entry.item.health_restore)
+		text += " +%d health" % roundi(entry.item.health_restore)
+	if entry.item.energy_restore > 0.0:
+		text += " +%d energy" % roundi(entry.item.energy_restore)
+	GameState.notice.emit(text)
 
 
 ## Is the player doing this right now? (Used to check the boss' rules - see RuleData.)

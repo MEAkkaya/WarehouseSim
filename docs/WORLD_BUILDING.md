@@ -76,11 +76,9 @@ Fewer than ~50 of something (a building, a road): just put them in the scene.
   ground slab gets a hole there. The sand of the beach lake is the disc `BeachSand` next to it (centre and radii = the sand patch;
   it is replaced by the sand of the bank). The fence round the shore is generated from the lake. Keep roads out of the lake
   (a road strip over the hole would float over the water): a road may end at the bank.
-- **Ground**: `Town/Ground` is one big slab; the generator cuts the night club's stair shaft into it at game start.
+- **Ground**: `Town/Ground` is one big slab; the generator cuts the lakes out of it at game start.
   `Town/IndustrialPaving` and `Town/Fields/*` are flat boxes (the generator treats them as "not free ground").
-- **Apartment blocks** (`Buildings/GamblingApartment`, `ClubApartment`): their rooms are built in code when the game starts, so the
-  editor only shows an orange see-through box (group `editor_only`). Moving the node moves the whole building (and the map
-  marker, and the club's ground hole).
+- **Apartment blocks** (`Buildings/Apartments/*`): plain scene instances; `AptGamble` has the gambling flat (the map's red dot follows it).
 - Still numbers in `scripts/world/town_layout.gd`: the playable area (`BOUNDS`), the neighbourhood zone, the woods, `KEEP_OUT`
   (the neighbourhood's houses stay out of those rectangles: update `KEEP_OUT` when you rebuild near the warehouse).
 - Group `editor_only`: any node in it is deleted at game start (use it for reference boxes).

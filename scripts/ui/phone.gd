@@ -474,7 +474,7 @@ func _build_ui() -> void:
 	_add_map_button(map_bar, "All", "Show the whole town", func() -> void: _map.reset_view())
 	_add_map_button(map_bar, "Back", "Back to the home screen", func() -> void: _show_page(_home_page), 70.0)
 	_map_page.add_child(_map)
-	var map_legend := _make_label(_map_page, "Red arrow: you.  Yellow dot: warehouse door.  Red / pink dots: back room and club.", 12)
+	var map_legend := _make_label(_map_page, "Red arrow: you.  Yellow dot: warehouse door.  Red dot: the gambling flat.", 12)
 	map_legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Notice board: the fixed rules and the boss' event of the day

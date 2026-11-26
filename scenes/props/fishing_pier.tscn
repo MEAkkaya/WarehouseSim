@@ -1,0 +1,457 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/fishing_spot.gd" id="fishing_spot"]
+[ext_resource type="PackedScene" path="res://scenes/props/street_lamp.tscn" id="lamp"]
+[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
+
+[sub_resource type="StandardMaterial3D" id="M_planks"]
+albedo_color = Color(0.5, 0.36, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_planks2"]
+albedo_color = Color(0.44, 0.31, 0.19, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_post"]
+albedo_color = Color(0.32, 0.22, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_rail"]
+albedo_color = Color(0.6, 0.5, 0.38, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BM_4"]
+material = SubResource("M_planks")
+size = Vector3(2.4, 0.14, 20)
+
+[sub_resource type="BoxShape3D" id="BS_5"]
+size = Vector3(2.4, 0.14, 20)
+
+[sub_resource type="BoxMesh" id="BM_6"]
+material = SubResource("M_planks2")
+size = Vector3(2.44, 0.03, 0.06)
+
+[sub_resource type="BoxMesh" id="BM_7"]
+material = SubResource("M_planks")
+size = Vector3(4.2, 0.14, 3.6)
+
+[sub_resource type="BoxShape3D" id="BS_8"]
+size = Vector3(4.2, 0.14, 3.6)
+
+[sub_resource type="BoxMesh" id="BM_9"]
+material = SubResource("M_planks2")
+size = Vector3(2.4, 0.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="BS_10"]
+size = Vector3(2.4, 0.1, 0.6)
+
+[sub_resource type="CylinderMesh" id="CM_11"]
+material = SubResource("M_post")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 3.2
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CM_12"]
+material = SubResource("M_post")
+top_radius = 0.14
+bottom_radius = 0.14
+height = 3.2
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BM_13"]
+material = SubResource("M_rail")
+size = Vector3(0.1, 0.08, 16.4)
+
+[sub_resource type="BoxShape3D" id="BS_14"]
+size = Vector3(0.1, 0.08, 16.4)
+
+[sub_resource type="BoxMesh" id="BM_15"]
+material = SubResource("M_rail")
+size = Vector3(0.06, 0.06, 16.4)
+
+[sub_resource type="BoxShape3D" id="BS_16"]
+size = Vector3(0.06, 0.06, 16.4)
+
+[sub_resource type="BoxMesh" id="BM_17"]
+material = SubResource("M_post")
+size = Vector3(0.1, 1.25, 0.1)
+
+[sub_resource type="BoxMesh" id="BM_18"]
+material = SubResource("M_rail")
+size = Vector3(0.1, 1.25, 3.6)
+
+[sub_resource type="BoxShape3D" id="BS_19"]
+size = Vector3(0.1, 1.25, 3.6)
+
+[sub_resource type="BoxMesh" id="BM_20"]
+material = SubResource("M_rail")
+size = Vector3(4.1, 1.25, 0.1)
+
+[sub_resource type="BoxShape3D" id="BS_21"]
+size = Vector3(4.1, 1.25, 0.1)
+
+[sub_resource type="BoxMesh" id="BM_22"]
+material = SubResource("M_planks2")
+size = Vector3(1.6, 0.45, 0.45)
+
+[sub_resource type="BoxShape3D" id="BS_23"]
+size = Vector3(1.6, 0.45, 0.45)
+
+[sub_resource type="BoxMesh" id="BM_24"]
+material = SubResource("M_planks2")
+size = Vector3(0.08, 0.5, 1.6)
+
+[sub_resource type="BoxMesh" id="BM_25"]
+material = SubResource("M_post")
+size = Vector3(0.12, 1.9, 0.12)
+
+[node name="FishingPier" type="Node3D"]
+
+[node name="Deck" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Deck"]
+mesh = SubResource("BM_4")
+
+[node name="Collision" type="CollisionShape3D" parent="Deck"]
+shape = SubResource("BS_5")
+
+[node name="Plank" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0.5)
+mesh = SubResource("BM_6")
+
+[node name="Plank2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 1.4)
+mesh = SubResource("BM_6")
+
+[node name="Plank3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 2.3)
+mesh = SubResource("BM_6")
+
+[node name="Plank4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 3.2)
+mesh = SubResource("BM_6")
+
+[node name="Plank5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 4.1)
+mesh = SubResource("BM_6")
+
+[node name="Plank6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 5)
+mesh = SubResource("BM_6")
+
+[node name="Plank7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 5.9)
+mesh = SubResource("BM_6")
+
+[node name="Plank8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 6.8)
+mesh = SubResource("BM_6")
+
+[node name="Plank9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 7.7)
+mesh = SubResource("BM_6")
+
+[node name="Plank10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 8.6)
+mesh = SubResource("BM_6")
+
+[node name="Plank11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 9.5)
+mesh = SubResource("BM_6")
+
+[node name="Plank12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 10.4)
+mesh = SubResource("BM_6")
+
+[node name="Plank13" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 11.3)
+mesh = SubResource("BM_6")
+
+[node name="Plank14" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 12.2)
+mesh = SubResource("BM_6")
+
+[node name="Plank15" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 13.1)
+mesh = SubResource("BM_6")
+
+[node name="Plank16" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 14)
+mesh = SubResource("BM_6")
+
+[node name="Plank17" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 14.9)
+mesh = SubResource("BM_6")
+
+[node name="Plank18" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 15.8)
+mesh = SubResource("BM_6")
+
+[node name="Plank19" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 16.7)
+mesh = SubResource("BM_6")
+
+[node name="Plank20" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 17.6)
+mesh = SubResource("BM_6")
+
+[node name="Plank21" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 18.5)
+mesh = SubResource("BM_6")
+
+[node name="Plank22" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 19.4)
+mesh = SubResource("BM_6")
+
+[node name="EndDeck" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 19)
+
+[node name="Mesh" type="MeshInstance3D" parent="EndDeck"]
+mesh = SubResource("BM_7")
+
+[node name="Collision" type="CollisionShape3D" parent="EndDeck"]
+shape = SubResource("BS_8")
+
+[node name="Step" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.1)
+
+[node name="Mesh" type="MeshInstance3D" parent="Step"]
+mesh = SubResource("BM_9")
+
+[node name="Collision" type="CollisionShape3D" parent="Step"]
+shape = SubResource("BS_10")
+
+[node name="Pile" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.2, 0.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.2, 0.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.2, 3.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.2, 3.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.2, 6.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.2, 6.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.2, 9.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.2, 9.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.2, 12.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.2, 12.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.2, 15.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.2, 15.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile13" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.2, 18.5)
+mesh = SubResource("CM_11")
+
+[node name="Pile14" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.2, 18.5)
+mesh = SubResource("CM_11")
+
+[node name="EndPile" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, -1.2, 20.6)
+mesh = SubResource("CM_12")
+
+[node name="EndPile2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, -1.2, 20.6)
+mesh = SubResource("CM_12")
+
+[node name="TopRail" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.45, 8.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="TopRail"]
+mesh = SubResource("BM_13")
+
+[node name="Collision" type="CollisionShape3D" parent="TopRail"]
+shape = SubResource("BS_14")
+
+[node name="MidRail" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.85, 8.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="MidRail"]
+mesh = SubResource("BM_15")
+
+[node name="Collision" type="CollisionShape3D" parent="MidRail"]
+shape = SubResource("BS_16")
+
+[node name="RailPost" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.825, 0.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.825, 2.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.825, 4.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.825, 6.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.825, 8.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.825, 10.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.825, 12.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.825, 14.4)
+mesh = SubResource("BM_17")
+
+[node name="TopRail2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.45, 8.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="TopRail2"]
+mesh = SubResource("BM_13")
+
+[node name="Collision" type="CollisionShape3D" parent="TopRail2"]
+shape = SubResource("BS_14")
+
+[node name="MidRail2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.85, 8.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="MidRail2"]
+mesh = SubResource("BM_15")
+
+[node name="Collision" type="CollisionShape3D" parent="MidRail2"]
+shape = SubResource("BS_16")
+
+[node name="RailPost9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.825, 0.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.825, 2.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.825, 4.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.825, 6.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost13" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.825, 8.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost14" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.825, 10.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost15" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.825, 12.4)
+mesh = SubResource("BM_17")
+
+[node name="RailPost16" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.825, 14.4)
+mesh = SubResource("BM_17")
+
+[node name="EndSideRail" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0.825, 19)
+
+[node name="Mesh" type="MeshInstance3D" parent="EndSideRail"]
+mesh = SubResource("BM_18")
+
+[node name="Collision" type="CollisionShape3D" parent="EndSideRail"]
+shape = SubResource("BS_19")
+
+[node name="EndSideRail2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.825, 19)
+
+[node name="Mesh" type="MeshInstance3D" parent="EndSideRail2"]
+mesh = SubResource("BM_18")
+
+[node name="Collision" type="CollisionShape3D" parent="EndSideRail2"]
+shape = SubResource("BS_19")
+
+[node name="EndRail" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 20.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="EndRail"]
+mesh = SubResource("BM_20")
+
+[node name="Collision" type="CollisionShape3D" parent="EndRail"]
+shape = SubResource("BS_21")
+
+[node name="Bench" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.3, 0.425, 19.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Bench"]
+mesh = SubResource("BM_22")
+
+[node name="Collision" type="CollisionShape3D" parent="Bench"]
+shape = SubResource("BS_23")
+
+[node name="BenchBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.9, 19.8)
+mesh = SubResource("BM_24")
+
+[node name="FishingSpot" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.2, 20.3)
+script = ExtResource("fishing_spot")
+
+[node name="Lamp" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.2, 17.4)
+
+[node name="Sign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 1)
+pixel_size = 0.01
+modulate = Color(0.3, 0.2, 0.1, 1)
+text = "FISHING PIER"
+font_size = 56
+script = ExtResource("paperlbl")
+two_sided = true
+
+[node name="SignPost" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1, 1)
+mesh = SubResource("BM_25")
+
+[node name="SignPost2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1, 1)
+mesh = SubResource("BM_25")
+
+[node name="PierGate" type="Marker3D" parent="." groups=["pier_gate"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 13.4)

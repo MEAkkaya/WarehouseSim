@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"cabbage"
+display_name = "Cabbage"
+edible = true
+energy_restore = 14.0
+health_restore = 8.0
+warehouse = false
+size = 3
+weight = 1.0
+price = 3
+placeholder_size = Vector3(0.22, 0.2, 0.22)
+placeholder_color = Color(0.55, 0.78, 0.45, 1)

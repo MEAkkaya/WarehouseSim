@@ -1,0 +1,4510 @@
+[gd_scene load_steps=288 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
+[ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/table.tscn" id="f_table"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/chair.tscn" id="f_chair"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/bookstack1.tscn" id="f_bookstack1"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/bookstack2.tscn" id="f_bookstack2"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/desk.tscn" id="f_desk"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/monitor.tscn" id="f_monitor"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/beanbag.tscn" id="f_beanbag"]
+
+[sub_resource type="StandardMaterial3D" id="M_wall"]
+albedo_color = Color(0.62, 0.32, 0.26, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_trim"]
+albedo_color = Color(0.88, 0.84, 0.74, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_roof"]
+albedo_color = Color(0.32, 0.32, 0.34, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_floor"]
+albedo_color = Color(0.74, 0.7, 0.64, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_glass"]
+albedo_color = Color(0.6, 0.78, 0.85, 0.22)
+roughness = 0.1
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="M_frame"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+roughness = 0.6
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="M_dark"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_ceiling"]
+albedo_color = Color(0.88, 0.87, 0.84, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BM_8"]
+material = SubResource("M_floor")
+size = Vector3(14.9, 0.02, 11.9)
+
+[sub_resource type="BoxMesh" id="BM_9"]
+material = SubResource("M_wall")
+size = Vector3(6.6, 0.9, 0.25)
+
+[sub_resource type="BoxShape3D" id="BS_10"]
+size = Vector3(6.6, 0.9, 0.25)
+
+[sub_resource type="BoxMesh" id="BM_11"]
+material = SubResource("M_wall")
+size = Vector3(1.1, 1.6, 0.25)
+
+[sub_resource type="BoxShape3D" id="BS_12"]
+size = Vector3(1.1, 1.6, 0.25)
+
+[sub_resource type="BoxMesh" id="BM_13"]
+material = SubResource("M_wall")
+size = Vector3(0.5, 1.6, 0.25)
+
+[sub_resource type="BoxShape3D" id="BS_14"]
+size = Vector3(0.5, 1.6, 0.25)
+
+[sub_resource type="BoxMesh" id="BM_15"]
+material = SubResource("M_wall")
+size = Vector3(1, 1.6, 0.25)
+
+[sub_resource type="BoxShape3D" id="BS_16"]
+size = Vector3(1, 1.6, 0.25)
+
+[sub_resource type="BoxMesh" id="BM_17"]
+material = SubResource("M_wall")
+size = Vector3(1.1, 1.6, 0.25)
+
+[sub_resource type="BoxShape3D" id="BS_18"]
+size = Vector3(1.1, 1.6, 0.25)
+
+[sub_resource type="BoxMesh" id="BM_19"]
+material = SubResource("M_wall")
+size = Vector3(0.4, 1.6, 0.25)
+
+[sub_resource type="BoxShape3D" id="BS_20"]
+size = Vector3(0.4, 1.6, 0.25)
+
+[sub_resource type="BoxMesh" id="BM_21"]
+material = SubResource("M_wall")
+size = Vector3(1.8, 0.3, 0.25)
+
+[sub_resource type="BoxShape3D" id="BS_22"]
+size = Vector3(1.8, 0.3, 0.25)
+
+[sub_resource type="BoxMesh" id="BM_23"]
+material = SubResource("M_wall")
+size = Vector3(15, 1.7, 0.25)
+
+[sub_resource type="BoxShape3D" id="BS_24"]
+size = Vector3(15, 1.7, 0.25)
+
+[sub_resource type="BoxMesh" id="BM_25"]
+material = SubResource("M_glass")
+size = Vector3(2, 1.6, 0.04)
+
+[sub_resource type="BoxShape3D" id="BS_26"]
+size = Vector3(2, 1.6, 0.04)
+
+[sub_resource type="BoxMesh" id="BM_27"]
+material = SubResource("M_frame")
+size = Vector3(0.08, 1.6, 0.27)
+
+[sub_resource type="BoxMesh" id="BM_28"]
+material = SubResource("M_trim")
+size = Vector3(2.2, 0.06, 0.4)
+
+[sub_resource type="BoxMesh" id="BM_29"]
+material = SubResource("M_wall")
+size = Vector3(15, 4.2, 0.25)
+
+[sub_resource type="BoxShape3D" id="BS_30"]
+size = Vector3(15, 4.2, 0.25)
+
+[sub_resource type="BoxMesh" id="BM_31"]
+material = SubResource("M_wall")
+size = Vector3(0.25, 4.2, 11.5)
+
+[sub_resource type="BoxShape3D" id="BS_32"]
+size = Vector3(0.25, 4.2, 11.5)
+
+[sub_resource type="BoxMesh" id="BM_33"]
+material = SubResource("M_trim")
+size = Vector3(15.12, 0.35, 0.06)
+
+[sub_resource type="BoxMesh" id="BM_34"]
+material = SubResource("M_trim")
+size = Vector3(0.06, 0.35, 12)
+
+[sub_resource type="BoxMesh" id="BM_35"]
+material = SubResource("M_trim")
+size = Vector3(15.3, 0.2, 0.15)
+
+[sub_resource type="BoxMesh" id="BM_36"]
+material = SubResource("M_trim")
+size = Vector3(0.15, 0.2, 12)
+
+[sub_resource type="BoxMesh" id="BM_37"]
+material = SubResource("M_roof")
+size = Vector3(15.4, 0.3, 12.4)
+
+[sub_resource type="BoxShape3D" id="BS_38"]
+size = Vector3(15.4, 0.3, 12.4)
+
+[sub_resource type="BoxMesh" id="BM_39"]
+material = SubResource("M_trim")
+size = Vector3(15.4, 0.5, 0.2)
+
+[sub_resource type="BoxMesh" id="BM_40"]
+material = SubResource("M_trim")
+size = Vector3(0.2, 0.5, 12)
+
+[sub_resource type="BoxMesh" id="BM_41"]
+material = SubResource("M_ceiling")
+size = Vector3(14.4, 0.04, 11.4)
+
+[sub_resource type="BoxMesh" id="BM_42"]
+material = SubResource("M_dark")
+size = Vector3(5.84, 0.8, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="M_awning"]
+albedo_color = Color(0.2, 0.3, 0.2, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BM_44"]
+material = SubResource("M_awning")
+size = Vector3(14.6, 0.08, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="M_wood"]
+albedo_color = Color(0.42, 0.28, 0.17, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_carpet"]
+albedo_color = Color(0.2, 0.35, 0.3, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="M_rug"]
+albedo_color = Color(0.7, 0.3, 0.25, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="M_b0"]
+albedo_color = Color(0.55, 0.12, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_b1"]
+albedo_color = Color(0.12, 0.3, 0.5, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_b2"]
+albedo_color = Color(0.15, 0.42, 0.25, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_b3"]
+albedo_color = Color(0.75, 0.6, 0.15, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_b4"]
+albedo_color = Color(0.35, 0.2, 0.45, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_b5"]
+albedo_color = Color(0.8, 0.8, 0.75, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_b6"]
+albedo_color = Color(0.45, 0.3, 0.18, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_b7"]
+albedo_color = Color(0.1, 0.1, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BM_56"]
+material = SubResource("M_carpet")
+size = Vector3(13.8, 0.02, 10.8)
+
+[sub_resource type="BoxMesh" id="BM_57"]
+material = SubResource("M_wood")
+size = Vector3(1.9, 2.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="BS_58"]
+size = Vector3(1.9, 2.4, 0.4)
+
+[sub_resource type="BoxMesh" id="BM_59"]
+material = SubResource("M_b4")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_60"]
+material = SubResource("M_b0")
+size = Vector3(0.4, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_61"]
+material = SubResource("M_b1")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_62"]
+material = SubResource("M_b4")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_63"]
+material = SubResource("M_b2")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_64"]
+material = SubResource("M_wood")
+size = Vector3(1.8, 0.04, 0.42)
+
+[sub_resource type="BoxMesh" id="BM_65"]
+material = SubResource("M_b7")
+size = Vector3(0.3, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_66"]
+material = SubResource("M_b3")
+size = Vector3(0.4, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_67"]
+material = SubResource("M_b2")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_68"]
+material = SubResource("M_b3")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_69"]
+material = SubResource("M_b4")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_70"]
+material = SubResource("M_b2")
+size = Vector3(0.2, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_71"]
+material = SubResource("M_b4")
+size = Vector3(0.4, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_72"]
+material = SubResource("M_b6")
+size = Vector3(0.3, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_73"]
+material = SubResource("M_b1")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_74"]
+material = SubResource("M_b6")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_75"]
+material = SubResource("M_b0")
+size = Vector3(0.175, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_76"]
+material = SubResource("M_b0")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_77"]
+material = SubResource("M_b7")
+size = Vector3(0.4, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_78"]
+material = SubResource("M_b7")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_79"]
+material = SubResource("M_b2")
+size = Vector3(0.4, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_80"]
+material = SubResource("M_b2")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_81"]
+material = SubResource("M_b6")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_82"]
+material = SubResource("M_b2")
+size = Vector3(0.3, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_83"]
+material = SubResource("M_b2")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_84"]
+material = SubResource("M_b4")
+size = Vector3(0.2, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_85"]
+material = SubResource("M_b4")
+size = Vector3(0.175, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_86"]
+material = SubResource("M_b5")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_87"]
+material = SubResource("M_b0")
+size = Vector3(0.3, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_88"]
+material = SubResource("M_b0")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_89"]
+material = SubResource("M_b7")
+size = Vector3(0.2, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_90"]
+material = SubResource("M_b6")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_91"]
+material = SubResource("M_b1")
+size = Vector3(0.4, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_92"]
+material = SubResource("M_b1")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_93"]
+material = SubResource("M_b5")
+size = Vector3(0.3, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_94"]
+material = SubResource("M_b1")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_95"]
+material = SubResource("M_b5")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_96"]
+material = SubResource("M_b3")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_97"]
+material = SubResource("M_b0")
+size = Vector3(0.4, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_98"]
+material = SubResource("M_b7")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_99"]
+material = SubResource("M_b0")
+size = Vector3(0.2, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_100"]
+material = SubResource("M_b2")
+size = Vector3(0.175, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_101"]
+material = SubResource("M_b2")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_102"]
+material = SubResource("M_b7")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_103"]
+material = SubResource("M_b7")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_104"]
+material = SubResource("M_b3")
+size = Vector3(0.2, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_105"]
+material = SubResource("M_b1")
+size = Vector3(0.275, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_106"]
+material = SubResource("M_b4")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_107"]
+material = SubResource("M_b6")
+size = Vector3(0.4, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_108"]
+material = SubResource("M_b5")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_109"]
+material = SubResource("M_b5")
+size = Vector3(0.275, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_110"]
+material = SubResource("M_b5")
+size = Vector3(0.4, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_111"]
+material = SubResource("M_b1")
+size = Vector3(0.3, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_112"]
+material = SubResource("M_b3")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_113"]
+material = SubResource("M_b1")
+size = Vector3(0.4, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_114"]
+material = SubResource("M_b4")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_115"]
+material = SubResource("M_b0")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_116"]
+material = SubResource("M_b0")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_117"]
+material = SubResource("M_b3")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_118"]
+material = SubResource("M_b2")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_119"]
+material = SubResource("M_b3")
+size = Vector3(0.4, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_120"]
+material = SubResource("M_b2")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_121"]
+material = SubResource("M_b0")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_122"]
+material = SubResource("M_b4")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_123"]
+material = SubResource("M_b7")
+size = Vector3(0.175, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_124"]
+material = SubResource("M_b4")
+size = Vector3(0.4, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_125"]
+material = SubResource("M_b1")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_126"]
+material = SubResource("M_b5")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_127"]
+material = SubResource("M_b5")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_128"]
+material = SubResource("M_b5")
+size = Vector3(0.175, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_129"]
+material = SubResource("M_b7")
+size = Vector3(0.4, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_130"]
+material = SubResource("M_b1")
+size = Vector3(0.2, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_131"]
+material = SubResource("M_b6")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_132"]
+material = SubResource("M_b2")
+size = Vector3(0.175, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_133"]
+material = SubResource("M_b2")
+size = Vector3(0.4, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_134"]
+material = SubResource("M_b3")
+size = Vector3(0.3, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_135"]
+material = SubResource("M_b7")
+size = Vector3(0.25, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_136"]
+material = SubResource("M_b4")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_137"]
+material = SubResource("M_b6")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_138"]
+material = SubResource("M_b1")
+size = Vector3(0.4, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_139"]
+material = SubResource("M_b1")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_140"]
+material = SubResource("M_b2")
+size = Vector3(0.2, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_141"]
+material = SubResource("M_b6")
+size = Vector3(0.4, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_142"]
+material = SubResource("M_b4")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_143"]
+material = SubResource("M_b1")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_144"]
+material = SubResource("M_b2")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_145"]
+material = SubResource("M_b1")
+size = Vector3(0.2, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_146"]
+material = SubResource("M_b6")
+size = Vector3(0.2, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_147"]
+material = SubResource("M_b0")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_148"]
+material = SubResource("M_b0")
+size = Vector3(0.3, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_149"]
+material = SubResource("M_b2")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_150"]
+material = SubResource("M_b7")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_151"]
+material = SubResource("M_b6")
+size = Vector3(0.175, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_152"]
+material = SubResource("M_b5")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_153"]
+material = SubResource("M_b5")
+size = Vector3(0.4, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_154"]
+material = SubResource("M_b3")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_155"]
+material = SubResource("M_b6")
+size = Vector3(0.275, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_156"]
+material = SubResource("M_b1")
+size = Vector3(0.4, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_157"]
+material = SubResource("M_b6")
+size = Vector3(0.3, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_158"]
+material = SubResource("M_b5")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_159"]
+material = SubResource("M_b5")
+size = Vector3(0.375, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_160"]
+material = SubResource("M_b6")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_161"]
+material = SubResource("M_b4")
+size = Vector3(0.2, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_162"]
+material = SubResource("M_b6")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_163"]
+material = SubResource("M_b3")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_164"]
+material = SubResource("M_b7")
+size = Vector3(0.275, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_165"]
+material = SubResource("M_b3")
+size = Vector3(0.275, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_166"]
+material = SubResource("M_b4")
+size = Vector3(0.4, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_167"]
+material = SubResource("M_b0")
+size = Vector3(0.2, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_168"]
+material = SubResource("M_b6")
+size = Vector3(0.175, 0.3, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_169"]
+material = SubResource("M_b5")
+size = Vector3(0.15, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_170"]
+material = SubResource("M_b2")
+size = Vector3(0.3, 0.2, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_171"]
+material = SubResource("M_b5")
+size = Vector3(0.2, 0.26, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_172"]
+material = SubResource("M_wood")
+size = Vector3(2, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BS_173"]
+size = Vector3(2, 2, 0.5)
+
+[sub_resource type="BoxMesh" id="BM_174"]
+material = SubResource("M_b0")
+size = Vector3(0.4, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_175"]
+material = SubResource("M_b2")
+size = Vector3(0.4, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_176"]
+material = SubResource("M_b1")
+size = Vector3(0.4, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_177"]
+material = SubResource("M_b2")
+size = Vector3(0.4, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_178"]
+material = SubResource("M_wood")
+size = Vector3(1.9, 0.04, 0.52)
+
+[sub_resource type="BoxMesh" id="BM_179"]
+material = SubResource("M_b0")
+size = Vector3(0.2, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_180"]
+material = SubResource("M_b3")
+size = Vector3(0.4, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_181"]
+material = SubResource("M_b1")
+size = Vector3(0.2, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_182"]
+material = SubResource("M_b5")
+size = Vector3(0.3, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_183"]
+material = SubResource("M_b5")
+size = Vector3(0.4, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_184"]
+material = SubResource("M_b1")
+size = Vector3(0.175, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_185"]
+material = SubResource("M_b7")
+size = Vector3(0.2, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_186"]
+material = SubResource("M_b1")
+size = Vector3(0.4, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_187"]
+material = SubResource("M_b7")
+size = Vector3(0.3, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_188"]
+material = SubResource("M_b4")
+size = Vector3(0.4, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_189"]
+material = SubResource("M_b6")
+size = Vector3(0.3, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_190"]
+material = SubResource("M_b3")
+size = Vector3(0.4, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_191"]
+material = SubResource("M_b7")
+size = Vector3(0.4, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_192"]
+material = SubResource("M_b2")
+size = Vector3(0.3, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_193"]
+material = SubResource("M_b3")
+size = Vector3(0.3, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_194"]
+material = SubResource("M_b6")
+size = Vector3(0.2, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_195"]
+material = SubResource("M_b5")
+size = Vector3(0.4, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_196"]
+material = SubResource("M_b5")
+size = Vector3(0.175, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_197"]
+material = SubResource("M_b1")
+size = Vector3(0.3, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_198"]
+material = SubResource("M_b4")
+size = Vector3(0.3, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_199"]
+material = SubResource("M_b6")
+size = Vector3(0.4, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_200"]
+material = SubResource("M_b2")
+size = Vector3(0.2, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_201"]
+material = SubResource("M_b5")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_202"]
+material = SubResource("M_b5")
+size = Vector3(0.3, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_203"]
+material = SubResource("M_b2")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_204"]
+material = SubResource("M_b6")
+size = Vector3(0.4, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_205"]
+material = SubResource("M_b4")
+size = Vector3(0.2, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_206"]
+material = SubResource("M_b4")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_207"]
+material = SubResource("M_b7")
+size = Vector3(0.2, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_208"]
+material = SubResource("M_b2")
+size = Vector3(0.375, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_209"]
+material = SubResource("M_b4")
+size = Vector3(0.2, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_210"]
+material = SubResource("M_b3")
+size = Vector3(0.2, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_211"]
+material = SubResource("M_b2")
+size = Vector3(0.3, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_212"]
+material = SubResource("M_b0")
+size = Vector3(0.3, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_213"]
+material = SubResource("M_b2")
+size = Vector3(0.275, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_214"]
+material = SubResource("M_b1")
+size = Vector3(0.3, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_215"]
+material = SubResource("M_b7")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_216"]
+material = SubResource("M_b3")
+size = Vector3(0.2, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_217"]
+material = SubResource("M_b6")
+size = Vector3(0.2, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_218"]
+material = SubResource("M_b6")
+size = Vector3(0.3, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_219"]
+material = SubResource("M_b3")
+size = Vector3(0.2, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_220"]
+material = SubResource("M_b5")
+size = Vector3(0.375, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_221"]
+material = SubResource("M_b0")
+size = Vector3(0.2, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_222"]
+material = SubResource("M_b5")
+size = Vector3(0.4, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_223"]
+material = SubResource("M_b1")
+size = Vector3(0.175, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_224"]
+material = SubResource("M_b1")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_225"]
+material = SubResource("M_b4")
+size = Vector3(0.4, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_226"]
+material = SubResource("M_b0")
+size = Vector3(0.3, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_227"]
+material = SubResource("M_b3")
+size = Vector3(0.4, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_228"]
+material = SubResource("M_b7")
+size = Vector3(0.2, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_229"]
+material = SubResource("M_b6")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_230"]
+material = SubResource("M_b4")
+size = Vector3(0.25, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_231"]
+material = SubResource("M_b7")
+size = Vector3(0.175, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_232"]
+material = SubResource("M_b7")
+size = Vector3(0.275, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_233"]
+material = SubResource("M_b2")
+size = Vector3(0.3, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_234"]
+material = SubResource("M_b3")
+size = Vector3(0.3, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_235"]
+material = SubResource("M_b5")
+size = Vector3(0.275, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_236"]
+material = SubResource("M_b4")
+size = Vector3(0.3, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_237"]
+material = SubResource("M_b7")
+size = Vector3(0.4, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_238"]
+material = SubResource("M_b1")
+size = Vector3(0.2, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_239"]
+material = SubResource("M_b3")
+size = Vector3(0.4, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_240"]
+material = SubResource("M_b7")
+size = Vector3(0.175, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_241"]
+material = SubResource("M_b1")
+size = Vector3(0.4, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_242"]
+material = SubResource("M_b0")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_243"]
+material = SubResource("M_b0")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_244"]
+material = SubResource("M_b1")
+size = Vector3(0.2, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_245"]
+material = SubResource("M_b3")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_246"]
+material = SubResource("M_b2")
+size = Vector3(0.25, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_247"]
+material = SubResource("M_b6")
+size = Vector3(0.4, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_248"]
+material = SubResource("M_b2")
+size = Vector3(0.2, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_249"]
+material = SubResource("M_b5")
+size = Vector3(0.2, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_250"]
+material = SubResource("M_b2")
+size = Vector3(0.175, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_251"]
+material = SubResource("M_b5")
+size = Vector3(0.2, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_252"]
+material = SubResource("M_b6")
+size = Vector3(0.2, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_253"]
+material = SubResource("M_b7")
+size = Vector3(0.3, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_254"]
+material = SubResource("M_b0")
+size = Vector3(0.2, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_255"]
+material = SubResource("M_b4")
+size = Vector3(0.375, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_256"]
+material = SubResource("M_b2")
+size = Vector3(0.275, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_257"]
+material = SubResource("M_b5")
+size = Vector3(0.275, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_258"]
+material = SubResource("M_b2")
+size = Vector3(0.4, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_259"]
+material = SubResource("M_b0")
+size = Vector3(0.275, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_260"]
+material = SubResource("M_b5")
+size = Vector3(0.2, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_261"]
+material = SubResource("M_b0")
+size = Vector3(0.275, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_262"]
+material = SubResource("M_b4")
+size = Vector3(0.275, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_263"]
+material = SubResource("M_b2")
+size = Vector3(0.175, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_264"]
+material = SubResource("M_b0")
+size = Vector3(0.4, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_265"]
+material = SubResource("M_b0")
+size = Vector3(0.4, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_266"]
+material = SubResource("M_b3")
+size = Vector3(0.2, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_267"]
+material = SubResource("M_b7")
+size = Vector3(0.4, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_268"]
+material = SubResource("M_b2")
+size = Vector3(0.175, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_269"]
+material = SubResource("M_b1")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_270"]
+material = SubResource("M_b5")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_271"]
+material = SubResource("M_b6")
+size = Vector3(0.3, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_272"]
+material = SubResource("M_b0")
+size = Vector3(0.2, 0.3, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_273"]
+material = SubResource("M_b4")
+size = Vector3(0.2, 0.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_274"]
+material = SubResource("M_b2")
+size = Vector3(0.15, 0.26, 0.35)
+
+[sub_resource type="BoxMesh" id="BM_275"]
+material = SubResource("M_rug")
+size = Vector3(2.6, 0.02, 2.2)
+
+[sub_resource type="BoxMesh" id="BM_276"]
+material = SubResource("M_wood")
+size = Vector3(0.8, 0.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="BS_277"]
+size = Vector3(0.8, 0.4, 0.8)
+
+[node name="Library" type="Node3D"]
+
+[node name="Floor" type="Node3D" parent="."]
+
+[node name="Slab" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011, 0)
+mesh = SubResource("BM_8")
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="FrontLow" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.45, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/FrontLow"]
+mesh = SubResource("BM_9")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontLow"]
+shape = SubResource("BS_10")
+
+[node name="FrontLow2" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.45, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/FrontLow2"]
+mesh = SubResource("BM_9")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontLow2"]
+shape = SubResource("BS_10")
+
+[node name="FrontPier" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.95, 1.7, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/FrontPier"]
+mesh = SubResource("BM_11")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontPier"]
+shape = SubResource("BS_12")
+
+[node name="FrontPier2" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.7, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/FrontPier2"]
+mesh = SubResource("BM_13")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontPier2"]
+shape = SubResource("BS_14")
+
+[node name="FrontPier3" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.7, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/FrontPier3"]
+mesh = SubResource("BM_15")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontPier3"]
+shape = SubResource("BS_16")
+
+[node name="FrontPier4" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.7, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/FrontPier4"]
+mesh = SubResource("BM_17")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontPier4"]
+shape = SubResource("BS_18")
+
+[node name="FrontPier5" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.7, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/FrontPier5"]
+mesh = SubResource("BM_19")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontPier5"]
+shape = SubResource("BS_20")
+
+[node name="FrontPier6" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.95, 1.7, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/FrontPier6"]
+mesh = SubResource("BM_11")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontPier6"]
+shape = SubResource("BS_12")
+
+[node name="DoorHeader" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/DoorHeader"]
+mesh = SubResource("BM_21")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/DoorHeader"]
+shape = SubResource("BS_22")
+
+[node name="FrontTop" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/FrontTop"]
+mesh = SubResource("BM_23")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontTop"]
+shape = SubResource("BS_24")
+
+[node name="Window" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 1.7, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Window"]
+mesh = SubResource("BM_25")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Window"]
+shape = SubResource("BS_26")
+
+[node name="Mullion" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 1.7, 5.875)
+mesh = SubResource("BM_27")
+
+[node name="Mullion2" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 1.7, 5.875)
+mesh = SubResource("BM_27")
+
+[node name="Sill" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.87, 5.925)
+mesh = SubResource("BM_28")
+
+[node name="Window2" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 1.7, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Window2"]
+mesh = SubResource("BM_25")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Window2"]
+shape = SubResource("BS_26")
+
+[node name="Mullion3" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 1.7, 5.875)
+mesh = SubResource("BM_27")
+
+[node name="Mullion4" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.7, 5.875)
+mesh = SubResource("BM_27")
+
+[node name="Sill2" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.87, 5.925)
+mesh = SubResource("BM_28")
+
+[node name="Window3" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.7, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Window3"]
+mesh = SubResource("BM_25")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Window3"]
+shape = SubResource("BS_26")
+
+[node name="Mullion5" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.7, 5.875)
+mesh = SubResource("BM_27")
+
+[node name="Mullion6" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.7, 5.875)
+mesh = SubResource("BM_27")
+
+[node name="Sill3" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.87, 5.925)
+mesh = SubResource("BM_28")
+
+[node name="Window4" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 1.7, 5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Window4"]
+mesh = SubResource("BM_25")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Window4"]
+shape = SubResource("BS_26")
+
+[node name="Mullion7" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 1.7, 5.875)
+mesh = SubResource("BM_27")
+
+[node name="Mullion8" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 1.7, 5.875)
+mesh = SubResource("BM_27")
+
+[node name="Sill4" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.87, 5.925)
+mesh = SubResource("BM_28")
+
+[node name="BackWall" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -5.875)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/BackWall"]
+mesh = SubResource("BM_29")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/BackWall"]
+shape = SubResource("BS_30")
+
+[node name="EastWall" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.375, 2.1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/EastWall"]
+mesh = SubResource("BM_31")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/EastWall"]
+shape = SubResource("BS_32")
+
+[node name="WestWall" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.375, 2.1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/WestWall"]
+mesh = SubResource("BM_31")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/WestWall"]
+shape = SubResource("BS_32")
+
+[node name="PlinthFront" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 6.03)
+mesh = SubResource("BM_33")
+
+[node name="PlinthBack" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, -6.03)
+mesh = SubResource("BM_33")
+
+[node name="PlinthWest" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.53, 0.175, 0)
+mesh = SubResource("BM_34")
+
+[node name="PlinthEast" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.53, 0.175, 0)
+mesh = SubResource("BM_34")
+
+[node name="CorniceFront" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 6.075)
+mesh = SubResource("BM_35")
+
+[node name="CorniceBack" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, -6.075)
+mesh = SubResource("BM_35")
+
+[node name="CorniceWest" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.575, 4.1, 0)
+mesh = SubResource("BM_36")
+
+[node name="CorniceEast" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.575, 4.1, 0)
+mesh = SubResource("BM_36")
+
+[node name="Roof" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Roof"]
+mesh = SubResource("BM_37")
+
+[node name="Collision" type="CollisionShape3D" parent="Roof"]
+shape = SubResource("BS_38")
+
+[node name="ParapetFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, 6.1)
+mesh = SubResource("BM_39")
+
+[node name="ParapetBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, -6.1)
+mesh = SubResource("BM_39")
+
+[node name="ParapetWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 4.75, 0)
+mesh = SubResource("BM_40")
+
+[node name="ParapetEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 4.75, 0)
+mesh = SubResource("BM_40")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.98, 0)
+mesh = SubResource("BM_41")
+
+[node name="SignBoard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, 6.05)
+mesh = SubResource("BM_42")
+
+[node name="Sign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, 6.11)
+pixel_size = 0.011
+modulate = Color(0.35, 0.18, 0.12, 1)
+text = "PUBLIC LIBRARY"
+font_size = 56
+script = ExtResource("paperlbl")
+
+[node name="Awning" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99027, 0.13917, 0, -0.13917, 0.99027, 0, 2.85, 6.7)
+mesh = SubResource("BM_44")
+
+[node name="FrontDoor" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 0, 5.875)
+script = ExtResource("swing_door")
+door_size = Vector2(1.74, 2.1)
+door_name = "library door"
+
+[node name="Interior" type="Node3D" parent="."]
+
+[node name="Carpet" type="MeshInstance3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.022, 0)
+mesh = SubResource("BM_56")
+
+[node name="WallBooks" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.2, -5.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/WallBooks"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/WallBooks"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -1.045, 0.21)
+mesh = SubResource("BM_59")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, -1.075, 0.21)
+mesh = SubResource("BM_60")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -1.025, 0.21)
+mesh = SubResource("BM_61")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, -1.025, 0.21)
+mesh = SubResource("BM_62")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -1.025, 0.21)
+mesh = SubResource("BM_63")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.595, 0.21)
+mesh = SubResource("BM_65")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.575, 0.21)
+mesh = SubResource("BM_66")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.625, 0.21)
+mesh = SubResource("BM_67")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, -0.625, 0.21)
+mesh = SubResource("BM_68")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -0.625, 0.21)
+mesh = SubResource("BM_69")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.145, 0.21)
+mesh = SubResource("BM_70")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -0.125, 0.21)
+mesh = SubResource("BM_71")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.145, 0.21)
+mesh = SubResource("BM_72")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, -0.175, 0.21)
+mesh = SubResource("BM_73")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, -0.125, 0.21)
+mesh = SubResource("BM_74")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, -0.125, 0.21)
+mesh = SubResource("BM_75")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.325, 0.21)
+mesh = SubResource("BM_76")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.325, 0.21)
+mesh = SubResource("BM_77")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.325, 0.21)
+mesh = SubResource("BM_78")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 0.325, 0.21)
+mesh = SubResource("BM_79")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.325, 0.21)
+mesh = SubResource("BM_80")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.755, 0.21)
+mesh = SubResource("BM_81")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 0.755, 0.21)
+mesh = SubResource("BM_82")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0.21)
+mesh = SubResource("BM_83")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.755, 0.21)
+mesh = SubResource("BM_65")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.755, 0.21)
+mesh = SubResource("BM_84")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, 0.775, 0.21)
+mesh = SubResource("BM_85")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/WallBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="WallBooks2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.2, -5.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/WallBooks2"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/WallBooks2"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -1.075, 0.21)
+mesh = SubResource("BM_60")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, -1.075, 0.21)
+mesh = SubResource("BM_86")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -1.075, 0.21)
+mesh = SubResource("BM_68")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, -1.045, 0.21)
+mesh = SubResource("BM_87")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -1.025, 0.21)
+mesh = SubResource("BM_88")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.595, 0.21)
+mesh = SubResource("BM_89")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -0.595, 0.21)
+mesh = SubResource("BM_59")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.625, 0.21)
+mesh = SubResource("BM_90")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, -0.575, 0.21)
+mesh = SubResource("BM_91")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -0.575, 0.21)
+mesh = SubResource("BM_92")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.125, 0.21)
+mesh = SubResource("BM_74")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, -0.125, 0.21)
+mesh = SubResource("BM_62")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, -0.125, 0.21)
+mesh = SubResource("BM_78")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, -0.145, 0.21)
+mesh = SubResource("BM_93")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.175, 0.21)
+mesh = SubResource("BM_94")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.575, -0.145, 0.21)
+mesh = SubResource("BM_95")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.275, 0.21)
+mesh = SubResource("BM_90")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.305, 0.21)
+mesh = SubResource("BM_70")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.305, 0.21)
+mesh = SubResource("BM_87")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.325, 0.21)
+mesh = SubResource("BM_96")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.325, 0.21)
+mesh = SubResource("BM_97")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.725, 0.21)
+mesh = SubResource("BM_98")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, 0.755, 0.21)
+mesh = SubResource("BM_99")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.775, 0.21)
+mesh = SubResource("BM_66")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.775, 0.21)
+mesh = SubResource("BM_80")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.775, 0.21)
+mesh = SubResource("BM_80")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, 0.775, 0.21)
+mesh = SubResource("BM_100")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/WallBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="WallBooks3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.2, -5.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/WallBooks3"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/WallBooks3"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -1.075, 0.21)
+mesh = SubResource("BM_101")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -1.075, 0.21)
+mesh = SubResource("BM_102")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -1.045, 0.21)
+mesh = SubResource("BM_103")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, -1.045, 0.21)
+mesh = SubResource("BM_104")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -1.075, 0.21)
+mesh = SubResource("BM_98")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7125, -1.045, 0.21)
+mesh = SubResource("BM_105")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.625, 0.21)
+mesh = SubResource("BM_106")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -0.625, 0.21)
+mesh = SubResource("BM_101")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.575, 0.21)
+mesh = SubResource("BM_107")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, -0.575, 0.21)
+mesh = SubResource("BM_76")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -0.625, 0.21)
+mesh = SubResource("BM_108")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7125, -0.575, 0.21)
+mesh = SubResource("BM_109")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.145, 0.21)
+mesh = SubResource("BM_93")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.125, 0.21)
+mesh = SubResource("BM_110")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.145, 0.21)
+mesh = SubResource("BM_111")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, -0.175, 0.21)
+mesh = SubResource("BM_112")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, -0.175, 0.21)
+mesh = SubResource("BM_113")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.275, 0.21)
+mesh = SubResource("BM_114")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.325, 0.21)
+mesh = SubResource("BM_97")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.275, 0.21)
+mesh = SubResource("BM_115")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.325, 0.21)
+mesh = SubResource("BM_74")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.325, 0.21)
+mesh = SubResource("BM_62")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.625, 0.275, 0.21)
+mesh = SubResource("BM_106")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.755, 0.21)
+mesh = SubResource("BM_116")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, 0.775, 0.21)
+mesh = SubResource("BM_117")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.755, 0.21)
+mesh = SubResource("BM_59")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 0.755, 0.21)
+mesh = SubResource("BM_103")
+
+[node name="Goods28" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.775, 0.21)
+mesh = SubResource("BM_118")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/WallBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="WallBooks4" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.2, -5.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/WallBooks4"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/WallBooks4"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -1.075, 0.21)
+mesh = SubResource("BM_119")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -1.025, 0.21)
+mesh = SubResource("BM_117")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.025, 0.21)
+mesh = SubResource("BM_110")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, -1.025, 0.21)
+mesh = SubResource("BM_110")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -1.075, 0.21)
+mesh = SubResource("BM_120")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.575, 0.21)
+mesh = SubResource("BM_121")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -0.595, 0.21)
+mesh = SubResource("BM_70")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.595, 0.21)
+mesh = SubResource("BM_95")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, -0.625, 0.21)
+mesh = SubResource("BM_112")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -0.575, 0.21)
+mesh = SubResource("BM_122")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, -0.625, 0.21)
+mesh = SubResource("BM_123")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.175, 0.21)
+mesh = SubResource("BM_112")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, -0.125, 0.21)
+mesh = SubResource("BM_117")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.145, 0.21)
+mesh = SubResource("BM_82")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, -0.145, 0.21)
+mesh = SubResource("BM_81")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, -0.125, 0.21)
+mesh = SubResource("BM_79")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.275, 0.21)
+mesh = SubResource("BM_124")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, 0.275, 0.21)
+mesh = SubResource("BM_101")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.305, 0.21)
+mesh = SubResource("BM_125")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 0.275, 0.21)
+mesh = SubResource("BM_119")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.325, 0.21)
+mesh = SubResource("BM_126")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.755, 0.21)
+mesh = SubResource("BM_95")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, 0.725, 0.21)
+mesh = SubResource("BM_98")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0.21)
+mesh = SubResource("BM_107")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, 0.775, 0.21)
+mesh = SubResource("BM_127")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.725, 0.21)
+mesh = SubResource("BM_112")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, 0.755, 0.21)
+mesh = SubResource("BM_128")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/WallBooks4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="WallBooks5" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.2, -5.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/WallBooks5"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/WallBooks5"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -1.045, 0.21)
+mesh = SubResource("BM_103")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, -1.045, 0.21)
+mesh = SubResource("BM_125")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -1.025, 0.21)
+mesh = SubResource("BM_97")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.625, -1.075, 0.21)
+mesh = SubResource("BM_129")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.575, 0.21)
+mesh = SubResource("BM_122")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.595, 0.21)
+mesh = SubResource("BM_116")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.595, 0.21)
+mesh = SubResource("BM_116")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.525, -0.575, 0.21)
+mesh = SubResource("BM_79")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -0.175, 0.21)
+mesh = SubResource("BM_129")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.145, 0.21)
+mesh = SubResource("BM_130")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.145, 0.21)
+mesh = SubResource("BM_81")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, -0.175, 0.21)
+mesh = SubResource("BM_131")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, -0.125, 0.21)
+mesh = SubResource("BM_78")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, -0.175, 0.21)
+mesh = SubResource("BM_132")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.275, 0.21)
+mesh = SubResource("BM_133")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 0.325, 0.21)
+mesh = SubResource("BM_96")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.275, 0.21)
+mesh = SubResource("BM_68")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, 0.305, 0.21)
+mesh = SubResource("BM_130")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.275, 0.21)
+mesh = SubResource("BM_102")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.755, 0.21)
+mesh = SubResource("BM_134")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.755, 0.21)
+mesh = SubResource("BM_82")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.755, 0.21)
+mesh = SubResource("BM_134")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, 0.725, 0.21)
+mesh = SubResource("BM_129")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.725, 0.21)
+mesh = SubResource("BM_114")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/WallBooks5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="WallBooks6" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.2, -5.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/WallBooks6"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/WallBooks6"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -1.045, 0.21)
+mesh = SubResource("BM_99")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -1.025, 0.21)
+mesh = SubResource("BM_122")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -1.025, 0.21)
+mesh = SubResource("BM_78")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, -1.025, 0.21)
+mesh = SubResource("BM_76")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -1.045, 0.21)
+mesh = SubResource("BM_84")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, -1.025, 0.21)
+mesh = SubResource("BM_76")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, -1.025, 0.21)
+mesh = SubResource("BM_135")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.625, 0.21)
+mesh = SubResource("BM_94")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -0.625, 0.21)
+mesh = SubResource("BM_106")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.625, 0.21)
+mesh = SubResource("BM_124")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, -0.625, 0.21)
+mesh = SubResource("BM_102")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, -0.595, 0.21)
+mesh = SubResource("BM_136")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.125, 0.21)
+mesh = SubResource("BM_137")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.175, 0.21)
+mesh = SubResource("BM_138")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0.21)
+mesh = SubResource("BM_139")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, -0.125, 0.21)
+mesh = SubResource("BM_80")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -0.175, 0.21)
+mesh = SubResource("BM_73")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.325, 0.21)
+mesh = SubResource("BM_96")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, 0.275, 0.21)
+mesh = SubResource("BM_119")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.305, 0.21)
+mesh = SubResource("BM_134")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 0.325, 0.21)
+mesh = SubResource("BM_97")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.305, 0.21)
+mesh = SubResource("BM_140")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.775, 0.21)
+mesh = SubResource("BM_121")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, 0.725, 0.21)
+mesh = SubResource("BM_141")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0.21)
+mesh = SubResource("BM_76")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.775, 0.21)
+mesh = SubResource("BM_96")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.755, 0.21)
+mesh = SubResource("BM_142")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/WallBooks6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="WestBooks" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 1.2, -3.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/WestBooks"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/WestBooks"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -1.045, 0.21)
+mesh = SubResource("BM_65")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -1.075, 0.21)
+mesh = SubResource("BM_119")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.075, 0.21)
+mesh = SubResource("BM_131")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, -1.045, 0.21)
+mesh = SubResource("BM_134")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, -1.045, 0.21)
+mesh = SubResource("BM_143")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.575, 0.21)
+mesh = SubResource("BM_127")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -0.625, 0.21)
+mesh = SubResource("BM_67")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.575, 0.21)
+mesh = SubResource("BM_66")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, -0.625, 0.21)
+mesh = SubResource("BM_124")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -0.575, 0.21)
+mesh = SubResource("BM_144")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -0.125, 0.21)
+mesh = SubResource("BM_66")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.125, 0.21)
+mesh = SubResource("BM_127")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.175, 0.21)
+mesh = SubResource("BM_141")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, -0.145, 0.21)
+mesh = SubResource("BM_125")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.145, 0.21)
+mesh = SubResource("BM_145")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.305, 0.21)
+mesh = SubResource("BM_104")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.325, 0.21)
+mesh = SubResource("BM_66")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.305, 0.21)
+mesh = SubResource("BM_146")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.305, 0.21)
+mesh = SubResource("BM_65")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.305, 0.21)
+mesh = SubResource("BM_95")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.775, 0.21)
+mesh = SubResource("BM_78")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, 0.775, 0.21)
+mesh = SubResource("BM_78")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.755, 0.21)
+mesh = SubResource("BM_125")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.775, 0.21)
+mesh = SubResource("BM_127")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.755, 0.21)
+mesh = SubResource("BM_72")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.675, 0.775, 0.21)
+mesh = SubResource("BM_127")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/WestBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="EastBooks" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 1.2, -3.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/EastBooks"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/EastBooks"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -1.075, 0.21)
+mesh = SubResource("BM_86")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, -1.075, 0.21)
+mesh = SubResource("BM_147")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.025, 0.21)
+mesh = SubResource("BM_77")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, -1.045, 0.21)
+mesh = SubResource("BM_111")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -1.045, 0.21)
+mesh = SubResource("BM_148")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.595, 0.21)
+mesh = SubResource("BM_93")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.595, 0.21)
+mesh = SubResource("BM_149")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.595, 0.21)
+mesh = SubResource("BM_84")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, -0.575, 0.21)
+mesh = SubResource("BM_61")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -0.595, 0.21)
+mesh = SubResource("BM_111")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.125, 0.21)
+mesh = SubResource("BM_150")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -0.145, 0.21)
+mesh = SubResource("BM_146")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.145, 0.21)
+mesh = SubResource("BM_59")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, -0.145, 0.21)
+mesh = SubResource("BM_84")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -0.125, 0.21)
+mesh = SubResource("BM_122")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, -0.145, 0.21)
+mesh = SubResource("BM_151")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.325, 0.21)
+mesh = SubResource("BM_110")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 0.305, 0.21)
+mesh = SubResource("BM_93")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.325, 0.21)
+mesh = SubResource("BM_152")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 0.275, 0.21)
+mesh = SubResource("BM_153")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.325, 0.21)
+mesh = SubResource("BM_154")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.775, 0.21)
+mesh = SubResource("BM_137")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, 0.755, 0.21)
+mesh = SubResource("BM_95")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0.21)
+mesh = SubResource("BM_101")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 0.755, 0.21)
+mesh = SubResource("BM_146")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.775, 0.21)
+mesh = SubResource("BM_127")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7125, 0.775, 0.21)
+mesh = SubResource("BM_155")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/EastBooks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="WestBooks2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 1.2, -1.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/WestBooks2"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/WestBooks2"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -1.075, 0.21)
+mesh = SubResource("BM_67")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, -1.025, 0.21)
+mesh = SubResource("BM_122")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.075, 0.21)
+mesh = SubResource("BM_60")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, -1.045, 0.21)
+mesh = SubResource("BM_89")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, -1.025, 0.21)
+mesh = SubResource("BM_156")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.595, 0.21)
+mesh = SubResource("BM_82")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, -0.595, 0.21)
+mesh = SubResource("BM_93")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.595, 0.21)
+mesh = SubResource("BM_65")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, -0.625, 0.21)
+mesh = SubResource("BM_153")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -0.575, 0.21)
+mesh = SubResource("BM_157")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.175, 0.21)
+mesh = SubResource("BM_86")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -0.145, 0.21)
+mesh = SubResource("BM_146")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -0.145, 0.21)
+mesh = SubResource("BM_130")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, -0.175, 0.21)
+mesh = SubResource("BM_101")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.145, 0.21)
+mesh = SubResource("BM_146")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, -0.175, 0.21)
+mesh = SubResource("BM_112")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -0.175, 0.21)
+mesh = SubResource("BM_101")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.305, 0.21)
+mesh = SubResource("BM_72")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.325, 0.21)
+mesh = SubResource("BM_62")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.275, 0.21)
+mesh = SubResource("BM_102")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.325, 0.21)
+mesh = SubResource("BM_61")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.275, 0.21)
+mesh = SubResource("BM_153")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.725, 0.21)
+mesh = SubResource("BM_68")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, 0.775, 0.21)
+mesh = SubResource("BM_97")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0.21)
+mesh = SubResource("BM_94")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, 0.775, 0.21)
+mesh = SubResource("BM_107")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.725, 0.21)
+mesh = SubResource("BM_158")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/WestBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="EastBooks2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 1.2, -1.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/EastBooks2"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/EastBooks2"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -1.025, 0.21)
+mesh = SubResource("BM_83")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, -1.075, 0.21)
+mesh = SubResource("BM_131")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -1.025, 0.21)
+mesh = SubResource("BM_121")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, -1.075, 0.21)
+mesh = SubResource("BM_94")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -1.075, 0.21)
+mesh = SubResource("BM_90")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6625, -1.075, 0.21)
+mesh = SubResource("BM_159")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.575, 0.21)
+mesh = SubResource("BM_76")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -0.575, 0.21)
+mesh = SubResource("BM_110")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.575, 0.21)
+mesh = SubResource("BM_110")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, -0.595, 0.21)
+mesh = SubResource("BM_125")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.625, 0.21)
+mesh = SubResource("BM_160")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -0.175, 0.21)
+mesh = SubResource("BM_138")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, -0.125, 0.21)
+mesh = SubResource("BM_122")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.175, 0.21)
+mesh = SubResource("BM_60")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, -0.145, 0.21)
+mesh = SubResource("BM_87")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.175, 0.21)
+mesh = SubResource("BM_161")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.325, 0.21)
+mesh = SubResource("BM_127")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.275, 0.21)
+mesh = SubResource("BM_60")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.325, 0.21)
+mesh = SubResource("BM_66")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, 0.275, 0.21)
+mesh = SubResource("BM_108")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.305, 0.21)
+mesh = SubResource("BM_162")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.755, 0.21)
+mesh = SubResource("BM_163")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, 0.755, 0.21)
+mesh = SubResource("BM_104")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.725, 0.21)
+mesh = SubResource("BM_112")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.755, 0.21)
+mesh = SubResource("BM_72")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.725, 0.21)
+mesh = SubResource("BM_108")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7125, 0.725, 0.21)
+mesh = SubResource("BM_164")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/EastBooks2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="WestBooks3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 1.2, 0.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/WestBooks3"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/WestBooks3"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -1.025, 0.21)
+mesh = SubResource("BM_117")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, -1.045, 0.21)
+mesh = SubResource("BM_70")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -1.045, 0.21)
+mesh = SubResource("BM_111")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, -1.045, 0.21)
+mesh = SubResource("BM_146")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, -1.075, 0.21)
+mesh = SubResource("BM_129")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7125, -1.025, 0.21)
+mesh = SubResource("BM_165")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -0.625, 0.21)
+mesh = SubResource("BM_133")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.575, 0.21)
+mesh = SubResource("BM_76")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.575, 0.21)
+mesh = SubResource("BM_121")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, -0.575, 0.21)
+mesh = SubResource("BM_96")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -0.595, 0.21)
+mesh = SubResource("BM_93")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -0.125, 0.21)
+mesh = SubResource("BM_110")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.145, 0.21)
+mesh = SubResource("BM_130")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.175, 0.21)
+mesh = SubResource("BM_129")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, -0.175, 0.21)
+mesh = SubResource("BM_131")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, -0.145, 0.21)
+mesh = SubResource("BM_166")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.325, 0.21)
+mesh = SubResource("BM_77")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 0.325, 0.21)
+mesh = SubResource("BM_152")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.325, 0.21)
+mesh = SubResource("BM_79")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, 0.325, 0.21)
+mesh = SubResource("BM_96")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.325, 0.21)
+mesh = SubResource("BM_167")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.755, 0.21)
+mesh = SubResource("BM_84")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.755, 0.21)
+mesh = SubResource("BM_125")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.725, 0.21)
+mesh = SubResource("BM_115")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 0.725, 0.21)
+mesh = SubResource("BM_141")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.775, 0.21)
+mesh = SubResource("BM_74")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, 0.775, 0.21)
+mesh = SubResource("BM_168")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/WestBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="EastBooks3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 1.2, 0.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/EastBooks3"]
+mesh = SubResource("BM_57")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/EastBooks3"]
+shape = SubResource("BS_58")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -1.025, 0.21)
+mesh = SubResource("BM_117")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -1.045, 0.21)
+mesh = SubResource("BM_111")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -1.045, 0.21)
+mesh = SubResource("BM_93")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, -1.045, 0.21)
+mesh = SubResource("BM_89")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, -1.045, 0.21)
+mesh = SubResource("BM_99")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.575, -1.075, 0.21)
+mesh = SubResource("BM_108")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.775, -1.045, 0.21)
+mesh = SubResource("BM_169")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.595, 0.21)
+mesh = SubResource("BM_87")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.595, 0.21)
+mesh = SubResource("BM_103")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.595, 0.21)
+mesh = SubResource("BM_163")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, -0.595, 0.21)
+mesh = SubResource("BM_104")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -0.625, 0.21)
+mesh = SubResource("BM_170")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.125, 0.21)
+mesh = SubResource("BM_150")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.125, 0.21)
+mesh = SubResource("BM_71")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0.21)
+mesh = SubResource("BM_62")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, -0.175, 0.21)
+mesh = SubResource("BM_68")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -0.125, 0.21)
+mesh = SubResource("BM_152")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.325, 0.21)
+mesh = SubResource("BM_127")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 0.305, 0.21)
+mesh = SubResource("BM_93")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.305, 0.21)
+mesh = SubResource("BM_81")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.325, 0.21)
+mesh = SubResource("BM_61")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.275, 0.21)
+mesh = SubResource("BM_67")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("BM_64")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.755, 0.21)
+mesh = SubResource("BM_171")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, 0.755, 0.21)
+mesh = SubResource("BM_171")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.755, 0.21)
+mesh = SubResource("BM_146")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.725, 0.21)
+mesh = SubResource("BM_131")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.725, 0.21)
+mesh = SubResource("BM_67")
+
+[node name="Goods28" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, 0.775, 0.21)
+mesh = SubResource("BM_78")
+
+[node name="Goods29" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.755, 0.21)
+mesh = SubResource("BM_70")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/EastBooks3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BM_64")
+
+[node name="RowA" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 1, -2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/RowA"]
+mesh = SubResource("BM_172")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/RowA"]
+shape = SubResource("BS_173")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.83125, 0.26)
+mesh = SubResource("BM_174")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, -0.88125, 0.26)
+mesh = SubResource("BM_175")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.83125, 0.26)
+mesh = SubResource("BM_176")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.575, -0.85125, 0.26)
+mesh = SubResource("BM_177")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.41875, 0.26)
+mesh = SubResource("BM_179")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -0.36875, 0.26)
+mesh = SubResource("BM_180")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -0.41875, 0.26)
+mesh = SubResource("BM_181")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, -0.38875, 0.26)
+mesh = SubResource("BM_182")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -0.41875, 0.26)
+mesh = SubResource("BM_183")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8125, -0.36875, 0.26)
+mesh = SubResource("BM_184")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.07375, 0.26)
+mesh = SubResource("BM_185")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 0.07375, 0.26)
+mesh = SubResource("BM_186")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.09375, 0.26)
+mesh = SubResource("BM_187")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.07375, 0.26)
+mesh = SubResource("BM_188")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.09375, 0.26)
+mesh = SubResource("BM_189")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.50625, 0.26)
+mesh = SubResource("BM_181")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 0.53625, 0.26)
+mesh = SubResource("BM_190")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.55625, 0.26)
+mesh = SubResource("BM_174")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0.55625, 0.26)
+mesh = SubResource("BM_191")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.55625, 0.26)
+mesh = SubResource("BM_192")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.88125, -0.26)
+mesh = SubResource("BM_183")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.83125, -0.26)
+mesh = SubResource("BM_193")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.85125, -0.26)
+mesh = SubResource("BM_194")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, -0.85125, -0.26)
+mesh = SubResource("BM_185")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -0.85125, -0.26)
+mesh = SubResource("BM_195")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8125, -0.83125, -0.26)
+mesh = SubResource("BM_196")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.36875, -0.26)
+mesh = SubResource("BM_197")
+
+[node name="Goods28" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -0.38875, -0.26)
+mesh = SubResource("BM_198")
+
+[node name="Goods29" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.38875, -0.26)
+mesh = SubResource("BM_199")
+
+[node name="Goods30" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, -0.41875, -0.26)
+mesh = SubResource("BM_200")
+
+[node name="Goods31" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -0.38875, -0.26)
+mesh = SubResource("BM_190")
+
+[node name="Board6" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods32" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.09375, -0.26)
+mesh = SubResource("BM_187")
+
+[node name="Goods33" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.04375, -0.26)
+mesh = SubResource("BM_201")
+
+[node name="Goods34" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.09375, -0.26)
+mesh = SubResource("BM_202")
+
+[node name="Goods35" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.07375, -0.26)
+mesh = SubResource("BM_199")
+
+[node name="Goods36" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.04375, -0.26)
+mesh = SubResource("BM_203")
+
+[node name="Board7" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods37" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.55625, -0.26)
+mesh = SubResource("BM_204")
+
+[node name="Goods38" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.55625, -0.26)
+mesh = SubResource("BM_205")
+
+[node name="Goods39" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.50625, -0.26)
+mesh = SubResource("BM_206")
+
+[node name="Goods40" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.55625, -0.26)
+mesh = SubResource("BM_207")
+
+[node name="Goods41" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.55625, -0.26)
+mesh = SubResource("BM_207")
+
+[node name="Goods42" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7125, 0.53625, -0.26)
+mesh = SubResource("BM_208")
+
+[node name="Board8" type="MeshInstance3D" parent="Interior/RowA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="RowB" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1, -2.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/RowB"]
+mesh = SubResource("BM_172")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/RowB"]
+shape = SubResource("BS_173")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.85125, 0.26)
+mesh = SubResource("BM_209")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.575, -0.83125, 0.26)
+mesh = SubResource("BM_210")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.85125, 0.26)
+mesh = SubResource("BM_199")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, -0.83125, 0.26)
+mesh = SubResource("BM_211")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -0.83125, 0.26)
+mesh = SubResource("BM_212")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, -0.88125, 0.26)
+mesh = SubResource("BM_213")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.41875, 0.26)
+mesh = SubResource("BM_183")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, -0.36875, 0.26)
+mesh = SubResource("BM_180")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.38875, 0.26)
+mesh = SubResource("BM_214")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, -0.41875, 0.26)
+mesh = SubResource("BM_215")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -0.41875, 0.26)
+mesh = SubResource("BM_216")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.04375, 0.26)
+mesh = SubResource("BM_217")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, 0.07375, 0.26)
+mesh = SubResource("BM_218")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.07375, 0.26)
+mesh = SubResource("BM_185")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, 0.09375, 0.26)
+mesh = SubResource("BM_191")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.07375, 0.26)
+mesh = SubResource("BM_219")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7125, 0.04375, 0.26)
+mesh = SubResource("BM_220")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.53625, 0.26)
+mesh = SubResource("BM_177")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.55625, 0.26)
+mesh = SubResource("BM_221")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.55625, 0.26)
+mesh = SubResource("BM_222")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.50625, 0.26)
+mesh = SubResource("BM_181")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.53625, 0.26)
+mesh = SubResource("BM_198")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8125, 0.50625, 0.26)
+mesh = SubResource("BM_223")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.88125, -0.26)
+mesh = SubResource("BM_224")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, -0.83125, -0.26)
+mesh = SubResource("BM_225")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85125, -0.26)
+mesh = SubResource("BM_226")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, -0.88125, -0.26)
+mesh = SubResource("BM_215")
+
+[node name="Goods28" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -0.83125, -0.26)
+mesh = SubResource("BM_227")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods29" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.41875, -0.26)
+mesh = SubResource("BM_228")
+
+[node name="Goods30" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.575, -0.36875, -0.26)
+mesh = SubResource("BM_207")
+
+[node name="Goods31" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, -0.36875, -0.26)
+mesh = SubResource("BM_210")
+
+[node name="Goods32" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, -0.41875, -0.26)
+mesh = SubResource("BM_229")
+
+[node name="Goods33" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.41875, -0.26)
+mesh = SubResource("BM_228")
+
+[node name="Goods34" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, -0.41875, -0.26)
+mesh = SubResource("BM_224")
+
+[node name="Goods35" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.775, -0.41875, -0.26)
+mesh = SubResource("BM_230")
+
+[node name="Board6" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods36" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.09375, -0.26)
+mesh = SubResource("BM_221")
+
+[node name="Goods37" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, 0.04375, -0.26)
+mesh = SubResource("BM_201")
+
+[node name="Goods38" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.09375, -0.26)
+mesh = SubResource("BM_222")
+
+[node name="Goods39" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 0.09375, -0.26)
+mesh = SubResource("BM_189")
+
+[node name="Goods40" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.07375, -0.26)
+mesh = SubResource("BM_182")
+
+[node name="Goods41" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8125, 0.04375, -0.26)
+mesh = SubResource("BM_231")
+
+[node name="Board7" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods42" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.55625, -0.26)
+mesh = SubResource("BM_202")
+
+[node name="Goods43" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.55625, -0.26)
+mesh = SubResource("BM_211")
+
+[node name="Goods44" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.50625, -0.26)
+mesh = SubResource("BM_200")
+
+[node name="Goods45" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, 0.50625, -0.26)
+mesh = SubResource("BM_200")
+
+[node name="Goods46" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.55625, -0.26)
+mesh = SubResource("BM_191")
+
+[node name="Goods47" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, 0.53625, -0.26)
+mesh = SubResource("BM_232")
+
+[node name="Board8" type="MeshInstance3D" parent="Interior/RowB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="RowA2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 1, -2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/RowA2"]
+mesh = SubResource("BM_172")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/RowA2"]
+shape = SubResource("BS_173")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.83125, 0.26)
+mesh = SubResource("BM_189")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -0.83125, 0.26)
+mesh = SubResource("BM_205")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.88125, 0.26)
+mesh = SubResource("BM_217")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, -0.83125, 0.26)
+mesh = SubResource("BM_225")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -0.83125, 0.26)
+mesh = SubResource("BM_189")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, -0.88125, 0.26)
+mesh = SubResource("BM_228")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.41875, 0.26)
+mesh = SubResource("BM_206")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -0.36875, 0.26)
+mesh = SubResource("BM_205")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -0.38875, 0.26)
+mesh = SubResource("BM_233")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, -0.38875, 0.26)
+mesh = SubResource("BM_234")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -0.41875, 0.26)
+mesh = SubResource("BM_229")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, -0.36875, 0.26)
+mesh = SubResource("BM_235")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.09375, 0.26)
+mesh = SubResource("BM_236")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.04375, 0.26)
+mesh = SubResource("BM_201")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.07375, 0.26)
+mesh = SubResource("BM_233")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.09375, 0.26)
+mesh = SubResource("BM_204")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.07375, 0.26)
+mesh = SubResource("BM_237")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.50625, 0.26)
+mesh = SubResource("BM_229")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.55625, 0.26)
+mesh = SubResource("BM_225")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.55625, 0.26)
+mesh = SubResource("BM_238")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.50625, 0.26)
+mesh = SubResource("BM_181")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.50625, 0.26)
+mesh = SubResource("BM_239")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8125, 0.53625, 0.26)
+mesh = SubResource("BM_240")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.88125, -0.26)
+mesh = SubResource("BM_206")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, -0.88125, -0.26)
+mesh = SubResource("BM_241")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88125, -0.26)
+mesh = SubResource("BM_242")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, -0.88125, -0.26)
+mesh = SubResource("BM_175")
+
+[node name="Goods28" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.88125, -0.26)
+mesh = SubResource("BM_243")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods29" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.38875, -0.26)
+mesh = SubResource("BM_218")
+
+[node name="Goods30" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -0.38875, -0.26)
+mesh = SubResource("BM_244")
+
+[node name="Goods31" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.41875, -0.26)
+mesh = SubResource("BM_216")
+
+[node name="Goods32" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, -0.36875, -0.26)
+mesh = SubResource("BM_207")
+
+[node name="Goods33" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.38875, -0.26)
+mesh = SubResource("BM_219")
+
+[node name="Goods34" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, -0.41875, -0.26)
+mesh = SubResource("BM_245")
+
+[node name="Goods35" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.775, -0.36875, -0.26)
+mesh = SubResource("BM_246")
+
+[node name="Board6" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods36" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.04375, -0.26)
+mesh = SubResource("BM_203")
+
+[node name="Goods37" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.04375, -0.26)
+mesh = SubResource("BM_201")
+
+[node name="Goods38" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.04375, -0.26)
+mesh = SubResource("BM_241")
+
+[node name="Goods39" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, 0.09375, -0.26)
+mesh = SubResource("BM_211")
+
+[node name="Goods40" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.04375, -0.26)
+mesh = SubResource("BM_203")
+
+[node name="Board7" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods41" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.50625, -0.26)
+mesh = SubResource("BM_241")
+
+[node name="Goods42" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 0.50625, -0.26)
+mesh = SubResource("BM_247")
+
+[node name="Goods43" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.55625, -0.26)
+mesh = SubResource("BM_212")
+
+[node name="Goods44" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0.55625, -0.26)
+mesh = SubResource("BM_248")
+
+[node name="Goods45" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.55625, -0.26)
+mesh = SubResource("BM_249")
+
+[node name="Goods46" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8125, 0.53625, -0.26)
+mesh = SubResource("BM_250")
+
+[node name="Board8" type="MeshInstance3D" parent="Interior/RowA2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="RowB2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1, -2.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/RowB2"]
+mesh = SubResource("BM_172")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/RowB2"]
+shape = SubResource("BS_173")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.83125, 0.26)
+mesh = SubResource("BM_225")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, -0.88125, 0.26)
+mesh = SubResource("BM_247")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.85125, 0.26)
+mesh = SubResource("BM_251")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, -0.85125, 0.26)
+mesh = SubResource("BM_209")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -0.88125, 0.26)
+mesh = SubResource("BM_179")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, -0.83125, 0.26)
+mesh = SubResource("BM_221")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.36875, 0.26)
+mesh = SubResource("BM_252")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, -0.38875, 0.26)
+mesh = SubResource("BM_253")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -0.36875, 0.26)
+mesh = SubResource("BM_236")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, -0.38875, 0.26)
+mesh = SubResource("BM_198")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, -0.38875, 0.26)
+mesh = SubResource("BM_254")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7125, -0.41875, 0.26)
+mesh = SubResource("BM_255")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.07375, 0.26)
+mesh = SubResource("BM_234")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 0.07375, 0.26)
+mesh = SubResource("BM_251")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.09375, 0.26)
+mesh = SubResource("BM_180")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.09375, 0.26)
+mesh = SubResource("BM_210")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.04375, 0.26)
+mesh = SubResource("BM_206")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 0.09375, 0.26)
+mesh = SubResource("BM_252")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.53625, 0.26)
+mesh = SubResource("BM_185")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, 0.55625, 0.26)
+mesh = SubResource("BM_211")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.55625, 0.26)
+mesh = SubResource("BM_176")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.53625, 0.26)
+mesh = SubResource("BM_209")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.55625, 0.26)
+mesh = SubResource("BM_193")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, 0.53625, 0.26)
+mesh = SubResource("BM_256")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.85125, -0.26)
+mesh = SubResource("BM_188")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, -0.83125, -0.26)
+mesh = SubResource("BM_197")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.85125, -0.26)
+mesh = SubResource("BM_251")
+
+[node name="Goods28" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, -0.85125, -0.26)
+mesh = SubResource("BM_244")
+
+[node name="Goods29" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -0.85125, -0.26)
+mesh = SubResource("BM_253")
+
+[node name="Goods30" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, -0.85125, -0.26)
+mesh = SubResource("BM_185")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods31" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.36875, -0.26)
+mesh = SubResource("BM_205")
+
+[node name="Goods32" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -0.36875, -0.26)
+mesh = SubResource("BM_191")
+
+[node name="Goods33" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -0.36875, -0.26)
+mesh = SubResource("BM_248")
+
+[node name="Goods34" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, -0.38875, -0.26)
+mesh = SubResource("BM_190")
+
+[node name="Goods35" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -0.36875, -0.26)
+mesh = SubResource("BM_205")
+
+[node name="Goods36" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, -0.41875, -0.26)
+mesh = SubResource("BM_181")
+
+[node name="Board6" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods37" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.07375, -0.26)
+mesh = SubResource("BM_251")
+
+[node name="Goods38" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, 0.07375, -0.26)
+mesh = SubResource("BM_214")
+
+[node name="Goods39" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.04375, -0.26)
+mesh = SubResource("BM_206")
+
+[node name="Goods40" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.04375, -0.26)
+mesh = SubResource("BM_206")
+
+[node name="Goods41" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.09375, -0.26)
+mesh = SubResource("BM_193")
+
+[node name="Goods42" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, 0.04375, -0.26)
+mesh = SubResource("BM_257")
+
+[node name="Board7" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods43" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.55625, -0.26)
+mesh = SubResource("BM_202")
+
+[node name="Goods44" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 0.53625, -0.26)
+mesh = SubResource("BM_194")
+
+[node name="Goods45" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.53625, -0.26)
+mesh = SubResource("BM_253")
+
+[node name="Goods46" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.55625, -0.26)
+mesh = SubResource("BM_258")
+
+[node name="Goods47" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.53625, -0.26)
+mesh = SubResource("BM_251")
+
+[node name="Goods48" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, 0.55625, -0.26)
+mesh = SubResource("BM_259")
+
+[node name="Board8" type="MeshInstance3D" parent="Interior/RowB2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="RowA3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1, -2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/RowA3"]
+mesh = SubResource("BM_172")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/RowA3"]
+shape = SubResource("BS_173")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.83125, 0.26)
+mesh = SubResource("BM_189")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -0.83125, 0.26)
+mesh = SubResource("BM_197")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -0.83125, 0.26)
+mesh = SubResource("BM_207")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, -0.83125, 0.26)
+mesh = SubResource("BM_189")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -0.83125, 0.26)
+mesh = SubResource("BM_187")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, -0.83125, 0.26)
+mesh = SubResource("BM_207")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.36875, 0.26)
+mesh = SubResource("BM_212")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -0.38875, 0.26)
+mesh = SubResource("BM_253")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -0.41875, 0.26)
+mesh = SubResource("BM_260")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, -0.36875, 0.26)
+mesh = SubResource("BM_174")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -0.38875, 0.26)
+mesh = SubResource("BM_244")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, -0.41875, 0.26)
+mesh = SubResource("BM_261")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.09375, 0.26)
+mesh = SubResource("BM_180")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.04375, 0.26)
+mesh = SubResource("BM_179")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.09375, 0.26)
+mesh = SubResource("BM_222")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.04375, 0.26)
+mesh = SubResource("BM_179")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.09375, 0.26)
+mesh = SubResource("BM_238")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7625, 0.07375, 0.26)
+mesh = SubResource("BM_262")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.50625, 0.26)
+mesh = SubResource("BM_216")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 0.53625, 0.26)
+mesh = SubResource("BM_177")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.53625, 0.26)
+mesh = SubResource("BM_182")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 0.55625, 0.26)
+mesh = SubResource("BM_180")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.53625, 0.26)
+mesh = SubResource("BM_185")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8125, 0.55625, 0.26)
+mesh = SubResource("BM_263")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.85125, -0.26)
+mesh = SubResource("BM_185")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.525, -0.83125, -0.26)
+mesh = SubResource("BM_197")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -0.85125, -0.26)
+mesh = SubResource("BM_177")
+
+[node name="Goods28" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, -0.83125, -0.26)
+mesh = SubResource("BM_205")
+
+[node name="Goods29" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -0.88125, -0.26)
+mesh = SubResource("BM_215")
+
+[node name="Goods30" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, -0.83125, -0.26)
+mesh = SubResource("BM_238")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods31" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.36875, -0.26)
+mesh = SubResource("BM_222")
+
+[node name="Goods32" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, -0.38875, -0.26)
+mesh = SubResource("BM_177")
+
+[node name="Goods33" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.38875, -0.26)
+mesh = SubResource("BM_177")
+
+[node name="Goods34" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.575, -0.41875, -0.26)
+mesh = SubResource("BM_239")
+
+[node name="Board6" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods35" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.07375, -0.26)
+mesh = SubResource("BM_264")
+
+[node name="Goods36" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.07375, -0.26)
+mesh = SubResource("BM_185")
+
+[node name="Goods37" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.09375, -0.26)
+mesh = SubResource("BM_249")
+
+[node name="Goods38" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.09375, -0.26)
+mesh = SubResource("BM_212")
+
+[node name="Goods39" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.04375, -0.26)
+mesh = SubResource("BM_265")
+
+[node name="Goods40" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8125, 0.07375, -0.26)
+mesh = SubResource("BM_240")
+
+[node name="Board7" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods41" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.53625, -0.26)
+mesh = SubResource("BM_264")
+
+[node name="Goods42" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 0.53625, -0.26)
+mesh = SubResource("BM_199")
+
+[node name="Goods43" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.50625, -0.26)
+mesh = SubResource("BM_265")
+
+[node name="Goods44" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.525, 0.55625, -0.26)
+mesh = SubResource("BM_236")
+
+[node name="Goods45" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.55625, -0.26)
+mesh = SubResource("BM_266")
+
+[node name="Board8" type="MeshInstance3D" parent="Interior/RowA3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="RowB3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1, -2.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/RowB3"]
+mesh = SubResource("BM_172")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/RowB3"]
+shape = SubResource("BS_173")
+
+[node name="Goods" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.85125, 0.26)
+mesh = SubResource("BM_219")
+
+[node name="Goods2" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, -0.85125, 0.26)
+mesh = SubResource("BM_267")
+
+[node name="Goods3" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.85125, 0.26)
+mesh = SubResource("BM_186")
+
+[node name="Goods4" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, -0.83125, 0.26)
+mesh = SubResource("BM_212")
+
+[node name="Goods5" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -0.85125, 0.26)
+mesh = SubResource("BM_244")
+
+[node name="Goods6" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8125, -0.88125, 0.26)
+mesh = SubResource("BM_268")
+
+[node name="Board" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods7" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.38875, 0.26)
+mesh = SubResource("BM_234")
+
+[node name="Goods8" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, -0.36875, 0.26)
+mesh = SubResource("BM_180")
+
+[node name="Goods9" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.38875, 0.26)
+mesh = SubResource("BM_199")
+
+[node name="Goods10" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, -0.41875, 0.26)
+mesh = SubResource("BM_245")
+
+[node name="Goods11" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.41875, 0.26)
+mesh = SubResource("BM_269")
+
+[node name="Board2" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods12" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.07375, 0.26)
+mesh = SubResource("BM_214")
+
+[node name="Goods13" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.04375, 0.26)
+mesh = SubResource("BM_241")
+
+[node name="Goods14" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07375, 0.26)
+mesh = SubResource("BM_226")
+
+[node name="Goods15" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.325, 0.04375, 0.26)
+mesh = SubResource("BM_201")
+
+[node name="Goods16" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.07375, 0.26)
+mesh = SubResource("BM_182")
+
+[node name="Board3" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods17" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.55625, 0.26)
+mesh = SubResource("BM_225")
+
+[node name="Goods18" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.325, 0.50625, 0.26)
+mesh = SubResource("BM_201")
+
+[node name="Goods19" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.50625, 0.26)
+mesh = SubResource("BM_175")
+
+[node name="Goods20" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 0.53625, 0.26)
+mesh = SubResource("BM_234")
+
+[node name="Goods21" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.50625, 0.26)
+mesh = SubResource("BM_270")
+
+[node name="Board4" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods22" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.88125, -0.26)
+mesh = SubResource("BM_229")
+
+[node name="Goods23" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, -0.83125, -0.26)
+mesh = SubResource("BM_225")
+
+[node name="Goods24" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.83125, -0.26)
+mesh = SubResource("BM_193")
+
+[node name="Goods25" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, -0.85125, -0.26)
+mesh = SubResource("BM_264")
+
+[node name="Goods26" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.88125, -0.26)
+mesh = SubResource("BM_271")
+
+[node name="Board5" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.88, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods27" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.36875, -0.26)
+mesh = SubResource("BM_222")
+
+[node name="Goods28" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, -0.38875, -0.26)
+mesh = SubResource("BM_186")
+
+[node name="Goods29" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.38875, -0.26)
+mesh = SubResource("BM_234")
+
+[node name="Goods30" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, -0.38875, -0.26)
+mesh = SubResource("BM_264")
+
+[node name="Goods31" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, -0.36875, -0.26)
+mesh = SubResource("BM_272")
+
+[node name="Board6" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4175, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods32" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.04375, -0.26)
+mesh = SubResource("BM_200")
+
+[node name="Goods33" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.575, 0.04375, -0.26)
+mesh = SubResource("BM_200")
+
+[node name="Goods34" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.04375, -0.26)
+mesh = SubResource("BM_175")
+
+[node name="Goods35" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.04375, -0.26)
+mesh = SubResource("BM_224")
+
+[node name="Goods36" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.04375, -0.26)
+mesh = SubResource("BM_273")
+
+[node name="Goods37" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.675, 0.09375, -0.26)
+mesh = SubResource("BM_193")
+
+[node name="Board7" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("BM_178")
+
+[node name="Goods38" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.50625, -0.26)
+mesh = SubResource("BM_217")
+
+[node name="Goods39" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.575, 0.50625, -0.26)
+mesh = SubResource("BM_260")
+
+[node name="Goods40" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.53625, -0.26)
+mesh = SubResource("BM_254")
+
+[node name="Goods41" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.55625, -0.26)
+mesh = SubResource("BM_189")
+
+[node name="Goods42" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.53625, -0.26)
+mesh = SubResource("BM_267")
+
+[node name="Goods43" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.625, 0.53625, -0.26)
+mesh = SubResource("BM_219")
+
+[node name="Goods44" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.825, 0.53625, -0.26)
+mesh = SubResource("BM_274")
+
+[node name="Board8" type="MeshInstance3D" parent="Interior/RowB3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5075, 0)
+mesh = SubResource("BM_178")
+
+[node name="Table" parent="Interior" instance=ExtResource("f_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, 2.6)
+
+[node name="Table2" parent="Interior" instance=ExtResource("f_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0, 2.6)
+
+[node name="Chair" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 1.9)
+
+[node name="Chair2" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 1.9)
+
+[node name="Chair3" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 1.9)
+
+[node name="Chair4" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0, 3.3)
+
+[node name="Chair5" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5.2, 0, 3.3)
+
+[node name="Chair6" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.4, 0, 3.3)
+
+[node name="Bookstack" parent="Interior" instance=ExtResource("f_bookstack1")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -5.6, 0.77, 2.6)
+
+[node name="Table3" parent="Interior" instance=ExtResource("f_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, 2.6)
+
+[node name="Table4" parent="Interior" instance=ExtResource("f_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, 2.6)
+
+[node name="Chair7" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 1.9)
+
+[node name="Chair8" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 1.9)
+
+[node name="Chair9" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 1.9)
+
+[node name="Chair10" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3, 0, 3.3)
+
+[node name="Chair11" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.2, 0, 3.3)
+
+[node name="Chair12" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.4, 0, 3.3)
+
+[node name="Bookstack2" parent="Interior" instance=ExtResource("f_bookstack2")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2.6, 0.77, 2.6)
+
+[node name="LibrarianDesk" parent="Interior" instance=ExtResource("f_desk")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, 3.6)
+
+[node name="LibrarianDesk2" parent="Interior" instance=ExtResource("f_desk")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.25, 0, 3.6)
+
+[node name="LibrarianChair" parent="Interior" instance=ExtResource("f_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.6, 0, 4.4)
+
+[node name="Monitor" parent="Interior" instance=ExtResource("f_monitor")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0.77, 3.45)
+
+[node name="Bookstack3" parent="Interior" instance=ExtResource("f_bookstack2")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 5.4, 0.77, 3.6)
+
+[node name="ChildRug" type="MeshInstance3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.03, 0.2)
+mesh = SubResource("BM_275")
+
+[node name="Beanbag" parent="Interior" instance=ExtResource("f_beanbag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0, 0.6)
+
+[node name="Beanbag2" parent="Interior" instance=ExtResource("f_beanbag")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 6, 0, 0.9)
+
+[node name="LowTable" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.2, -0.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Interior/LowTable"]
+mesh = SubResource("BM_276")
+
+[node name="Collision" type="CollisionShape3D" parent="Interior/LowTable"]
+shape = SubResource("BS_277")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Light" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.7, -3.3)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.9
+omni_range = 9.0
+
+[node name="Light2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.7, 2.7)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.9
+omni_range = 9.0
+
+[node name="Light3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -3.3)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.9
+omni_range = 9.0
+
+[node name="Light4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 2.7)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.9
+omni_range = 9.0
+
+[node name="Light5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.7, -3.3)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.9
+omni_range = 9.0
+
+[node name="Light6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.7, 2.7)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.9
+omni_range = 9.0

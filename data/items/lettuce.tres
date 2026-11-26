@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"lettuce"
+display_name = "Lettuce"
+edible = true
+energy_restore = 5.0
+health_restore = 5.0
+warehouse = false
+size = 2
+weight = 0.4
+price = 2
+placeholder_size = Vector3(0.16, 0.14, 0.16)
+placeholder_color = Color(0.5, 0.75, 0.3, 1)

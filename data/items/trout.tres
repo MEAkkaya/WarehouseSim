@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"trout"
+display_name = "Trout"
+edible = true
+energy_restore = 32.0
+health_restore = 10.0
+warehouse = false
+size = 2
+weight = 0.6
+price = 9
+placeholder_size = Vector3(0.07, 0.09, 0.4)
+placeholder_color = Color(0.7, 0.55, 0.5, 1)
