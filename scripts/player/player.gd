@@ -57,6 +57,8 @@ extends CharacterBody3D
 @onready var hud: PlayerHUD = $HUD
 ## Where a carried box is attached (in front of the camera, lower centre).
 @onready var hold_point: Marker3D = $Head/Camera3D/HoldPoint
+## The visible body (the new human rig); the camera sits at its eye level.
+@onready var body: HumanModel = $Body
 
 ## How far in front of the player a dropped box is placed.
 @export var drop_distance: float = 1.0
@@ -181,6 +183,9 @@ var busy: bool:
 	get:
 		return activity != &""
 var _eye: float = 1.6
+var _crouch_eye: float = 1.0
+## Bare-handed fighting (left click with empty hands).
+var punch: PunchCombo = null
 
 ## Lying in bed: 0 = the normal camera, 1 = the camera lies at `sleep_eye` (world position)
 ## looking `sleep_pitch` up. The bed (HomeBed) blends it in and out.
@@ -211,7 +216,14 @@ func _ready() -> void:
 	# Our own copy of the capsule, so resizing it can't affect other players.
 	var collision := $CollisionShape3D as CollisionShape3D
 	collision.shape = (collision.shape as CapsuleShape3D).duplicate()
+	eye_height = body.eye_height()   # the camera sits where the model's eyes are
 	_eye = eye_height
+	# Crouched: the eyes of the crouch clip, but never above the shrunken capsule.
+	_crouch_eye = minf(body.pose_eye_height(&"crouch_idle"), crouch_height - 0.05)
+	punch = PunchCombo.new()
+	punch.player = self
+	punch.body = body
+	add_child(punch)
 	# The flashlight for power outages (off until needed).
 	_flashlight = SpotLight3D.new()
 	_flashlight.spot_range = 18.0
@@ -232,12 +244,15 @@ func _process(delta: float) -> void:
 	shake = maxf(0.0, shake - delta * shake_decay)
 	_update_step_bob(delta)
 	_flashlight.visible = GameState.blackout and GameState.on_shift
-	var target_eye := (crouch_height - (stand_height - eye_height)) if _crouching else eye_height
+	var target_eye := _crouch_eye if _crouching else eye_height
 	_eye = lerpf(_eye, target_eye, 1.0 - exp(-crouch_camera_speed * delta))
 	_update_camera()
 	_update_carry_sway(delta)
 	# Nothing is held up in front of the face while lying down.
 	_hand_anchor.visible = sleep_blend < 0.05
+	# The body: crouches with the crouch clip, hidden in bed or flat on the floor.
+	body.crouching = _crouching
+	body.visible = sleep_blend < 0.05 and faint_blend < 0.2
 	hold_point.visible = sleep_blend < 0.05
 
 
@@ -346,7 +361,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		# With something selected in the hotbar a click puts it in a box or places it;
 		# otherwise (or when you aim at something you can use) it is the normal "interact".
 		if not _click_with_item():
-			interactor.try_interact()
+			if is_instance_valid(interactor.focused) and interactor.focused.can_interact(self):
+				interactor.try_interact()
+			elif carried == null and not riding_bike and inventory.get_selected() == null:
+				punch.request()   # nothing to use and empty hands: throw a punch
 	elif event.is_action_pressed("attach_bill"):  # B
 		attach_bill_to_box()
 	elif event.is_action_pressed("use_item"):  # right mouse button: start charging a throw
@@ -1068,7 +1086,7 @@ func _update_crouch() -> void:
 		_set_body_height(crouch_height)
 		if not is_on_floor():
 			global_position.y += growth
-			_eye = crouch_height - (stand_height - eye_height)
+			_eye = _crouch_eye
 			reset_physics_interpolation()
 	elif not wants and _crouching:
 		if not is_on_floor() and not test_move(global_transform, Vector3.DOWN * growth):
@@ -1123,6 +1141,8 @@ func _physics_process(delta: float) -> void:
 	if riding_bike:
 		speed = walk_speed * bike_speed_factor
 	speed *= get_carry_speed_factor()
+	if punch.is_active():
+		speed *= 0.5   # throwing a punch slows you down
 	_use_energy(delta, input_dir != Vector2.ZERO, sprinting)
 	var target := direction * speed
 	# Stop faster than we start, so letting go of the keys halts you almost at once.

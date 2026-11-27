@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/decals/manhole_cover.tscn" id="decal_manhole"]
 [ext_resource type="PackedScene" path="res://scenes/props/decals/tire_tracks.tscn" id="decal_tracks"]
 [ext_resource type="PackedScene" path="res://scenes/props/garage_door.tscn" id="garage_door"]
+[ext_resource type="PackedScene" path="res://scenes/npc/fighter.tscn" id="fighter"]
 [ext_resource type="Texture2D" uid="uid://cmnri1aughmwm" path="res://assets/textures/grass_albedo.png" id="grass_albedo"]
 [ext_resource type="Texture2D" uid="uid://d4e85vpomd1bv" path="res://assets/textures/sparse_grass_nor_gl_1k.png" id="grass_normal"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/american_lot_flat.tscn" id="lot_flat"]
@@ -4539,3 +4540,25 @@ shape = SubResource("BoxShape3D_work_passage")
 
 [node name="Player" parent="." unique_id=1020110485 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.1, 100)
+
+[node name="Fighters" type="Node3D" parent="."]
+
+[node name="DummyA" parent="Fighters" instance=ExtResource("fighter")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, 92)
+fighter_name = "Dummy A"
+wander_radius = 0
+
+[node name="DummyB" parent="Fighters" instance=ExtResource("fighter")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0.1, 95)
+fighter_name = "Dummy B"
+wander_radius = 3.0
+
+[node name="DummyC" parent="Fighters" instance=ExtResource("fighter")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0.1, 96)
+fighter_name = "Dummy C"
+wander_radius = 0
+
+[node name="DummyD" parent="Fighters" instance=ExtResource("fighter")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, 88)
+fighter_name = "Dummy D"
+wander_radius = 2.0

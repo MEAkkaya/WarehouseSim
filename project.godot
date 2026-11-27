@@ -122,6 +122,7 @@ eat={
 3d_physics/layer_1="world"
 3d_physics/layer_2="player"
 3d_physics/layer_4="no_bikes"
+3d_physics/layer_5="ragdoll"
 
 [physics]
 

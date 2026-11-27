@@ -359,3 +359,13 @@ off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for othe
 - `TownRoad.dirt` tracks: FishingTrack leads to the fishing shop. The building generator (make_town_buildings.py, townlib.py) is not in the project: ask for a
   regeneration, or edit the scenes by hand.
 
+## Fighting (bare hands)
+- Left click with empty hands (nothing selected in the hotbar, no box carried, nothing usable aimed at) throws a punch: `PunchCombo`
+  (scripts/player/punch_combo.gd) plays right punch, left punch, hook right, then starts over (it also restarts after 1.1 s without a
+  click). Click during a punch to chain the next one as soon as the fist has landed. Damage 8 / 8 / 16; the hook knocks the target down.
+  Throwing a punch halves your walking speed. Impact times are measured from the Mixamo clips (the `impact` field of `ATTACKS`).
+- The target is the nearest `Fighter` (group "fighters") within 1.8 m and 55 degrees in front of you. `Fighter` (scenes/npc/fighter.tscn,
+  60 health): a punch shoves it, a knock-down plays `knocked_down`, it lies 0.6 s, then `HumanModel.align_for_stand_up()` moves it so
+  `standing_up` starts where the body lies and it gets up. Health 0 = ragdoll; it gets up again at its start spot after 25 s (`revive_seconds`).
+- Four dummies stand on the entrance street (world.tscn `Fighters`: z 88-96, x -2..2); two of them wander.
+- Not done yet: the dummies do not hit back, the player cannot be hit, no kick (the clip `kick_left` is in the library), no hit sounds.
