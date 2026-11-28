@@ -84,7 +84,7 @@ Fewer than ~50 of something (a building, a road): just put them in the scene.
 - Group `editor_only`: any node in it is deleted at game start (use it for reference boxes).
 
 ## Characters
-- **New human rig (in progress):** the people use `assets/models/basichuman.glb` (your own simple rig: 23 deform bones, straight T-pose spine, one joined mesh, no toes/UpperChest; bone map `BASIC` in `set_bone_maps.gd`). `assets/models/mannequin.glb` (Rigify-metarig, 29 bones) is kept as a reference; its curved spine tipped the head back. The rig has no animations.
+- **New human rig (in progress):** the people use `assets/models/human_male.glb` (your own simple male rig: hips, torso, head, shoulders, arms x3, legs x3, one joined mesh, no neck/chest/toes; bone map `MALE` in `set_bone_maps.gd`). `assets/models/basichuman.glb` (a 23-bone variant) is kept too. `assets/models/mannequin.glb` (Rigify-metarig, 29 bones) is kept as a reference; its curved spine tipped the head back. The rig has no animations.
   The Mixamo clips (FBX, no skin, 30 fps, in place) live in `assets/animations/` and are shared by every human model through the humanoid
   retarget: `tools/set_bone_maps.gd` writes the bone map (Rigify -> Godot humanoid names, Mixamo -> the same names) into the `.import`
   files, and `tools/build_animation_library.gd` collects the clips into `assets/animations/human_animations.res` (clip = file name).
@@ -100,6 +100,7 @@ Fewer than ~50 of something (a building, a road): just put them in the scene.
   Mixamo's rest pose is a T-pose (arms horizontal); a model in a different rest pose (the placeholder mannequin is A-pose, arms 28 degrees
   down) gets its arms pulled into the body. `set_bone_maps.gd` therefore switches on the importer's "Fix Silhouette" for the mannequin
   (EXTRA_OPTIONS); a model built in a true T-pose does not need it.
+  **Model rules for the Mixamo clips:** the rig needs shoulder (clavicle) bones: without them the arms swing up and back (~110 degrees from hanging; tested by removing them from basichuman). The model must face -Y in Blender (+Z in the glb): rotate the bones AND the mesh 180 degrees around Z in Edit Mode (3D cursor at the origin) if it faces +Y.
   Add a model: add `path: [skeleton node path, bone map]` to `MODELS` in `set_bone_maps.gd` (assets/models/basichuman.glb has its own `BASIC` map; its leg bones must be children of the `hips` bone, or the legs stay behind when the hips move) and run both scripts (with `--import` in between). Add a clip: drop
   the FBX in `assets/animations/` and run both again. Tracks use `%GeneralSkeleton:<Humanoid bone>`, so a model needs only a skeleton with that name.
 - Every person (co-workers, supervisors, the black market dealer) uses `assets/models/employee.glb` through

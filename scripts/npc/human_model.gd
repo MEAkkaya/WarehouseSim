@@ -1,6 +1,6 @@
 class_name HumanModel
 extends Node3D
-## The visible body of a person on the NEW human rig (assets/models/basichuman.glb for now): used by the player and by the
+## The visible body of a person on the NEW human rig (assets/models/human_male.glb for now): used by the player and by the
 ## Fighter dummies. Swap `model_scene` for your final stylised model later: all it needs is a Skeleton3D named
 ## "GeneralSkeleton" (the humanoid retarget in tools/set_bone_maps.gd makes that) and it is animated by the shared
 ## clips in assets/animations/human_animations.res.
@@ -17,7 +17,7 @@ extends Node3D
 signal action_finished(clip: StringName)
 
 const LIBRARY := preload("res://assets/animations/human_animations.res")
-const DEFAULT_MODEL := preload("res://assets/models/basichuman.glb")
+const DEFAULT_MODEL := preload("res://assets/models/human_male.glb")
 ## Physics layer of the ragdoll bones (they only collide with the world, layer 1).
 const RAGDOLL_LAYER := 16
 
@@ -33,11 +33,11 @@ const RAGDOLL_LAYER := 16
 @export var run_from_speed: float = 2.8
 @export var blend_time: float = 0.18
 
-## Per physical bone: [child bone (the capsule runs to it), radius, mass, swing span (deg), twist span (deg), length if there is no child].
+## Per physical bone: [child bone (the capsule runs to it; "A|B|C" = the first of these that the skeleton has), radius, mass, swing span (deg), twist span (deg), length if there is no child].
 const RAGDOLL := {
 	"Hips": ["Spine", 0.15, 12.0, -1.0, 0.0, 0.0],
-	"Spine": ["Chest", 0.13, 5.0, 20.0, 15.0, 0.0],
-	"Chest": ["Neck", 0.16, 9.0, 25.0, 15.0, 0.0],
+	"Spine": ["Chest|Neck|Head", 0.14, 5.0, 20.0, 15.0, 0.0],
+	"Chest": ["Neck|Head", 0.16, 9.0, 25.0, 15.0, 0.0],
 	"Head": ["", 0.1, 4.0, 40.0, 30.0, 0.2],
 	"LeftUpperArm": ["LeftLowerArm", 0.05, 2.5, 80.0, 40.0, 0.0],
 	"LeftLowerArm": ["LeftHand", 0.045, 1.5, 55.0, 20.0, 0.0],
@@ -255,7 +255,10 @@ func _build_ragdoll() -> void:
 		# The capsule runs from this bone to its child (or a set length away from the parent).
 		var direction := Vector3.UP
 		var length: float = spec[5]
-		var child := skeleton.find_bone(spec[0]) if spec[0] != "" else -1
+		var child := -1
+		for candidate: String in String(spec[0]).split("|"):
+			if child < 0 and candidate != "":
+				child = skeleton.find_bone(candidate)
 		if child >= 0:
 			var along := skeleton.get_bone_global_rest(child).origin - rest.origin
 			length = along.length()

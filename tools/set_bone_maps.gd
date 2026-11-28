@@ -32,16 +32,26 @@ const BASIC := {
 	"LeftUpperLeg": "upperleg.L", "LeftLowerLeg": "lowerleg.L", "LeftFoot": "feet.L",
 	"RightUpperLeg": "upperleg.R", "RightLowerLeg": "lowerleg.R", "RightFoot": "feet.R",
 }
+## assets/models/human_male.glb: no Chest / Neck (the head hangs straight off the Torso bone); the shoulders are needed (arms break without them).
+const MALE := {
+	"Hips": "Hip", "Spine": "Torso", "Head": "head",
+	"LeftShoulder": "shoulder.L", "LeftUpperArm": "upperarm.L", "LeftLowerArm": "lowerarm.L", "LeftHand": "hand.L",
+	"RightShoulder": "shoulder.R", "RightUpperArm": "upperarm.R", "RightLowerArm": "lowerarm.R", "RightHand": "hand.R",
+	"LeftUpperLeg": "Thigh.L", "LeftLowerLeg": "shin.L", "LeftFoot": "feet.L",
+	"RightUpperLeg": "Thigh.R", "RightLowerLeg": "shin.R", "RightFoot": "feet.R",
+}
 ## Model -> [path of its Skeleton3D inside the scene, bone map].
 const MODELS := {
 	"res://assets/models/mannequin.glb": ["metarig/Skeleton3D", RIGIFY],
 	"res://assets/models/basichuman.glb": ["Armature/Skeleton3D", BASIC],
+	"res://assets/models/human_male.glb": ["Char/Skeleton3D", MALE],
 }
 ## Import scale of a model (nodes/root_scale): the placeholder mannequin is 2.0 m tall, people here are 1.8 m.
 ## Extra importer options for a model's skeleton (see the Retarget panel of the Advanced Import Settings).
 const EXTRA_OPTIONS := {
 	"res://assets/models/mannequin.glb": {"retarget/rest_fixer/fix_silhouette/enable": true},
 	"res://assets/models/basichuman.glb": {"retarget/rest_fixer/fix_silhouette/enable": true},
+	"res://assets/models/human_male.glb": {"retarget/rest_fixer/fix_silhouette/enable": true},
 }
 const ROOT_SCALES := {"res://assets/models/mannequin.glb": 0.9, "res://assets/models/basichuman.glb": 0.92}
 
@@ -75,9 +85,10 @@ func _write(source: String, skeleton_path: String, mapping: Dictionary) -> void:
 	skeleton_options.merge(EXTRA_OPTIONS.get(source, {}))
 	var subresources := {"nodes": {"PATH:" + skeleton_path: skeleton_options}}
 	var import_path := source + ".import"
-	# Already mapped (the editor / import has rewritten the file): leave it alone, rewriting it makes the FBX import fail.
+	# An FBX that is already mapped (the editor / import has rewritten the file): leave it alone, rewriting it makes the FBX import fail.
+	# (the glb models are always rewritten, so a changed option here takes effect.)
 	var existing := FileAccess.get_file_as_string(import_path)
-	if existing.contains("retarget/bone_map") and existing.contains("&\"" + String(mapping["Hips"]) + "\"") and not ROOT_SCALES.has(source):
+	if source.ends_with(".fbx") and existing.contains("retarget/bone_map") and existing.contains("&\"" + String(mapping["Hips"]) + "\""):
 		return
 	var lines := FileAccess.get_file_as_string(import_path).split("\n")
 	for i in lines.size():
