@@ -1,26 +1,28 @@
 class_name PunchCombo
 extends Node
-## The player's bare-handed fighting: left click with empty hands throws punches in a fixed order, right - left - right hook,
-## then starts again. Click again while a punch is on its way and the next one follows as soon as this one has landed.
-## Each punch plays its Mixamo clip on the player's body (a HumanModel) and, at the moment the fist arrives, hits the nearest
-## Fighter in front of the player. The hook is heavy and knocks the target down. Not clicking for a while starts the
-## combo over with the right punch.
+## The player's bare-handed fighting. HOLD the right mouse button (empty hands) to raise your guard (the `guard` clip: arms up);
+## while it is held, a left click throws a jab, left - right - left - right... Click again while a jab is on its way and the
+## next one follows as soon as this one has landed. Let go of the right button and the arms come down: clicking does nothing
+## (it is the normal interact again). The jabs are arm-only clips on the body's upper-body layer, so you can walk (slowly)
+## with your guard up. At the moment the fist arrives the jab hits the nearest Fighter in front of the player.
 
-## [clip, playback speed, impact time in the clip (s), damage, knocks down]. (Impact times measured from the clips.)
+## [clip, playback speed, impact time in the clip (s), damage, knocks down]. (Impact times measured from the clips: the
+## hand is at its furthest 0.2 s in.)
 const ATTACKS := [
-	{"clip": &"punch_right", "speed": 1.5, "impact": 0.35, "damage": 8.0, "knockdown": false},
-	{"clip": &"punch_left", "speed": 1.5, "impact": 0.60, "damage": 8.0, "knockdown": false},
-	{"clip": &"hook_right", "speed": 2.0, "impact": 1.20, "damage": 16.0, "knockdown": true},
+	{"clip": &"jab_left", "speed": 1.2, "impact": 0.21, "damage": 8.0, "knockdown": false},
+	{"clip": &"jab_right", "speed": 1.2, "impact": 0.21, "damage": 8.0, "knockdown": false},
 ]
-## Seconds after the last punch before the combo starts over.
+## Seconds after the last jab before the combo starts over (with the left jab).
 const COMBO_RESET := 1.1
-## How soon after the fist lands (s) the next punch may start.
+## How soon after the fist lands (s) the next jab may start.
 const CHAIN_DELAY := 0.1
 const REACH := 1.8
 const CONE_DEGREES := 55.0
 
 var player: Player = null
 var body: HumanModel = null
+## True while the guard is up (the player sets it from the right mouse button).
+var guarding: bool = false
 
 var _next: int = 0
 var _active: bool = false
@@ -28,6 +30,10 @@ var _time: float = 0.0
 var _landed: bool = false
 var _queued: bool = false
 var _idle_time: float = 0.0
+
+
+func _ready() -> void:
+	body.upper_finished.connect(_on_jab_finished)
 
 
 func _process(delta: float) -> void:
@@ -39,25 +45,32 @@ func _process(delta: float) -> void:
 	_time += delta
 	var attack: Dictionary = ATTACKS[(_next + ATTACKS.size() - 1) % ATTACKS.size()]
 	var impact: float = attack.impact / attack.speed
-	var length: float = body.animations.get_animation(attack.clip).length / attack.speed
 	if not _landed and _time >= impact:
 		_landed = true
 		_land(attack)
-	if _queued and _time >= impact + CHAIN_DELAY:
+	if _queued and guarding and _time >= impact + CHAIN_DELAY:
 		_start()
-	elif _time >= length:
-		_active = false
-		_idle_time = 0.0
-		body.end_action()
 
 
-## True while a punch is being thrown (the player walks slower meanwhile).
+## Raises or lowers the guard. A jab on its way still finishes, but no new one follows.
+func set_guard(on: bool) -> void:
+	if on == guarding:
+		return
+	guarding = on
+	body.set_guard(on)
+	if not on:
+		_queued = false
+
+
+## True while a jab is being thrown (the player walks slower meanwhile).
 func is_active() -> bool:
 	return _active
 
 
-## The click: throw the next punch (or line it up if one is on its way).
+## The click: throw the next jab (or line it up if one is on its way). Only with the guard up.
 func request() -> void:
+	if not guarding:
+		return
 	if not _active:
 		if _idle_time > COMBO_RESET:
 			_next = 0
@@ -73,7 +86,15 @@ func _start() -> void:
 	_queued = false
 	_landed = false
 	_time = 0.0
-	body.play_action(attack.clip, attack.speed)
+	body.play_upper_action(attack.clip, attack.speed)
+
+
+## The body says a jab clip has ended (the last one played, not one that was replaced by the next).
+func _on_jab_finished(clip: StringName) -> void:
+	var last: Dictionary = ATTACKS[(_next + ATTACKS.size() - 1) % ATTACKS.size()]
+	if _active and clip == last.clip:
+		_active = false
+		_idle_time = 0.0
 
 
 func _land(attack: Dictionary) -> void:

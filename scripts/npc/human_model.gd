@@ -10,16 +10,28 @@ extends Node3D
 ## `end_action()` hands control back to the locomotion. If the parent is a CharacterBody3D its velocity is used to
 ## choose the clip, otherwise how far the model moved in the world.
 ##
+## Upper-body layer: clips that only move the arms (the guard stance, the jabs) play on a SECOND AnimationPlayer on top of the
+## locomotion, so the legs keep walking while the fists are up. `set_guard(true)` raises the guard (the `guard` clip, held),
+## `play_upper_action()` plays a jab over it (`upper_finished` fires at its end and the guard comes back).
+##
 ## Ragdoll: `start_ragdoll()` turns the skeleton into physical bones (built the first time, from the bone rest pose) and the
 ## body flops; `stop_ragdoll()` goes back to animating.
 
 ## Fires when an action clip played with play_action() has finished playing.
 signal action_finished(clip: StringName)
+## Fires when an upper-body clip played with play_upper_action() has finished.
+signal upper_finished(clip: StringName)
 
 const LIBRARY := preload("res://assets/animations/human_animations.res")
 const DEFAULT_MODEL := preload("res://assets/models/human_male.glb")
 ## Physics layer of the ragdoll bones (they only collide with the world, layer 1).
 const RAGDOLL_LAYER := 16
+## Name of the mesh object with the head and torso, when the model is split in two (see `first_person`).
+const UPPER_BODY_MESH := "upperbody"
+## Seconds the arms take to rise into the guard and to come down again, and the names of those two generated clips.
+const UPPER_FADE := 0.14
+const FADE_IN := &"fade/fade_in"
+const FADE_OUT := &"fade/fade_out"
 
 @export var model_scene: PackedScene = DEFAULT_MODEL
 ## How tall the model should be (m). Only a check: export the model at this height (the physical bones are not scaled).
@@ -27,7 +39,7 @@ const RAGDOLL_LAYER := 16
 ## The placeholder skin, used while the model has no material of its own.
 @export var body_color: Color = Color(0.82, 0.68, 0.55)
 ## Speed (m/s) at which the `walk` clip's feet do not slide, and the same for `run`.
-@export var walk_stride_speed: float = 1.3
+@export var walk_stride_speed: float = 2.4
 @export var run_stride_speed: float = 4.0
 ## Above this speed (m/s) the model runs instead of walking.
 @export var run_from_speed: float = 2.8
@@ -57,7 +69,15 @@ var skeleton: Skeleton3D = null
 var animations: AnimationPlayer = null
 
 var _model: Node3D = null
-var _mesh: MeshInstance3D = null
+var _upper: AnimationPlayer = null
+var _guarding: bool = false
+var _upper_clip: StringName = &""
+enum UpperState { NONE, FADE_IN, GUARD, ACTION, FADE_OUT }
+var _upper_state: UpperState = UpperState.NONE
+var _fades: AnimationLibrary = null   # (this model's own generated fade clips)
+var _upper_bones: Dictionary = {}   # the bones the upper-body clips have moved
+var _meshes: Array[MeshInstance3D] = []
+var _upper_body: MeshInstance3D = null   # the head + torso mesh, if the model is split in two
 var _ragdoll: PhysicalBoneSimulator3D = null
 var _bodies: Dictionary = {}
 var _acting: bool = false
@@ -77,13 +97,19 @@ func _ready() -> void:
 	add_child(_model)
 	_model.rotation.y = PI   # the glb faces +Z, people here look along -Z
 	skeleton = _model.find_child("GeneralSkeleton", true, false) as Skeleton3D
-	_mesh = _model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	if _mesh.mesh.surface_get_material(0) == null and _mesh.material_override == null:
-		var skin := StandardMaterial3D.new()
-		skin.albedo_color = body_color
-		skin.roughness = 0.8
-		_mesh.material_override = skin
-	var height := _mesh.get_aabb().size.y
+	for node in _model.find_children("*", "MeshInstance3D", true, false):
+		var piece := node as MeshInstance3D
+		_meshes.append(piece)
+		if piece.name == UPPER_BODY_MESH:
+			_upper_body = piece
+		if piece.mesh.surface_get_material(0) == null and piece.material_override == null:
+			piece.material_override = _skin_material()
+	var low := INF
+	var high := -INF
+	for piece in _meshes:
+		low = minf(low, piece.get_aabb().position.y)
+		high = maxf(high, piece.get_aabb().end.y)
+	var height := high - low
 	if absf(height - model_height) > 0.15:
 		push_warning("HumanModel: the model is %.2f m tall, expected %.2f m" % [height, model_height])
 	animations = AnimationPlayer.new()
@@ -91,6 +117,14 @@ func _ready() -> void:
 	animations.root_node = animations.get_path_to(_model)
 	animations.add_animation_library(&"", LIBRARY)
 	animations.animation_finished.connect(_on_animation_finished)
+	# (added after `animations`, so where both move the same bone, the upper-body layer wins)
+	_upper = AnimationPlayer.new()
+	_model.add_child(_upper)
+	_upper.root_node = _upper.get_path_to(_model)
+	_upper.add_animation_library(&"", LIBRARY)
+	_fades = AnimationLibrary.new()
+	_upper.add_animation_library(&"fade", _fades)
+	_upper.animation_finished.connect(_on_upper_finished)
 	_last_position = global_position
 	_play(&"idle")
 	animations.seek(randf() * animations.current_animation_length)
@@ -148,6 +182,11 @@ func _play(clip: StringName, speed: float = 1.0) -> void:
 
 ## Plays one clip (a punch, a fall...) over the locomotion until it ends or `end_action()` is called.
 func play_action(clip: StringName, speed: float = 1.0, from: float = 0.0) -> void:
+	if not animations.has_animation(clip):
+		# (the clip is not made yet: do not freeze in action mode, just report it as finished after a moment)
+		push_warning("HumanModel: no '%s' animation in the library yet" % clip)
+		get_tree().create_timer(0.4 / maxf(speed, 0.1)).timeout.connect(func() -> void: action_finished.emit(clip))
+		return
 	_acting = true
 	_action_clip = clip
 	_current = clip
@@ -177,12 +216,33 @@ func _on_animation_finished(clip: StringName) -> void:
 func eye_height() -> float:
 	var head := skeleton.find_bone("Head")
 	var head_y := skeleton.get_bone_global_rest(head).origin.y
-	var top := _mesh.get_aabb().end.y
+	var top := -INF
+	for piece in _meshes:
+		top = maxf(top, piece.get_aabb().end.y)
 	return head_y + (top - head_y) * 0.5
+
+
+## First-person view of this body (the player): the head and torso mesh stays out of the camera's view, so the camera
+## never sits inside the head, but it still casts the shadow. Needs the model's mesh named "upperbody" (head + torso;
+## the other mesh, "rest", holds the arms, pelvis and legs); a model with a single mesh is not affected.
+var first_person: bool = false:
+	set(value):
+		first_person = value
+		if _upper_body != null:
+			_upper_body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if value else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+func _skin_material() -> StandardMaterial3D:
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = body_color
+	skin.roughness = 0.8
+	return skin
 
 
 ## The eye height (above the feet) while a clip is at its first frame, e.g. `crouch_idle` for the crouched camera.
 func pose_eye_height(clip: StringName) -> float:
+	if not animations.has_animation(clip):
+		return eye_height() * 0.6   # (no such clip yet: a rough guess)
 	var head := skeleton.find_bone("Head")
 	var standing := skeleton.get_bone_global_rest(head).origin.y
 	animations.play(clip, 0.0)
@@ -206,6 +266,8 @@ func _ground_pose() -> Array:
 ## Before playing `standing_up`, move and turn `actor` (the node this model hangs under) so that the first frame of
 ## `standing_up` lies exactly where the body lies now.
 func align_for_stand_up(actor: Node3D) -> void:
+	if not animations.has_animation(&"standing_up"):
+		return
 	var lying := _ground_pose()
 	animations.play(&"standing_up", 0.0)
 	animations.seek(0.0, true)
@@ -219,6 +281,135 @@ func play_stand_up(speed: float = 1.0) -> void:
 	play_action(&"standing_up", speed)
 
 
+# ------------------------------------------------------------------------------------------ upper-body layer
+## Raises (true) or lowers (false) the guard. The arms fade up / down; a jab on its way finishes first.
+func set_guard(on: bool) -> void:
+	if on == _guarding:
+		return
+	_guarding = on
+	match _upper_state:
+		UpperState.NONE, UpperState.FADE_OUT:
+			if on:
+				_fade_upper_in()
+		UpperState.FADE_IN, UpperState.GUARD:
+			if not on:
+				_fade_upper_out()
+
+
+func is_guarding() -> bool:
+	return _guarding
+
+
+## Plays an arm clip (a jab) over the locomotion and the guard; `upper_finished` fires when it ends.
+func play_upper_action(clip: StringName, speed: float = 1.0) -> void:
+	if not _upper.has_animation(clip):
+		# (the clip is not made yet: report it as finished after a moment, so the combat does not hang)
+		push_warning("HumanModel: no '%s' animation in the library yet" % clip)
+		get_tree().create_timer(0.4 / maxf(speed, 0.1)).timeout.connect(func() -> void: upper_finished.emit(clip))
+		return
+	_upper_state = UpperState.ACTION
+	_play_upper_clip(clip, speed, 0.08)
+
+
+func _play_upper_clip(clip: StringName, speed: float, blend: float) -> void:
+	if not _upper.has_animation(clip):
+		return
+	_upper_clip = clip
+	_upper.speed_scale = speed
+	var animation := _upper.get_animation(clip)
+	for t in animation.get_track_count():
+		_upper_bones[str(animation.track_get_path(t)).get_slice(":", 1)] = true
+	_upper.play(clip, blend)
+
+
+## The arms move from the locomotion's pose to the first pose of the `guard` clip (a short generated clip).
+func _fade_upper_in() -> void:
+	var guard := _upper.get_animation(&"guard") if _upper.has_animation(&"guard") else null
+	if guard == null:
+		return
+	var from := {}
+	var to := {}
+	for t in guard.get_track_count():
+		if guard.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bone_name := str(guard.track_get_path(t)).get_slice(":", 1)
+		var bone := skeleton.find_bone(bone_name)
+		if bone < 0:
+			continue
+		_upper_bones[bone_name] = true
+		from[bone_name] = skeleton.get_bone_pose_rotation(bone)
+		to[bone_name] = guard.rotation_track_interpolate(t, 0.0)
+	_upper_state = UpperState.FADE_IN
+	_play_fade(FADE_IN, from, to)
+
+
+## The arms move from where they are to where the locomotion wants them (found by letting it write its pose for an instant).
+func _fade_upper_out() -> void:
+	var from := {}
+	for bone_name: String in _upper_bones:
+		var bone := skeleton.find_bone(bone_name)
+		if bone >= 0:
+			from[bone_name] = skeleton.get_bone_pose_rotation(bone)
+	_upper.stop()
+	for bone_name: String in from:
+		skeleton.reset_bone_pose(skeleton.find_bone(bone_name))
+	animations.advance(0.0)
+	var to := {}
+	for bone_name: String in from:
+		to[bone_name] = skeleton.get_bone_pose_rotation(skeleton.find_bone(bone_name))
+	_upper_state = UpperState.FADE_OUT
+	_play_fade(FADE_OUT, from, to)
+
+
+## Plays a generated clip that turns the bones from the poses `from` to `to` (bone name -> Quaternion).
+func _play_fade(clip_name: StringName, from: Dictionary, to: Dictionary) -> void:
+	var clip := Animation.new()
+	clip.length = UPPER_FADE
+	for bone_name: String in to:
+		var track := clip.add_track(Animation.TYPE_ROTATION_3D)
+		clip.track_set_path(track, NodePath("%GeneralSkeleton:" + bone_name))
+		clip.rotation_track_insert_key(track, 0.0, from[bone_name])
+		clip.rotation_track_insert_key(track, UPPER_FADE, to[bone_name])
+	var short_name := String(clip_name).get_slice("/", 1)
+	if _fades.has_animation(short_name):
+		_fades.remove_animation(short_name)
+	_fades.add_animation(short_name, clip)
+	_upper_clip = clip_name
+	_upper.speed_scale = 1.0
+	_upper.play(clip_name)
+
+
+func _stop_upper() -> void:
+	_upper_state = UpperState.NONE
+	_upper_clip = &""
+	_upper.stop()
+	# (a stopped AnimationPlayer leaves the bones as they were: put the arm bones back to rest, the locomotion
+	# clips write their own pose over it again on the next frame)
+	for bone_name: String in _upper_bones:
+		var bone := skeleton.find_bone(bone_name)
+		if bone >= 0:
+			skeleton.reset_bone_pose(bone)
+
+
+func _on_upper_finished(clip: StringName) -> void:
+	match _upper_state:
+		UpperState.FADE_IN:
+			if clip == FADE_IN:
+				_upper_state = UpperState.GUARD
+				_play_upper_clip(&"guard", 1.0, 0.0)
+		UpperState.ACTION:
+			if clip == _upper_clip:
+				upper_finished.emit(clip)
+				if _guarding:
+					_upper_state = UpperState.GUARD
+					_play_upper_clip(&"guard", 1.0, 0.1)
+				else:
+					_fade_upper_out()
+		UpperState.FADE_OUT:
+			if clip == FADE_OUT:
+				_stop_upper()
+
+
 # ------------------------------------------------------------------------------------------ ragdoll
 func _ragdoll_active() -> bool:
 	return _ragdoll != null and _ragdoll.is_simulating_physics()
@@ -229,6 +420,7 @@ func start_ragdoll(impulse: Vector3 = Vector3.ZERO) -> void:
 	if _ragdoll == null:
 		_build_ragdoll()
 	animations.active = false
+	_upper.active = false
 	_ragdoll.physical_bones_start_simulation()
 	for body: PhysicalBone3D in _bodies.values():
 		body.apply_central_impulse(impulse * body.mass / 40.0)
@@ -239,6 +431,7 @@ func stop_ragdoll() -> void:
 	if _ragdoll != null:
 		_ragdoll.physical_bones_stop_simulation()
 	animations.active = true
+	_upper.active = true
 	_acting = false
 	_current = &""
 

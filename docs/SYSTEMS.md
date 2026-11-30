@@ -360,12 +360,18 @@ off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for othe
   regeneration, or edit the scenes by hand.
 
 ## Fighting (bare hands)
-- Left click with empty hands (nothing selected in the hotbar, no box carried, nothing usable aimed at) throws a punch: `PunchCombo`
-  (scripts/player/punch_combo.gd) plays right punch, left punch, hook right, then starts over (it also restarts after 1.1 s without a
-  click). Click during a punch to chain the next one as soon as the fist has landed. Damage 8 / 8 / 16; the hook knocks the target down.
-  Throwing a punch halves your walking speed. Impact times are measured from the Mixamo clips (the `impact` field of `ATTACKS`).
+- Combat mode: HOLD the right mouse button with empty hands (nothing selected in the hotbar, no box carried, not on the bike, not busy):
+  the guard goes up (the `guard` clip, arms raised; they fade up/down in 0.14 s), you walk at half speed and cannot sprint. While it is held, a
+  left click throws a jab (`PunchCombo`, scripts/player/punch_combo.gd): jab_left, jab_right, jab_left... (restarts with the left jab after
+  1.1 s without a click; click during a jab to chain the next as soon as the fist has landed). Damage 8 each. Let go of the right button
+  and the arms come down: left click is the normal interact again and throws nothing. With an item selected the right button still charges a throw.
+  The impact time of each jab (0.21 s in) is the `impact` field of `ATTACKS`.
+- The guard and the jabs are arm-only clips played on `HumanModel`'s second AnimationPlayer (the upper-body layer: `set_guard()`,
+  `play_upper_action()`, `upper_finished`), on top of idle/walk, so the legs keep walking with the guard up. While guarding the player's body
+  The player's body is at the camera (no offset): its head + torso mesh (`upperbody`) is not drawn for the player (`HumanModel.first_person`, shadow-only), so
+  only the arms and legs can be seen.
 - The target is the nearest `Fighter` (group "fighters") within 1.8 m and 55 degrees in front of you. `Fighter` (scenes/npc/fighter.tscn,
-  60 health): a punch shoves it, a knock-down plays `knocked_down`, it lies 0.6 s, then `HumanModel.align_for_stand_up()` moves it so
+  60 health): a jab shoves it, a knock-down (no attack knocks down right now, the old hook is gone) plays `knocked_down`, it lies 0.6 s, then `HumanModel.align_for_stand_up()` moves it so
   `standing_up` starts where the body lies and it gets up. Health 0 = ragdoll; it gets up again at its start spot after 25 s (`revive_seconds`).
 - Four dummies stand on the entrance street (world.tscn `Fighters`: z 88-96, x -2..2); two of them wander.
 - Not done yet: the dummies do not hit back, the player cannot be hit, no kick (the clip `kick_left` is in the library), no hit sounds.

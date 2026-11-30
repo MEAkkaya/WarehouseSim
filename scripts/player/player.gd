@@ -184,7 +184,7 @@ var busy: bool:
 		return activity != &""
 var _eye: float = 1.6
 var _crouch_eye: float = 1.0
-## Bare-handed fighting (left click with empty hands).
+## Bare-handed fighting: hold the right mouse button (empty hands) for the guard, then left click jabs.
 var punch: PunchCombo = null
 
 ## Lying in bed: 0 = the normal camera, 1 = the camera lies at `sleep_eye` (world position)
@@ -216,6 +216,7 @@ func _ready() -> void:
 	# Our own copy of the capsule, so resizing it can't affect other players.
 	var collision := $CollisionShape3D as CollisionShape3D
 	collision.shape = (collision.shape as CapsuleShape3D).duplicate()
+	body.first_person = true   # we see out of the head: its mesh is not drawn for us (it still casts our shadow)
 	eye_height = body.eye_height()   # the camera sits where the model's eyes are
 	_eye = eye_height
 	# Crouched: the eyes of the crouch clip, but never above the shrunken capsule.
@@ -241,6 +242,7 @@ func _ready() -> void:
 # `_process` runs once per rendered frame (200 Hz on a 200 Hz monitor).
 func _process(delta: float) -> void:
 	_update_throw(delta)
+	punch.set_guard(_can_guard() and Input.is_action_pressed("use_item"))
 	shake = maxf(0.0, shake - delta * shake_decay)
 	_update_step_bob(delta)
 	_flashlight.visible = GameState.blackout and GameState.on_shift
@@ -358,13 +360,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		var limit := deg_to_rad(max_pitch_degrees)
 		_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -limit, limit)
 	elif event.is_action_pressed("interact"):  # left mouse button
+		if punch.guarding:
+			punch.request()   # the guard is up (right button held): the click is a jab, not an interaction
 		# With something selected in the hotbar a click puts it in a box or places it;
 		# otherwise (or when you aim at something you can use) it is the normal "interact".
-		if not _click_with_item():
+		elif not _click_with_item():
 			if is_instance_valid(interactor.focused) and interactor.focused.can_interact(self):
 				interactor.try_interact()
-			elif carried == null and not riding_bike and inventory.get_selected() == null:
-				punch.request()   # nothing to use and empty hands: throw a punch
 	elif event.is_action_pressed("attach_bill"):  # B
 		attach_bill_to_box()
 	elif event.is_action_pressed("use_item"):  # right mouse button: start charging a throw
@@ -554,6 +556,11 @@ func _place_selected() -> void:
 		# An item is a real physics object: it settles where it is put.
 		WorldItem.spawn_loose(entry.item, _drop_parent(), spot + Vector3.UP * 0.03)
 		inventory.remove_selected()
+
+
+## True when the right mouse button may raise the guard: empty hands, on foot, nothing else going on.
+func _can_guard() -> bool:
+	return not frozen and not busy and not hud.phone.is_open and carried == null and not riding_bike 			and inventory.get_selected() == null and sleep_blend < 0.05 and faint_blend < 0.2
 
 
 ## Right mouse button pressed: start charging a throw of the selected item.
@@ -1134,15 +1141,15 @@ func _physics_process(delta: float) -> void:
 	# "forward" follows where the body is facing.
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
-	var sprinting := Input.is_action_pressed("sprint") and not frozen
+	var sprinting := Input.is_action_pressed("sprint") and not frozen and not punch.guarding
 	var speed := sprint_speed if sprinting else walk_speed
 	if _crouching and is_on_floor():
 		speed = walk_speed * crouch_speed_factor   # (crouched on the ground: slow. In the air the legs are only pulled up: no change in speed)
 	if riding_bike:
 		speed = walk_speed * bike_speed_factor
 	speed *= get_carry_speed_factor()
-	if punch.is_active():
-		speed *= 0.5   # throwing a punch slows you down
+	if punch.guarding:
+		speed *= 0.5   # walking with your guard up is slow (and there is no sprinting)
 	_use_energy(delta, input_dir != Vector2.ZERO, sprinting)
 	var target := direction * speed
 	# Stop faster than we start, so letting go of the keys halts you almost at once.

@@ -93,6 +93,10 @@ Fewer than ~50 of something (a building, a road): just put them in the scene.
   body flop. The model must be exported about 1.8 m tall (the physical bones are not scaled; the placeholder mannequin is imported at
   root_scale 0.9). The player (scenes/player/player.tscn, node `Body`, 0.3 m behind the camera so the fists show) and the `Fighter`
   dummies use it; the camera sits at `HumanModel.eye_height()` (head bone + half the head).
+  **Current state (the Mixamo test clips were deleted and replaced by the user's own .glb clips):** only `idle` (a single static pose: arms lowered from the T-pose) and `walk`
+  (0.5 s cycle at 24 fps; legs and arms swing, no knee bend or hip bob yet; `walk_stride_speed` 2.4 m/s matches its stride) exist. Everything else the game plays is
+  still missing (run, crouch_idle, punch_*, hook_right, kick_left, knocked_down, standing_up, jumping): `HumanModel` skips a missing clip with a warning, so the fights
+  still run (a punch just shows no animation, a knock-down waits 0.4 s) until the clips are made. The list below is what the game expects:
   Clips so far: idle, walk, run, crouch_idle, jumping, punch_right, punch_left, hook_right, kick_left, knocked_down, standing_up, plus
   `jump_air` (made by the build script: the air part of `jumping` with the hips kept at standing height, because the physics jump already
   lifts the body). A clip that comes with the prefix `mixamorig1_` instead of `mixamorig_` is detected by the tool. Crouching plays
@@ -100,9 +104,18 @@ Fewer than ~50 of something (a building, a road): just put them in the scene.
   Mixamo's rest pose is a T-pose (arms horizontal); a model in a different rest pose (the placeholder mannequin is A-pose, arms 28 degrees
   down) gets its arms pulled into the body. `set_bone_maps.gd` therefore switches on the importer's "Fix Silhouette" for the mannequin
   (EXTRA_OPTIONS); a model built in a true T-pose does not need it.
+  **Two meshes:** human_male.glb is split in two mesh objects on the same armature/skin: `upperbody` (head + torso: Spine, Head, jaw weights) and `rest` (arms, pelvis,
+  legs). Two draw calls per person. `HumanModel.first_person` (the player) hides `upperbody` from the camera but keeps its shadow; any other name is not touched, and a
+  model with a single mesh works as before. The model height/eye height use both meshes.
   **Model rules for the Mixamo clips:** the rig needs shoulder (clavicle) bones: without them the arms swing up and back (~110 degrees from hanging; tested by removing them from basichuman). The model must face -Y in Blender (+Z in the glb): rotate the bones AND the mesh 180 degrees around Z in Edit Mode (3D cursor at the origin) if it faces +Y.
   Add a model: add `path: [skeleton node path, bone map]` to `MODELS` in `set_bone_maps.gd` (assets/models/basichuman.glb has its own `BASIC` map; its leg bones must be children of the `hips` bone, or the legs stay behind when the hips move) and run both scripts (with `--import` in between). Add a clip: drop
   the FBX in `assets/animations/` and run both again. Tracks use `%GeneralSkeleton:<Humanoid bone>`, so a model needs only a skeleton with that name.
+  **Your own clips (one .glb per animation):** in the Blender file with the human_male armature, animate in Pose Mode, then export glTF (glb) with the
+  armature AND the body mesh selected (a glb without a mesh/skin gets no Skeleton3D in Godot), Animation mode "Active Actions merged" (only the active
+  action), 30 fps, Always Sample Animations, Export Deformation Bones Only. Name the file after the clip (`walk.glb`, `punch_right.glb`...) and drop it in
+  `assets/animations/`; run `--import`, `set_bone_maps.gd`, `--import`, `build_animation_library.gd` as above. A .glb replaces the Mixamo .fbx with the same
+  name. Clips must keep the armature's bone names and rest pose (so another model with the same armature, e.g. human_female: add it to `MODELS`, uses them
+  as they are), be in place (no travel), and loop clips need last frame = first frame. Tested with a generated clip (bone map, retarget and playback work).
 - Every person (co-workers, supervisors, the black market dealer) uses `assets/models/employee.glb` through
   `scenes/npc/employee_model.tscn` (script `CharacterModel`). The glb faces +Z (the glTF way); the wrapper scene turns it 180 degrees
   and centres it, so people look along -Z like everything else. Origin = feet, 1.75 m tall.
