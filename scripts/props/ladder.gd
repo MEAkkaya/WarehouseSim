@@ -1,34 +1,38 @@
 class_name Ladder
 extends Interactable
-## A tall aluminium ladder: the backup way up to the second floor when the shelf staircase is too hard.
+## A long aluminium ladder-ramp: the backup way up to the second floor when the shelf staircase is too hard.
 ##
-## It cannot be carried (it is 4.5 m long and does not go in the hotbar); it lives in the gap between the two halves of the second
-## floor (WarehouseLayout.LADDER_AREA) and is DRAGGED: hold the click while looking at it and it follows you (it keeps 1.25 m in front
-## of you, slides along walls and shelves instead of going through them, and cannot leave the gap). Drag it next to the floor's edge, in
-## the cross aisle on the south side of the gap, and it leans against the edge (it snaps there when it is close: `SPOTS`). A quick
-## CLICK on a leaning ladder starts the climb: W / S go up and down, Space lets go, and at the top you step onto the floor.
-## Climbing itself is in Player (start_climb / _climb_step); this script gives it the geometry (climb_point, exits).
+## It is a RAMP: leaning on the edge of the second floor it rises 3.7 m over 4.2 m (41 degrees), a walkable plank with rungs on it,
+## and you simply walk up it (the player's floor angle is 45 degrees). It cannot be carried (5.6 m long, it does not go in the hotbar)
+## and it lives in the cross aisle at the south end of the gap between the two halves of the second floor
+## (WarehouseLayout.LADDER_X_MIN .. LADDER_X_MAX). HOLD the click while looking at it and it follows you along the aisle (it keeps
+## 1.25 m ahead of you in the direction you face). Near one of the two lean spots (`SPOTS`) it snaps and leans on that half of the
+## second floor; anywhere else it lies flat on the floor (you can step over it) with its top end pointing at the nearer half.
 
-## The two places it leans (the foot of the ladder, x z), one against each half of the second floor.
-const SPOTS: Array[Vector3] = [Vector3(27.2, 0.1, -28.2), Vector3(33.6, 0.1, -28.2)]
+const RUN := 4.2                                ## how far the foot is from the edge it leans on
+const RISE := 3.7                               ## from the floor to the top of the second floor
+const Z := -29.2                                ## the cross aisle: the shelves start at -29.7, the supervisors walk at -28.73
 const FLOOR_Y := 0.1
-const LENGTH := 4.45           ## the rails
-const WIDTH := 0.5
+const WIDTH := 0.8
+const THICK := 0.06                             ## the walking plank
 const RUNG_GAP := 0.3
-const HOLD_SECONDS := 0.22     ## a click shorter than this is a tap (climb), longer is a drag
+const HOLD_SECONDS := 0.22                      ## a click shorter than this does nothing, longer is a drag
 const DRAG_SPEED := 5.0
 const FOLLOW_DISTANCE := 1.25
-## How far the climber stands in front of the rails.
-const CLIMB_OFFSET := 0.55
+const SNAP_DISTANCE := 0.9
+## The x of the foot when it leans on the west half of the second floor, and on the east half.
+const SPOTS: Array[float] = [WarehouseLayout.GAP_WEST_EDGE + RUN, WarehouseLayout.GAP_EAST_EDGE - RUN]
 
-## Where it stands at the start: 0 = free standing in the gap, 1 = leaning on the west half of the floor, 2 = the east half.
+## Where it starts: 0 = flat on the floor, 1 = leaning on the west half of the second floor, 2 = the east half.
 @export_range(0, 2) var start_lean: int = 1
 
-## 0 = standing free (nearly upright), 1 = leaning on the west edge, 2 = on the east edge.
+## 0 = lying flat, 1 = leaning on the west edge, 2 = on the east edge.
 var lean: int = 0
-var foot: Vector3 = Vector3.ZERO
+## The x of the foot (the lower end) and which way the top points (-1 = west, +1 = east).
+var foot_x: float = 0.0
+var side: float = -1.0
 
-var _rig: Node3D = null
+var _edges: Array[CollisionShape3D] = []   ## the low side rails (only while leaning: flat on the floor they would block your way)
 var _grab: Player = null
 var _grab_time: float = 0.0
 var _dragging: bool = false
@@ -37,14 +41,22 @@ static var _metal: StandardMaterial3D = null
 static var _rubber: StandardMaterial3D = null
 
 
+## The length of the ladder (the rails).
+static func rail_length() -> float:
+	return sqrt(RUN * RUN + RISE * RISE)
+
+
+static func lean_angle() -> float:
+	return atan2(RISE, RUN)
+
+
 func _ready() -> void:
 	prompt_text = "Ladder"
 	_build()
-	var spot := start_lean
-	if spot > 0:
-		_set_foot(SPOTS[spot - 1])
+	if start_lean > 0:
+		_set_foot(SPOTS[start_lean - 1])
 	else:
-		_set_foot(Vector3(30.4, FLOOR_Y, -28.2))
+		_set_foot(30.4)
 
 
 func _build() -> void:
@@ -56,21 +68,31 @@ func _build() -> void:
 		_rubber = StandardMaterial3D.new()
 		_rubber.albedo_color = Color(0.06, 0.06, 0.07)
 		_rubber.roughness = 0.9
-	_rig = Node3D.new()
-	add_child(_rig)
-	for side in [-1.0, 1.0]:
-		_box(Vector3(0.05, LENGTH, 0.07), Vector3(0.0, LENGTH * 0.5, side * (WIDTH * 0.5 - 0.035)), _metal)
-		_box(Vector3(0.09, 0.07, 0.11), Vector3(0.0, 0.03, side * (WIDTH * 0.5 - 0.035)), _rubber)
-	var y := 0.35
-	while y < LENGTH - 0.15:
-		_box(Vector3(0.04, 0.04, WIDTH - 0.07), Vector3(0.0, y, 0.0), _metal)
-		y += RUNG_GAP
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(0.14, LENGTH, WIDTH)
-	shape.shape = box
-	shape.position = Vector3(0.0, LENGTH * 0.5, 0.0)
-	_rig.add_child(shape)
+	var rail := rail_length()
+	# (local +x runs up the ramp, local y is up from its walking surface, the surface is y = 0)
+	for s in [-1.0, 1.0]:
+		_box(Vector3(rail, 0.08, 0.06), Vector3(rail * 0.5, -0.02, s * (WIDTH * 0.5 - 0.03)), _metal)
+		_box(Vector3(0.14, 0.05, 0.12), Vector3(0.02, -0.04, s * (WIDTH * 0.5 - 0.03)), _rubber)
+	var x := 0.25
+	while x < rail - 0.1:
+		_box(Vector3(0.05, 0.035, WIDTH - 0.1), Vector3(x, -0.018, 0.0), _metal)
+		x += RUNG_GAP
+	# Collision: the plank you walk on and a low edge on each side so you do not slide off it. The shapes must be direct children of
+	# the body (a shape under another node is ignored).
+	var plank := CollisionShape3D.new()
+	var plank_box := BoxShape3D.new()
+	plank_box.size = Vector3(rail, THICK, WIDTH)
+	plank.shape = plank_box
+	plank.position = Vector3(rail * 0.5, -THICK * 0.5, 0.0)
+	add_child(plank)
+	for s in [-1.0, 1.0]:
+		var edge := CollisionShape3D.new()
+		var edge_box := BoxShape3D.new()
+		edge_box.size = Vector3(rail, 0.12, 0.05)
+		edge.shape = edge_box
+		edge.position = Vector3(rail * 0.5, 0.05, s * (WIDTH * 0.5 - 0.025))
+		add_child(edge)
+		_edges.append(edge)
 
 
 func _box(size: Vector3, at: Vector3, material: Material) -> void:
@@ -80,77 +102,47 @@ func _box(size: Vector3, at: Vector3, material: Material) -> void:
 	mesh.mesh = box
 	mesh.material_override = material
 	mesh.position = at
-	_rig.add_child(mesh)
+	add_child(mesh)
 
 
-# ------------------------------------------------------------------------------------------------------------ geometry
-## The lean angle (radians from vertical) of a ladder that reaches the second floor's top from a foot LEAN_RUN away.
-static func lean_angle() -> float:
-	return atan2(1.3, WarehouseLayout.SECOND_FLOOR_TOP - FLOOR_Y)
+## Is `world_point` on top of the ladder (so a player standing on it cannot grab it)?
+func is_on_it(world_point: Vector3) -> bool:
+	var p := to_local(world_point)
+	return p.x > -0.2 and p.x < rail_length() + 0.2 and absf(p.z) < WIDTH * 0.5 + 0.15 and p.y > -0.3 and p.y < 1.2
 
 
-## +1 / -1: the direction the top leans (+x = east).
-func _top_side() -> float:
-	if lean == 1:
-		return -1.0
-	if lean == 2:
-		return 1.0
-	return -1.0 if foot.x < (WarehouseLayout.GAP_WEST_EDGE + WarehouseLayout.GAP_EAST_EDGE) * 0.5 else 1.0
-
-
-## Along the rails (unit, pointing up).
-func rail_direction() -> Vector3:
-	var angle := lean_angle() if lean > 0 else deg_to_rad(4.0)
-	return Vector3(_top_side() * sin(angle), cos(angle), 0.0)
-
-
-## The world position of the climber's feet when s metres up the rails.
-func climb_point(s: float) -> Vector3:
-	var u := rail_direction()
-	var away := Vector3(-_top_side(), 0.0, 0.0)   # (the climber stands on the floor side, away from the edge)
-	return foot + u * s + away * CLIMB_OFFSET
-
-
-## Is the climber's foot level with the second floor's top at s?
-func reached_top(s: float) -> bool:
-	return climb_point(s).y >= WarehouseLayout.SECOND_FLOOR_TOP + 0.02
-
-
-## Where you step out onto the second floor, and where you step out at the bottom.
-func top_exit_point() -> Vector3:
-	var edge := WarehouseLayout.GAP_WEST_EDGE if lean == 1 else WarehouseLayout.GAP_EAST_EDGE
-	return Vector3(edge + (-0.9 if lean == 1 else 0.9), WarehouseLayout.SECOND_FLOOR_TOP + 0.05, foot.z)
-
-
-func bottom_exit_point() -> Vector3:
-	return Vector3(foot.x - _top_side() * 0.8, FLOOR_Y + 0.05, foot.z)
-
-
-func _set_foot(at: Vector3) -> void:
-	foot = Vector3(at.x, FLOOR_Y, at.z)
+func _set_foot(x: float) -> void:
+	foot_x = x
 	lean = 0
 	for i in SPOTS.size():
-		if foot.distance_to(SPOTS[i]) < 0.05:
+		if absf(x - SPOTS[i]) < 0.05:
 			lean = i + 1
-	global_position = foot
-	var angle := lean_angle() if lean > 0 else deg_to_rad(4.0)
-	# (rotating +Y by +angle about Z tips the top towards -x = the west edge)
-	_rig.rotation.z = angle if _top_side() < 0.0 else -angle
+	if lean > 0:
+		side = -1.0 if lean == 1 else 1.0
+	else:
+		side = -1.0 if x < (SPOTS[0] + SPOTS[1]) * 0.5 else 1.0
+	# (tilt about z first, then turn about y: the yaw of PI points the top at the west half)
+	var yaw := PI if side < 0.0 else 0.0
+	var angle := lean_angle() if lean > 0 else 0.0
+	basis = Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, angle)
+	global_position = Vector3(x, FLOOR_Y + (0.0 if lean > 0 else THICK), Z)
+	for edge in _edges:
+		edge.set_deferred(&"disabled", lean == 0)
 
 
 # ----------------------------------------------------------------------------------------------------- interaction
 func can_interact(who: Node) -> bool:
 	var player := who as Player
-	return player != null and not player.busy and player.carried == null and not player.frozen
+	return player != null and not player.busy and player.carried == null and not player.frozen and not is_on_it(player.global_position)
 
 
 func get_prompt(_who: Node) -> String:
 	if lean > 0:
-		return "Climb the ladder (click) - hold the click to drag it"
-	return "Hold the click to drag the ladder - lean it on the second floor's edge (south end of the gap)"
+		return "Hold the click to drag the ladder (it is a ramp: just walk up it)"
+	return "Hold the click to drag the ladder - lean it on the second floor's edge, then walk up it"
 
 
-## Pressed: the rest (tap = climb, hold = drag) is decided in _physics_process while the button is held.
+## Pressed: a hold (decided in _physics_process while the button is held) drags it.
 func interact(who: Node) -> void:
 	_grab = who as Player
 	_grab_time = 0.0
@@ -161,12 +153,9 @@ func _physics_process(delta: float) -> void:
 	if _grab == null:
 		return
 	if not is_instance_valid(_grab) or not Input.is_action_pressed("interact") or _grab.busy or _grab.frozen:
-		var player := _grab
+		if not _dragging and lean > 0 and is_instance_valid(_grab):
+			GameState.notice.emit("Just walk up the ladder like a ramp. Hold the click to drag it.")
 		_grab = null
-		if is_instance_valid(player) and not _dragging and lean > 0 and not player.busy and not player.frozen:
-			player.start_climb(self)
-		elif _dragging and lean > 0:
-			GameState.notice.emit("The ladder leans on the second floor. Click it to climb.")
 		_dragging = false
 		return
 	_grab_time += delta
@@ -178,32 +167,29 @@ func _physics_process(delta: float) -> void:
 func _drag(player: Player, delta: float) -> void:
 	var forward := -player.global_transform.basis.z
 	forward.y = 0.0
-	forward = forward.normalized()
-	var target := player.global_position + forward * FOLLOW_DISTANCE
-	var area := WarehouseLayout.LADDER_AREA
-	target.x = clampf(target.x, area.position.x, area.end.x)
-	target.z = clampf(target.z, area.position.y, area.end.y)
-	target.y = FLOOR_Y
-	for spot in SPOTS:
-		if target.distance_to(spot) < 0.8:
-			target = spot
-	var step := target - foot
-	step.y = 0.0
-	step = step.limit_length(DRAG_SPEED * delta)
-	var candidate := foot + step
-	for option in [candidate, Vector3(candidate.x, FLOOR_Y, foot.z), Vector3(foot.x, FLOOR_Y, candidate.z)]:
-		if _is_free(option, player):
-			_set_foot(option)
-			return
+	var ahead := 0.0
+	if forward.length() > 0.01:
+		ahead = forward.normalized().x * FOLLOW_DISTANCE
+	var target := clampf(player.global_position.x + ahead, WarehouseLayout.LADDER_X_MIN, WarehouseLayout.LADDER_X_MAX)
+	var nearest := 0 if absf(target - SPOTS[0]) <= absf(target - SPOTS[1]) else 1
+	if absf(target - SPOTS[nearest]) < SNAP_DISTANCE:
+		target = SPOTS[nearest]
+	var step := clampf(target - foot_x, -DRAG_SPEED * delta, DRAG_SPEED * delta)
+	if absf(step) < 0.0001:
+		return
+	var next := foot_x + step
+	if _is_free(next, player):
+		_set_foot(next)
 
 
-## Is there room for the foot of the ladder at `at` (nothing solid there)?
-func _is_free(at: Vector3, player: Player) -> bool:
+## Is the floor free where the ladder would lie (flat) with its foot at `x`? (Nothing solid in the strip.)
+func _is_free(x: float, player: Player) -> bool:
+	var towards := -1.0 if x < (SPOTS[0] + SPOTS[1]) * 0.5 else 1.0
 	var query := PhysicsShapeQueryParameters3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(0.5, 1.5, WIDTH + 0.1)
+	box.size = Vector3(rail_length(), 0.8, WIDTH)
 	query.shape = box
-	query.transform = Transform3D(Basis(), at + Vector3(0.0, 0.85, 0.0))
+	query.transform = Transform3D(Basis(), Vector3(x + towards * rail_length() * 0.5, FLOOR_Y + 0.55, Z))
 	query.exclude = [get_rid(), player.get_rid()]
 	query.collision_mask = 1
 	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()

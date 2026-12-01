@@ -189,10 +189,6 @@ var _eye: float = 1.6
 var _crouch_eye: float = 1.0
 ## Bare-handed fighting: hold the right mouse button (empty hands) for the guard, then left click jabs.
 var punch: PunchCombo = null
-## The ladder being climbed (null = not climbing) and how far up its rails we are (m).
-var climbing: Ladder = null
-var _climb_s: float = 0.0
-const CLIMB_SPEED := 1.6
 
 ## Lying in bed: 0 = the normal camera, 1 = the camera lies at `sleep_eye` (world position)
 ## looking `sleep_pitch` up. The bed (HomeBed) blends it in and out.
@@ -857,51 +853,6 @@ func put_down() -> void:
 		inventory.remove_selected()
 
 
-## Starts climbing `ladder` (from its foot): W / S go up and down, Space lets go. While climbing you are "busy": no clicks.
-func start_climb(ladder: Ladder) -> void:
-	if busy or frozen or riding_bike:
-		return
-	start_activity(&"climbing", 100000.0)
-	climbing = ladder
-	_climb_s = 0.4
-	velocity = Vector3.ZERO
-	_place_on_ladder()
-	GameState.notice.emit("W / S to climb, Space to let go.")
-
-
-func _place_on_ladder() -> void:
-	global_position = climbing.climb_point(_climb_s)
-	reset_physics_interpolation()
-
-
-func _climb_step(delta: float) -> void:
-	if not is_instance_valid(climbing) or frozen:
-		_leave_ladder(Vector3.ZERO)
-		return
-	velocity = Vector3.ZERO
-	if Input.is_action_just_pressed("jump"):
-		# let go: a small hop away from the rails
-		_leave_ladder(Vector3(climbing.climb_point(0.0).x - climbing.foot.x, 0.0, 0.0).normalized() * 2.0 + Vector3.UP * 1.5)
-		return
-	_climb_s += Input.get_axis("move_back", "move_forward") * CLIMB_SPEED * delta
-	if climbing.reached_top(_climb_s):
-		global_position = climbing.top_exit_point()
-		_leave_ladder(Vector3.ZERO)
-		return
-	if _climb_s <= 0.0:
-		global_position = climbing.bottom_exit_point()
-		_leave_ladder(Vector3.ZERO)
-		return
-	_place_on_ladder()
-
-
-func _leave_ladder(launch: Vector3) -> void:
-	climbing = null
-	start_activity_cancel()
-	velocity = launch
-	reset_physics_interpolation()
-
-
 ## Starts a timed action. For `seconds` you cannot walk; energy changes by
 ## `energy_rate` per second; `on_done` is called when it ends.
 func start_activity(activity_name: StringName, seconds: float, energy_rate: float = 0.0,
@@ -1175,9 +1126,6 @@ func _physics_process(delta: float) -> void:
 	rotation.y = _yaw
 	_update_use_prompt()
 	_update_crouch()
-	if climbing != null:
-		_climb_step(delta)
-		return
 
 	# Gravity
 	if not is_on_floor():

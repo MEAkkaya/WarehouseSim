@@ -1,10 +1,6 @@
 [gd_scene format=3 uid="uid://cbpykabpkunyn"]
 
 [ext_resource type="PackedScene" path="res://scenes/props/box.tscn" id="3_box"]
-[ext_resource type="PackedScene" path="res://scenes/props/shelf.tscn" id="4_shelf"]
-[ext_resource type="Resource" path="res://data/items/cereal.tres" id="5_cereal"]
-[ext_resource type="Resource" path="res://data/items/soup.tres" id="6_soup"]
-[ext_resource type="Resource" path="res://data/items/water.tres" id="7_water"]
 [ext_resource type="PackedScene" path="res://scenes/props/box_dispenser.tscn" id="9_disp"]
 [ext_resource type="PackedScene" path="res://scenes/props/order_desk.tscn" id="10_desk"]
 [ext_resource type="PackedScene" path="res://scenes/props/box_small.tscn" id="11_small"]
@@ -166,15 +162,15 @@ hang_length = 0.7
 post_to_y = nan
 
 [node name="MezzanineWest" type="CSGBox3D" parent="." unique_id=845212262 groups=["mezzanine"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.75, 3.7, -33.126514)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 3.7, -33.60)
 use_collision = true
-size = Vector3(14.3, 0.2, 10.6)
+size = Vector3(15.8, 0.2, 11.6)
 material = ExtResource("mat_wall_shared")
 
 [node name="MezzanineEast" type="CSGBox3D" parent="." unique_id=252260902 groups=["mezzanine"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.15, 3.7, -33.126514)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.15, 3.7, -33.60)
 use_collision = true
-size = Vector3(14.5, 0.2, 10.6)
+size = Vector3(18.5, 0.2, 11.6)
 material = ExtResource("mat_wall_shared")
 
 [node name="StorageZ" parent="." unique_id=1134408368 instance=ExtResource("14_region")]
@@ -260,56 +256,6 @@ text = "EXTRA STOCK"
 font_size = 64
 script = ExtResource("paperlbl")
 post_to_y = nan
-
-[node name="ShelfA1" parent="." unique_id=1270346234 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1463, 0.14, -57.577847)
-item = ExtResource("5_cereal")
-
-[node name="ShelfA2" parent="." unique_id=1211739230 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1463, 0.65, -57.577847)
-shelf_id = "A2"
-item = ExtResource("6_soup")
-initial_stock = 7
-
-[node name="ShelfA3" parent="." unique_id=667140350 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1463, 1.16, -57.577847)
-shelf_id = "A3"
-item = ExtResource("7_water")
-initial_stock = 3
-
-[node name="ShelfB1" parent="." unique_id=761731666 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3463, 0.14, -57.577847)
-shelf_id = "B1"
-item = ExtResource("6_soup")
-initial_stock = 9
-
-[node name="ShelfB2" parent="." unique_id=944457373 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3463, 0.65, -57.577847)
-shelf_id = "B2"
-item = ExtResource("7_water")
-
-[node name="ShelfB3" parent="." unique_id=2125801642 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3463, 1.16, -57.577847)
-shelf_id = "B3"
-item = ExtResource("5_cereal")
-initial_stock = 5
-
-[node name="ShelfC1" parent="." unique_id=212002162 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.546295, 0.14, -57.577847)
-shelf_id = "C1"
-item = ExtResource("7_water")
-initial_stock = 6
-
-[node name="ShelfC2" parent="." unique_id=1738694488 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.546295, 0.65, -57.577847)
-shelf_id = "C2"
-item = ExtResource("5_cereal")
-initial_stock = 10
-
-[node name="ShelfC3" parent="." unique_id=773092202 instance=ExtResource("4_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.546295, 1.16, -57.577847)
-shelf_id = "C3"
-item = ExtResource("6_soup")
 
 [node name="SmokeSpot" parent="." unique_id=638097049 instance=ExtResource("16_spot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.8463, 0.1, -76.57785)
@@ -523,7 +469,7 @@ transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 45.2, 10.72, -58.132)
 script = ExtResource("decor_script")
 
 [node name="StockForklift" parent="." instance=ExtResource("forklift_scene")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.2, 0.1, -68.0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 26.7, 0.1, -65.4)
 
 [node name="Ladder" parent="." instance=ExtResource("ladder_scene")]
 

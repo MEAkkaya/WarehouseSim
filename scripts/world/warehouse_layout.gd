@@ -26,8 +26,9 @@ const HALL_CEILING := 8.5
 ## Top of the second floor (its underside is 20 cm lower). The shelf staircase (region Y, 6 layers = 3.1 m, then a jump of 0.9 m)
 ## must reach it with a little to spare.
 const SECOND_FLOOR_TOP := 3.8
-## Where the ladder may stand (x, z): the gap between the two halves of the second floor (it fits in the two middle corridors of region Y).
-const LADDER_AREA := Rect2(26.2, -38.3, 8.4, 10.5)
+## Where the ladder-ramp's foot may be dragged to (x): along the cross aisle at the south end of the gap between the two halves of the second floor.
+const LADDER_X_MIN := 26.2
+const LADDER_X_MAX := 34.6
 ## The edges of the second floor that face the gap (x), and the slab's far end in z.
 const GAP_WEST_EDGE := 25.9
 const GAP_EAST_EDGE := 34.9

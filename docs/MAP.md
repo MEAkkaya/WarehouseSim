@@ -24,7 +24,7 @@ two patrol cars and a flag pole outside. The front door and the office door open
 ## Warehouse layout (the big version, as the walls stand after the last editor changes)
 ```
  z=-80.7  +---------------- EXTRA STOCK ROOM (x 23.2..45.5) --------------+
-          |  crates, shelves                                                |
+          |  tall racks, 3 rack islands, forklift, crate stacks              |
  z=-51.4  +-----------------------[ opening ]----------------------------+
           z -51.4..-39.5          | passage x 33.6..42.1 (floor in warehouse.tscn, walls + roof in the shell)
  z=-39.5  +-------------------------[ opening ]-----------------------------+
@@ -36,7 +36,7 @@ two patrol cars and a flag pole outside. The front door and the office door open
  z=10     +--[door]-+----+----+--[LOADING GAP x 23..29.5, garage door]----+
           x=10  (hall + office are west of x=10)                            x=53.5
 ```
-All walls and the roof: the warehouse proper is 13 m high (`WarehouseLayout.CEILING` = 13); the hall and office are 8.5 m (`HALL_CEILING`). The second floor's top is 3.8 m; the extra stock room has 8.75 m racking, a forklift and a pallet jack; the ladder (second-floor backup) lives in the gap between the two halves of the second floor.
+All walls and the roof: the warehouse proper is 13 m high (`WarehouseLayout.CEILING` = 13); the hall and office are 8.5 m (`HALL_CEILING`). The second floor's top is 3.8 m; the extra stock room has 8.75 m racking, a forklift and a pallet jack; the ladder-ramp (second-floor backup, walk up it) lives in the cross aisle at the south end of the gap between the two halves of the second floor.
 The OUTER shell (outer walls, roofs, the walls around the stock room and the passage, the garage door) is in `world.tscn`
 (`WarehouseShell`, always loaded); the rooms' floors and inner walls are in `warehouse.tscn` (loaded while you are inside).
 When you move one of them, move the other (the shell follows the floors).

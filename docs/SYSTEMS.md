@@ -174,17 +174,18 @@ Supervisor sight and lecture timing: Supervisor exports. Heat thresholds: Superv
 - Orders ask for a space budget (4-12), so they fit a box. Stock is finite per visit.
 
 ## Second floor
-Two slabs (west and east of a 9 m gap) over region Y with shelf regions U and V on top; the top is 3.8 m (`WarehouseLayout.SECOND_FLOOR_TOP`,
+Two slabs (west and east of a 9 m gap, both reaching the walls of the Y room: x 10.1..25.9 and 34.9..53.4, z -39.4..-27.8) over region Y with shelf regions U and V on top; the top is 3.8 m (`WarehouseLayout.SECOND_FLOOR_TOP`,
 underside 3.6 m). No stairs: region Y has 6 columns and up to 6 layers (random every visit), and the two rows next to the gap
 always form a randomized staircase (1 -> 6 layers = 3.1 m) to the edge, where a jump (0.9 m) lands on the slab. Fans, trampolines and
 low gravity are other ways up.
 
-**The ladder** (`scripts/props/ladder.gd`, `scenes/props/ladder.tscn`, node `Ladder` in warehouse.tscn) is the backup. It is not an
-inventory item (4.45 m long) and only exists in the gap (`WarehouseLayout.LADDER_AREA`, x 26.2..34.6, z -38.3..-28.2: the cross aisle on the south
-side and the two middle aisles of region Y). HOLD the click on it (0.22 s or longer) and it follows you, 1.25 m in front, sliding along shelves
-instead of through them. Near one of the two lean spots (`Ladder.SPOTS`, in the cross aisle, 1.3 m from the west / east slab edge) it snaps and leans on the
-edge. A quick CLICK on a leaning ladder climbs (`Player.start_climb`: W / S up and down at 1.6 m/s, Space lets go, at the top you step onto the slab; you are
-"busy" meanwhile, no clicks). It starts leaning on the west edge on every visit.
+**The ladder** (`scripts/props/ladder.gd`, `scenes/props/ladder.tscn`, node `Ladder` in warehouse.tscn) is the backup, and it is a RAMP: leaning
+on the edge of a slab it rises 3.7 m over 4.2 m (41 degrees, 5.6 m long) and you just walk up it (the player's floor angle is 45 degrees; at the top you
+walk onto the slab). It is not an inventory item and lives in the cross aisle at the south end of the gap (z -29.2, foot x between
+`WarehouseLayout.LADDER_X_MIN` and `LADDER_X_MAX`). HOLD the click on it (0.22 s or longer) and it follows you along the aisle. Within 0.9 m of one of the two lean spots
+(`Ladder.SPOTS`: foot x 30.1 for the west slab, 30.7 for the east slab) it snaps and leans; anywhere else it lies flat on the floor, its top end
+pointing at the nearer slab (you can walk over it). You cannot grab it while standing on it. It starts leaning on the west slab on every visit. The
+collision is a plank plus two low side rails (the rails are off while it lies flat).
 
 ## Daily events (scripts/events, data/events)
 One at most per day (about 50% of days have none). `EventRunner` (in the interior) creates the effect

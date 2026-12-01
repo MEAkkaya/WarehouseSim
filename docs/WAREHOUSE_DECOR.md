@@ -49,9 +49,10 @@ nothing uses them.
   `truss_bottom_for_room()` give the heights per room; `WarehouseDecor`, `CeilingLights` and the wall shader (dark band under the roof) use them.
   Trusses are 1 m deep, the lamps hang on long chains 8 m above the floor (so the floor is still lit), the pipes run higher up the walls, the ducts
   (`Ventilation` in warehouse.tscn) were lifted 3.6 m to hang under the trusses. The wrecking balls keep their old pivot height (a rod from the roof, `PIVOT_HEIGHT`).
-- **Extra stock room:** pallet racking 8.75 m tall (blue uprights, orange beams, 5 levels) along both long walls and the back wall, every pallet position
-  loaded with cardboard boxes (a few empty), five pallets on the floor, a forklift (`StockForklift`, the existing prop) and a hand pallet truck. The boxes are MultiMeshes:
-  decoration only, no interaction; the racks have collision. The fans moved high on the back wall.
+- **Extra stock room:** pallet racking 8.75 m tall (blue uprights, orange beams, 5 levels) along both long walls (two pieces each) and the back wall,
+  plus three double-row islands in the middle (`ISLAND_X`, each cut by a cross aisle at z -69 .. -62, aisles of about 3 m), every pallet position loaded
+  with cardboard boxes (a few empty), four pallets on the floor, a forklift (`StockForklift`) and a hand pallet truck in the cross aisle. The boxes are MultiMeshes:
+  decoration only, no interaction; the racks have collision. The old small interactive shelves (ShelfA1..C3) are gone. The three blue "restock pallet" crate stacks stay.
 
 ## Textures used and not used
 Used: marble (floor), corrugated iron (walls, roof), metal plate (dock plates), wood_table (hall benches), decals leakage, industrial_leak, splatter,

@@ -1177,20 +1177,32 @@ func _flat_mat(center: Vector3, size: Vector2) -> void:
 const RACK_BEAMS: Array[float] = [0.25, 1.95, 3.65, 5.35, 7.05]
 const RACK_HEIGHT := 8.75
 const RACK_DEPTH := 1.1
+## The x of the middle of each double-row rack island in the extra stock room.
+const ISLAND_X: Array[float] = [29.25, 34.4, 39.55]
 
 
 ## Tall pallet racking (blue uprights, orange beams) along both long walls and the back wall of the extra stock room, every
 ## pallet position loaded with cardboard boxes (a few left empty), a forklift to serve it, a pallet jack and some pallets on the floor.
 func _add_stock_racks() -> void:
+	# along the long walls (the north parts, then a shorter piece at the south end) and the back wall
 	_add_rack(Vector3(24.65, 0.0, -77.6), true, 17.4, 6, 11)
 	_add_rack(Vector3(44.15, 0.0, -77.6), true, 17.4, 6, 12)
+	_add_rack(Vector3(24.65, 0.0, -58.8), true, 6.0, 2, 14)
+	_add_rack(Vector3(44.15, 0.0, -58.8), true, 6.0, 2, 15)
 	_add_rack(Vector3(27.4, 0.0, -79.7), false, 14.2, 5, 13)
+	# three double-row islands in the middle (aisles of about 3 m for the forklift), cut by a cross aisle at z -69 .. -62
+	var rack_seed := 20
+	for x in ISLAND_X:
+		for row in [-0.55, 0.55]:
+			_add_rack(Vector3(x + row, 0.0, -78.8), true, 9.6, 4, rack_seed)
+			_add_rack(Vector3(x + row, 0.0, -61.8), true, 7.6, 3, rack_seed + 50)
+			rack_seed += 1
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
-	for at in [Vector2(29.4, -76.6), Vector2(31.0, -76.6), Vector2(38.9, -76.6), Vector2(40.5, -76.6), Vector2(28.6, -70.0)]:
+	for at in [Vector2(34.4, -67.6), Vector2(39.6, -62.6), Vector2(42.4, -68.0), Vector2(30.4, -62.8)]:
 		_add_pallet_load(at, FLOOR_Y, true, rng, 3)
 		_solid(Vector3(at.x, 0.75, at.y), Vector3(1.0, 1.3, 1.2))
-	_add_pallet_jack(Vector3(27.6, FLOOR_Y, -62.5), 0.4)
+	_add_pallet_jack(Vector3(29.4, FLOOR_Y, -66.2), 1.2)
 
 
 func _rack_point(start: Vector3, along_z: bool, a: float, d: float, y: float) -> Vector3:
