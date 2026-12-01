@@ -57,6 +57,9 @@
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/Pub.tscn" id="tb_Pub"]
 [ext_resource type="PackedScene" path="res://scenes/props/water_well.tscn" id="tb_well"]
 [ext_resource type="PackedScene" uid="uid://dti4of3kmwc26" path="res://scenes/buildings/waffle_diner.tscn" id="waffle_diner"]
+[ext_resource type="Script" path="res://scripts/world/warehouse_decor.gd" id="decor_script"]
+[ext_resource type="Material" path="res://assets/materials/warehouse_floor.tres" id="mat_floor_shared"]
+[ext_resource type="Material" path="res://assets/materials/warehouse_wall.tres" id="mat_wall_shared"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("sky_shader")
@@ -585,12 +588,6 @@ size = Vector3(4, 0.06, 0.06)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_park_fence4"]
 size = Vector3(4, 1.1, 0.1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_shell"]
-albedo_color = Color(0.6, 0.58, 0.55, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_lobby_floor"]
-albedo_color = Color(0.5, 0.5, 0.52, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_nobike"]
 size = Vector3(4.4, 3, 0.4)
@@ -4242,193 +4239,193 @@ script = ExtResource("13_68ntl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 4.25, -2)
 use_collision = true
 size = Vector3(0.3, 8.5, 24)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="NorthWallOffice" type="CSGBox3D" parent="WarehouseShell" unique_id=1188127572]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, -14)
 use_collision = true
 size = Vector3(20, 8.5, 0.3)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="WestWallNorth" type="CSGBox3D" parent="WarehouseShell" unique_id=268448583]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4.25, -26.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.5, -26.75)
 use_collision = true
-size = Vector3(0.3, 8.5, 25.5)
-material = SubResource("Mat_shell")
+size = Vector3(0.3, 13, 25.5)
+material = ExtResource("mat_wall_shared")
 
 [node name="YRoomNorthWall" type="CSGBox3D" parent="WarehouseShell" unique_id=20700316]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.85, 4.25, -39.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.85, 6.5, -39.5)
 use_collision = true
-size = Vector3(11.3, 8.5, 0.3)
-material = SubResource("Mat_shell")
+size = Vector3(11.3, 13, 0.3)
+material = ExtResource("mat_wall_shared")
 
 [node name="YRoomEastWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1971949230]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.7273, 4.25, -39.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.7273, 6.5, -39.5)
 use_collision = true
-size = Vector3(0.3, 8.5, 23.8)
-material = SubResource("Mat_shell")
+size = Vector3(0.3, 13, 23.8)
+material = ExtResource("mat_wall_shared")
 
 [node name="YRoomEastWallHeader" type="CSGBox3D" parent="WarehouseShell" unique_id=804677674]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.8773, 5.55, -39.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.8773, 7.8, -39.5)
 use_collision = true
-size = Vector3(0.3, 5.9, 8.5)
-material = SubResource("Mat_shell")
+size = Vector3(0.3, 10.4, 8.5)
+material = ExtResource("mat_wall_shared")
 
 [node name="StockNorthWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1596405266]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.35, 4.25, -80.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.35, 6.5, -80.58)
 use_collision = true
-size = Vector3(22.6, 8.5, 0.3)
-material = SubResource("Mat_shell")
+size = Vector3(22.6, 13, 0.3)
+material = ExtResource("mat_wall_shared")
 
 [node name="StockWestWall" type="CSGBox3D" parent="WarehouseShell" unique_id=724049864]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.35, 4.25, -66.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.35, 6.5, -66.08)
 use_collision = true
-size = Vector3(0.3, 8.5, 29.6)
-material = SubResource("Mat_shell")
+size = Vector3(0.3, 13, 29.6)
+material = ExtResource("mat_wall_shared")
 
 [node name="StockEastWall" type="CSGBox3D" parent="WarehouseShell" unique_id=556012573]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.35, 4.25, -66.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.35, 6.5, -66.08)
 use_collision = true
-size = Vector3(0.3, 8.5, 29.6)
-material = SubResource("Mat_shell")
+size = Vector3(0.3, 13, 29.6)
+material = ExtResource("mat_wall_shared")
 
 [node name="StockSouthWall" type="CSGBox3D" parent="WarehouseShell" unique_id=202822819]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.265, 4.25, -51.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.265, 6.5, -51.58)
 use_collision = true
-size = Vector3(10.13, 8.5, 0.3)
-material = SubResource("Mat_shell")
+size = Vector3(10.13, 13, 0.3)
+material = ExtResource("mat_wall_shared")
 
 [node name="StockSouthWall2" type="CSGBox3D" parent="WarehouseShell" unique_id=1008544121]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.965, 4.25, -51.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.965, 6.5, -51.58)
 use_collision = true
-size = Vector3(3.07, 8.5, 0.3)
-material = SubResource("Mat_shell")
+size = Vector3(3.07, 13, 0.3)
+material = ExtResource("mat_wall_shared")
 
 [node name="PassageWestWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1481684835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.48, 4.25, -45.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.48, 6.5, -45.54)
 use_collision = true
-size = Vector3(0.3, 8.5, 12.08)
-material = SubResource("Mat_shell")
+size = Vector3(0.3, 13, 12.08)
+material = ExtResource("mat_wall_shared")
 
 [node name="PassageEastWall" type="CSGBox3D" parent="WarehouseShell" unique_id=658146068]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.28, 4.25, -45.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.28, 6.5, -45.54)
 use_collision = true
-size = Vector3(0.3, 8.5, 12.08)
-material = SubResource("Mat_shell")
+size = Vector3(0.3, 13, 12.08)
+material = ExtResource("mat_wall_shared")
 
 [node name="EastWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1011024758]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 4.25, -14.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 6.5, -14.75)
 use_collision = true
-size = Vector3(0.3, 8.5, 49.5)
-material = SubResource("Mat_shell")
+size = Vector3(0.3, 13, 49.5)
+material = ExtResource("mat_wall_shared")
 
 [node name="SouthWallHall" type="CSGBox3D" parent="WarehouseShell" unique_id=2074763248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4.25, 10)
 use_collision = true
 size = Vector3(8, 8.5, 0.3)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="SouthWallHallHeader" type="CSGBox3D" parent="WarehouseShell" unique_id=1625729929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.85, 10)
 use_collision = true
 size = Vector3(4, 5.3, 0.3)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="SouthWallHall2" type="CSGBox3D" parent="WarehouseShell" unique_id=1318117705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.25, 10)
 use_collision = true
 size = Vector3(8, 8.5, 0.3)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="SouthWallCorridor" type="CSGBox3D" parent="WarehouseShell" unique_id=313277942]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 4.25, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 6.5, 10)
 use_collision = true
-size = Vector3(13, 8.5, 0.3)
-material = SubResource("Mat_shell")
+size = Vector3(13, 13, 0.3)
+material = ExtResource("mat_wall_shared")
 
 [node name="SouthWallCorridorHeader" type="CSGBox3D" parent="WarehouseShell" unique_id=1506004350]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 6.5, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 8.75, 10)
 use_collision = true
-size = Vector3(6.5, 4, 0.3)
-material = SubResource("Mat_shell")
+size = Vector3(6.5, 8.5, 0.3)
+material = ExtResource("mat_wall_shared")
 
 [node name="SouthWallCorridor2" type="CSGBox3D" parent="WarehouseShell" unique_id=82489326]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 4.25, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 6.5, 10)
 use_collision = true
-size = Vector3(24, 8.5, 0.3)
-material = SubResource("Mat_shell")
+size = Vector3(24, 13, 0.3)
+material = ExtResource("mat_wall_shared")
 
 [node name="HallOfficeWall" type="CSGBox3D" parent="WarehouseShell" unique_id=719360587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.25, 4)
 use_collision = true
 size = Vector3(2, 8.5, 0.2)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="HallOfficeWallHeader" type="CSGBox3D" parent="WarehouseShell" unique_id=1908109467]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 5.55, 4)
 use_collision = true
 size = Vector3(2, 5.9, 0.2)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="HallOfficeWall2" type="CSGBox3D" parent="WarehouseShell" unique_id=1164907144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.25, 4)
 use_collision = true
 size = Vector3(16, 8.5, 0.2)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="WarehouseWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1459392245]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4.25, -4.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.5, -4.25)
 use_collision = true
-size = Vector3(0.2, 8.5, 19.5)
-material = SubResource("Mat_shell")
+size = Vector3(0.2, 13, 19.5)
+material = ExtResource("mat_wall_shared")
 
 [node name="WarehouseWallHeader" type="CSGBox3D" parent="WarehouseShell" unique_id=155851252]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5.75, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 8, 7)
 use_collision = true
-size = Vector3(0.2, 5.5, 3)
-material = SubResource("Mat_shell")
+size = Vector3(0.2, 10, 3)
+material = ExtResource("mat_wall_shared")
 
 [node name="WarehouseWall2" type="CSGBox3D" parent="WarehouseShell" unique_id=1505490033]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4.25, 9.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.5, 9.25)
 use_collision = true
-size = Vector3(0.2, 8.5, 1.5)
-material = SubResource("Mat_shell")
+size = Vector3(0.2, 13, 1.5)
+material = ExtResource("mat_wall_shared")
 
 [node name="Roof" type="CSGBox3D" parent="WarehouseShell" unique_id=1782580736]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.75, 8.65, -14.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.75, 13.15, -14.75)
 use_collision = true
 size = Vector3(43.8, 0.3, 49.8)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="RoofStock" type="CSGBox3D" parent="WarehouseShell" unique_id=1125883160]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.35, 8.65, -66.155)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.35, 13.15, -66.155)
 use_collision = true
 size = Vector3(22.6, 0.3, 29.45)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="RoofLobby" type="CSGBox3D" parent="WarehouseShell" unique_id=162440078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 8.65, -1.95)
 use_collision = true
 size = Vector3(20, 0.3, 24.3)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="RoofPassage" type="CSGBox3D" parent="WarehouseShell" unique_id=1302184402]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.88, 8.65, -45.59)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.88, 13.15, -45.59)
 use_collision = true
 size = Vector3(9.1, 0.3, 11.88)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="LobbyFloor" type="CSGBox3D" parent="WarehouseShell" unique_id=1971911137]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 use_collision = true
 size = Vector3(20, 0.2, 24)
-material = SubResource("Mat_lobby_floor")
+material = ExtResource("mat_floor_shared")
 
 [node name="InnerDoor" type="CSGBox3D" parent="WarehouseShell" unique_id=848704201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.6, 7)
 use_collision = true
 size = Vector3(0.2, 3, 3)
-material = SubResource("Mat_shell")
+material = ExtResource("mat_wall_shared")
 
 [node name="SignWarehouse" type="Label3D" parent="WarehouseShell" unique_id=335046240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10.25)
@@ -4505,6 +4502,14 @@ script = ExtResource("7_outside")
 
 [node name="CeilingLights" type="Node3D" parent="." unique_id=2088553643]
 script = ExtResource("8_lights")
+
+[node name="HallDecor" type="Node3D" parent="."]
+script = ExtResource("decor_script")
+rooms = Array[int]([0])
+crane = false
+skylights = false
+markings = false
+signs = false
 
 [node name="WarehouseSite" type="Node3D" parent="." unique_id=812522668 node_paths=PackedStringArray("interior_parent", "inner_door")]
 script = ExtResource("5_site")

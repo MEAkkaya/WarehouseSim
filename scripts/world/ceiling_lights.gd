@@ -14,32 +14,88 @@ var _lamps: Array[OmniLight3D] = []
 
 
 func _ready() -> void:
-	var panel_material := ApartmentKit.material(Color(1.0, 0.97, 0.85), 2.0)
-	var y := WarehouseLayout.CEILING - 0.25
+	# The lamps: industrial high-bay domes hanging on two chains under the roof trusses (a cone shade, a bright disc under it).
+	var shade_material := StandardMaterial3D.new()
+	shade_material.albedo_color = Color(0.78, 0.8, 0.82)
+	shade_material.metallic = 0.8
+	shade_material.roughness = 0.3
+	var disc_material := ApartmentKit.material(Color(1.0, 0.97, 0.88), 6.0)
+	var chain_material := StandardMaterial3D.new()
+	chain_material.albedo_color = Color(0.15, 0.16, 0.18)
+	var shade_mesh := CylinderMesh.new()
+	shade_mesh.top_radius = 0.1
+	shade_mesh.bottom_radius = 0.5
+	shade_mesh.height = 0.34
+	shade_mesh.radial_segments = 16
+	shade_mesh.rings = 1
+	var disc_mesh := CylinderMesh.new()
+	disc_mesh.top_radius = 0.42
+	disc_mesh.bottom_radius = 0.42
+	disc_mesh.height = 0.03
+	disc_mesh.radial_segments = 16
+	disc_mesh.rings = 1
+	var chain_mesh := CylinderMesh.new()
+	chain_mesh.top_radius = 0.012
+	chain_mesh.bottom_radius = 0.012
+	chain_mesh.height = 1.0
+	chain_mesh.radial_segments = 4
+	chain_mesh.rings = 1
+	var shades: Array[Transform3D] = []
+	var discs: Array[Transform3D] = []
+	var chains: Array[Transform3D] = []
+	var room_index := -1
 	for room in WarehouseLayout.LIGHT_ROOMS:
+		room_index += 1
+		# the lamp (middle of the shade): in the hall just under the trusses, in the high rooms on long chains 8 m above the floor
+		var hang_y := WarehouseLayout.CEILING - 1.35 if room_index == 0 else 8.0
+		hang_y = minf(hang_y, WarehouseLayout.ceiling_for_room(room_index) - 1.35)
+		var chain_top := WarehouseLayout.truss_bottom_for_room(room_index)
+		var reach := light_range if room_index == 0 else light_range * 1.15
 		var columns := maxi(1, roundi(room.size.x / spacing))
 		var rows := maxi(1, roundi(room.size.y / spacing))
 		for i in columns:
 			for j in rows:
-				var at := Vector3(room.position.x + (i + 0.5) * room.size.x / columns, y,
+				var at := Vector3(room.position.x + (i + 0.5) * room.size.x / columns, hang_y,
 						room.position.y + (j + 0.5) * room.size.y / rows)
 				var lamp := OmniLight3D.new()
-				lamp.position = at
-				lamp.light_energy = energy
+				lamp.position = at + Vector3(0, -0.3, 0)
+				lamp.light_energy = energy if room_index == 0 else energy * 1.15
 				lamp.light_color = Color(1.0, 0.96, 0.88)
-				lamp.omni_range = light_range
+				lamp.omni_range = reach
 				lamp.shadow_enabled = false
 				add_child(lamp)
 				_lamps.append(lamp)
-				# The visible lamp: a flat bright panel.
-				var panel := MeshInstance3D.new()
-				var mesh := BoxMesh.new()
-				mesh.size = Vector3(1.6, 0.06, 0.5)
-				mesh.material = panel_material
-				panel.mesh = mesh
-				panel.position = at + Vector3(0, 0.2, 0)
-				add_child(panel)
+				shades.append(Transform3D(Basis(), at))
+				discs.append(Transform3D(Basis(), at + Vector3(0, -0.17, 0)))
+				# two chains up to the truss
+				for dx in [-0.3, 0.3]:
+					var top := Vector3(at.x + dx, chain_top, at.z)
+					var bottom := Vector3(at.x + dx * 0.55, at.y + 0.1, at.z)
+					chains.append(_chain(bottom, top))
+	_multi(shade_mesh, shade_material, shades)
+	_multi(disc_mesh, disc_material, discs)
+	_multi(chain_mesh, chain_material, chains)
 	set_process(true)
+
+
+static func _chain(a: Vector3, b: Vector3) -> Transform3D:
+	var dir := b - a
+	var basis := Basis(Quaternion(Vector3.UP, dir.normalized())).scaled_local(Vector3(1.0, dir.length(), 1.0))
+	return Transform3D(basis, (a + b) * 0.5)
+
+
+func _multi(mesh: Mesh, material: Material, transforms: Array[Transform3D]) -> void:
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = mesh
+	multi.instance_count = transforms.size()
+	for i in transforms.size():
+		multi.set_instance_transform(i, transforms[i])
+	var instance := MultiMeshInstance3D.new()
+	instance.multimesh = multi
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(instance)
 
 
 func _process(_delta: float) -> void:

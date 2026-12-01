@@ -51,7 +51,7 @@ get off the bike...) is listed small and half transparent on the left side (`Pla
 
 ## The warehouse layout and the loading line
 Numbers: `scripts/world/warehouse_layout.gd` (rooms, belt path, supervisor route, work loops, lights). The building
-is roofed (ceiling 6.5 m; the second floor's top is 3.4 m, so you do not hit your head when you jump). From the main
+is roofed (ceiling 13 m in the warehouse proper, 8.5 m in the hall and office, `WarehouseLayout.CEILING` / `HALL_CEILING`; the second floor's top is 3.8 m). From the main
 door (x = 0, z = 10, south): the hall and the office (x -10..10), the warehouse door (x = 10) into the corridor (x 10..53.5,
 z 2..10: reception, box dispensers, the order desk, the belt), then the Z room (west), a utility block, the X room
 (east), the Y room (north, 5 columns so the staircase rows climb 5 layers to the second floor) and, through a short
@@ -93,7 +93,7 @@ can be climbed without knocking the stock off.
 - Supervisors (scripts/npc): see you in a cone, blocked by shelves. Core violations (phone, smoking,
   gambling) in sight = caught (multiplier halved, thrown out, 3 h ban). Daily rule violations = strikes.
   High multiplier = more supervisors and lectures that freeze you.
-- Blind spots: the dead-end pockets east/west of region Y (smoke break, poker, black market).
+- Blind spots: the dead-end pockets east/west of region Y (smoke break, poker; the dedicated black market dealer was removed from the warehouse).
 
 ## Where things live
 - Interior (created on entry, deleted on exit): scenes/levels/warehouse.tscn. It contains the
@@ -174,10 +174,17 @@ Supervisor sight and lecture timing: Supervisor exports. Heat thresholds: Superv
 - Orders ask for a space budget (4-12), so they fit a box. Stock is finite per visit.
 
 ## Second floor
-A mezzanine ring (open middle) over region Y with shelf regions U and V. No stairs: region Y's stacks
-are 1-4 layers high, random every visit, and two rows next to the opening always form a randomized
-staircase (1 -> 4 layers) leading to the edge, where a jump lands on the slab. Fans, trampolines and low
-gravity are other ways up.
+Two slabs (west and east of a 9 m gap) over region Y with shelf regions U and V on top; the top is 3.8 m (`WarehouseLayout.SECOND_FLOOR_TOP`,
+underside 3.6 m). No stairs: region Y has 6 columns and up to 6 layers (random every visit), and the two rows next to the gap
+always form a randomized staircase (1 -> 6 layers = 3.1 m) to the edge, where a jump (0.9 m) lands on the slab. Fans, trampolines and
+low gravity are other ways up.
+
+**The ladder** (`scripts/props/ladder.gd`, `scenes/props/ladder.tscn`, node `Ladder` in warehouse.tscn) is the backup. It is not an
+inventory item (4.45 m long) and only exists in the gap (`WarehouseLayout.LADDER_AREA`, x 26.2..34.6, z -38.3..-28.2: the cross aisle on the south
+side and the two middle aisles of region Y). HOLD the click on it (0.22 s or longer) and it follows you, 1.25 m in front, sliding along shelves
+instead of through them. Near one of the two lean spots (`Ladder.SPOTS`, in the cross aisle, 1.3 m from the west / east slab edge) it snaps and leans on the
+edge. A quick CLICK on a leaning ladder climbs (`Player.start_climb`: W / S up and down at 1.6 m/s, Space lets go, at the top you step onto the slab; you are
+"busy" meanwhile, no clicks). It starts leaning on the west edge on every visit.
 
 ## Daily events (scripts/events, data/events)
 One at most per day (about 50% of days have none). `EventRunner` (in the interior) creates the effect
@@ -347,6 +354,10 @@ off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for othe
   that touches the body is pushed, so brushing a boltless shelf from the side no longer moves its items. A shelf item the body touches is woken
   (`WorldItem.release`) and becomes a normal physics item; shelf items nobody touches stay frozen (they are frozen for speed: thousands of
   free bodies cost too much), which is why items you place by hand have physics at once and shelf stock does not.
+- Movement speeds are matched to the animation clips so the feet do not slide: walk 1.8 m/s (the 24-frame `walk` clip's feet move at 1.2 m/s, played 1.5x), sprint 4.5 m/s (the 24-frame
+  `run` clip: 1.1 m/s, played at most `run_max_playback` 2x = 2.2 m/s, so the feet slide at 4.5: a long cycle for a run; a shorter cycle with a longer stride would fix it), crouch walk 0.9 m/s (`crouch_walk`: 0.85 m/s), the bike keeps 12 m/s
+  (`bike_speed_factor` 6.7). The run clip plays above `run_from_speed` 2.4 m/s. Guarding halves the speed. When a clip changes, change `HumanModel.walk_stride_speed` /
+  `run_stride_speed` / `crouch_stride_speed` and these.
 - Crouching in the air only pulls the legs up: the slower crouch walking speed applies only while standing on the ground, so the air speed is kept.
 
 ## Shops, clinic, fishing (new)

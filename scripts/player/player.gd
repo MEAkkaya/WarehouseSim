@@ -22,8 +22,11 @@ extends CharacterBody3D
 @export var player_index: int = 0
 
 @export_group("Movement")
-@export var walk_speed: float = 4.0
-@export var sprint_speed: float = 6.5
+## (Matched to the walk clip: its feet do not slide at 1.2 m/s, HumanModel.walk_stride_speed; played 1.5x faster.)
+@export var walk_speed: float = 1.8
+## (The run clip's feet do not slide at 1.1 m/s, HumanModel.run_stride_speed; it is played at most `run_max_playback` = 2x = 2.2 m/s, so at
+## sprint speed the feet slide. A run clip with a shorter cycle and a longer stride would let this go higher without sliding.)
+@export var sprint_speed: float = 4.5
 ## How quickly velocity approaches the target speed while a key is held
 ## (metres/second per second; higher = snappier).
 @export var acceleration: float = 45.0
@@ -45,7 +48,7 @@ extends CharacterBody3D
 @export var stand_height: float = 1.8
 @export var crouch_height: float = 1.0
 ## Walking speed while crouched, as a fraction of walk_speed.
-@export var crouch_speed_factor: float = 0.5
+@export var crouch_speed_factor: float = 0.5   # (1.8 x 0.5 = 0.9 m/s: the crouch_walk clip's feet do not slide at 0.85 m/s)
 ## How fast the camera moves between standing and crouching height (higher = snappier).
 @export var crouch_camera_speed: float = 12.0
 
@@ -175,7 +178,7 @@ var _step_strength: float = 0.0
 var _flashlight: SpotLight3D = null
 
 ## Cycling: speed factor outside, and the bike prop that was picked up.
-@export var bike_speed_factor: float = 3.0
+@export var bike_speed_factor: float = 6.7   # (x walk_speed = 12 m/s, as before)
 var riding_bike: bool = false
 var _bike: Node3D = null
 
@@ -186,6 +189,10 @@ var _eye: float = 1.6
 var _crouch_eye: float = 1.0
 ## Bare-handed fighting: hold the right mouse button (empty hands) for the guard, then left click jabs.
 var punch: PunchCombo = null
+## The ladder being climbed (null = not climbing) and how far up its rails we are (m).
+var climbing: Ladder = null
+var _climb_s: float = 0.0
+const CLIMB_SPEED := 1.6
 
 ## Lying in bed: 0 = the normal camera, 1 = the camera lies at `sleep_eye` (world position)
 ## looking `sleep_pitch` up. The bed (HomeBed) blends it in and out.
@@ -850,6 +857,51 @@ func put_down() -> void:
 		inventory.remove_selected()
 
 
+## Starts climbing `ladder` (from its foot): W / S go up and down, Space lets go. While climbing you are "busy": no clicks.
+func start_climb(ladder: Ladder) -> void:
+	if busy or frozen or riding_bike:
+		return
+	start_activity(&"climbing", 100000.0)
+	climbing = ladder
+	_climb_s = 0.4
+	velocity = Vector3.ZERO
+	_place_on_ladder()
+	GameState.notice.emit("W / S to climb, Space to let go.")
+
+
+func _place_on_ladder() -> void:
+	global_position = climbing.climb_point(_climb_s)
+	reset_physics_interpolation()
+
+
+func _climb_step(delta: float) -> void:
+	if not is_instance_valid(climbing) or frozen:
+		_leave_ladder(Vector3.ZERO)
+		return
+	velocity = Vector3.ZERO
+	if Input.is_action_just_pressed("jump"):
+		# let go: a small hop away from the rails
+		_leave_ladder(Vector3(climbing.climb_point(0.0).x - climbing.foot.x, 0.0, 0.0).normalized() * 2.0 + Vector3.UP * 1.5)
+		return
+	_climb_s += Input.get_axis("move_back", "move_forward") * CLIMB_SPEED * delta
+	if climbing.reached_top(_climb_s):
+		global_position = climbing.top_exit_point()
+		_leave_ladder(Vector3.ZERO)
+		return
+	if _climb_s <= 0.0:
+		global_position = climbing.bottom_exit_point()
+		_leave_ladder(Vector3.ZERO)
+		return
+	_place_on_ladder()
+
+
+func _leave_ladder(launch: Vector3) -> void:
+	climbing = null
+	start_activity_cancel()
+	velocity = launch
+	reset_physics_interpolation()
+
+
 ## Starts a timed action. For `seconds` you cannot walk; energy changes by
 ## `energy_rate` per second; `on_done` is called when it ends.
 func start_activity(activity_name: StringName, seconds: float, energy_rate: float = 0.0,
@@ -1123,6 +1175,9 @@ func _physics_process(delta: float) -> void:
 	rotation.y = _yaw
 	_update_use_prompt()
 	_update_crouch()
+	if climbing != null:
+		_climb_step(delta)
+		return
 
 	# Gravity
 	if not is_on_floor():

@@ -24,7 +24,7 @@ two patrol cars and a flag pole outside. The front door and the office door open
 ## Warehouse layout (the big version, as the walls stand after the last editor changes)
 ```
  z=-80.7  +---------------- EXTRA STOCK ROOM (x 23.2..45.5) --------------+
-          |  crates, shelves, the black market NPC                         |
+          |  crates, shelves                                                |
  z=-51.4  +-----------------------[ opening ]----------------------------+
           z -51.4..-39.5          | passage x 33.6..42.1 (floor in warehouse.tscn, walls + roof in the shell)
  z=-39.5  +-------------------------[ opening ]-----------------------------+
@@ -36,13 +36,19 @@ two patrol cars and a flag pole outside. The front door and the office door open
  z=10     +--[door]-+----+----+--[LOADING GAP x 23..29.5, garage door]----+
           x=10  (hall + office are west of x=10)                            x=53.5
 ```
-All walls and the roof: walls are 8.5 m high and reach the roof (the underside of the roof is `WarehouseLayout.CEILING` = 8.5).
+All walls and the roof: the warehouse proper is 13 m high (`WarehouseLayout.CEILING` = 13); the hall and office are 8.5 m (`HALL_CEILING`). The second floor's top is 3.8 m; the extra stock room has 8.75 m racking, a forklift and a pallet jack; the ladder (second-floor backup) lives in the gap between the two halves of the second floor.
 The OUTER shell (outer walls, roofs, the walls around the stock room and the passage, the garage door) is in `world.tscn`
 (`WarehouseShell`, always loaded); the rooms' floors and inner walls are in `warehouse.tscn` (loaded while you are inside).
 When you move one of them, move the other (the shell follows the floors).
 Aisles between the shelf rows are 2.6 m wide (`StorageRegion.aisle_width`), the rooms have 2-3 m of free floor around the shelves.
 Outside: plaza + parking (west), the loading yard (the trucks) south of the corridor, in front of the loading gap.
 Older layouts are kept for reference in docs/old_layout/.
+
+## Warehouse look
+The floor is polished concrete, the walls have a dark-teal dado with a yellow stripe, the roof is ribbed steel on trusses with hanging dome lamps; pipes,
+pilasters with hazard guards, wall fans, a moving gantry crane, dock doors with daylight windows, skylight shafts, floor markings, signs, and a furnished
+entrance hall/office. See [WAREHOUSE_DECOR.md](WAREHOUSE_DECOR.md) (what exists, how to change it) and [WAREHOUSE_ASSET_WISHLIST.md](WAREHOUSE_ASSET_WISHLIST.md) (models and
+textures that would replace the generated placeholders).
 
 ## Storeroom regions (built: `scripts/world/storage_region.gd`)
 Regions X, Y and Z are blocks of parallel corridors made of free-standing boltless

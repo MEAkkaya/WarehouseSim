@@ -19,18 +19,35 @@ extends RefCounted
 ## garage door). The truck stands outside with its rear to the gap; the pallet goes out through
 ## the gap. The plaza and the parking lot are in front of the hall.
 
-## Height of the ceiling (the roof's underside) and of the walls (they reach the roof).
-const CEILING := 8.5
-## Top of the second floor (its underside is 20 cm lower).
-const SECOND_FLOOR_TOP := 3.4
+## Height of the ceiling (the roof's underside) and of the walls (they reach the roof) in the warehouse proper (the corridor, the
+## storerooms, the passage and the extra stock room), and in the entrance hall and office (a lower building next to it).
+const CEILING := 13.0
+const HALL_CEILING := 8.5
+## Top of the second floor (its underside is 20 cm lower). The shelf staircase (region Y, 6 layers = 3.1 m, then a jump of 0.9 m)
+## must reach it with a little to spare.
+const SECOND_FLOOR_TOP := 3.8
+## Where the ladder may stand (x, z): the gap between the two halves of the second floor (it fits in the two middle corridors of region Y).
+const LADDER_AREA := Rect2(26.2, -38.3, 8.4, 10.5)
+## The edges of the second floor that face the gap (x), and the slab's far end in z.
+const GAP_WEST_EDGE := 25.9
+const GAP_EAST_EDGE := 34.9
 
-## The rooms that get ceiling lights (x, z): the hall and office, the corridor, the Z, X and Y
+## The rooms that get ceiling lights (x, z): the hall and office (room 0, the low building), the corridor, the Z, X and Y
 ## rooms, the passage and the extra stock room.
 const LIGHT_ROOMS: Array[Rect2] = [
 	Rect2(-10.0, -14.0, 20.0, 24.0), Rect2(10.0, -4.8, 43.5, 14.8), Rect2(10.0, -27.7, 18.5, 22.9),
 	Rect2(35.0, -27.7, 18.5, 22.9), Rect2(10.0, -39.5, 43.5, 11.8), Rect2(33.6, -51.4, 8.5, 11.9),
 	Rect2(23.2, -80.7, 22.3, 29.3),
 ]
+
+## The ceiling height of room `index` (an index into LIGHT_ROOMS), and the underside of its roof trusses.
+static func ceiling_for_room(index: int) -> float:
+	return HALL_CEILING if index == 0 else CEILING
+
+
+static func truss_bottom_for_room(index: int) -> float:
+	return ceiling_for_room(index) - (0.64 if index == 0 else 1.12)
+
 
 ## The corridor: the "work floor" where boxes are packed (x, z).
 const WORK_FLOOR := Rect2(11.0, -4.0, 41.0, 13.4)

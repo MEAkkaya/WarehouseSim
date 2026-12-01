@@ -39,10 +39,15 @@ const FADE_OUT := &"fade/fade_out"
 ## The placeholder skin, used while the model has no material of its own.
 @export var body_color: Color = Color(0.82, 0.68, 0.55)
 ## Speed (m/s) at which the `walk` clip's feet do not slide, and the same for `run`.
-@export var walk_stride_speed: float = 2.4
-@export var run_stride_speed: float = 4.0
+@export var walk_stride_speed: float = 1.2
+@export var run_stride_speed: float = 1.1
+## The most the `run` clip is sped up (1.0 = its own speed). Above run_stride_speed x this the feet slide: the run clip is a long cycle,
+## so a high sprint speed would play it frantically fast.
+@export var run_max_playback: float = 2.0
+## Speed (m/s) at which the `crouch_walk` clip's feet do not slide.
+@export var crouch_stride_speed: float = 0.85
 ## Above this speed (m/s) the model runs instead of walking.
-@export var run_from_speed: float = 2.8
+@export var run_from_speed: float = 2.4
 @export var blend_time: float = 0.18
 
 ## Per physical bone: [child bone (the capsule runs to it; "A|B|C" = the first of these that the skeleton has), radius, mass, swing span (deg), twist span (deg), length if there is no child].
@@ -86,7 +91,9 @@ var _current: StringName = &""
 var _last_position: Vector3 = Vector3.ZERO
 var _speed: float = 0.0
 var _air_time: float = 0.0
-## While true the model crouches (`crouch_idle`; there is no crouch-walk clip yet, so it slides along when moving).
+enum CrouchPhase { NONE, DOWN, HELD, UP }
+var _crouch_phase: CrouchPhase = CrouchPhase.NONE
+## While true the model crouches (crouch_down, then crouch_idle / crouch_walk; crouch_up when it goes false).
 var crouching: bool = false
 ## False: the locomotion leaves the animation alone (a fighter lying on the floor).
 var locomotion_enabled: bool = true
@@ -144,9 +151,7 @@ func _process(delta: float) -> void:
 	if _acting:
 		return
 	_air_time = 0.0 if on_floor else _air_time + delta
-	if crouching:
-		if _current != &"crouch_idle":
-			_play(&"crouch_idle")
+	if _update_crouch():
 		return
 	if _air_time > 0.15:
 		# (the clip is the air part of the jump, 0.65 s; it holds its last pose until landing)
@@ -154,11 +159,11 @@ func _process(delta: float) -> void:
 			_play(&"jump_air", 0.8)
 		return
 	var next := _current
-	if _current == &"jump_air" or _current == &"crouch_idle":
+	if next == &"" or next == &"jump_air" or next == &"crouch_idle" or next == &"crouch_walk":
 		next = &"idle"
-	if _current == &"idle" and _speed > 0.3:
+	if next == &"idle" and _speed > 0.3:
 		next = &"walk"
-	elif _current != &"idle" and _speed < 0.15:
+	elif next != &"idle" and _speed < 0.15:
 		next = &"idle"
 	if next == &"walk" and _speed > run_from_speed:
 		next = &"run"
@@ -169,7 +174,33 @@ func _process(delta: float) -> void:
 	if _current == &"walk":
 		animations.speed_scale = clampf(_speed / walk_stride_speed, 0.5, 2.0)
 	elif _current == &"run":
-		animations.speed_scale = clampf(_speed / run_stride_speed, 0.6, 2.0)
+		animations.speed_scale = clampf(_speed / run_stride_speed, 0.6, run_max_playback)
+
+
+## The crouch: `crouch_down` once, then held as `crouch_idle` (standing still) or `crouch_walk` (moving, sped up / slowed down to
+## the speed), then `crouch_up` once when `crouching` goes false. Returns true while the crouch is in charge of the animation.
+func _update_crouch() -> bool:
+	if crouching and (_crouch_phase == CrouchPhase.NONE or _crouch_phase == CrouchPhase.UP):
+		_crouch_phase = CrouchPhase.DOWN if animations.has_animation(&"crouch_down") else CrouchPhase.HELD
+		if _crouch_phase == CrouchPhase.DOWN:
+			_play(&"crouch_down")
+	elif not crouching and (_crouch_phase == CrouchPhase.DOWN or _crouch_phase == CrouchPhase.HELD):
+		_crouch_phase = CrouchPhase.UP if animations.has_animation(&"crouch_up") else CrouchPhase.NONE
+		if _crouch_phase == CrouchPhase.UP:
+			_play(&"crouch_up")
+		else:
+			_current = &""
+	match _crouch_phase:
+		CrouchPhase.DOWN, CrouchPhase.UP:
+			return true   # (animation_finished moves on to the next phase)
+		CrouchPhase.HELD:
+			var want := &"crouch_walk" if _speed > (0.15 if _current == &"crouch_walk" else 0.3) else &"crouch_idle"
+			if want != _current:
+				_play(want)
+			if _current == &"crouch_walk":
+				animations.speed_scale = clampf(_speed / crouch_stride_speed, 0.5, 2.6)
+			return true
+	return false
 
 
 func _play(clip: StringName, speed: float = 1.0) -> void:
@@ -208,6 +239,12 @@ func is_acting() -> bool:
 
 
 func _on_animation_finished(clip: StringName) -> void:
+	if _crouch_phase == CrouchPhase.DOWN and clip == &"crouch_down":
+		_crouch_phase = CrouchPhase.HELD
+		_current = &""
+	elif _crouch_phase == CrouchPhase.UP and clip == &"crouch_up":
+		_crouch_phase = CrouchPhase.NONE
+		_current = &""
 	if _acting and clip == _action_clip:
 		action_finished.emit(clip)
 
@@ -250,6 +287,8 @@ func pose_eye_height(clip: StringName) -> float:
 	skeleton.force_update_all_bone_transforms()
 	var posed := skeleton.get_bone_global_pose(head).origin.y
 	animations.stop()
+	skeleton.reset_bone_poses()   # (a stopped clip leaves its pose behind)
+	_current = &""                # (so the locomotion starts the right clip again)
 	return eye_height() - standing + posed
 
 
