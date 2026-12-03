@@ -112,11 +112,13 @@ func _knock_down() -> void:
 	if mine != _sequence or state != State.KNOCKED_DOWN:
 		return
 	state = State.GETTING_UP
-	_body.align_for_stand_up(self)
-	_body.play_stand_up(1.5)
-	await _body.action_finished
-	if mine != _sequence or state != State.GETTING_UP:
-		return
+	# (without the fall it never lay down: playing standing_up would snap it flat onto the floor)
+	if _body.animations.has_animation(&"knocked_down"):
+		_body.align_for_stand_up(self)
+		_body.play_stand_up(1.5)
+		await _body.action_finished
+		if mine != _sequence or state != State.GETTING_UP:
+			return
 	_body.end_action()
 	_capsule.disabled = false
 	state = State.STANDING

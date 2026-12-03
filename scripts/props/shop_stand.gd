@@ -51,6 +51,11 @@ func _price() -> int:
 	return price if price > 0 else item.price
 
 
+## Handled over and over, so it stays on the left mouse button (see Interactor).
+func get_use_action() -> StringName:
+	return &"interact"
+
+
 func can_interact(who: Node) -> bool:
 	return item != null and not GameState.on_shift and not (who as Player).busy
 

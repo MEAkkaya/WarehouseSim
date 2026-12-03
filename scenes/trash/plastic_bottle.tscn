@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="pet"]
+albedo_color = Color(0.35, 0.65, 0.5, 1)
+roughness = 0.15
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="cap"]
+albedo_color = Color(0.85, 0.2, 0.15, 1)
+roughness = 0.6
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="label"]
+albedo_color = Color(0.9, 0.88, 0.8, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = SubResource("pet")
+top_radius = 0.045
+bottom_radius = 0.042
+height = 0.2
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh1"]
+material = SubResource("pet")
+top_radius = 0.018
+bottom_radius = 0.045
+height = 0.06
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh2"]
+material = SubResource("cap")
+top_radius = 0.02
+bottom_radius = 0.02
+height = 0.025
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh3"]
+material = SubResource("label")
+top_radius = 0.047
+bottom_radius = 0.047
+height = 0.07
+radial_segments = 12
+rings = 1
+
+[node name="PlasticBottle" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("mesh0")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
+mesh = SubResource("mesh1")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.272, 0)
+mesh = SubResource("mesh2")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("mesh3")

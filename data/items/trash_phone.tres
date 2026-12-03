@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://scenes/trash/wet_phone.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"trash_phone"
+display_name = "Waterlogged Phone"
+warehouse = false
+trash = true
+size = 1
+weight = 0.2
+price = 8
+model = ExtResource("2_model")
+model_scale = 1.0

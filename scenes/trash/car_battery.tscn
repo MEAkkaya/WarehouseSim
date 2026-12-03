@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="case"]
+albedo_color = Color(0.11, 0.12, 0.13, 1)
+roughness = 0.6
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="top"]
+albedo_color = Color(0.55, 0.12, 0.1, 1)
+roughness = 0.55
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="lead"]
+albedo_color = Color(0.55, 0.56, 0.55, 1)
+roughness = 0.45
+metallic = 0.8
+
+[sub_resource type="StandardMaterial3D" id="crust"]
+albedo_color = Color(0.55, 0.72, 0.55, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="BoxMesh" id="mesh0"]
+material = SubResource("case")
+size = Vector3(0.27, 0.17, 0.17)
+
+[sub_resource type="BoxMesh" id="mesh1"]
+material = SubResource("top")
+size = Vector3(0.28, 0.03, 0.18)
+
+[sub_resource type="CylinderMesh" id="mesh2"]
+material = SubResource("lead")
+top_radius = 0.017
+bottom_radius = 0.017
+height = 0.035
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh3"]
+material = SubResource("lead")
+top_radius = 0.017
+bottom_radius = 0.017
+height = 0.035
+radial_segments = 12
+rings = 1
+
+[sub_resource type="SphereMesh" id="mesh4"]
+material = SubResource("crust")
+radius = 0.026
+height = 0.025
+radial_segments = 14
+rings = 7
+
+[node name="CarBattery" type="Node3D"]
+
+[node name="Case" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+mesh = SubResource("mesh0")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("mesh1")
+
+[node name="PoleA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.212, 0)
+mesh = SubResource("mesh2")
+
+[node name="PoleB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.212, 0)
+mesh = SubResource("mesh3")
+
+[node name="Crust" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.2, 0.01)
+mesh = SubResource("mesh4")

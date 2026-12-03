@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://scenes/props/fishing_rod_item.tscn" id="2_model"]
 
 [resource]
 script = ExtResource("1_item")
@@ -10,5 +11,7 @@ warehouse = false
 size = 4
 weight = 1.2
 price = 45
-placeholder_size = Vector3(0.03, 1.8, 0.03)
+model = ExtResource("2_model")
+model_scale = 0.68
+placeholder_size = Vector3(1.7, 0.1, 0.1)
 placeholder_color = Color(0.35, 0.25, 0.15, 1)

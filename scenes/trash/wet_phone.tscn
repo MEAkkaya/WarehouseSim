@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="shell"]
+albedo_color = Color(0.1, 0.11, 0.14, 1)
+roughness = 0.3
+metallic = 0.4
+
+[sub_resource type="StandardMaterial3D" id="screen"]
+albedo_color = Color(0.18, 0.32, 0.38, 1)
+roughness = 0.08
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="crack"]
+albedo_color = Color(0.82, 0.88, 0.9, 1)
+roughness = 0.5
+metallic = 0.0
+
+[sub_resource type="BoxMesh" id="mesh0"]
+material = SubResource("shell")
+size = Vector3(0.085, 0.016, 0.165)
+
+[sub_resource type="BoxMesh" id="mesh1"]
+material = SubResource("screen")
+size = Vector3(0.075, 0.003, 0.148)
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = SubResource("crack")
+size = Vector3(0.002, 0.002, 0.1)
+
+[sub_resource type="BoxMesh" id="mesh3"]
+material = SubResource("crack")
+size = Vector3(0.002, 0.002, 0.05)
+
+[node name="WetPhone" type="Node3D"]
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0)
+mesh = SubResource("mesh0")
+
+[node name="Screen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.017, 0)
+mesh = SubResource("mesh1")
+
+[node name="Crack" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.82904, 0, 0.55919, 0, 1, 0, -0.55919, 0, 0.82904, 0.008, 0.019, -0.01)
+mesh = SubResource("mesh2")
+
+[node name="Crack2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.66913, 0, -0.74314, 0, 1, 0, 0.74314, 0, 0.66913, -0.012, 0.019, 0.012)
+mesh = SubResource("mesh3")

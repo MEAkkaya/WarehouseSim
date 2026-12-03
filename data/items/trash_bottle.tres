@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://scenes/trash/plastic_bottle.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"trash_bottle"
+display_name = "Plastic Bottle"
+warehouse = false
+trash = true
+size = 1
+weight = 0.08
+price = 1
+model = ExtResource("2_model")
+model_scale = 1.0

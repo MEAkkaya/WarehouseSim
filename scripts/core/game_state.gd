@@ -347,6 +347,8 @@ func reset() -> void:
 	Stats.reset()
 	Quests.reset()
 	_reset_shift_pay()
+	SaveGame.pending_vehicles = {}
+	Weather.reset()
 	Career.reset()
 	bank_changed.emit(bank)
 	health_changed.emit(health, max_health)

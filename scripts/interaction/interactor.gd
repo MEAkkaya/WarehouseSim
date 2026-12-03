@@ -11,6 +11,10 @@ extends RayCast3D
 ## (can_interact, get_prompt, interact) - an Interactable (StaticBody3D) or a
 ## WorldItem (RigidBody3D). If it also has `set_highlighted(bool)`, it is lit up
 ## while you can interact with it.
+##
+## Which button: E (action `activate`) for things you USE (doors, vehicles, people, counters, machines, the bed...).
+## Left click (action `interact`) for what you HANDLE over and over (items, boxes, bills, pallets, the belt, the ladder,
+## shop products): those say so with `get_use_action()`.
 
 ## Fired when the aimed-at thing changes (null = looking at nothing).
 signal focus_changed(target: Node3D)
@@ -59,10 +63,20 @@ func try_interact() -> void:
 		focused.interact(user)
 
 
+## The input action that uses `target`.
+static func action_for(target: Node) -> StringName:
+	return target.get_use_action() if target.has_method("get_use_action") else &"activate"
+
+
+## True if this press is the button for what you are aiming at, and it can be used now.
+func wants(event: InputEvent) -> bool:
+	return is_instance_valid(focused) and focused.can_interact(user) and event.is_action_pressed(action_for(focused))
+
+
 func _update_prompt() -> void:
 	var text := ""
 	if is_instance_valid(focused) and focused.can_interact(user):
-		text = focused.get_prompt(user)
+		text = "[%s] %s" % ["E" if action_for(focused) == &"activate" else "Click", focused.get_prompt(user)]
 	# Only emit on change so the HUD isn't spammed every physics tick.
 	if text != _last_prompt:
 		_last_prompt = text

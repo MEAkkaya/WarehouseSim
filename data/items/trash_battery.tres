@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://scenes/trash/car_battery.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"trash_battery"
+display_name = "Dead Car Battery"
+warehouse = false
+trash = true
+size = 4
+weight = 9.0
+price = 6
+model = ExtResource("2_model")
+model_scale = 1.0

@@ -12,6 +12,11 @@ var _home_parent: Node = null
 var _saved_collision_layer: int = 1
 
 
+## Handled over and over, so it stays on the left mouse button (see Interactor).
+func get_use_action() -> StringName:
+	return &"interact"
+
+
 func can_interact(who: Node) -> bool:
 	return (who as Player).hands_empty()
 

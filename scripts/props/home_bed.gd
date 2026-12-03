@@ -38,6 +38,7 @@ func interact(who: Node) -> void:
 		return
 	_sleeping = true
 	_player = player
+	player.exit_vehicle(true)
 	player.frozen = true
 	player.hud.phone.close()
 	_energy_before = GameState.energy
@@ -48,7 +49,7 @@ func interact(who: Node) -> void:
 	var down := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	down.tween_property(player, "sleep_blend", 1.0, 1.0)
 	player.hud.fade_to(0.55, 1.2)
-	player.hud.set_sleep_text("Sleeping...   [Left click] Get up")
+	player.hud.set_sleep_text("Sleeping...   [E] Get up")
 	await down.finished
 	_lying = true
 	# Time runs fast from here on.
@@ -73,9 +74,9 @@ func _process(_delta: float) -> void:
 	GameState.heal(GameState.max_health / night_hours * hours)
 
 
-## Left click while lying: get up.
+## E (or a left click) while lying: get up.
 func _unhandled_input(event: InputEvent) -> void:
-	if _lying and event.is_action_pressed("interact"):
+	if _lying and (event.is_action_pressed("activate") or event.is_action_pressed("interact")):
 		get_viewport().set_input_as_handled()
 		_get_up()
 

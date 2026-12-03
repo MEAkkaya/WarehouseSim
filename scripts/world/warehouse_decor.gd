@@ -121,14 +121,17 @@ func _begin_room(index: int) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	for entry in _spinners:
-		(entry[0] as Node3D).rotation.z += float(entry[1]) * delta
-	if _crane_bridge != null:
+		if is_instance_valid(entry[0]):   # (while the interior unloads, parts go before this node does)
+			(entry[0] as Node3D).rotation.z += float(entry[1]) * delta
+	if is_instance_valid(_crane_bridge) and is_instance_valid(_crane_trolley):
 		# The bridge rolls slowly along the runway, the trolley across it; both stop for a moment at each end (smoothstep).
 		var u := _ease(fmod(_time / 40.0, 2.0))
 		var v := _ease(fmod(_time / 13.0, 2.0))
 		_crane_bridge.position.x = lerpf(_crane_range.position.x, _crane_range.end.x, u)
 		_crane_trolley.position.z = lerpf(_crane_range.position.y, _crane_range.end.y, v)
 	for entry in _beacons:
+		if not is_instance_valid(entry[0]):
+			continue
 		var pulse := pow(maxf(0.0, sin(_time * 4.2 + float(entry[1]))), 2.0)
 		(entry[0] as OmniLight3D).light_energy = 0.15 + 3.2 * pulse
 	var day := _daylight()

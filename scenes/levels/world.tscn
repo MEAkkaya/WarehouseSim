@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://cgsqnwk5mptde" path="res://scripts/world/town_lake.gd" id="3_8cjxf"]
 [ext_resource type="PackedScene" uid="uid://cbpykabpkunyn" path="res://scenes/levels/warehouse.tscn" id="3_warehouse"]
 [ext_resource type="Script" uid="uid://ry53vu7mr68n" path="res://scripts/world/day_night_cycle.gd" id="4_cycle"]
+[ext_resource type="Script" path="res://scripts/world/weather_view.gd" id="4_weather"]
 [ext_resource type="Script" uid="uid://dxb6shjpoc42" path="res://scripts/world/warehouse_site.gd" id="5_site"]
 [ext_resource type="Script" uid="uid://cqpwwwj04d8d2" path="res://scripts/world/loading_yard.gd" id="6_yard"]
 [ext_resource type="Script" uid="uid://do0avfekex8nb" path="res://scripts/world/warehouse_outside.gd" id="7_outside"]
@@ -53,6 +54,7 @@
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/Market.tscn" id="tb_Market"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/Pharmacy.tscn" id="tb_Pharmacy"]
 [ext_resource type="PackedScene" path="res://scenes/props/fishing_pier.tscn" id="tb_pier"]
+[ext_resource type="PackedScene" path="res://scenes/props/trash_collector.tscn" id="tb_trash"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/PostOffice.tscn" id="tb_PostOffice"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/Pub.tscn" id="tb_Pub"]
 [ext_resource type="PackedScene" path="res://scenes/props/water_well.tscn" id="tb_well"]
@@ -623,6 +625,9 @@ sun = NodePath("../Sun")
 moon = NodePath("../Moon")
 world_environment = NodePath("../WorldEnvironment")
 
+[node name="WeatherView" type="Node3D" parent="."]
+script = ExtResource("4_weather")
+
 [node name="Town" type="Node3D" parent="." unique_id=665613601]
 
 [node name="Ground" type="StaticBody3D" parent="Town" unique_id=872521238]
@@ -1099,6 +1104,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, 0.09, 84)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, 0.09, 95)
 
 [node name="Props" type="Node3D" parent="Town" unique_id=1440935504]
+
+[node name="TrashCollector" parent="Town/Props" instance=ExtResource("tb_trash")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 172.5, 0.09, 89.4)
 
 [node name="StreetStuff" type="Node3D" parent="Town/Props" unique_id=1077211748]
 

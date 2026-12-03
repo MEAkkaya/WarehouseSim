@@ -72,7 +72,7 @@ development. Ordered by when the game needs it. Make them when you have time.
 | **Corporation supermarket + other buildings** | A few distinct low-poly buildings; branded supermarket is the most important. |
 | **Your home** | Small interior shell. |
 | **Furniture** | Bed (starter and upgrades), sofa, TV, fridge, desk, lamp, rug. Upgrades should look clearly better. |
-| **Bike, scooter, car** | Starting bike first. Vehicles you can buy later. |
+| **Bike, scooter, car** | Starting bike DONE (`bicycle.glb`; wanted: a `steer` bone for the handlebar, fork and front tyre). Vehicles you can buy later. |
 | **Street props** | Trees, street lamps, benches, fences, mailboxes, road pieces. |
 | **Sun and moon** | Simple discs or small models for the sky. |
 
@@ -100,3 +100,19 @@ development. Ordered by when the game needs it. Make them when you have time.
   leather material `leather` in Blender (as you did), make an inherited scene and set `surface_material_override/<index>`.
 - **Blender tip**: the couch and stool have non-uniform object scales (e.g. 0.45 / 0.023 / 0.225) and big mesh units. Apply scale (Ctrl+A > Scale) before export: then
   UVs, normals and physics behave, and the material scale does not depend on the model.
+
+## Fishing
+- **Rod** (`assets/models/fishing_rod.glb`, done): bones `rod_1..rod_6`, `coil`, `handle`; clips `Bend` and `reel` (the names and the
+  `Armature/Skeleton3D` path are used by `FishingRodView`). About 2.5 m in the file, used at 0.68. Butt at the origin, rod along +Y,
+  reel on the +X side, crank on +Z.
+- **Reel dial textures** (`assets/ui/fishing/`, placeholders; all "dial" pictures are 640 x 640 with the dial's middle in the middle):
+  - dial: `back` (plate), `track` (the water strip), `rim_empty` / `rim_tension` / `rim_power` / `rim_bite` (27 lamps over 270 degrees,
+    filled clockwise from bottom left), `line_empty` / `line_full` (ring of reeled-in line, filled clockwise from the top), `spool`
+    (turns), `cap` (behind the number), `claw` / `claw_on` (drawn at the top, spans about 29 degrees each side), `arrow` (bolt
+    chevrons at the top, pointing right);
+  - pieces: `catch` and `ghost` 96 x 96, `star` 48, `burst` 260 (bite), `key` / `key_lit` 112 (the letters are labels), `pill` /
+    `pill_fill` / `pill_ready` 340 x 80 (yank button), `mouse` / `mouse_lit` 72 x 96, `tag` 520 x 320 (string hole at 260, 50).
+- **Float** (`scenes/props/bobber.tscn`): a placeholder box; origin at the waterline.
+- **Lake junk** (`scenes/trash/*.tscn`): primitive placeholders for the can, bottle, newspaper, boot, tyre, battery, duck, phone and
+  watch (the soda can and trash bag use your models). Real size, origin anywhere (items are centred on their feet); replace a scene or
+  point the item's `model` at a glb.

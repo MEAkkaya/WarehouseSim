@@ -1,35 +1,62 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://scripts/props/bike.gd" id="1_bike"]
-[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
+[ext_resource type="Script" path="res://scripts/vehicles/bicycle.gd" id="1_bike"]
+[ext_resource type="PackedScene" path="res://assets/models/bicycle.glb" id="2_model"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_bike"]
-albedo_color = Color(0.2, 0.7, 0.35, 1)
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.35
+height = 1.5
 
-[sub_resource type="BoxMesh" id="BoxMesh_bike"]
-material = SubResource("Mat_bike")
-size = Vector3(0.3, 0.9, 1.7)
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_end"]
+radius = 0.2
+height = 1.0
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_bike"]
-size = Vector3(0.4, 1.0, 1.8)
+[sub_resource type="BoxShape3D" id="BoxShape3D_frame"]
+size = Vector3(0.2, 0.93, 1.8)
 
-[node name="Bike" type="StaticBody3D"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_bars"]
+size = Vector3(0.34, 0.16, 0.8)
+
+[node name="Bike" type="CharacterBody3D"]
+collision_mask = 1
+floor_snap_length = 0.35
 script = ExtResource("1_bike")
-prompt_text = "Ride the bike"
+display_name = "bicycle"
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-shape = SubResource("BoxShape3D_bike")
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("CapsuleShape3D_body")
 
-[node name="Mesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-mesh = SubResource("BoxMesh_bike")
+[node name="FrontShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.68)
+shape = SubResource("CapsuleShape3D_end")
 
-[node name="Label" type="Label3D" parent="."]
-script = ExtResource("paperlbl")
-two_sided = true
-post_to_y = 0.0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
-pixel_size = 0.005
-text = "BIKE"
-font_size = 56
+[node name="RearShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.62)
+shape = SubResource("CapsuleShape3D_end")
+
+[node name="ParkedFrame" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, -0.035)
+shape = SubResource("BoxShape3D_frame")
+disabled = true
+
+[node name="ParkedBars" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+shape = SubResource("BoxShape3D_bars")
+disabled = true
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("2_model")]
+
+[node name="Seat" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0.25)
+
+[node name="Eye" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.18)
+
+[node name="GripLeft" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 1.085, -0.22)
+
+[node name="GripRight" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 1.085, -0.22)

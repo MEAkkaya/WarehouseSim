@@ -1,0 +1,474 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/fishing_hud.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/back.png" id="back"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/track.png" id="track"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/claw.png" id="claw"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/claw_on.png" id="claw_on"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/arrow.png" id="arrow"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/catch.png" id="catch"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/ghost.png" id="ghost"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/star.png" id="star"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/rim_empty.png" id="rim_empty"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/rim_tension.png" id="rim_tension"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/rim_power.png" id="rim_power"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/rim_bite.png" id="rim_bite"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/line_empty.png" id="line_empty"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/line_full.png" id="line_full"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/spool.png" id="spool"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/cap.png" id="cap"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/burst.png" id="burst"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/key.png" id="key"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/key_lit.png" id="key_lit"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/pill.png" id="pill"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/pill_fill.png" id="pill_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/pill_ready.png" id="pill_ready"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/mouse.png" id="mouse"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/mouse_lit.png" id="mouse_lit"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/tag.png" id="tag"]
+
+[node name="FishingHud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Reel" type="Control" parent="."]
+mouse_filter = 2
+scale = Vector2(0.45, 0.45)
+
+[node name="Back" type="TextureRect" parent="Reel"]
+offset_left = -320.0
+offset_top = -320.0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+texture = ExtResource("back")
+expand_mode = 1
+
+[node name="Rim" type="TextureProgressBar" parent="Reel"]
+offset_left = -320.0
+offset_top = -320.0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+step = 0.001
+texture_under = ExtResource("rim_empty")
+texture_progress = ExtResource("rim_tension")
+fill_mode = 4
+radial_initial_angle = 225.0
+radial_fill_degrees = 270.0
+
+[node name="Line" type="TextureProgressBar" parent="Reel"]
+offset_left = -320.0
+offset_top = -320.0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+step = 0.001
+texture_under = ExtResource("line_empty")
+texture_progress = ExtResource("line_full")
+fill_mode = 4
+
+[node name="Track" type="TextureRect" parent="Reel"]
+offset_left = -320.0
+offset_top = -320.0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+texture = ExtResource("track")
+expand_mode = 1
+
+[node name="Spool" type="TextureRect" parent="Reel"]
+offset_left = -320.0
+offset_top = -320.0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+texture = ExtResource("spool")
+expand_mode = 1
+pivot_offset = Vector2(320, 320)
+
+[node name="Cap" type="TextureRect" parent="Reel"]
+offset_left = -320.0
+offset_top = -320.0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+texture = ExtResource("cap")
+expand_mode = 1
+
+[node name="Value" type="Label" parent="Reel"]
+offset_left = -90.0
+offset_top = -48.0
+offset_right = 90.0
+offset_bottom = 18.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 52
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit" type="Label" parent="Reel"]
+offset_left = -90.0
+offset_top = 12.0
+offset_right = 90.0
+offset_bottom = 46.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.65, 0.8, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ghost" type="TextureRect" parent="Reel"]
+offset_left = -48.0
+offset_top = -252.0
+offset_right = 48.0
+offset_bottom = -156.0
+mouse_filter = 2
+texture = ExtResource("ghost")
+expand_mode = 1
+pivot_offset = Vector2(48, 48)
+
+[node name="Claw" type="TextureRect" parent="Reel"]
+offset_left = -320.0
+offset_top = -320.0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+texture = ExtResource("claw")
+expand_mode = 1
+pivot_offset = Vector2(320, 320)
+
+[node name="Arrow" type="TextureRect" parent="Reel"]
+offset_left = -320.0
+offset_top = -320.0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+pivot_offset = Vector2(320, 320)
+
+[node name="Catch" type="TextureRect" parent="Reel"]
+offset_left = -48.0
+offset_top = -252.0
+offset_right = 48.0
+offset_bottom = -156.0
+mouse_filter = 2
+texture = ExtResource("catch")
+expand_mode = 1
+pivot_offset = Vector2(48, 48)
+
+[node name="Mark" type="Label" parent="Reel/Catch"]
+offset_left = 0.0
+offset_top = 12.0
+offset_right = 96.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 52
+text = "?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stars" type="Control" parent="Reel"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="Star0" type="TextureRect" parent="Reel/Stars"]
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture = ExtResource("star")
+expand_mode = 1
+
+[node name="Star1" type="TextureRect" parent="Reel/Stars"]
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture = ExtResource("star")
+expand_mode = 1
+
+[node name="Star2" type="TextureRect" parent="Reel/Stars"]
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture = ExtResource("star")
+expand_mode = 1
+
+[node name="Burst" type="TextureRect" parent="Reel"]
+offset_left = -130.0
+offset_top = -130.0
+offset_right = 130.0
+offset_bottom = 130.0
+mouse_filter = 2
+texture = ExtResource("burst")
+expand_mode = 1
+pivot_offset = Vector2(130, 130)
+
+[node name="Bang" type="Label" parent="Reel/Burst"]
+offset_left = 0.0
+offset_top = 20.0
+offset_right = 260.0
+offset_bottom = 230.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.22, 0.08, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 18
+theme_override_font_sizes/font_size = 160
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyA" type="TextureRect" parent="Reel"]
+offset_left = -392.0
+offset_top = 96.0
+offset_right = -280.0
+offset_bottom = 208.0
+mouse_filter = 2
+texture = ExtResource("key")
+expand_mode = 1
+pivot_offset = Vector2(56, 56)
+
+[node name="Letter" type="Label" parent="Reel/KeyA"]
+offset_left = 0.0
+offset_top = 6.0
+offset_right = 112.0
+offset_bottom = 94.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 54
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="Reel/KeyA"]
+offset_left = 0.0
+offset_top = -52.0
+offset_right = 112.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 40
+text = "<<"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyD" type="TextureRect" parent="Reel"]
+offset_left = 280.0
+offset_top = 96.0
+offset_right = 392.0
+offset_bottom = 208.0
+mouse_filter = 2
+texture = ExtResource("key")
+expand_mode = 1
+pivot_offset = Vector2(56, 56)
+
+[node name="Letter" type="Label" parent="Reel/KeyD"]
+offset_left = 0.0
+offset_top = 6.0
+offset_right = 112.0
+offset_bottom = 94.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 54
+text = "D"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="Reel/KeyD"]
+offset_left = 0.0
+offset_top = -52.0
+offset_right = 112.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 40
+text = ">>"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Mouse" type="Control" parent="Reel"]
+offset_left = 0.0
+offset_top = 148.0
+offset_right = 0.0
+offset_bottom = 148.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Reel/Mouse"]
+offset_left = -92.0
+offset_top = 0.0
+offset_right = -26.0
+offset_bottom = 88.0
+mouse_filter = 2
+texture = ExtResource("mouse")
+expand_mode = 1
+
+[node name="Text" type="Label" parent="Reel/Mouse"]
+offset_left = -14.0
+offset_top = 18.0
+offset_right = 206.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 34
+text = "REEL"
+horizontal_alignment = 1
+vertical_alignment = 1
+horizontal_alignment = 0
+
+[node name="Pill" type="TextureProgressBar" parent="Reel"]
+offset_left = -170.0
+offset_top = 250.0
+offset_right = 170.0
+offset_bottom = 330.0
+mouse_filter = 2
+pivot_offset = Vector2(170, 40)
+step = 0.001
+texture_under = ExtResource("pill")
+texture_progress = ExtResource("pill_fill")
+
+[node name="Text" type="Label" parent="Reel/Pill"]
+offset_left = 0.0
+offset_top = 8.0
+offset_right = 340.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 34
+text = "SPACE  YANK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Banner" type="Label" parent="Reel"]
+offset_left = -420.0
+offset_top = -392.0
+offset_right = 420.0
+offset_bottom = -318.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 46
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Flash" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 600.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 30
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tag" type="Control" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+scale = Vector2(0.65, 0.65)
+
+[node name="Paper" type="TextureRect" parent="Tag"]
+offset_left = -260.0
+offset_top = -50.0
+offset_right = 260.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("tag")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Tag/Paper"]
+offset_left = 20.0
+offset_top = 82.0
+offset_right = 500.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.45, 0.32, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 22
+text = "SALVAGE TAG"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Tag/Paper"]
+offset_left = 20.0
+offset_top = 116.0
+offset_right = 500.0
+offset_bottom = 172.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.18, 0.12, 0.07, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 42
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Price" type="Label" parent="Tag/Paper"]
+offset_left = 20.0
+offset_top = 174.0
+offset_right = 500.0
+offset_bottom = 214.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.15, 0.42, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 28
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Note" type="Label" parent="Tag/Paper"]
+offset_left = 20.0
+offset_top = 240.0
+offset_right = 500.0
+offset_bottom = 284.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.65, 0.3, 0.05, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 26
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1

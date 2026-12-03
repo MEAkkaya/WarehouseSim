@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/trash_collector.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="2_label"]
+
+[sub_resource type="StandardMaterial3D" id="M_green"]
+albedo_color = Color(0.16, 0.36, 0.24, 1)
+roughness = 0.8
+metallic = 0.1
+
+[sub_resource type="StandardMaterial3D" id="M_rim"]
+albedo_color = Color(0.88, 0.68, 0.12, 1)
+roughness = 0.6
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="M_wood"]
+albedo_color = Color(0.45, 0.32, 0.2, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="M_board"]
+albedo_color = Color(0.9, 0.87, 0.76, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="M_junk"]
+albedo_color = Color(0.3, 0.28, 0.25, 1)
+roughness = 0.9
+metallic = 0.1
+
+[sub_resource type="BoxMesh" id="BM_floor"]
+material = SubResource("M_green")
+size = Vector3(1.34, 0.1, 0.94)
+
+[sub_resource type="BoxMesh" id="BM_long"]
+material = SubResource("M_green")
+size = Vector3(1.34, 0.7, 0.07)
+
+[sub_resource type="BoxMesh" id="BM_side"]
+material = SubResource("M_green")
+size = Vector3(0.07, 0.7, 0.8)
+
+[sub_resource type="BoxMesh" id="BM_rimlong"]
+material = SubResource("M_rim")
+size = Vector3(1.4, 0.06, 0.11)
+
+[sub_resource type="BoxMesh" id="BM_rimside"]
+material = SubResource("M_rim")
+size = Vector3(0.11, 0.06, 0.8)
+
+[sub_resource type="BoxMesh" id="BM_post"]
+material = SubResource("M_wood")
+size = Vector3(0.09, 1.9, 0.09)
+
+[sub_resource type="BoxMesh" id="BM_board"]
+material = SubResource("M_board")
+size = Vector3(1.5, 0.52, 0.05)
+
+[sub_resource type="BoxMesh" id="BM_junka"]
+material = SubResource("M_junk")
+size = Vector3(0.34, 0.14, 0.28)
+
+[sub_resource type="BoxMesh" id="BM_junkb"]
+material = SubResource("M_junk")
+size = Vector3(0.2, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="BM_stripe"]
+material = SubResource("M_rim")
+size = Vector3(1.36, 0.1, 0.075)
+
+[sub_resource type="BoxShape3D" id="BS_floor"]
+size = Vector3(1.34, 0.1, 0.94)
+
+[sub_resource type="BoxShape3D" id="BS_long"]
+size = Vector3(1.34, 0.7, 0.07)
+
+[sub_resource type="BoxShape3D" id="BS_side"]
+size = Vector3(0.07, 0.7, 0.8)
+
+[sub_resource type="BoxShape3D" id="BS_post"]
+size = Vector3(0.09, 1.9, 0.09)
+
+[sub_resource type="BoxShape3D" id="BS_board"]
+size = Vector3(1.5, 0.52, 0.05)
+
+[sub_resource type="BoxShape3D" id="BS_mouth"]
+size = Vector3(1.1, 0.35, 0.7)
+
+[node name="TrashCollector" type="StaticBody3D"]
+script = ExtResource("1_script")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("BM_floor")
+
+[node name="FloorShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("BS_floor")
+
+[node name="FrontMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.435)
+mesh = SubResource("BM_long")
+
+[node name="FrontShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.435)
+shape = SubResource("BS_long")
+
+[node name="BackMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.435)
+mesh = SubResource("BM_long")
+
+[node name="BackShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.435)
+shape = SubResource("BS_long")
+
+[node name="LeftMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0.45, 0)
+mesh = SubResource("BM_side")
+
+[node name="LeftShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0.45, 0)
+shape = SubResource("BS_side")
+
+[node name="RightMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0.45, 0)
+mesh = SubResource("BM_side")
+
+[node name="RightShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0.45, 0)
+shape = SubResource("BS_side")
+
+[node name="RimFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0.435)
+mesh = SubResource("BM_rimlong")
+
+[node name="RimBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, -0.435)
+mesh = SubResource("BM_rimlong")
+
+[node name="RimLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0.82, 0)
+mesh = SubResource("BM_rimside")
+
+[node name="RimRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0.82, 0)
+mesh = SubResource("BM_rimside")
+
+[node name="Stripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.436)
+mesh = SubResource("BM_stripe")
+
+[node name="JunkA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, -0.25, 0.17, -0.05)
+mesh = SubResource("BM_junka")
+
+[node name="JunkB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.766, 0, -0.6428, 0, 1, 0, 0.6428, 0, 0.766, 0.3, 0.2, 0.1)
+mesh = SubResource("BM_junkb")
+
+[node name="PostLMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, 0.95, -0.53)
+mesh = SubResource("BM_post")
+
+[node name="PostLShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, 0.95, -0.53)
+shape = SubResource("BS_post")
+
+[node name="PostRMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0.95, -0.53)
+mesh = SubResource("BM_post")
+
+[node name="PostRShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0.95, -0.53)
+shape = SubResource("BS_post")
+
+[node name="BoardMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -0.53)
+mesh = SubResource("BM_board")
+
+[node name="BoardShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -0.53)
+shape = SubResource("BS_board")
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -0.47)
+pixel_size = 0.004
+modulate = Color(0.1, 0.3, 0.18, 1)
+outline_size = 0
+text = "TRASH COLLECTION"
+font_size = 34
+script = ExtResource("2_label")
+
+[node name="Subtitle" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, -0.47)
+pixel_size = 0.004
+modulate = Color(0.45, 0.25, 0.08, 1)
+outline_size = 0
+text = "CASH FOR LAKE JUNK"
+font_size = 28
+script = ExtResource("2_label")
+
+[node name="Mouth" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+collision_layer = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Mouth"]
+shape = SubResource("BS_mouth")

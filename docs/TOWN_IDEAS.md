@@ -54,9 +54,26 @@ Status: DONE / PARTLY / LATER (needs models, or needs a design decision).
   simulated near the player). Source: the user's idea.
 - **Meme easter eggs**: many of them, spread over the whole game, small and mostly optional.
   Keep a list here; every egg gets a line (where, trigger, what happens). LATER, one by one.
-  - **"State property" dialogue while fishing**: when you fish (the lakes are the place; fishing itself does
-    not exist yet), the dialogue about the fish/the lake being state property appears. The exact wording and
-    who says it are for the user to give when we build fishing.
+  - **"State property" dialogue while fishing**: when you fish (see
+    "Fishing" below), the dialogue about the fish/the lake being state property appears. The exact wording and
+    who says it are for the user to give when we build fishing out.
+
+## Gameplay ideas (added 2026-12-03)
+The user gave these as titles. Anything marked "reading" is a guess to confirm before building.
+- **Fishing**: PARTLY. Done: casting, bite, reel minigame, trash catches and the trash collection bin (docs/SYSTEMS.md
+  "Fishing"). Still open: real fish, better float model, recorded sounds, and the "state property" egg above.
+- **Sledgehammer and breaking store windows**: LATER. Needs a sledgehammer (item, model, swing) and shop glass that
+  shatters. Reading: breaking a window should get the police involved (see "Cops and stealth").
+- **The grass plant from Resident Evil**: LATER. Reading: our own version of the green healing herb, a plant you find
+  and use to get health back. Our own model and name, nothing copied from that game.
+- **The lock from Silent Hill: Origins**: LATER. A nod to a lock in that game; the user to describe how it works and
+  where it goes.
+- **A hill you can visit**: LATER. Reading: a hill in or next to the town that you can walk up (today the town is
+  ringed by cliffs you cannot climb). The player only handles slopes up to 45 degrees.
+- **Cops and stealth**: LATER. The police station and two patrol cars already stand on High Street, nothing moves yet.
+  Reading: police who notice crimes, and ways to avoid being seen (crouching exists already).
+- **X-ray scanner at the warehouse exit**: LATER. Reading: a scanner you walk through when leaving that detects
+  goods you are taking with you, so smuggling has to get around it.
 
 ## Ground and terrain (design notes from the user; the layout is not final)
 - DONE as a first example: `TerraceBlock` (scripts/world/terrace_block.gd), used by the suburb block (see docs/BUILDING_SIZES.md). The rest of the town is still one flat slab (the slab's mesh was tilted in the editor, which made the generated ground sit at 1.4 m: it is flat again).

@@ -28,6 +28,8 @@ extends Resource
 ## False = the item is never stocked on the warehouse shelves or ordered: it is only sold in the town's shops
 ## (tools, fishing gear, vegetables, medicine).
 @export var warehouse: bool = true
+## Junk fished out of the lakes: the trash collection bin by the fishing shop pays `price` for it.
+@export var trash: bool = false
 ## Optional real model (one model = one item). It is centred and stood on its feet
 ## automatically, so the model's own origin does not matter.
 ## Leave empty to use the placeholder cuboid below.

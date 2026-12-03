@@ -169,6 +169,7 @@ func _capture() -> void:
 	camera.size = tile_world.y
 	camera.near = 1.0
 	camera.far = CAMERA_HEIGHT + 80.0
+	camera.cull_mask &= ~(1 << (WeatherView.LAYER - 1))   # (no raindrops on the map)
 	camera.environment = _flat_environment()
 	# The project interpolates movement between physics ticks; a camera that jumps from tile to tile must not.
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF

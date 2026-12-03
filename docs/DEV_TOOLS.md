@@ -6,6 +6,7 @@ The phone has a **Dev** app (button "DEV", last on the home screen) with cheats 
 - **Money and shift:** +$1,000, +$100,000, clock in / out, multiplier +0.5, power outage (blackout) toggle.
 - **Body:** refill energy, refill health, infinite energy toggle.
 - **Warehouse event:** one button per event in data/events (12), "Random mix of 2" / "Random mix of 3" (several events at once), "End the event" and "Today's real event" (the normal daily draw). It sets `Career.todays_event` and emits `event_changed`, so the running event ends and the new one starts at once while you are inside the warehouse; from outside it starts the next time you go in. The label shows the current event.
+- **Weather:** "Rain", "Fog", "Clear" force that weather (`Weather.force`), "Today's real weather" releases it.
 - **Teleport:** also "Inside: corridor" and "Inside: Y room" (the events play there). start, warehouse entrance, home, gambling apartment, club apartment, park, station, each tunnel, each lake (from the town layout). The phone closes after a teleport.
   "Copy my position" puts `Vector2(x, z)` on the clipboard (handy for adding places). The page also shows your live coordinates.
 

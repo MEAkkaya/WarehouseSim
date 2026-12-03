@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="rubber"]
+albedo_color = Color(0.055, 0.055, 0.06, 1)
+roughness = 0.95
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="mud"]
+albedo_color = Color(0.25, 0.22, 0.14, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="TorusMesh" id="mesh0"]
+material = SubResource("rubber")
+inner_radius = 0.17
+outer_radius = 0.31
+rings = 28
+ring_segments = 10
+
+[sub_resource type="TorusMesh" id="mesh1"]
+material = SubResource("mud")
+inner_radius = 0.16
+outer_radius = 0.19
+rings = 28
+ring_segments = 10
+
+[node name="OldTyre" type="Node3D"]
+
+[node name="Tyre" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("mesh0")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("mesh1")

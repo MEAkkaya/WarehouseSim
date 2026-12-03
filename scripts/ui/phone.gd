@@ -111,6 +111,7 @@ func _ready() -> void:
 	GameState.bank_changed.connect(_refresh)
 	GameState.multiplier_changed.connect(_refresh)
 	Career.event_changed.connect(_refresh)
+	Weather.changed.connect(_refresh)
 	GameState.day_started.connect(_refresh)
 	_refresh()
 
@@ -273,6 +274,8 @@ func _refresh(_a: Variant = null, _b: Variant = null) -> void:
 	var minutes := int(GameState.hour * 60.0)
 	_time_label.text = "%02d:%02d" % [minutes / 60, minutes % 60]
 	_day_label.text = GameState.get_weekday_name()
+	if Weather.current != Weather.CLEAR:
+		_day_label.text += " - " + Weather.get_title()
 	_stats_label.text = Stats.get_text()
 	_refresh_quests()
 	_places_label.text = _places_text()

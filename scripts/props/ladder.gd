@@ -130,6 +130,11 @@ func _set_foot(x: float) -> void:
 		edge.set_deferred(&"disabled", lean == 0)
 
 
+## Handled over and over, so it stays on the left mouse button (see Interactor).
+func get_use_action() -> StringName:
+	return &"interact"
+
+
 # ----------------------------------------------------------------------------------------------------- interaction
 func can_interact(who: Node) -> bool:
 	var player := who as Player

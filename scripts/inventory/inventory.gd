@@ -52,6 +52,12 @@ func get_selected() -> InventoryEntry:
 	return slots[selected]
 
 
+## Empties slot `index`.
+func remove_at(index: int) -> void:
+	slots[index] = null
+	changed.emit()
+
+
 ## Empties the selected slot and returns what was in it.
 func remove_selected() -> InventoryEntry:
 	var entry := slots[selected]

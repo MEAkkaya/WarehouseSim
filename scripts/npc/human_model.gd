@@ -14,8 +14,12 @@ extends Node3D
 ## locomotion, so the legs keep walking while the fists are up. `set_guard(true)` raises the guard (the `guard` clip, held),
 ## `play_upper_action()` plays a jab over it (`upper_finished` fires at its end and the guard comes back).
 ##
+## Seated (on a vehicle): `begin_seated()`, then `apply_seated_pose()` every frame (RiderIK, no clips), `end_seated()`.
+##
 ## Ragdoll: `start_ragdoll()` turns the skeleton into physical bones (built the first time, from the bone rest pose) and the
-## body flops; `stop_ragdoll()` goes back to animating.
+## body flops; `stop_ragdoll()` goes back to animating. `throw_ragdoll()` sends it flying from the pose it is in;
+## `capture_ragdoll_pose()` + `get_up_from()` bring it back onto its feet: the bones glide from where they lie into a
+## crouch and stand up (or, if the library has a `standing_up` clip, into that clip's first frame and play it).
 
 ## Fires when an action clip played with play_action() has finished playing.
 signal action_finished(clip: StringName)
@@ -83,6 +87,13 @@ var _fades: AnimationLibrary = null   # (this model's own generated fade clips)
 var _upper_bones: Dictionary = {}   # the bones the upper-body clips have moved
 var _meshes: Array[MeshInstance3D] = []
 var _upper_body: MeshInstance3D = null   # the head + torso mesh, if the model is split in two
+var _ignored: Array[RID] = []             # bodies the ragdoll passes through (the vehicle it was thrown off)
+## Getting up from a ragdoll: the bone poses glide from `_up_from` to `_up_to` over `_up_length` seconds.
+var _up_from: Array[Transform3D] = []
+var _up_to: Array[Transform3D] = []
+var _up_time: float = 0.0
+var _up_length: float = 0.0
+var _up_clip: StringName = &""
 var _ragdoll: PhysicalBoneSimulator3D = null
 var _bodies: Dictionary = {}
 var _acting: bool = false
@@ -97,6 +108,8 @@ var _crouch_phase: CrouchPhase = CrouchPhase.NONE
 var crouching: bool = false
 ## False: the locomotion leaves the animation alone (a fighter lying on the floor).
 var locomotion_enabled: bool = true
+## Floating in water: not on a floor, but not jumping either (until there is a swim clip, it idles or walks).
+var floating: bool = false
 
 
 func _ready() -> void:
@@ -138,13 +151,16 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _up_length > 0.0:
+		_update_get_up(delta)
+		return
 	if delta <= 0.0 or not locomotion_enabled or _ragdoll_active():
 		return
 	var parent_body := get_parent() as CharacterBody3D
 	var on_floor := true
 	if parent_body != null:
 		_speed = Vector2(parent_body.velocity.x, parent_body.velocity.z).length()
-		on_floor = parent_body.is_on_floor()
+		on_floor = parent_body.is_on_floor() or floating
 	else:
 		_speed = (global_position - _last_position).length() / delta
 	_last_position = global_position
@@ -449,6 +465,151 @@ func _on_upper_finished(clip: StringName) -> void:
 				_stop_upper()
 
 
+# ------------------------------------------------------------------------------------------ seated
+## Stops the clips: from now on apply_seated_pose() decides where every bone goes.
+func begin_seated() -> void:
+	_guarding = false
+	_stop_upper()
+	locomotion_enabled = false
+	crouching = false
+	_crouch_phase = CrouchPhase.NONE
+	_acting = false
+	animations.stop()
+	animations.active = false
+	skeleton.reset_bone_poses()
+
+
+## The pose is given in this node's own space (this node sits exactly on the vehicle's visual node).
+func apply_seated_pose(pose: RiderPose) -> void:
+	RiderIK.apply(skeleton, skeleton.global_transform.affine_inverse() * global_transform, pose)
+
+
+func end_seated() -> void:
+	skeleton.reset_bone_poses()
+	animations.active = true
+	locomotion_enabled = true
+	_current = &""
+	_play(&"idle")
+
+
+# ------------------------------------------------------------------------------------------ thrown
+## Builds the physical bones ahead of time (so a throw can start in the very frame of the crash).
+func prepare_ragdoll() -> void:
+	if _ragdoll == null:
+		_build_ragdoll()
+
+
+## The body goes limp in the pose it is in and flies off: `launch` (m/s) for all of it, `spin` (rad/s, world axis) around
+## the hips. It collides with `mask` and passes through the bodies in `ignore`.
+func throw_ragdoll(launch: Vector3, spin: Vector3, ignore: Array[RID], mask: int) -> void:
+	prepare_ragdoll()
+	_up_length = 0.0
+	locomotion_enabled = false
+	animations.active = false
+	_upper.active = false
+	skeleton.force_update_all_bone_transforms()
+	_ignored = ignore
+	for body: PhysicalBone3D in _bodies.values():
+		body.collision_mask = mask
+		for other in ignore:
+			PhysicsServer3D.body_add_collision_exception(body.get_rid(), other)
+	_ragdoll.physical_bones_start_simulation()
+	var centre := (_bodies["Hips"] as PhysicalBone3D).global_position
+	for body: PhysicalBone3D in _bodies.values():
+		body.linear_velocity = launch + spin.cross(body.global_position - centre)
+		body.angular_velocity = spin
+
+
+## Where the ragdoll's pelvis is (world), and how fast it moves.
+func get_ragdoll_position() -> Vector3:
+	return (_bodies["Hips"] as PhysicalBone3D).global_position
+
+
+func get_ragdoll_velocity() -> Vector3:
+	return (_bodies["Hips"] as PhysicalBone3D).linear_velocity
+
+
+## Every bone's place in the world as the ragdoll lies now. (Read from the physical bones: outside the skeleton's own
+## update it does not report the simulated pose.)
+func capture_ragdoll_pose() -> Array[Transform3D]:
+	var pose: Array[Transform3D] = []
+	for bone in skeleton.get_bone_count():
+		var body := _bodies.get(skeleton.get_bone_name(bone)) as PhysicalBone3D
+		var parent := skeleton.get_bone_parent(bone)
+		if body != null:
+			pose.append(body.global_transform * body.body_offset.affine_inverse())
+		elif parent >= 0:
+			pose.append(pose[parent] * skeleton.get_bone_pose(bone))   # (parents come before children)
+		else:
+			pose.append(skeleton.global_transform * skeleton.get_bone_pose(bone))
+	return pose
+
+
+## Call after stop_ragdoll(), with the model already standing where the person should end up. With a `standing_up` clip
+## `actor` (the node this model hangs under) is moved and turned so that the clip starts where the body lies.
+## Returns how many seconds it takes until the person is on their feet.
+func get_up_from(lying: Array[Transform3D], actor: Node3D, blend: float) -> float:
+	_up_clip = &"standing_up" if animations.has_animation(&"standing_up") else &"crouch_idle"
+	locomotion_enabled = false
+	_crouch_phase = CrouchPhase.NONE
+	crouching = false
+	_acting = false
+	animations.active = true
+	skeleton.reset_bone_poses()
+	animations.play(_up_clip, 0.0)
+	animations.seek(0.0, true)
+	skeleton.force_update_all_bone_transforms()
+	_up_to.clear()
+	for bone in skeleton.get_bone_count():
+		_up_to.append(skeleton.get_bone_pose(bone))
+	if _up_clip == &"standing_up":
+		var hips := lying[skeleton.find_bone("Hips")].origin
+		var along := lying[skeleton.find_bone("Head")].origin - hips
+		var start := _ground_pose()
+		var turn: float = atan2(along.x, along.z) - start[1]
+		var shift := Transform3D(Basis(), Vector3(hips.x, actor.global_position.y, hips.z)) * Transform3D(Basis(Vector3.UP, turn), Vector3.ZERO) \
+				* Transform3D(Basis(), -Vector3(start[0].x, actor.global_position.y, start[0].z))
+		actor.global_transform = shift * actor.global_transform
+	animations.stop()
+	animations.active = false
+	_up_from.clear()
+	for bone in skeleton.get_bone_count():
+		var parent := skeleton.get_bone_parent(bone)
+		var above := lying[parent] if parent >= 0 else skeleton.global_transform
+		_up_from.append(above.affine_inverse() * lying[bone])
+	_up_time = 0.0
+	_up_length = maxf(blend, 0.05)
+	_apply_get_up(0.0)
+	var after := &"standing_up" if _up_clip == &"standing_up" else &"crouch_up"
+	return _up_length + (animations.get_animation(after).length if animations.has_animation(after) else 0.2)
+
+
+func _update_get_up(delta: float) -> void:
+	_up_time += delta
+	_apply_get_up(smoothstep(0.0, 1.0, _up_time / _up_length))
+	if _up_time < _up_length:
+		return
+	_up_length = 0.0
+	animations.active = true
+	locomotion_enabled = true
+	if _up_clip == &"standing_up":
+		play_stand_up()
+		action_finished.connect(func(_clip: StringName) -> void: end_action(), CONNECT_ONE_SHOT)
+	else:
+		# (crouched now: the locomotion plays crouch_up and then stands)
+		_current = &""
+		animations.play(&"crouch_idle", 0.0)
+		_crouch_phase = CrouchPhase.HELD
+
+
+func _apply_get_up(k: float) -> void:
+	for bone in skeleton.get_bone_count():
+		var from := _up_from[bone]
+		var to := _up_to[bone]
+		skeleton.set_bone_pose_position(bone, from.origin.lerp(to.origin, k))
+		skeleton.set_bone_pose_rotation(bone, from.basis.get_rotation_quaternion().slerp(to.basis.get_rotation_quaternion(), k))
+
+
 # ------------------------------------------------------------------------------------------ ragdoll
 func _ragdoll_active() -> bool:
 	return _ragdoll != null and _ragdoll.is_simulating_physics()
@@ -469,6 +630,11 @@ func start_ragdoll(impulse: Vector3 = Vector3.ZERO) -> void:
 func stop_ragdoll() -> void:
 	if _ragdoll != null:
 		_ragdoll.physical_bones_stop_simulation()
+		for body: PhysicalBone3D in _bodies.values():
+			body.collision_mask = 1
+			for other in _ignored:
+				PhysicsServer3D.body_remove_collision_exception(body.get_rid(), other)
+	_ignored = []
 	animations.active = true
 	_upper.active = true
 	_acting = false

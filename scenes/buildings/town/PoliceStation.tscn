@@ -417,6 +417,9 @@ size = Vector3(4.5, 1.3, 1.9)
 [sub_resource type="BoxShape3D" id="BS_105"]
 size = Vector3(4.5, 1.3, 1.9)
 
+[sub_resource type="BoxShape3D" id="BS_carcabin"]
+size = Vector3(2.3, 0.75, 1.7)
+
 [sub_resource type="StandardMaterial3D" id="M_cabinglass"]
 albedo_color = Color(0.2, 0.3, 0.4, 1)
 roughness = 0.2
@@ -1386,6 +1389,10 @@ mesh = SubResource("BM_104")
 [node name="Collision" type="CollisionShape3D" parent="PatrolCar"]
 shape = SubResource("BS_105")
 
+[node name="CabinCollision" type="CollisionShape3D" parent="PatrolCar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1, 0)
+shape = SubResource("BS_carcabin")
+
 [node name="Cabin" type="MeshInstance3D" parent="PatrolCar"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.95, 0)
 mesh = SubResource("BM_107")
@@ -1410,6 +1417,10 @@ mesh = SubResource("BM_104")
 
 [node name="Collision" type="CollisionShape3D" parent="PatrolCar2"]
 shape = SubResource("BS_105")
+
+[node name="CabinCollision" type="CollisionShape3D" parent="PatrolCar2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1, 0)
+shape = SubResource("BS_carcabin")
 
 [node name="Cabin" type="MeshInstance3D" parent="PatrolCar2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.95, 0)

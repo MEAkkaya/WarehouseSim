@@ -16,7 +16,8 @@ extends StaticBody3D
 ## editor (Node tab -> Signals) without writing a subclass.
 signal interacted(who: Node)
 
-## Text shown in the HUD, e.g. "Take box". The HUD adds the "[Click]" part.
+## Text shown in the HUD, e.g. "Take box". The Interactor puts the button in front of it: "[E]", or "[Click]" for a
+## subclass whose get_use_action() returns &"interact" (things you handle over and over).
 @export var prompt_text: String = "Interact"
 ## Handy while prototyping: prints to the Output panel on every interaction.
 @export var debug_log: bool = false

@@ -254,6 +254,12 @@ func set_hotbar_locked(locked: bool) -> void:
 		_hotbar_row.modulate = Color(1, 1, 1, 0.35) if locked else Color.WHITE
 
 
+## Hidden altogether while you ride (your hands are on the handlebar).
+func set_hotbar_visible(shown: bool) -> void:
+	if _hotbar_row != null:
+		_hotbar_row.visible = shown
+
+
 ## Builds the hotbar (bottom centre) for `inventory` and keeps it redrawn.
 ## The slots are made in code because their number is a setting on the Player.
 ## A slot shows the MODEL of its item (a small 3D picture), with the slot number in its
@@ -724,7 +730,24 @@ func set_sleep_text(text: String) -> void:
 	_sleep_label.text = text
 
 
+var _water_tint: ColorRect = null
+
+
+## A blue wash while the camera is under water.
+func set_underwater(under: bool) -> void:
+	if _water_tint == null:
+		if not under:
+			return
+		_water_tint = ColorRect.new()
+		_water_tint.color = Color(0.05, 0.28, 0.36, 0.6)
+		_water_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_water_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		$Root.add_child(_water_tint)
+		$Root.move_child(_water_tint, 0)
+	_water_tint.visible = under
+
+
 ## Called by the Player whenever the Interactor's prompt text changes.
 func set_prompt(text: String) -> void:
 	prompt_label.visible = not text.is_empty()
-	prompt_label.text = "[Click] " + text
+	prompt_label.text = text

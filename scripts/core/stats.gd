@@ -6,7 +6,7 @@ extends Node
 
 ## key -> number. Keys used: shifts_worked, hours_worked, orders_correct, orders_wrong,
 ## money_earned, rent_paid, best_multiplier, best_employee_days, times_caught,
-## times_passed_out, times_knocked_out, gambles, gambled_wagered, gambled_won, dances,
+## times_passed_out, times_knocked_out, trash_fished, trash_handed_in, trash_money, gambles, gambled_wagered, gambled_won, dances,
 ## drinks, snacks, play_seconds.
 var counters: Dictionary = {}
 
@@ -75,6 +75,8 @@ func get_text() -> String:
 			int(get_value(&"times_caught")), int(get_value(&"times_passed_out")), int(get_value(&"times_knocked_out"))])
 	lines.append("Gambling: %d bets, $%d staked, $%d won back" % [
 			int(get_value(&"gambles")), int(get_value(&"gambled_wagered")), int(get_value(&"gambled_won"))])
+	lines.append("Fishing: %d pieces pulled out, %d handed in for $%d" % [
+			int(get_value(&"trash_fished")), int(get_value(&"trash_handed_in")), int(get_value(&"trash_money"))])
 	lines.append("Dances: %d   Drinks: %d   Snacks: %d" % [
 			int(get_value(&"dances")), int(get_value(&"drinks")), int(get_value(&"snacks"))])
 	return "\n".join(lines)

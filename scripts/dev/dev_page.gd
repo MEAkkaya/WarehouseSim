@@ -11,7 +11,7 @@ extends ScrollContainer
 ## ============================================================================================
 ##
 ## The phone's "Dev" app: cheats for testing - skip time, change the clock speed, money,
-## energy, clock in/out, blackout, start any warehouse event, and teleport to the places of the town.
+## energy, clock in/out, blackout, start any warehouse event, change the weather, and teleport to the places of the town.
 
 ## False in a release export: the phone then does not even build the app.
 static var AVAILABLE: bool = OS.is_debug_build()
@@ -46,6 +46,7 @@ var _position_label: Label
 var _clock_label: Label
 var _infinite_energy: bool = false
 var _event_label: Label
+var _weather_label: Label
 var _events: Array[EventData] = []
 
 
@@ -120,6 +121,14 @@ func _ready() -> void:
 	_button(events, "Random mix of 3", func() -> void: _start_event(Career.random_combo(3)))
 	_button(events, "Today's real event", func() -> void: Career.pick_event())
 
+	_section(column, "Weather")
+	_weather_label = _label(column, "")
+	var weather := _grid(column)
+	_button(weather, "Rain", func() -> void: _set_weather(Weather.RAIN))
+	_button(weather, "Fog", func() -> void: _set_weather(Weather.FOG))
+	_button(weather, "Clear", func() -> void: _set_weather(Weather.CLEAR))
+	_button(weather, "Today's real weather", func() -> void: Weather.release())
+
 	_section(column, "Teleport")
 	var places := _grid(column)
 	for place: Dictionary in _all_places():
@@ -140,6 +149,7 @@ func _process(_delta: float) -> void:
 		_position_label.text = "You are at x %.1f   y %.1f   z %.1f" % [p.x, p.y, p.z]
 	var current := Career.todays_event
 	_event_label.text = "Event now: %s" % (current.title if current != null else "none (quiet day)")
+	_weather_label.text = "Weather now: %s%s" % [Weather.get_title(), " (forced)" if Weather.is_forced() else ""]
 
 
 # ---- Cheats --------------------------------------------------------------------------------
@@ -179,6 +189,11 @@ func _all_events() -> Array[EventData]:
 func _start_event(event: EventData) -> void:
 	Career.todays_event = event
 	Career.event_changed.emit(event)
+
+
+## Forces a weather until "Today's real weather" is pressed.
+func _set_weather(kind: StringName) -> void:
+	Weather.force(kind)
 
 
 ## The fixed places plus the tunnels and lakes of the current town layout.

@@ -33,12 +33,22 @@ extends Node
 @export var horizon_night: Color = Color(0.035, 0.06, 0.14)
 @export_range(0.0, 1.0) var cloud_cover: float = 0.5
 
+@export_group("Weather")
+## The grey of an overcast sky, by day and by night.
+@export var overcast_day: Color = Color(0.55, 0.59, 0.64)
+@export var overcast_night: Color = Color(0.03, 0.035, 0.05)
+## Fog density added by heavy fog and by rain (the clear day's own density is the environment's).
+@export var fog_weather_density: float = 0.065
+@export var rain_weather_density: float = 0.007
+
 var _darkness: float = 0.0
+var _clear_density: float = 0.0016
 
 
 func _ready() -> void:
 	# The graphics options (global illumination, AO, shadows...) act on these two.
 	if world_environment != null:
+		_clear_density = world_environment.environment.fog_density
 		Graphics.register_world(world_environment.environment, sun)
 
 
@@ -51,23 +61,27 @@ func _process(delta: float) -> void:
 	var day := smoothstep(-0.1, 0.35, height) * (1.0 - _darkness)
 	# 1 while the sun is on the horizon (sunrise, sunset), fading out as it climbs
 	var warmth := exp(-pow(height / 0.28, 2.0))
+	# Bad weather: clouds close the sky, the sun is weak and everything turns grey.
+	var overcast := maxf(Weather.rain * 0.95, Weather.fog * 0.85)
+	warmth *= 1.0 - overcast
+	var grey := overcast_night.lerp(overcast_day, day)
 
 	if sun != null:
 		# Rotation order is yaw then pitch. Pitch points the light down; yaw sweeps
 		# the sun across the sky (15 degrees per hour, due south at noon).
 		sun.rotation_degrees = Vector3(-height * 75.0, (GameState.hour - 12.0) * 15.0, 0.0)
-		sun.light_energy = max_sun_energy * day
+		sun.light_energy = max_sun_energy * day * (1.0 - 0.8 * overcast)
 		sun.light_color = sun_noon_color.lerp(sun_low_color, warmth)
 		sun.visible = day > 0.001
 	if moon != null:
 		moon.rotation_degrees = Vector3(height * 60.0, (GameState.hour - 12.0) * 15.0 + 180.0, 0.0)
-		moon.light_energy = max_moon_energy * (1.0 - day) * (1.0 - _darkness)
+		moon.light_energy = max_moon_energy * (1.0 - day) * (1.0 - _darkness) * (1.0 - 0.8 * overcast)
 		moon.light_color = moon_color
 		moon.visible = day < 0.999
 	if world_environment == null or world_environment.environment == null:
 		return
 	var env := world_environment.environment
-	var horizon := horizon_night.lerp(horizon_day.lerp(horizon_warm, warmth), day)
+	var horizon := horizon_night.lerp(horizon_day.lerp(horizon_warm, warmth), day).lerp(grey, overcast)
 	var material: ShaderMaterial = null
 	if env.sky != null:
 		material = env.sky.sky_material as ShaderMaterial
@@ -83,7 +97,9 @@ func _process(delta: float) -> void:
 		material.set_shader_parameter("horizon_warm", horizon_warm)
 		material.set_shader_parameter("top_night", top_night)
 		material.set_shader_parameter("horizon_night", horizon_night)
-		material.set_shader_parameter("cloud_cover", cloud_cover)
+		material.set_shader_parameter("cloud_cover", lerpf(cloud_cover, 0.95, overcast))
+		material.set_shader_parameter("overcast", overcast)
+		material.set_shader_parameter("overcast_color", grey)
 		env.ambient_light_energy = lerpf(night_ambient_energy, day_ambient_energy, day) * (1.0 - 0.92 * _darkness)
 	else:
 		env.background_color = horizon
@@ -91,3 +107,7 @@ func _process(delta: float) -> void:
 	# Distance fog takes the colour of the horizon, so far things melt into the sky (and
 	# the edge of the world is never visible) at any hour.
 	env.fog_light_color = horizon
+	# Weather fog stays outside: inside a building it is (almost) gone.
+	var outside := 1.0 - 0.92 * Weather.indoors
+	env.fog_density = _clear_density + (Weather.fog * fog_weather_density + Weather.rain * rain_weather_density) * outside
+	env.fog_sky_affect = maxf(Weather.fog * 0.85, Weather.rain * 0.3) * outside

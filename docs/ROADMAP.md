@@ -51,8 +51,10 @@ Goal: the push-your-luck loop works with packing alone. Decide here whether the 
 
 ## Phase 7 - Town and economy
 - [x] Town blockout (empty buildings, road, train station under construction, lakes) - see docs/MAP.md
-- [x] Bike (placeholder; twice as fast outside, not allowed at work), rent ($25 a week, charged at the midnight that starts Monday), home with a bed, sleeping
+- [x] Bicycle (rideable, with weight: lean, steering, pedalling rider; not allowed at work), rent ($25 a week, charged at the midnight that starts Monday), home with a bed, sleeping
 - [x] Furniture shop (5 pieces in `data/furniture`): sleep quality, rest regen, max energy
+- [x] Fishing (arcade cast / bite / reel minigame, trash catches, trash collection bin); wading and floating in the lakes
+- [ ] Later: swim animation, real fish, float model, fishing sounds
 - [ ] SKIPPED: other vehicles (need models); fence for stolen goods (needs the stealing mechanic designed); home interior model; town culling
 - [x] Take items out of a box (R) and peel the bill off (T) to repack into another box
 - [x] Main menu: Continue / New Game (asks before overwriting) / Settings (volume, fullscreen, sensitivity) / Exit, with autosave

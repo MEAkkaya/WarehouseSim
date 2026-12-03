@@ -176,6 +176,11 @@ func _aim_distance(who: Node) -> float:
 	return 0.0
 
 
+## Handled over and over, so it stays on the left mouse button (see Interactor).
+func get_use_action() -> StringName:
+	return &"interact"
+
+
 func can_interact(who: Node) -> bool:
 	return (who as Player).carried != null
 

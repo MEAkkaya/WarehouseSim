@@ -20,6 +20,9 @@ uniform float cloud_cover : hint_range(0.0, 1.0) = 0.5;
 uniform float cloud_softness : hint_range(0.01, 0.6) = 0.22;
 uniform float cloud_scale = 1.1;
 uniform float cloud_speed = 0.006;
+// Bad weather (DayNightCycle): a grey lid over the sky that also hides the sun, the moon and the stars.
+uniform float overcast : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 overcast_color : source_color = vec3(0.6, 0.63, 0.67);
 // The graphics setting "Clouds": 1 = on, 0 = a clear sky (project.godot > shader_globals).
 global uniform float sky_clouds;
 
@@ -102,6 +105,13 @@ void sky() {
 		// the edge of a cloud facing the sun shines
 		cloud_col += sun_col * pow(max(sd, 0.0), 10.0) * 0.5 * sun_visible * (1.0 - cover * 0.6);
 		col = mix(col, cloud_col, cover * 0.92);
+	}
+
+	if (overcast > 0.0) {
+		vec2 lid = dir.xz / (abs(h) + 0.25) * 0.9 + vec2(TIME * cloud_speed * 2.0, 0.0);
+		float patches = fbm(lid);
+		vec3 grey = overcast_color * (0.82 + 0.36 * patches * smoothstep(0.0, 0.25, h));
+		col = mix(col, grey, overcast);
 	}
 
 	COLOR = col;

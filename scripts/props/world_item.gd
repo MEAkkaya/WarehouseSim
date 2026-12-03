@@ -85,7 +85,8 @@ func _ready() -> void:
 
 ## Safety net: an item that somehow ends up far below the ground is dropped back at the
 ## last place it was safely above it (never lost for good).
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_float_in_water(delta)
 	if global_position.y > KILL_HEIGHT:
 		if is_on_floor_estimate():
 			_last_safe = global_position
@@ -99,11 +100,27 @@ func _physics_process(_delta: float) -> void:
 var _last_safe: Vector3 = Vector3.ZERO
 
 
+## Loose things float in the lakes, so nothing dropped in the water (the rod...) is out of reach.
+func _float_in_water(delta: float) -> void:
+	var under := Water.level() - global_position.y
+	if under <= 0.0 or not Water.is_water(Vector2(global_position.x, global_position.z)):
+		return
+	linear_velocity.y = move_toward(linear_velocity.y, clampf(under * 4.0, 0.0, 1.2), 25.0 * delta)
+	linear_velocity.x *= 1.0 - minf(1.0, 2.0 * delta)
+	linear_velocity.z *= 1.0 - minf(1.0, 2.0 * delta)
+	angular_velocity *= 1.0 - minf(1.0, 2.0 * delta)
+
+
 func is_on_floor_estimate() -> bool:
 	return linear_velocity.length() < 0.5 and global_position.y > 0.0
 
 
 # ---- Interaction -------------------------------------------------------------------
+
+## Handled over and over, so it stays on the left mouse button (see Interactor).
+func get_use_action() -> StringName:
+	return &"interact"
+
 
 func can_interact(who: Node) -> bool:
 	var player := who as Player

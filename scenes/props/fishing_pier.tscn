@@ -1,6 +1,5 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=32 format=3]
 
-[ext_resource type="Script" path="res://scripts/props/fishing_spot.gd" id="fishing_spot"]
 [ext_resource type="PackedScene" path="res://scenes/props/street_lamp.tscn" id="lamp"]
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 
@@ -107,6 +106,21 @@ size = Vector3(0.08, 0.5, 1.6)
 [sub_resource type="BoxMesh" id="BM_25"]
 material = SubResource("M_post")
 size = Vector3(0.12, 1.9, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="M_bucket"]
+albedo_color = Color(0.3, 0.45, 0.6, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CM_bucket"]
+material = SubResource("M_bucket")
+top_radius = 0.22
+bottom_radius = 0.17
+height = 0.4
+radial_segments = 14
+rings = 1
+
+[sub_resource type="BoxShape3D" id="BS_bucket"]
+size = Vector3(0.4, 0.4, 0.4)
 
 [node name="FishingPier" type="Node3D"]
 
@@ -429,9 +443,16 @@ shape = SubResource("BS_23")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.9, 19.8)
 mesh = SubResource("BM_24")
 
-[node name="FishingSpot" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.2, 20.3)
-script = ExtResource("fishing_spot")
+[node name="Bucket" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.2, 20.35)
+
+[node name="Mesh" type="MeshInstance3D" parent="Bucket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("CM_bucket")
+
+[node name="Collision" type="CollisionShape3D" parent="Bucket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("BS_bucket")
 
 [node name="Lamp" parent="." instance=ExtResource("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.2, 17.4)

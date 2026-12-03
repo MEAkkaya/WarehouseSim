@@ -116,7 +116,7 @@ Map coordinates are metres, x east, z south, origin = warehouse centre.
 - **Railway and main road** curve between industry and neighbourhood; the station
   (under construction, with a train car) sits on the rail beside the neighbourhood.
 - **Lakes** (south-east): three lakes, one with a sand beach, ringed with trees and
-  fenced with invisible shore barriers; each lake is a real basin (bank, bed, water 0.7 m below the ground). **Farmland** with farm buildings and hedgerows
+  ringed by an invisible barrier that only stops vehicles (you can wade in and float); each lake is a real basin (bank, bed, water 0.7 m below the ground). **Farmland** with farm buildings and hedgerows
   to the east. Woods between neighbourhood and lakes.
 - **Park**: west of the neighbourhood, (-46, 120): lawn, benches, trees, lamps and a dog-park pen (`Town/Props/Park`).
 - **Trees**: 238 instances of `scenes/props/tree.tscn` (your tree1.glb + a trunk collider)
@@ -167,9 +167,10 @@ a generator (scenes/buildings/town/*.tscn, plain nodes: boxes, your furniture mo
 | Hardware store | 11 x 11 | north side of High Street, x 59-70 | 8 stands: screwdriver, hammer, duct tape, padlock, paint, rope, crowbar, ladder; tool shelves |
 | Town Clinic | 18 x 13 | east side of the entrance street, south of the post office, z 150-168 | waiting room, reception (pay $25 for full health), 2 exam rooms, a ward with 2 beds: the `WakeSpot` marker is where you wake up after fainting or a knock-out |
 | Fishing shop | 9 x 9 | north shore of the beach lake | rod, bait tin, tackle box; aquarium, rod rack |
-Outside the lake: the **fishing pier** (`scenes/props/fishing_pier.tscn`, 20 m into the lake; with a rod in your hotbar the spot at its end catches a perch or a trout in 7 s),
+Outside the lake: the **fishing pier** (`scenes/props/fishing_pier.tscn`, 20 m into the lake; fish from it, from the shore or wading, see "Fishing" in docs/SYSTEMS.md), the **trash
+collection** bin left of the shop door (pays for the junk you fish out),
 a dirt track from the main road to the shop, and the farm's **well** (`water_well.tscn`, +8 energy, a minute to refill) by the middle barn.
 The shop products are `ShopStand` nodes (scripts/props/shop_stand.gd): click to buy one for the item's price (off shift only). The market's produce is on `ShopBasket` nodes instead (scripts/props/shop_basket.gd, a ShopStand drawn as the grocery_basket model at scale 0.27 with the produce heaped inside). Items for the shops are in
-data/items with `warehouse = false` (never stocked on the warehouse shelves): 4 medicines, 8 vegetables, fishing gear, 2 fish, 8 tools. `ItemData.health_restore`
+data/items with `warehouse = false` (never stocked on the warehouse shelves): 4 medicines, 8 vegetables, fishing gear, 2 fish (nothing gives them yet), 8 tools (the `trash_*` items are lake catches). `ItemData.health_restore`
 makes any item heal.
 (House01 and House04 were removed to make room for the clinic and the church.)

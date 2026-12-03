@@ -145,6 +145,7 @@ func get_notice_text() -> String:
 	text += "RULES\n"
 	for rule in FIXED_RULES:
 		text += "- %s\n" % rule
+	text += "\nWEATHER\n%s\n" % Weather.get_title()
 	text += "\nTODAY\n"
 	if todays_event == null:
 		text += "A normal day. (Suspicious.)"
@@ -242,6 +243,8 @@ func _on_new_day(_day: int) -> void:
 	orders_today = 0
 	_reset_employees()
 	pick_event()
+	if Weather.current != Weather.CLEAR:
+		text += " Weather: %s." % Weather.get_title().to_lower()
 	if todays_event != null:
 		text += "\nTODAY: %s - %s" % [todays_event.title, todays_event.description]
 	GameState.notice.emit(text)

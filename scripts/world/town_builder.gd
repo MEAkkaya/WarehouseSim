@@ -7,7 +7,7 @@ extends Node3D
 ## editor. At game start this node
 ##   - reads those nodes (TownLayout.scan), so nothing generated lands on them,
 ##   - cuts the night club's stair shaft into the ground slab,
-##   - puts an invisible fence round the lakes,
+##   - digs the lakes (you can wade in; an invisible fence on the shore stops only vehicles),
 ##   - scatters vegetation (TownScenery, MultiMesh); the sidewalks are real nodes (Town/Sidewalks),
 ##   - adds street lamps, utility poles with cables and road markings (StreetFurniture),
 ##   - builds the world border and the scenery beyond it (Landscape: forested hills, mountains and
@@ -175,9 +175,9 @@ func _carve(rect: Rect2, hole: Rect2) -> Array[Rect2]:
 	return result
 
 
-## Digs the lakes (LakeBasin: bed, banks, sand, water with depth) and fences the shore, so
-## nobody walks onto the water. The TownLake node is lowered to the water level and gets the
-## water shader; the flat sand disc of the scene is replaced by the sand of the bank.
+## Digs the lakes (LakeBasin: bed, banks, sand, water with depth) and fences the shore against vehicles
+## (layer 4 `no_bikes`): people walk in and wade or float (see Player). The TownLake node is lowered to the
+## water level and gets the water shader; the flat sand disc of the scene is replaced by the sand of the bank.
 func _build_lakes() -> void:
 	var group := _group("Lakes")
 	var holder := _town.get_node_or_null("Lakes")
@@ -217,6 +217,8 @@ func _build_lakes() -> void:
 		var radius: Vector2 = lake.radius
 		var barrier := StaticBody3D.new()
 		barrier.name = "ShoreBarrier"
+		barrier.collision_layer = 8   # no_bikes: stops vehicles, not people
+		barrier.collision_mask = 0
 		group.add_child(barrier)
 		var segments := 40
 		for k in segments:

@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="leather"]
+albedo_color = Color(0.3, 0.19, 0.1, 1)
+roughness = 0.85
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="sole"]
+albedo_color = Color(0.09, 0.08, 0.07, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="weed"]
+albedo_color = Color(0.2, 0.34, 0.14, 1)
+roughness = 1.0
+metallic = 0.0
+
+[sub_resource type="BoxMesh" id="mesh0"]
+material = SubResource("sole")
+size = Vector3(0.13, 0.035, 0.31)
+
+[sub_resource type="BoxMesh" id="mesh1"]
+material = SubResource("leather")
+size = Vector3(0.12, 0.085, 0.2)
+
+[sub_resource type="SphereMesh" id="mesh2"]
+material = SubResource("leather")
+radius = 0.062
+height = 0.09
+radial_segments = 14
+rings = 7
+
+[sub_resource type="CylinderMesh" id="mesh3"]
+material = SubResource("leather")
+top_radius = 0.068
+bottom_radius = 0.06
+height = 0.19
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh4"]
+material = SubResource("sole")
+top_radius = 0.076
+bottom_radius = 0.076
+height = 0.025
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="mesh5"]
+material = SubResource("weed")
+size = Vector3(0.02, 0.12, 0.008)
+
+[node name="OldBoot" type="Node3D"]
+
+[node name="Sole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0)
+mesh = SubResource("mesh0")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.078, 0.045)
+mesh = SubResource("mesh1")
+
+[node name="Toe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.14)
+mesh = SubResource("mesh2")
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99452, 0.10453, 0, -0.10453, 0.99452, 0, 0.19, -0.075)
+mesh = SubResource("mesh3")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99452, 0.10453, 0, -0.10453, 0.99452, 0, 0.29, -0.086)
+mesh = SubResource("mesh4")
+
+[node name="Weed" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.85286, -0.45347, 0.25882, 0.46947, 0.88295, 0, -0.22852, 0.12151, 0.96593, 0.067, 0.15, -0.03)
+mesh = SubResource("mesh5")

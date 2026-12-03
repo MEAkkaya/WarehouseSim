@@ -35,6 +35,8 @@ var active: bool = false:
 ## The player's saved position and hotbar, waiting for the Player node of the world scene
 ## to pick them up (Player._ready calls take_pending_player()).
 var pending_player: Dictionary = {}
+## Saved vehicle places ({id: [x, y, z, yaw]}), waiting for the vehicles of the world scene (Vehicle._ready).
+var pending_vehicles: Dictionary = {}
 
 var _timer: Timer
 var _quit_dialog: ConfirmationDialog = null
@@ -141,10 +143,12 @@ func load_game() -> bool:
 	if data.is_empty():
 		return false
 	GameState.load_save_data(data.get("game", {}))
+	Weather.load_save_data(data.get("weather", {}))
 	Career.load_save_data(data.get("career", {}))
 	Stats.load_save_data(data.get("stats", {}))
 	Quests.load_save_data(data.get("quests", []))
 	pending_player = data.get("player", {})
+	pending_vehicles = data.get("vehicles", {})
 	return true
 
 
@@ -153,6 +157,13 @@ func take_pending_player() -> Dictionary:
 	var data := pending_player
 	pending_player = {}
 	return data
+
+
+## Each vehicle calls this when the world starts: where it was left (once; [] = its place in the scene).
+func take_pending_vehicle(id: StringName) -> Array:
+	var data: Variant = pending_vehicles.get(String(id), [])
+	pending_vehicles.erase(String(id))
+	return data if data is Array else []
 
 
 ## The main file if it is readable, otherwise the backup, otherwise {}.
@@ -186,12 +197,18 @@ func save() -> void:
 		"version": VERSION,
 		"game": GameState.get_save_data(),
 		"career": Career.get_save_data(),
+		"weather": Weather.get_save_data(),
 		"stats": Stats.get_save_data(),
 		"quests": Quests.get_save_data(),
 	}
 	var player_data := _get_player_data()
 	if not player_data.is_empty():
 		data["player"] = player_data
+	var vehicles := {}
+	for node in get_tree().get_nodes_in_group("vehicles"):
+		var vehicle := node as Vehicle
+		vehicles[String(vehicle.get_save_id())] = vehicle.get_save_data()
+	data["vehicles"] = vehicles
 	_write(JSON.stringify(data, "\t"))
 
 
@@ -236,7 +253,11 @@ func _get_player_data() -> Dictionary:
 		data["inventory"] = []
 		data["selected"] = 0
 		return data
-	data["position"] = [player.global_position.x, player.global_position.y, player.global_position.z]
+	var stand := player.global_position
+	if player.vehicle != null:   # (riding: you load standing beside it)
+		var beside: Variant = player.vehicle.find_exit_spot(player)
+		stand = beside if beside != null else stand + Vector3.UP * 0.1
+	data["position"] = [stand.x, stand.y, stand.z]
 	data["yaw"] = player._yaw
 	data["pitch"] = player._pitch
 	var ids: Array = []

@@ -60,6 +60,11 @@ func refill() -> void:
 	refilled.emit()
 
 
+## Handled over and over, so it stays on the left mouse button (see Interactor).
+func get_use_action() -> StringName:
+	return &"interact"
+
+
 func can_interact(who: Node) -> bool:
 	return (who as Player).hands_empty()
 

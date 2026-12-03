@@ -130,8 +130,8 @@ func _on_zone_changed(body: Node3D, is_lobby: bool, inside: bool) -> void:
 	_player = body as Player
 	if is_lobby:
 		_in_lobby = inside
-		if inside and _player.riding_bike:
-			_player.dismount_bike()  # (the barrier outside normally stops bikes before this)
+		if inside and _player.vehicle != null and not _player.vehicle.allowed_at_work:
+			_player.exit_vehicle(true)  # (the barrier outside normally stops bikes before this)
 		if inside and Career.is_banned():
 			_player.hud.show_message("You are banned from the warehouse until %s." % Career.get_ban_end_text(), 5.0)
 	else:

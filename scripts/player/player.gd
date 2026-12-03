@@ -33,6 +33,13 @@ extends CharacterBody3D
 ## How quickly you stop when no key is held. Higher = less "walking on ice".
 @export var deceleration: float = 70.0
 
+@export_group("Water")
+## Deeper than this (feet below the surface, m) you float, head and shoulders out of the water.
+@export var float_depth: float = 1.35
+## Walking speed left when waist deep, and the speed while floating (m/s; Shift = 1.5 times that).
+@export var wade_speed_factor: float = 0.55
+@export var swim_speed: float = 1.2
+
 @export_group("Look")
 ## Radians of rotation per pixel of mouse movement.
 @export var mouse_sensitivity: float = 0.0025
@@ -62,6 +69,8 @@ extends CharacterBody3D
 @onready var hold_point: Marker3D = $Head/Camera3D/HoldPoint
 ## The visible body (the new human rig); the camera sits at its eye level.
 @onready var body: HumanModel = $Body
+## Fishing with the rod from the hotbar (see Fishing).
+@onready var fishing: Fishing = $Fishing
 
 ## How far in front of the player a dropped box is placed.
 @export var drop_distance: float = 1.0
@@ -177,14 +186,62 @@ var _step_phase: float = 0.0
 var _step_strength: float = 0.0
 var _flashlight: SpotLight3D = null
 
-## Cycling: speed factor outside, and the bike prop that was picked up.
-@export var bike_speed_factor: float = 6.7   # (x walk_speed = 12 m/s, as before)
-var riding_bike: bool = false
-var _bike: Node3D = null
+## What you are riding (null = on foot). The vehicle moves and decides how it handles; this script feeds it the input,
+## and puts the camera and the body where it says (see Vehicle).
+var vehicle: Vehicle = null
+## True: the camera follows from behind while riding (V).
+var third_person: bool = false
+## While riding: how far you look to the side of where the vehicle points (radians).
+var _look_yaw: float = 0.0
+var _view_heading: float = 0.0    # the way the riding view faces: follows the vehicle's nose smoothly
+var _look_idle: float = 0.0       # seconds since the mouse last moved
+var _exit_wanted: bool = false    # Q at speed: brake, then get off
+## Smooth camera change (getting on and off, switching views): from `_view_from`, `_view_blend` 1 -> 0.
+var _view_blend: float = 0.0
+var _view_from: Transform3D
+var _base_fov: float = 75.0
+const VIEW_BLEND_SECONDS := 0.45
+## Where you look when you get on (radians, down a little: the handlebar is in sight).
+const RIDE_PITCH := -0.38
+const THIRD_PERSON_PITCH := -0.18
+const LOOK_BACK_LIMIT := 2.6
+const FIRST_PERSON_SHOULDERS := Vector3(0.08, -0.18, 0.2)
+## Thrown off (a crash): FLYING = the body is a ragdoll and the camera watches it from outside; GETTING_UP = it climbs
+## back onto its feet (still watched), then the camera returns to the eyes.
+enum Throw { NONE, FLYING, GETTING_UP }
+var throw_state: Throw = Throw.NONE
+var _throw_time: float = 0.0
+var _still_time: float = 0.0
+var _throw_origin: Vector3
+var _throw_focus: Vector3              # what the camera watches (follows the body smoothly)
+var _throw_ignore: Array[RID] = []
+var _get_up_time: float = 0.0
+var _get_up_total: float = 0.0
+var _returning: bool = false           # back on your feet: the camera is on its way to the eyes
+var _watch_view: Transform3D           # the outside camera of a throw
+var _watch_arm: Vector3                # from what it watches to where it wants to be (smoothed)
+var _watch_yaw: float = 0.0
+var _watch_pitch: float = 0.0
+var _watch_distance: float = 0.0
+var _rise_from: Vector3                # getting up: from where the clip starts you...
+var _rise_to: Vector3                  # ...to where there is room to stand
+var _view_blend_seconds: float = VIEW_BLEND_SECONDS
+const THROW_CAMERA_DISTANCE := 4.2
+const THROW_LONGEST := 7.0             ## seconds: get up even if still sliding
+const GET_UP_BLEND := 0.9              ## seconds from lying to crouched
+const GET_UP_VIEW_SECONDS := 0.8       ## seconds for the camera to come back, once on your feet
+const THROW_CAMERA_ROOM := 2.8         ## closer than this to something, the camera looks for another angle
+## The other angles it tries, as (turn, tip) added to where you are looking (radians).
+const THROW_CAMERA_ANGLES: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.0, -0.45), Vector2(0.8, -0.35),
+		Vector2(-0.8, -0.35), Vector2(1.6, -0.45), Vector2(-1.6, -0.45), Vector2(PI, -0.45), Vector2(0.0, -1.1)]
 
 var busy: bool:
 	get:
 		return activity != &""
+## Standing or floating in a lake: how far the feet are below the surface (0 = dry), and whether you float.
+var water_depth: float = 0.0
+var swimming: bool = false
+var _ripple_wait: float = 0.0
 var _eye: float = 1.6
 var _crouch_eye: float = 1.0
 ## Bare-handed fighting: hold the right mouse button (empty hands) for the guard, then left click jabs.
@@ -235,7 +292,9 @@ func _ready() -> void:
 	_flashlight.light_energy = 4.0
 	_flashlight.visible = false
 	camera.add_child(_flashlight)
+	_base_fov = camera.fov
 	_update_camera()
+	fishing.setup(self)
 	# "Continue": stand where the save says and hold what it says.
 	var saved := SaveGame.take_pending_player()
 	if not saved.is_empty():
@@ -251,10 +310,18 @@ func _process(delta: float) -> void:
 	_flashlight.visible = GameState.blackout and GameState.on_shift
 	var target_eye := _crouch_eye if _crouching else eye_height
 	_eye = lerpf(_eye, target_eye, 1.0 - exp(-crouch_camera_speed * delta))
+	_view_blend = maxf(0.0, _view_blend - delta / _view_blend_seconds)
+	_update_thrown_frame(delta)
+	if vehicle != null:
+		_update_riding_frame(delta)
+	var fov_wanted := _base_fov + (vehicle.get_view_fov_boost() if vehicle != null else fishing.get_fov_offset())
+	camera.fov = lerpf(camera.fov, fov_wanted, 1.0 - exp(-4.0 * delta))
 	_update_camera()
 	_update_carry_sway(delta)
-	# Nothing is held up in front of the face while lying down.
-	_hand_anchor.visible = sleep_blend < 0.05
+	# Nothing is held up in front of the face while lying down (or with your hands on the handlebar).
+	_hand_anchor.visible = sleep_blend < 0.05 and vehicle == null
+	var underwater := camera.global_position.y < Water.level() and Water.is_water(Vector2(camera.global_position.x, camera.global_position.z))
+	hud.set_underwater(underwater)
 	# The body: crouches with the crouch clip, hidden in bed or flat on the floor.
 	body.crouching = _crouching
 	body.visible = sleep_blend < 0.05 and faint_blend < 0.2
@@ -307,7 +374,7 @@ func _update_carry_sway(delta: float) -> void:
 ## sprinting, gentle when crouched, gone in the air, on a bike or lying down.
 func _update_step_bob(delta: float) -> void:
 	var ground_speed := Vector2(velocity.x, velocity.z).length()
-	var walking := is_on_floor() and ground_speed > 0.4 and not frozen and not riding_bike and sleep_blend < 0.05
+	var walking := is_on_floor() and ground_speed > 0.4 and not frozen and vehicle == null and sleep_blend < 0.05
 	var target := clampf(ground_speed / sprint_speed, 0.0, 1.0) if walking else 0.0
 	if _crouching:
 		target *= 0.5
@@ -317,6 +384,16 @@ func _update_step_bob(delta: float) -> void:
 
 
 func _update_camera() -> void:
+	if throw_state == Throw.FLYING or (throw_state == Throw.GETTING_UP and not _returning):
+		head.global_transform = _watch_view
+		_apply_view_blend()
+		_apply_shake()
+		return
+	if vehicle != null:
+		head.global_transform = _riding_view()
+		_apply_view_blend()
+		_apply_shake()
+		return
 	# The body's position smoothed between physics ticks, for this exact frame.
 	var body_pos := get_global_transform_interpolated().origin
 	# Basis.from_euler uses YXZ order: yaw first, then pitch - what an FPS needs.
@@ -336,13 +413,51 @@ func _update_camera() -> void:
 		var f := faint_blend
 		head.global_position = body_pos + Vector3.UP * lerpf(_eye, 0.2, f) - head.global_basis.x * (faint_side * 0.45 * f)
 		head.global_basis = head.global_basis * Basis(Vector3.BACK, faint_side * deg_to_rad(84.0) * f)
+	_apply_view_blend()
+	_apply_shake()
+
+
+func _apply_shake() -> void:
 	if shake > 0.01:
 		head.global_position += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * shake * 0.04
+
+
+func _apply_view_blend() -> void:
+	if _view_blend > 0.0:
+		head.global_transform = head.global_transform.interpolate_with(_view_from, smoothstep(0.0, 1.0, _view_blend))
+
+
+func _start_view_blend(seconds: float = VIEW_BLEND_SECONDS) -> void:
+	_view_from = head.global_transform
+	_view_blend = 1.0
+	_view_blend_seconds = seconds
+
+
+## The camera while riding: from the rider's eyes (rolling a little with the lean), or following behind.
+func _riding_view() -> Transform3D:
+	var seat := vehicle.visual.get_global_transform_interpolated()
+	var yaw := _view_heading + _look_yaw
+	if third_person:
+		var pivot := vehicle.get_global_transform_interpolated().origin + Vector3.UP * (vehicle.chase_height + vehicle.get_view_lift())
+		var look := Basis.from_euler(Vector3(clampf(_pitch, -1.2, 0.5), yaw, 0.0))
+		var wanted := pivot + look * Vector3(0.0, 0.2, vehicle.chase_distance)
+		var query := PhysicsRayQueryParameters3D.create(pivot, wanted, 1, [get_rid(), vehicle.get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():   # (a wall behind: come closer)
+			wanted = pivot.lerp(hit.position, 0.9)
+		return Transform3D(look, wanted)
+	var tilt := vehicle.get_view_pitch() * cos(_look_yaw)
+	var basis := Basis.from_euler(Vector3(_pitch + tilt, yaw, 0.0)) * Basis(Vector3.BACK, -vehicle.get_view_roll() * cos(_look_yaw))
+	return Transform3D(basis, seat * vehicle.get_eye_position())
 
 
 # `_unhandled_input` receives events that the UI didn't consume - the right
 # place for gameplay input (as opposed to polling every frame).
 func _unhandled_input(event: InputEvent) -> void:
+	if throw_state == Throw.FLYING and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_yaw -= event.relative.x * mouse_sensitivity   # (you can look around your flying self)
+		_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -1.2, 0.3)
+		return
 	if frozen:
 		return
 	if busy and not event is InputEventMouseMotion:
@@ -358,17 +473,29 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
+	if vehicle != null and not event is InputEventMouseMotion:
+		_riding_input(event)
+		return
+	if fishing.handle_input(event):  # the rod in your hands: casting, hooking, reeling
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_yaw -= event.relative.x * mouse_sensitivity
+		if vehicle != null:
+			_look_yaw -= event.relative.x * mouse_sensitivity
+			_look_yaw = wrapf(_look_yaw, -PI, PI) if third_person else clampf(_look_yaw, -LOOK_BACK_LIMIT, LOOK_BACK_LIMIT)
+			_look_idle = 0.0
+		else:
+			_yaw -= event.relative.x * mouse_sensitivity
 		var limit := deg_to_rad(max_pitch_degrees)
 		_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -limit, limit)
+	elif event.is_action_pressed("activate") and interactor.wants(event):  # E on a door, a vehicle, a person...
+		interactor.try_interact()
 	elif event.is_action_pressed("interact"):  # left mouse button
 		if punch.guarding:
 			punch.request()   # the guard is up (right button held): the click is a jab, not an interaction
 		# With something selected in the hotbar a click puts it in a box or places it;
-		# otherwise (or when you aim at something you can use) it is the normal "interact".
+		# otherwise it takes / handles what you aim at (things you USE want E instead).
 		elif not _click_with_item():
-			if is_instance_valid(interactor.focused) and interactor.focused.can_interact(self):
+			if interactor.wants(event):
 				interactor.try_interact()
 	elif event.is_action_pressed("attach_bill"):  # B
 		attach_bill_to_box()
@@ -376,7 +503,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_begin_throw_charge()
 	elif event.is_action_pressed("drop"):
 		put_down()
-	elif event.is_action_pressed("eat"):  # E
+	elif event.is_action_pressed("eat"):  # E, when there is nothing to use
 		if carried != null:
 			_hotbar_locked_notice()
 		else:
@@ -446,8 +573,8 @@ func _refresh_carry_hud(_unused: Variant = null) -> void:
 func _refresh_hand_item() -> void:
 	var entry := inventory.get_selected()
 	var wanted: InventoryEntry = null
-	if entry != null and entry.kind == InventoryEntry.Kind.ITEM and carried == null:
-		wanted = entry
+	if entry != null and entry.kind == InventoryEntry.Kind.ITEM and carried == null and entry.item.id != Fishing.ROD_ID:
+		wanted = entry   # (the fishing rod is held with both hands instead, see Fishing)
 	if wanted == _hand_entry:
 		return
 	_hand_entry = wanted
@@ -563,7 +690,8 @@ func _place_selected() -> void:
 
 ## True when the right mouse button may raise the guard: empty hands, on foot, nothing else going on.
 func _can_guard() -> bool:
-	return not frozen and not busy and not hud.phone.is_open and carried == null and not riding_bike 			and inventory.get_selected() == null and sleep_blend < 0.05 and faint_blend < 0.2
+	return not frozen and not busy and not hud.phone.is_open and carried == null and vehicle == null \
+			and inventory.get_selected() == null and sleep_blend < 0.05 and faint_blend < 0.2
 
 
 ## Right mouse button pressed: start charging a throw of the selected item.
@@ -625,6 +753,16 @@ func use_selected_item() -> void:
 		return
 	if box.use_entry(entry):
 		inventory.remove_selected()
+
+
+## Which way you look (radians about the up axis).
+func get_look_yaw() -> float:
+	return _yaw
+
+
+## Turns the view a share of the way (0..1) towards `yaw`.
+func nudge_look_yaw(yaw: float, share: float) -> void:
+	_yaw = lerp_angle(_yaw, yaw, share)
 
 
 ## Turns the camera towards `point` over `seconds` (the caught scene). `await` it.
@@ -788,8 +926,12 @@ func _update_use_prompt() -> void:
 	var focus := interactor.focused
 	var focus_usable: bool = is_instance_valid(focus) and focus.can_interact(self)
 	var lines: PackedStringArray = []
-	if riding_bike:
-		lines.append("[Q] Get off the bike")
+	if vehicle != null:
+		_show_hints(vehicle.get_hints())
+		return
+	if fishing.is_holding():
+		_show_hints(fishing.get_hints())
+		return
 	if carried != null:
 		# Boxes: the hotbar is locked. Left click puts the box down (unless you aim at
 		# something you can use); B sticks a bill from the hotbar on it.
@@ -805,9 +947,9 @@ func _update_use_prompt() -> void:
 			lines.append("[Left click] Place")
 		if entry.kind == InventoryEntry.Kind.ITEM:
 			lines.append("[Hold right click] Throw (longer = harder)")
-			if entry.item.edible:
+			if entry.item.edible and not (focus_usable and Interactor.action_for(focus) == &"activate"):
 				lines.append("[E] Eat (+%d energy)" % roundi(entry.item.energy_restore))
-		if carried == null and not riding_bike:
+		if carried == null:
 			lines.append("[Q] Drop")
 	if box != null:
 		if carried == null and is_instance_valid(focus) and focus is Box and box.attached_order == null and _bill_slot() != -1:
@@ -818,6 +960,10 @@ func _update_use_prompt() -> void:
 		lines.append("[F] " + ("Close the box" if carried.is_open else "Open the box"))
 		if focus_usable:
 			lines.append("[Q] Put the box down")
+	_show_hints(lines)
+
+
+func _show_hints(lines: PackedStringArray) -> void:
 	var signature := "|".join(lines)
 	if signature != _last_use_prompt:
 		_last_use_prompt = signature
@@ -830,8 +976,8 @@ func _update_use_prompt() -> void:
 func put_down() -> void:
 	var facing := Basis(Vector3.UP, _yaw)
 	var spot := global_position - facing.z * drop_distance
-	if riding_bike:
-		dismount_bike()
+	if vehicle != null:
+		request_exit_vehicle()
 		return
 	if held != null:
 		release_held().on_dropped(Transform3D(facing, spot))
@@ -899,7 +1045,7 @@ func eat_selected() -> void:
 	var entry := inventory.get_selected()
 	if entry == null or entry.kind != InventoryEntry.Kind.ITEM or not entry.item.edible:
 		return
-	if busy or frozen or riding_bike:
+	if busy or frozen or vehicle != null:
 		return
 	# You eat for EAT_SECONDS: no walking, the item is brought to your mouth and gets smaller,
 	# and anyone watching can see it (the "no snacking" rule). The energy comes at the end.
@@ -927,7 +1073,7 @@ func has_condition(condition: StringName) -> bool:
 	match condition:
 		&"sprinting":
 			return is_on_floor() and Input.is_action_pressed("sprint") \
-					and Vector2(velocity.x, velocity.z).length() > walk_speed + 0.5 and not riding_bike
+					and Vector2(velocity.x, velocity.z).length() > walk_speed + 0.5 and vehicle == null
 		&"jumping":
 			return not is_on_floor()
 		&"crouching":
@@ -962,30 +1108,426 @@ func get_carry_speed_factor() -> float:
 	return 1.0 / (1.0 + 0.04 * carried.get_weight())
 
 
-## Gets on a bike prop (it disappears while you ride).
-func mount_bike(bike: Node3D) -> void:
-	if riding_bike or GameState.on_shift:
+# ------------------------------------------------------------------------------------------ vehicles
+## Gets on / into a vehicle: you move to its seat (the vehicle stays where it is).
+func enter_vehicle(target: Vehicle) -> void:
+	if vehicle != null or target.rider != null or GameState.on_shift or frozen or throw_state != Throw.NONE:
 		return
-	riding_bike = true
-	_bike = bike
-	collision_mask = 1 | 8  # layer 8 = the "no bikes" barrier in front of the warehouse door
-	bike.visible = false
-	if bike is CollisionObject3D:
-		(bike as CollisionObject3D).collision_layer = 0
+	if held != null:
+		GameState.notice.emit("Put the box down before you ride.")
+		return
+	_start_view_blend()
+	vehicle = target
+	_exit_wanted = false
+	_charging_throw = false
+	hud.set_throw_power(-1.0)
+	punch.set_guard(false)
+	if _crouching:
+		_crouching = false
+		_set_body_height(stand_height)
+	_look_yaw = 0.0   # (the view swings round to where the vehicle points)
+	_look_idle = 0.0
+	_pitch = THIRD_PERSON_PITCH if third_person else RIDE_PITCH
+	vehicle.mount(self)
+	_view_heading = vehicle.rotation.y
+	interactor.add_exception(vehicle)
+	body.top_level = true
+	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	body.begin_seated()
+	body.prepare_ragdoll()
+	_follow_vehicle()
+	reset_physics_interpolation()
+	hud.set_hotbar_visible(false)   # (hands on the handlebar)
+	_apply_view_mode()
+	_update_riding_frame(0.0)
+	_update_camera()
 
 
-func dismount_bike() -> void:
-	if not riding_bike:
+## Q: get off. When fast, the brakes go on first and you step off once slow.
+func request_exit_vehicle() -> void:
+	if vehicle == null:
 		return
-	riding_bike = false
-	collision_mask = 1
-	if is_instance_valid(_bike):
-		var facing := Basis(Vector3.UP, _yaw)
-		_bike.global_position = global_position - facing.z * 1.0
-		_bike.visible = true
-		if _bike is CollisionObject3D:
-			(_bike as CollisionObject3D).collision_layer = 1
-	_bike = null
+	if absf(vehicle.speed) > 2.5:
+		_exit_wanted = true
+	elif not exit_vehicle():
+		GameState.notice.emit("No room to get off here.")
+
+
+## Gets off now. `forced` (knocked out, moved somewhere else...) works even without a free spot beside the vehicle.
+## Returns false if there was no room.
+func exit_vehicle(forced: bool = false) -> bool:
+	if vehicle == null:
+		return true
+	var spot: Variant = vehicle.find_exit_spot(self)
+	if spot == null:
+		if not forced:
+			return false
+		spot = vehicle.global_position + Vector3.UP * 0.1
+	_start_view_blend()
+	var look := _view_heading + _look_yaw
+	_leave_vehicle()
+	_stand_at(spot, look)
+	body.end_seated()
+	_pitch = clampf(_pitch, -0.5, 0.5)
+	_eye = eye_height
+	_update_camera()
+	return true
+
+
+## Lets go of the vehicle (the body is still where it sat).
+func _leave_vehicle() -> void:
+	var leaving := vehicle
+	vehicle = null
+	_exit_wanted = false
+	interactor.remove_exception(leaving)
+	leaving.dismount()
+	interactor.enabled = true
+	hud.set_hotbar_visible(true)
+
+
+## Puts the player (and the body, back under it) on its feet at `spot`, facing `yaw`.
+func _stand_at(spot: Vector3, yaw: float) -> void:
+	body.top_level = false
+	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	body.transform = Transform3D.IDENTITY
+	body.first_person = true
+	global_position = spot
+	velocity = Vector3.ZERO
+	_yaw = yaw
+	rotation = Vector3(0.0, _yaw, 0.0)
+	reset_physics_interpolation()
+
+
+# ------------------------------------------------------------------------------------------ crashing
+## A knock from a crash: costs health (never the last of it), shakes the view.
+func hurt_in_crash(amount: float) -> void:
+	var hurt := minf(amount, GameState.health - 1.0)
+	if hurt > 0.0:
+		GameState.damage(hurt)
+	add_shake(clampf(amount * 0.09, 0.3, 1.6), 0.6)
+	hud.flash_hurt(clampf(amount * 0.03, 0.15, 0.45), 0.5)
+
+
+## The vehicle hit something hard: `impact` is the speed into it, `launch` and `spin` how you leave the saddle.
+func crash_off_vehicle(impact: float, launch: Vector3, spin: Vector3) -> void:
+	hurt_in_crash(clampf((impact - 4.0) * 4.0, 5.0, 30.0))
+	throw_body(launch, spin)
+
+
+## Sends the player flying as a ragdoll (off a vehicle, or hit by something): `launch` in m/s, `spin` in rad/s. The
+## camera watches from outside until the body comes to rest, then you get up and see through your eyes again.
+func throw_body(launch: Vector3, spin: Vector3 = Vector3.ZERO) -> void:
+	if throw_state == Throw.FLYING:
+		return
+	_start_view_blend(0.35)
+	_throw_ignore = [get_rid()]
+	if vehicle != null:
+		var pose := vehicle.get_rider_pose()
+		body.global_transform = vehicle.visual.global_transform
+		if pose != null:
+			pose.shoulder_shift = Vector3.ZERO
+			body.apply_seated_pose(pose)
+		_throw_ignore.append(vehicle.get_rid())
+		_leave_vehicle()
+	else:
+		var standing := body.global_transform
+		body.begin_seated()
+		body.top_level = true
+		body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		body.global_transform = standing
+	throw_state = Throw.FLYING
+	frozen = true
+	_charging_throw = false
+	_throw_time = 0.0
+	_still_time = 0.0
+	punch.set_guard(false)
+	hud.phone.close()
+	hud.set_throw_power(-1.0)
+	body.first_person = false
+	_throw_origin = global_position
+	var flat := Vector3(launch.x, 0.0, launch.z)
+	if flat.length() > 0.1:
+		_yaw = atan2(-flat.x, -flat.z)
+	_pitch = -0.35
+	_returning = false
+	_throw_focus = global_position + Vector3.UP * 1.0
+	_aim_watch_camera(_yaw, _pitch, 1.0)
+	body.throw_ragdoll(launch, spin, _throw_ignore, 1 | 8)
+
+
+func _update_thrown_frame(delta: float) -> void:
+	if throw_state == Throw.FLYING:
+		_throw_focus = _throw_focus.lerp(body.get_ragdoll_position(), 1.0 - exp(-12.0 * delta))
+		_aim_watch_camera(_yaw, _pitch, 1.0 - exp(-7.0 * delta))
+	elif throw_state == Throw.GETTING_UP:
+		_get_up_time += delta
+		if not _returning:
+			# Watch it climb up, swinging round behind its back.
+			var follow := 1.0 - exp(-2.5 * delta)
+			_watch_yaw = lerp_angle(_watch_yaw, _yaw, follow)
+			_watch_pitch = lerpf(_watch_pitch, -0.3, follow)
+			_throw_focus = _throw_focus.lerp(global_position + Vector3.UP * 0.8, 1.0 - exp(-4.0 * delta))
+			_aim_watch_camera(_watch_yaw, _watch_pitch, 1.0 - exp(-7.0 * delta))
+			if _get_up_time >= _get_up_total:
+				_returning = true
+				_start_view_blend(GET_UP_VIEW_SECONDS)
+		else:
+			body.first_person = _view_blend < 0.25   # (the head disappears once the camera is nearly inside it)
+			if _get_up_time >= _get_up_total + GET_UP_VIEW_SECONDS:
+				throw_state = Throw.NONE
+				body.first_person = true
+				frozen = false
+
+
+## While thrown: the player node (zones, saving...) stays with the body; once it lies still, get up.
+func _physics_thrown(delta: float) -> void:
+	_update_use_prompt()
+	if throw_state == Throw.GETTING_UP and _get_up_time <= GET_UP_BLEND + delta:
+		global_position = _rise_from.lerp(_rise_to, smoothstep(0.0, GET_UP_BLEND, _get_up_time))
+	if throw_state != Throw.FLYING:
+		return
+	_throw_time += delta
+	var hips := body.get_ragdoll_position()
+	velocity = body.get_ragdoll_velocity()
+	global_position = hips + Vector3.DOWN * 0.9
+	_still_time = _still_time + delta if _throw_time > 0.8 and velocity.length() < 0.7 else 0.0
+	if _still_time > 0.5 or _throw_time > THROW_LONGEST or hips.y < -20.0:
+		_get_up_from_throw()
+
+
+## The outside camera: behind the body as seen along `yaw` / `pitch`, or from another angle when something is in the
+## way (lying against a car or a wall). `ease` 0..1: how far it moves there this frame.
+func _aim_watch_camera(yaw: float, pitch: float, ease: float) -> void:
+	var pivot := _throw_focus + Vector3.UP * 0.45
+	var best := Vector3.ZERO
+	var best_room := -1.0
+	for turn: Vector2 in THROW_CAMERA_ANGLES:
+		var angle := Basis.from_euler(Vector3(clampf(pitch + turn.y, -1.35, 0.3), yaw + turn.x, 0.0))
+		var arm := angle * Vector3(0.0, 0.0, THROW_CAMERA_DISTANCE)
+		var room := _camera_room(pivot, arm)
+		if room > best_room:
+			best_room = room
+			best = arm
+		if room >= THROW_CAMERA_ROOM:
+			break
+	if ease >= 1.0:
+		_watch_arm = best
+	else:
+		_watch_arm = _watch_arm.normalized().slerp(best.normalized(), ease) * THROW_CAMERA_DISTANCE
+	var room_now := _camera_room(pivot, _watch_arm)   # (comes closer quickly, but not in one jump)
+	_watch_distance = room_now if ease >= 1.0 else lerpf(_watch_distance, room_now, minf(ease * 2.0, 1.0))
+	var at := pivot + _watch_arm.normalized() * _watch_distance
+	_watch_view = Transform3D(Basis.looking_at(-_watch_arm.normalized()), at)
+
+
+## How far a camera can go from `from` along `arm` before it bumps into the world (metres).
+func _camera_room(from: Vector3, arm: Vector3) -> float:
+	var ball := SphereShape3D.new()
+	ball.radius = 0.22
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.transform = Transform3D(Basis(), from)
+	query.motion = arm
+	query.collision_mask = 1
+	query.exclude = _throw_ignore
+	var space := get_world_3d().direct_space_state
+	var room: float = arm.length() * space.cast_motion(query)[0]
+	# (the sweep ignores what it already touches at the start, such as the wall you lie against: a ray does not)
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + arm, 1, _throw_ignore))
+	if not hit.is_empty():
+		room = minf(room, maxf(0.0, from.distance_to(hit.position) - 0.25))
+	return room
+
+
+func _get_up_from_throw() -> void:
+	var lying := body.capture_ragdoll_pose()
+	var skeleton := body.skeleton
+	var chest := skeleton.find_bone("Spine")
+	var hips := lying[skeleton.find_bone("Hips")].origin
+	var along := lying[skeleton.find_bone("Head")].origin - hips
+	# which way the chest looks: up = on your back (you sit up facing your feet), down = on your front
+	var turned := lying[chest].basis.orthonormalized() * skeleton.get_bone_global_rest(chest).basis.orthonormalized().inverse()
+	var face := -along if (turned * Vector3.BACK).y > 0.0 else along
+	face.y = 0.0
+	var yaw := atan2(-face.x, -face.z) if face.length() > 0.05 else _yaw
+	var spot := _find_stand_spot(hips)
+	_watch_yaw = _yaw
+	_watch_pitch = _pitch
+	_returning = false
+	_view_blend = 0.0
+	body.stop_ragdoll()
+	_stand_at(spot, yaw)
+	body.first_person = false
+	_get_up_total = body.get_up_from(lying, self, GET_UP_BLEND)
+	# A standing_up clip starts you exactly where the body lies, which can be on a bench or against a wall: then you
+	# slide over to the free spot while climbing up.
+	_rise_from = global_position
+	_rise_to = global_position if _has_room(global_position) else spot
+	_yaw = rotation.y   # (a standing_up clip may have turned us)
+	reset_physics_interpolation()
+	_pitch = -0.15
+	_eye = eye_height
+	_get_up_time = 0.0
+	throw_state = Throw.GETTING_UP
+	_update_camera()
+
+
+## Somewhere to stand near where the pelvis came to rest: on whatever is under it, not inside a wall. The nearest spot
+## wins, but climbing up counts against it (rather beside a bench than on its backrest).
+func _find_stand_spot(hips: Vector3) -> Vector3:
+	if hips.y < -20.0:
+		return _throw_origin + Vector3.UP * 0.1
+	var space := get_world_3d().direct_space_state
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.33
+	capsule.height = 1.75
+	var offsets: Array[Vector3] = [Vector3.ZERO]
+	for reach: float in [0.55, 1.0, 1.5]:
+		for k in 8:
+			offsets.append(Vector3(reach, 0.0, 0.0).rotated(Vector3.UP, TAU * k / 8.0))
+	var spots: Array[Vector3] = []
+	var far: Array[float] = []
+	for offset in offsets:
+		var above := hips + offset + Vector3.UP * 0.4
+		var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(above, above + Vector3.DOWN * 40.0, 1, _throw_ignore))
+		if down.is_empty():
+			continue
+		var spot: Vector3 = down.position + Vector3.UP * 0.03
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(hips + Vector3.UP * 0.25, spot + Vector3.UP * 0.9, 1, _throw_ignore)).is_empty():
+			continue   # (a wall in between)
+		var room := PhysicsShapeQueryParameters3D.new()
+		room.shape = capsule
+		room.transform = Transform3D(Basis(), spot + Vector3.UP * 0.92)
+		room.collision_mask = 1
+		room.exclude = [get_rid()]
+		if space.intersect_shape(room, 1).is_empty():
+			spots.append(spot)
+			far.append(offset.length())
+	if spots.is_empty():
+		return _throw_origin + Vector3.UP * 0.1
+	var lowest := INF
+	for spot in spots:
+		if spot.y > hips.y - 1.2:   # (not off the edge of the roof you landed on)
+			lowest = minf(lowest, spot.y)
+	var chosen := spots[0]
+	var chosen_cost := INF
+	for i in spots.size():
+		var cost := far[i] + 3.0 * maxf(0.0, spots[i].y - lowest) + (100.0 if spots[i].y <= hips.y - 1.2 else 0.0)
+		if cost < chosen_cost:
+			chosen_cost = cost
+			chosen = spots[i]
+	return chosen
+
+
+## True if you can stand with your feet at `spot`: something to stand on and nothing in the way.
+func _has_room(spot: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var ground := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.3, spot + Vector3.DOWN * 0.35, 1, _throw_ignore)
+	if space.intersect_ray(ground).is_empty():
+		return false
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.33
+	capsule.height = 1.75
+	var room := PhysicsShapeQueryParameters3D.new()
+	room.shape = capsule
+	room.transform = Transform3D(Basis(), spot + Vector3.UP * 0.92)
+	room.collision_mask = 1
+	room.exclude = [get_rid()]
+	return space.intersect_shape(room, 1).is_empty()
+
+
+## Ends a throw at once (moved somewhere else by something).
+func _cancel_throw() -> void:
+	if throw_state == Throw.NONE:
+		return
+	if throw_state == Throw.FLYING:
+		body.stop_ragdoll()
+	throw_state = Throw.NONE
+	_stand_at(global_position, _yaw)
+	body.end_seated()
+	frozen = false
+
+
+func _riding_input(event: InputEvent) -> void:
+	if event.is_action_pressed("drop"):
+		request_exit_vehicle()
+	elif event.is_action_pressed("camera_view"):
+		toggle_view()
+	elif interactor.wants(event):
+		interactor.try_interact()
+	elif event.is_action_pressed("activate"):   # E with nothing to use: off you get
+		request_exit_vehicle()
+
+
+func toggle_view() -> void:
+	if vehicle == null:
+		return
+	_start_view_blend()
+	third_person = not third_person
+	_look_yaw = 0.0
+	_pitch = THIRD_PERSON_PITCH if third_person else RIDE_PITCH
+	_apply_view_mode()
+	_update_camera()
+
+
+## From outside you see your whole body (and you cannot reach for things).
+func _apply_view_mode() -> void:
+	body.first_person = not third_person
+	interactor.enabled = not third_person
+
+
+## One physics frame on a vehicle.
+func _ride(delta: float) -> void:
+	_update_use_prompt()
+	_update_timers(delta)
+	var able := not frozen and not busy
+	# (two separate axes: pedalling and steering at once must not weaken either, as get_vector would)
+	vehicle.throttle = Input.get_axis("move_back", "move_forward") if able else 0.0
+	vehicle.steer_input = Input.get_axis("move_left", "move_right") if able else 0.0
+	vehicle.boost = able and Input.is_action_pressed("sprint")
+	vehicle.lift = able and Input.is_action_pressed("wheelie")
+	if not able:
+		vehicle.throttle = -1.0 if vehicle.speed > 0.05 else 0.0
+	if _exit_wanted:
+		vehicle.throttle = -1.0 if vehicle.speed > 0.05 else 0.0
+		vehicle.boost = false
+		vehicle.lift = false
+		if absf(vehicle.speed) <= 1.0:
+			_exit_wanted = false
+			request_exit_vehicle()
+			if vehicle == null:
+				return
+	vehicle.simulate(delta)
+	if vehicle == null:
+		return   # (thrown off)
+	_follow_vehicle()
+	GameState.tick_energy(delta, IDLE_ACTIVITY)
+	_push_items(velocity)
+
+
+## The player's own body (used by zones, supervisors, doors...) goes where the vehicle is.
+func _follow_vehicle() -> void:
+	global_position = vehicle.global_position
+	velocity = vehicle.velocity
+	rotation = Vector3(0.0, vehicle.rotation.y, 0.0)
+	_yaw = _view_heading + _look_yaw
+
+
+## One rendered frame on a vehicle: move its parts, sit the body on it, and let the view swing back to the front.
+func _update_riding_frame(delta: float) -> void:
+	vehicle.animate(delta)
+	var follow := vehicle.chase_follow if third_person else vehicle.view_follow
+	_view_heading = lerp_angle(_view_heading, vehicle.get_global_transform_interpolated().basis.get_euler().y,
+			1.0 - exp(-follow * delta))
+	var seat := vehicle.visual.get_global_transform_interpolated()
+	body.global_transform = seat
+	var pose := vehicle.get_rider_pose()
+	if pose != null:
+		pose.shoulder_shift = Vector3.ZERO if third_person else FIRST_PERSON_SHOULDERS
+		body.apply_seated_pose(pose)
+	_look_idle += delta
+	if not third_person and _look_idle > 1.5 and absf(vehicle.speed) > 3.0:
+		_look_yaw = move_toward(_look_yaw, 0.0, 1.2 * delta)
 
 
 ## Fans and conveyors call this every physics frame while the player is in them.
@@ -1006,6 +1548,8 @@ func add_shake(amount: float, seconds: float = 0.0) -> void:
 
 ## Falls over: the camera drops and tips onto its side (the player is frozen by the caller). `await` it.
 func fall_over(seconds: float = 0.9) -> void:
+	_cancel_throw()
+	exit_vehicle(true)
 	faint_side = 1.0 if randf() < 0.5 else -1.0
 	if _faint_tween != null:
 		_faint_tween.kill()
@@ -1077,6 +1621,9 @@ func _use_energy(delta: float, moving: bool, sprinting: bool) -> void:
 
 ## Puts the player somewhere else instantly (waking up outside after passing out).
 func teleport_to(position: Vector3, yaw: float) -> void:
+	_cancel_throw()
+	exit_vehicle(true)
+	_view_blend = 0.0
 	global_position = position
 	velocity = Vector3.ZERO
 	_yaw = yaw
@@ -1089,7 +1636,7 @@ func teleport_to(position: Vector3, yaw: float) -> void:
 ## pulled up to the body instead, so the camera does not drop: the body is moved up by the difference
 ## and the camera height changes with it; standing up in the air lets the feet down again.
 func _update_crouch() -> void:
-	var wants := Input.is_action_pressed("crouch") and not riding_bike  # no crouching on a bike
+	var wants := Input.is_action_pressed("crouch") and vehicle == null and water_depth < 0.4
 	var growth := stand_height - crouch_height
 	if wants and not _crouching:
 		_crouching = true
@@ -1112,6 +1659,25 @@ func _update_crouch() -> void:
 			_set_body_height(stand_height)
 
 
+## Wet or dry: how deep you stand, whether you float, and the splashes and ripples you make.
+func _update_water(delta: float) -> void:
+	var before := water_depth
+	water_depth = Water.depth_at(global_position)
+	if swimming:
+		swimming = water_depth > float_depth - 0.15
+	else:
+		swimming = water_depth > float_depth - 0.02
+	body.floating = swimming
+	if water_depth > 0.15 and before <= 0.15:
+		Water.splash(get_parent(), global_position, clampf(0.2 - velocity.y * 0.2, 0.2, 1.5))
+	_ripple_wait -= delta
+	if water_depth > 0.15 and _ripple_wait <= 0.0:
+		var moving := Vector2(velocity.x, velocity.z).length() > 0.4
+		if moving or swimming:
+			Water.ripple(get_parent(), global_position, 1.0 if moving else 0.7, 1.2)
+		_ripple_wait = 0.45 if moving else 1.3
+
+
 ## Resizes the collision capsule, keeping the feet where they are.
 func _set_body_height(height: float) -> void:
 	var collision := $CollisionShape3D as CollisionShape3D
@@ -1122,15 +1688,25 @@ func _set_body_height(height: float) -> void:
 # `_physics_process` runs at a fixed rate (60 Hz default) - use it for anything
 # involving physics bodies. `delta` is the time step in seconds.
 func _physics_process(delta: float) -> void:
+	if throw_state != Throw.NONE:
+		_physics_thrown(delta)
+		return
+	if vehicle != null:
+		_ride(delta)
+		return
 	# Turn the body to match where we look, so "forward" below follows the camera.
 	rotation.y = _yaw
 	_update_use_prompt()
+	_update_water(delta)
 	_update_crouch()
 
-	# Gravity
-	if not is_on_floor():
+	# Gravity (in deep water: buoyancy instead)
+	if swimming:
+		var bob := sin(Time.get_ticks_msec() / 1000.0 * 2.3) * 0.07
+		velocity.y = move_toward(velocity.y, clampf((water_depth - float_depth) * 3.0, -1.2, 1.5) + bob, 30.0 * delta)
+	elif not is_on_floor():
 		velocity.y -= _gravity * gravity_factor * delta
-	elif Input.is_action_just_pressed("jump") and not _crouching and not frozen and not riding_bike:
+	elif Input.is_action_just_pressed("jump") and not _crouching and not frozen and water_depth < 0.6 and not fishing.locks_movement():
 		# v = sqrt(2 * g * h) launches us exactly `jump_height` metres up.
 		velocity.y = sqrt(2.0 * _gravity * jump_height)
 
@@ -1138,7 +1714,7 @@ func _physics_process(delta: float) -> void:
 	# "move_forward" is the negative-Y end, matching Godot's -Z = forward.
 	_update_timers(delta)
 	var input_dir := Vector2.ZERO
-	if not frozen and not busy:
+	if not frozen and not busy and not fishing.locks_movement():
 		input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	# `transform.basis` rotates the local direction into world space, so
 	# "forward" follows where the body is facing.
@@ -1148,12 +1724,15 @@ func _physics_process(delta: float) -> void:
 	var speed := sprint_speed if sprinting else walk_speed
 	if _crouching and is_on_floor():
 		speed = walk_speed * crouch_speed_factor   # (crouched on the ground: slow. In the air the legs are only pulled up: no change in speed)
-	if riding_bike:
-		speed = walk_speed * bike_speed_factor
+	if swimming:
+		speed = swim_speed * (1.5 if sprinting else 1.0)
+	elif water_depth > 0.25:   # wading: the water holds your legs, more the deeper
+		speed = minf(speed, lerpf(sprint_speed, walk_speed, smoothstep(0.25, 0.6, water_depth)))
+		speed *= lerpf(1.0, wade_speed_factor, smoothstep(0.35, float_depth, water_depth))
 	speed *= get_carry_speed_factor()
 	if punch.guarding:
 		speed *= 0.5   # walking with your guard up is slow (and there is no sprinting)
-	_use_energy(delta, input_dir != Vector2.ZERO, sprinting)
+	_use_energy(delta, input_dir != Vector2.ZERO, sprinting or swimming)
 	var target := direction * speed
 	# Stop faster than we start, so letting go of the keys halts you almost at once.
 	var rate := acceleration if input_dir != Vector2.ZERO else deceleration
