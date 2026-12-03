@@ -157,6 +157,7 @@ var _idle_time: float = 0.0
 ## How well feet grip (1.0 normal; the floor-waxing event makes it tiny) and how
 ## strongly gravity pulls the player (the low-gravity event lowers it).
 var friction_factor: float = 1.0
+var _stumble: float = 0.0        # seconds left of running off your own momentum (put off a vehicle that was moving)
 var gravity_factor: float = 1.0
 ## Wind this frame (horizontal = extra walking speed, vertical = acceleration).
 var _wind: Vector3 = Vector3.ZERO
@@ -205,6 +206,7 @@ const VIEW_BLEND_SECONDS := 0.45
 const RIDE_PITCH := -0.38
 const THIRD_PERSON_PITCH := -0.18
 const LOOK_BACK_LIMIT := 2.6
+const STUMBLE_RATE := 7.0   ## m/s², how fast that momentum goes
 const FIRST_PERSON_SHOULDERS := Vector3(0.08, -0.18, 0.2)
 ## Thrown off (a crash): FLYING = the body is a ragdoll and the camera watches it from outside; GETTING_UP = it climbs
 ## back onto its feet (still watched), then the camera returns to the eyes.
@@ -796,6 +798,7 @@ func apply_save_data(data: Dictionary) -> void:
 			inventory.slots[i] = InventoryEntry.make_item(item, null)
 	inventory.select(clampi(int(data.get("selected", 0)), 0, inventory.size() - 1))
 	inventory.changed.emit()
+	hud.take_stock()   # (it was yours already: nothing "new" to list)
 	_update_camera()
 
 
@@ -807,11 +810,11 @@ func attach_bill_to_box() -> void:
 	if box == null:
 		return
 	if box.attached_order != null:
-		GameState.notice.emit("This box already has a bill (T takes it off).")
+		hud.deny()   # (the bill is there to see)
 		return
 	var index := _bill_slot()
 	if index == -1:
-		GameState.notice.emit("You have no bill in your hotbar.")
+		hud.deny(true)
 		return
 	box.attach_order(inventory.slots[index].order)
 	inventory.slots[index] = null
@@ -832,7 +835,7 @@ func _bill_slot() -> int:
 
 
 func _hotbar_locked_notice() -> void:
-	GameState.notice.emit("Put the box down to use your hotbar.")
+	hud.deny(true)   # (it is greyed out while your hands are full)
 
 
 ## R: take the last packed item out of the box you aim at (or carry) into your hotbar.
@@ -843,10 +846,10 @@ func take_item_from_box() -> void:
 	if box.contents.is_empty():
 		return
 	if not box.is_open:
-		GameState.notice.emit("The box is closed. Open it first (F while carrying it).")
+		hud.deny()   # (its flaps are shut)
 		return
 	if not inventory.has_room():
-		GameState.notice.emit("Your hotbar is full.")
+		hud.deny(true)
 		return
 	var item := box.take_last_item()
 	if item != null:
@@ -860,7 +863,7 @@ func detach_bill_from_box() -> void:
 	if box == null or box.attached_order == null:
 		return
 	if not inventory.has_room():
-		GameState.notice.emit("Your hotbar is full.")
+		hud.deny(true)
 		return
 	var order := box.detach_order()
 	if order != null:
@@ -1059,13 +1062,9 @@ func _finish_eating() -> void:
 		return
 	inventory.remove_selected()
 	GameState.restore_energy(entry.item.energy_restore)
-	var text := "Ate %s:" % entry.item.display_name
 	if entry.item.health_restore > 0.0:
 		GameState.heal(entry.item.health_restore)
-		text += " +%d health" % roundi(entry.item.health_restore)
-	if entry.item.energy_restore > 0.0:
-		text += " +%d energy" % roundi(entry.item.energy_restore)
-	GameState.notice.emit(text)
+	Cues.play(self, &"munch", -8.0, randf_range(0.92, 1.08))
 
 
 ## Is the player doing this right now? (Used to check the boss' rules - see RuleData.)
@@ -1114,7 +1113,7 @@ func enter_vehicle(target: Vehicle) -> void:
 	if vehicle != null or target.rider != null or GameState.on_shift or frozen or throw_state != Throw.NONE:
 		return
 	if held != null:
-		GameState.notice.emit("Put the box down before you ride.")
+		hud.deny()
 		return
 	_start_view_blend()
 	vehicle = target
@@ -1150,7 +1149,7 @@ func request_exit_vehicle() -> void:
 	if absf(vehicle.speed) > 2.5:
 		_exit_wanted = true
 	elif not exit_vehicle():
-		GameState.notice.emit("No room to get off here.")
+		hud.deny()
 
 
 ## Gets off now. `forced` (knocked out, moved somewhere else...) works even without a free spot beside the vehicle.
@@ -1172,6 +1171,28 @@ func exit_vehicle(forced: bool = false) -> bool:
 	_eye = eye_height
 	_update_camera()
 	return true
+
+
+## You rode into a place you cannot ride (deep water...): off you come where you are, still moving, and the vehicle
+## goes on without you. (No words about it: you see it roll on and sink.)
+func bail_off_vehicle() -> void:
+	if vehicle == null:
+		return
+	var left := vehicle
+	var momentum := left.velocity
+	var spot := left.global_position - left.get_forward() * 0.35 * signf(left.speed) + Vector3.UP * 0.05
+	var look := _view_heading + _look_yaw
+	_start_view_blend()
+	_leave_vehicle()
+	_stand_at(spot, look)
+	body.end_seated()
+	_pitch = clampf(_pitch, -0.5, 0.5)
+	_eye = eye_height
+	velocity = Vector3(momentum.x * 0.6, maxf(momentum.y, 0.0) + 1.4, momentum.z * 0.6)
+	_stumble = 0.7
+	left.cast_off(self)
+	add_shake(0.35, 0.3)
+	_update_camera()
 
 
 ## Lets go of the vehicle (the body is still where it sat).
@@ -1486,12 +1507,14 @@ func _ride(delta: float) -> void:
 	vehicle.steer_input = Input.get_axis("move_left", "move_right") if able else 0.0
 	vehicle.boost = able and Input.is_action_pressed("sprint")
 	vehicle.lift = able and Input.is_action_pressed("wheelie")
+	vehicle.jump_held = able and Input.is_action_pressed("jump")
 	if not able:
 		vehicle.throttle = -1.0 if vehicle.speed > 0.05 else 0.0
 	if _exit_wanted:
 		vehicle.throttle = -1.0 if vehicle.speed > 0.05 else 0.0
 		vehicle.boost = false
 		vehicle.lift = false
+		vehicle.jump_held = false
 		if absf(vehicle.speed) <= 1.0:
 			_exit_wanted = false
 			request_exit_vehicle()
@@ -1500,6 +1523,9 @@ func _ride(delta: float) -> void:
 	vehicle.simulate(delta)
 	if vehicle == null:
 		return   # (thrown off)
+	if vehicle.get_no_ride_place() != &"":
+		bail_off_vehicle()
+		return
 	_follow_vehicle()
 	GameState.tick_energy(delta, IDLE_ACTIVITY)
 	_push_items(velocity)
@@ -1736,6 +1762,9 @@ func _physics_process(delta: float) -> void:
 	var target := direction * speed
 	# Stop faster than we start, so letting go of the keys halts you almost at once.
 	var rate := acceleration if input_dir != Vector2.ZERO else deceleration
+	if _stumble > 0.0:   # (just put off a moving vehicle: your legs need a moment to catch up)
+		_stumble -= delta
+		rate = minf(rate, STUMBLE_RATE)
 	if friction_factor < 1.0:
 		# A waxed floor: little grip, and a heavy box makes it even worse.
 		rate *= friction_factor / (1.0 + 0.08 * (carried.get_weight() if carried != null else 0.0))

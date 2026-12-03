@@ -67,7 +67,8 @@ func interact(who: Node) -> void:
 	if get_hours().is_open_now() or _player_is_inside(who as Node3D):
 		_set_open(true)
 	else:
-		GameState.notice.emit("Locked. %s: %s." % [venue_name, get_hours().describe()])
+		Cues.at(self, &"rattle", 2.0)   # (the prompt gives the hours)
+		Cues.shake(_sign, 0.06)
 	super(who)
 
 

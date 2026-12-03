@@ -74,7 +74,7 @@ Fewer than ~50 of something (a building, a road): just put them in the scene.
 - **Lakes**: `Town/Lakes/*` (`TownLake`): Position = centre, Scale x / z = the radii (metres) of the water's edge. In the editor
   a lake is only a flat blue disc (the handle); at game start it is dug into a basin (bank, bed, deep water shader) and the
   ground slab gets a hole there. The sand of the beach lake is the disc `BeachSand` next to it (centre and radii = the sand patch;
-  it is replaced by the sand of the bank). The barrier round the shore (it stops vehicles only) is generated from the lake. Keep roads out of the lake
+  it is replaced by the sand of the bank). The shore is open to people and vehicles (a bike ridden in sinks). Keep roads out of the lake
   (a road strip over the hole would float over the water): a road may end at the bank.
 - **Ground**: `Town/Ground` is one big slab; the generator cuts the lakes out of it at game start.
   `Town/IndustrialPaving` and `Town/Fields/*` are flat boxes (the generator treats them as "not free ground").

@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fishing/salvage_tag.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/tag.png" id="tag"]
+[ext_resource type="Texture2D" path="res://assets/ui/fishing/star.png" id="star"]
+
+[node name="SalvageTag" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Paper" type="Sprite3D" parent="."]
+pixel_size = 0.0005769
+no_depth_test = true
+render_priority = 10
+double_sided = false
+texture = ExtResource("tag")
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03635, 0.0005)
+pixel_size = 0.0002885
+no_depth_test = true
+double_sided = false
+render_priority = 12
+outline_size = 0
+modulate = Color(0.45, 0.32, 0.2, 1)
+text = "SALVAGE TAG"
+font_size = 52
+
+[node name="Name" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.00981, 0.0005)
+pixel_size = 0.0002885
+no_depth_test = true
+double_sided = false
+render_priority = 12
+outline_size = 0
+modulate = Color(0.18, 0.12, 0.07, 1)
+text = ""
+font_size = 92
+
+[node name="Price" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02308, 0.0005)
+pixel_size = 0.0002885
+no_depth_test = true
+double_sided = false
+render_priority = 12
+outline_size = 0
+modulate = Color(0.15, 0.42, 0.2, 1)
+text = ""
+font_size = 112
+
+[node name="Stars" type="Node3D" parent="."]
+
+[node name="Star1" type="Sprite3D" parent="Stars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06000, -0.05885, 0.0006)
+pixel_size = 0.0005769
+no_depth_test = true
+render_priority = 11
+double_sided = false
+modulate = Color(1, 0.62, 0.12, 1)
+texture = ExtResource("star")
+
+[node name="Star2" type="Sprite3D" parent="Stars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03000, -0.05885, 0.0006)
+pixel_size = 0.0005769
+no_depth_test = true
+render_priority = 11
+double_sided = false
+modulate = Color(1, 0.62, 0.12, 1)
+texture = ExtResource("star")
+
+[node name="Star3" type="Sprite3D" parent="Stars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00000, -0.05885, 0.0006)
+pixel_size = 0.0005769
+no_depth_test = true
+render_priority = 11
+double_sided = false
+modulate = Color(1, 0.62, 0.12, 1)
+texture = ExtResource("star")
+
+[node name="Star4" type="Sprite3D" parent="Stars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03000, -0.05885, 0.0006)
+pixel_size = 0.0005769
+no_depth_test = true
+render_priority = 11
+double_sided = false
+modulate = Color(1, 0.62, 0.12, 1)
+texture = ExtResource("star")
+
+[node name="Star5" type="Sprite3D" parent="Stars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06000, -0.05885, 0.0006)
+pixel_size = 0.0005769
+no_depth_test = true
+render_priority = 11
+double_sided = false
+modulate = Color(1, 0.62, 0.12, 1)
+texture = ExtResource("star")

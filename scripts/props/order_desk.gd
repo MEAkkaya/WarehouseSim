@@ -52,8 +52,10 @@ func interact(who: Node) -> void:
 	var shelves := get_tree().get_nodes_in_group("shelves")
 	var order := OrderGenerator.generate(shelves, min_lines, max_lines, max_per_line, randi_range(min_space, max_space))
 	if order.lines.is_empty():
-		GameState.notice.emit("No stock left for new orders. Clock out and back in: the crew restocks the shelves.")
+		player.hud.deny()
+		Cues.say(self, "OUT OF STOCK", 1.6, 2.5, Color(1.0, 0.45, 0.4))   # on the computer
 		return
 	issued.append(order)
 	player.inventory.add(InventoryEntry.make_bill(order))
+	Cues.at(self, &"punch", -2.0, 1.4)   # the printer
 	super(who)

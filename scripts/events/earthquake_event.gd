@@ -37,7 +37,7 @@ func _quake() -> void:
 	if player == null:
 		return
 	player.add_shake(2.6, SHAKE_SECONDS)
-	GameState.notice.emit("AFTERSHOCK! Shelves are collapsing!")
+	Cues.play(player, &"rumble", -3.0)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var regions := ground_regions()

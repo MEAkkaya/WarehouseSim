@@ -19,8 +19,6 @@ var _sleeping: bool = false
 var _lying: bool = false
 var _player: Player = null
 var _normal_speed: float = 1.0
-var _hours_slept: float = 0.0
-var _energy_before: float = 0.0
 var _last_total_hours: float = 0.0
 
 
@@ -41,15 +39,13 @@ func interact(who: Node) -> void:
 	player.exit_vehicle(true)
 	player.frozen = true
 	player.hud.phone.close()
-	_energy_before = GameState.energy
-	_hours_slept = 0.0
 	_normal_speed = GameState.minutes_per_second
 	# Lie down: the camera glides onto the mattress and looks up at the ceiling.
 	player.sleep_eye = global_transform * head_offset
 	var down := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	down.tween_property(player, "sleep_blend", 1.0, 1.0)
 	player.hud.fade_to(0.55, 1.2)
-	player.hud.set_sleep_text("Sleeping...   [E] Get up")
+	player.hud.set_sleep_text("[E] Get up")
 	await down.finished
 	_lying = true
 	# Time runs fast from here on.
@@ -67,7 +63,6 @@ func _process(_delta: float) -> void:
 	_last_total_hours = now
 	if hours <= 0.0:
 		return
-	_hours_slept += hours
 	# (the normal resting regeneration runs as well: the bed adds what is missing to its rate)
 	var bed_rate := maxf(0.0, Career.sleep_restore / night_hours - GameState.REST_REGEN_PER_HOUR * Career.regen_multiplier)
 	GameState.restore_energy(bed_rate * hours)
@@ -97,8 +92,6 @@ func _get_up() -> void:
 	up.tween_property(player, "sleep_blend", 0.0, 0.8)
 	await up.finished
 	player.frozen = false
-	GameState.notice.emit("You slept %.1f hours. Energy %d -> %d." % [
-			_hours_slept, roundi(_energy_before), roundi(GameState.energy)])
 
 
 func _exit_tree() -> void:

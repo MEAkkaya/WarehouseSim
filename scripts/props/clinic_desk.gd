@@ -24,12 +24,14 @@ func get_prompt(_who: Node) -> String:
 
 
 func interact(who: Node) -> void:
+	var player := who as Player
 	if GameState.health >= GameState.max_health - 0.5:
-		GameState.notice.emit("The nurse: \"You look fine to me.\"")
+		Cues.say(self, "\"You look fine to me.\"", 1.9)
 		return
 	if not GameState.spend_money(price):
-		GameState.notice.emit("The nurse: \"That will be $%d. Come back when you have it.\"" % price)
+		player.hud.deny()
+		Cues.say(self, "\"That will be $%d. Come back when you have it.\"" % price, 1.9)
 		return
 	GameState.heal(GameState.max_health)
-	GameState.notice.emit("Treated by the doctor for $%d. Full health." % price)
+	Cues.play(self, &"good", -10.0)
 	super(who)

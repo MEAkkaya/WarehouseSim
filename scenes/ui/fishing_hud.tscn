@@ -25,7 +25,6 @@
 [ext_resource type="Texture2D" path="res://assets/ui/fishing/pill_ready.png" id="pill_ready"]
 [ext_resource type="Texture2D" path="res://assets/ui/fishing/mouse.png" id="mouse"]
 [ext_resource type="Texture2D" path="res://assets/ui/fishing/mouse_lit.png" id="mouse_lit"]
-[ext_resource type="Texture2D" path="res://assets/ui/fishing/tag.png" id="tag"]
 
 [node name="FishingHud" type="Control"]
 layout_mode = 3
@@ -369,106 +368,5 @@ theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
 theme_override_constants/outline_size = 12
 theme_override_font_sizes/font_size = 34
 text = "SPACE  YANK"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Banner" type="Label" parent="Reel"]
-offset_left = -420.0
-offset_top = -392.0
-offset_right = 420.0
-offset_bottom = -318.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
-theme_override_constants/outline_size = 16
-theme_override_font_sizes/font_size = 46
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Flash" type="Label" parent="."]
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 600.0
-offset_bottom = 60.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
-theme_override_constants/outline_size = 7
-theme_override_font_sizes/font_size = 30
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Tag" type="Control" parent="."]
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-mouse_filter = 2
-scale = Vector2(0.65, 0.65)
-
-[node name="Paper" type="TextureRect" parent="Tag"]
-offset_left = -260.0
-offset_top = -50.0
-offset_right = 260.0
-offset_bottom = 270.0
-mouse_filter = 2
-texture = ExtResource("tag")
-expand_mode = 1
-
-[node name="Title" type="Label" parent="Tag/Paper"]
-offset_left = 20.0
-offset_top = 82.0
-offset_right = 500.0
-offset_bottom = 112.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.45, 0.32, 0.2, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
-theme_override_constants/outline_size = 0
-theme_override_font_sizes/font_size = 22
-text = "SALVAGE TAG"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Name" type="Label" parent="Tag/Paper"]
-offset_left = 20.0
-offset_top = 116.0
-offset_right = 500.0
-offset_bottom = 172.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.18, 0.12, 0.07, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
-theme_override_constants/outline_size = 0
-theme_override_font_sizes/font_size = 42
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Price" type="Label" parent="Tag/Paper"]
-offset_left = 20.0
-offset_top = 174.0
-offset_right = 500.0
-offset_bottom = 214.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.15, 0.42, 0.2, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
-theme_override_constants/outline_size = 0
-theme_override_font_sizes/font_size = 28
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Note" type="Label" parent="Tag/Paper"]
-offset_left = 20.0
-offset_top = 240.0
-offset_right = 500.0
-offset_bottom = 284.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.65, 0.3, 0.05, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.9)
-theme_override_constants/outline_size = 0
-theme_override_font_sizes/font_size = 26
-text = ""
 horizontal_alignment = 1
 vertical_alignment = 1

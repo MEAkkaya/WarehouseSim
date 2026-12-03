@@ -158,8 +158,6 @@ func _physics_process(delta: float) -> void:
 	if _grab == null:
 		return
 	if not is_instance_valid(_grab) or not Input.is_action_pressed("interact") or _grab.busy or _grab.frozen:
-		if not _dragging and lean > 0 and is_instance_valid(_grab):
-			GameState.notice.emit("Just walk up the ladder like a ramp. Hold the click to drag it.")
 		_grab = null
 		_dragging = false
 		return

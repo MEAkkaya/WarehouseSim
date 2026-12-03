@@ -252,27 +252,17 @@ func release_end() -> void:
 	_waiting_at_end = null
 
 
-## Checks the box against the bill attached to it, like the old shipping pallet did.
+## Checks the box against the bill attached to it, like the old shipping pallet did. The verdict is not written on the
+## screen: the signal tower at the end of the belt (VerdictLamp) lights green or red, and the bill and your unpaid pay
+## tell the rest.
 func _check(box: Box) -> void:
 	var order := box.attached_order
-	var text := ""
-	if order == null:
-		GameState.order_shipped(null, false)
-		text = "A box with no bill: WRONG"
-	elif order.completed:
+	var good := false
+	if order == null or order.completed:
 		GameState.order_shipped(order, false)
-		text = "Order #%d was already shipped: WRONG" % order.number
-	elif order.matches(box.contents):
-		order.completed = true
-		order.correct = true
-		GameState.order_shipped(order, true)
-		text = "Order #%d: CORRECT  (multiplier x%.2f)" % [order.number, GameState.multiplier]
 	else:
+		good = order.matches(box.contents)
 		order.completed = true
-		GameState.order_shipped(order, false)
-		text = "Order #%d: WRONG contents  (multiplier reset)" % order.number
-	var good := text.contains("CORRECT")
-	var title := "Order #%d" % order.number if order != null else "No bill"
-	var detail := "Correct - multiplier x%.2f" % GameState.multiplier if good else ("Wrong - multiplier reset" if order != null else "Box without a bill")
-	for p in get_tree().get_nodes_in_group("players"):
-		(p as Player).hud.show_achievement(title, detail, good)
+		order.correct = good
+		GameState.order_shipped(order, good)
+	get_tree().call_group("verdict_lamps", &"show_verdict", good)

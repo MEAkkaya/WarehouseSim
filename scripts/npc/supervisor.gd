@@ -119,7 +119,8 @@ func _approach(delta: float, sees: bool) -> void:
 		_lecture_left = lecture_seconds
 		player.frozen = true
 		player.hud.phone.close()
-		GameState.notice.emit("Supervisor: " + LECTURES[randi() % LECTURES.size()])
+		Cues.say(self, LECTURES[randi() % LECTURES.size()], 2.2, lecture_seconds)
+		player.look_at_point(global_position + Vector3.UP * 1.5, 0.5)   # face the sermon
 		lecture_started.emit()
 
 

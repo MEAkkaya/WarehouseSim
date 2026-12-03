@@ -116,7 +116,7 @@ Map coordinates are metres, x east, z south, origin = warehouse centre.
 - **Railway and main road** curve between industry and neighbourhood; the station
   (under construction, with a train car) sits on the rail beside the neighbourhood.
 - **Lakes** (south-east): three lakes, one with a sand beach, ringed with trees and
-  ringed by an invisible barrier that only stops vehicles (you can wade in and float); each lake is a real basin (bank, bed, water 0.7 m below the ground). **Farmland** with farm buildings and hedgerows
+  with an open shore (you can wade in and float; a bike ridden in sinks); each lake is a real basin (bank, bed, water 0.7 m below the ground). **Farmland** with farm buildings and hedgerows
   to the east. Woods between neighbourhood and lakes.
 - **Park**: west of the neighbourhood, (-46, 120): lawn, benches, trees, lamps and a dog-park pen (`Town/Props/Park`).
 - **Trees**: 238 instances of `scenes/props/tree.tscn` (your tree1.glb + a trunk collider)

@@ -7,7 +7,7 @@ extends Node3D
 ## editor. At game start this node
 ##   - reads those nodes (TownLayout.scan), so nothing generated lands on them,
 ##   - cuts the night club's stair shaft into the ground slab,
-##   - digs the lakes (you can wade in; an invisible fence on the shore stops only vehicles),
+##   - digs the lakes (you can wade in; a vehicle ridden in loses its rider and sinks, see Vehicle),
 ##   - scatters vegetation (TownScenery, MultiMesh); the sidewalks are real nodes (Town/Sidewalks),
 ##   - adds street lamps, utility poles with cables and road markings (StreetFurniture),
 ##   - builds the world border and the scenery beyond it (Landscape: forested hills, mountains and
@@ -57,11 +57,6 @@ func _material(color: Color, vertex_colors: bool = false) -> StandardMaterial3D:
 		material.vertex_color_use_as_albedo = vertex_colors
 		_materials[key] = material
 	return _materials[key]
-
-
-func _yaw_between(a: Vector2, b: Vector2) -> float:
-	# Rotation about Y that turns a box's long axis (local X) along a -> b.
-	return atan2(-(b.y - a.y), b.x - a.x)
 
 
 ## A single solid box (visible, optionally with collision).
@@ -175,9 +170,9 @@ func _carve(rect: Rect2, hole: Rect2) -> Array[Rect2]:
 	return result
 
 
-## Digs the lakes (LakeBasin: bed, banks, sand, water with depth) and fences the shore against vehicles
-## (layer 4 `no_bikes`): people walk in and wade or float (see Player). The TownLake node is lowered to the
-## water level and gets the water shader; the flat sand disc of the scene is replaced by the sand of the bank.
+## Digs the lakes (LakeBasin: bed, banks, sand, water with depth). The shore is open: people walk in and wade or float
+## (see Player), vehicles ridden in sink (see Vehicle). The TownLake node is lowered to the water level and gets the
+## water shader; the flat sand disc of the scene is replaced by the sand of the bank.
 func _build_lakes() -> void:
 	var group := _group("Lakes")
 	var holder := _town.get_node_or_null("Lakes")
@@ -212,37 +207,6 @@ func _build_lakes() -> void:
 	for sand in sands:
 		sand.get_parent().remove_child(sand)
 		sand.queue_free()
-	for lake in TownLayout.LAKES:
-		var center: Vector2 = lake.center
-		var radius: Vector2 = lake.radius
-		var barrier := StaticBody3D.new()
-		barrier.name = "ShoreBarrier"
-		barrier.collision_layer = 8   # no_bikes: stops vehicles, not people
-		barrier.collision_mask = 0
-		group.add_child(barrier)
-		var segments := 40
-		for k in segments:
-			var a := Vector2(cos(TAU * k / segments), sin(TAU * k / segments)) * radius + center
-			var b := Vector2(cos(TAU * (k + 1) / segments), sin(TAU * (k + 1) / segments)) * radius + center
-			if _at_pier_gate((a + b) / 2.0):
-				continue   # the fishing pier crosses the shore here
-			var shape := CollisionShape3D.new()
-			var box := BoxShape3D.new()
-			box.size = Vector3(a.distance_to(b) + 0.5, 4.0, 2.0)
-			shape.shape = box
-			shape.transform = Transform3D(Basis(Vector3.UP, _yaw_between(a, b)),
-					Vector3((a.x + b.x) / 2.0, 1.0, (a.y + b.y) / 2.0))
-			barrier.add_child(shape)
-
-
-## True if the shore barrier at `p` (x, z) would block a pier: the piers put a node in the group "pier_gate" where
-## they cross the shore.
-func _at_pier_gate(p: Vector2) -> bool:
-	for node in get_tree().get_nodes_in_group("pier_gate"):
-		var gate := node as Node3D
-		if gate != null and Vector2(gate.global_position.x, gate.global_position.z).distance_to(p) < 4.0:
-			return true
-	return false
 
 
 # ---- Vegetation ----------------------------------------------------------

@@ -61,7 +61,7 @@ func get_prompt(_who: Node) -> String:
 func interact(who: Node) -> void:
 	if locked:
 		_rattle()
-		GameState.notice.emit("%s." % locked_text)
+		Cues.at(self, &"rattle", 2.0)
 	elif _is_open:
 		_set_open(false, 1.0)
 	else:

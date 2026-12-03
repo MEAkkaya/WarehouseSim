@@ -22,6 +22,7 @@ const BOBBER_SCENE := preload("res://scenes/props/bobber.tscn")
 const BUBBLE_RADIUS := 1.7          ## a float landing this close to the bubbles counts
 const WARNING_SECONDS := 0.55
 const HUD_SCENE := preload("res://scenes/ui/fishing_hud.tscn")
+const TAG_SCENE := preload("res://scenes/props/salvage_tag.tscn")
 
 @export_group("Casting")
 @export var min_cast: float = 3.5               ## metres with no power
@@ -39,6 +40,7 @@ const HUD_SCENE := preload("res://scenes/ui/fishing_hud.tscn")
 @export var slack_seconds: float = 3.0          ## this long with a slack line and it slips off
 @export var snap_grace: float = 0.55            ## seconds the line holds at full tension before it snaps
 @export var spare_line: float = 8.0             ## it may drag out this much more before the line runs out
+@export var show_catch_seconds: float = 2.8      ## how long a new catch is held up with its tag
 @export_group("The reel dial")
 @export var track_degrees: float = 105.0        ## the catch and the claw move between -this and +this (0 = straight away)
 @export var claw_degrees: float = 29.0          ## the catch is held when this close to the middle of the claw
@@ -115,6 +117,8 @@ var _fight_time: float = 0.0
 # landing
 var _prize: Node3D = null
 var _prize_from: Vector3
+var _clean: bool = false
+var _tag: SalvageTag = null
 # bubbles
 var _bubbles: Node3D = null
 var _bubbles_left: float = 0.0
@@ -278,12 +282,12 @@ func handle_input(event: InputEvent) -> bool:
 		if state == State.CHARGE:
 			_ready_again()
 		elif state == State.CAST or state == State.WAIT or state == State.BITE:
-			_reel_in("")
+			_reel_in()
 		elif state == State.FIGHT:
-			_lose("You let it go.")
+			_lose()
 		return true
 	if event.is_action_pressed("drop") and locks_movement():
-		_reel_in("")
+		_reel_in()
 		return true
 	var switching: bool = event is InputEventMouseButton and event.pressed \
 			and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN)
@@ -304,7 +308,7 @@ func _clicked() -> bool:
 			if _click_wait > 0.0:
 				return true
 			if not player.inventory.has_room():
-				GameState.notice.emit("Your hotbar is full. Hand your catch in at the trash collection by the fishing shop.")
+				player.hud.deny(true)
 				return true
 			_enter(State.CHARGE)
 			_stand = player.global_position
@@ -312,11 +316,10 @@ func _clicked() -> bool:
 			_power = 0.0
 		State.WAIT:
 			if _nibble > 0.0:
-				_reel_in("Too early! It was only nibbling.")
-			else:
-				_reel_in("")
+				_sound(&"warn", -12.0)   # too early: it was only nibbling
+			_reel_in()
 		State.CAST:
-			_reel_in("")
+			_reel_in()
 		State.BITE:
 			_hook()
 	return true
@@ -420,9 +423,7 @@ func _ready_again() -> void:
 
 
 ## The line comes back empty.
-func _reel_in(message: String) -> void:
-	if not message.is_empty():
-		hud.flash(message, Color(0.9, 0.9, 0.9))
+func _reel_in() -> void:
 	_from = _bobber.global_position
 	_pull = Pull.CALM
 	_ring.visible = false
@@ -490,7 +491,7 @@ func _cast() -> void:
 	var spot := _aim(_power)
 	var problem := _cast_problem(spot)
 	if not problem.is_empty():
-		hud.flash(problem, Color(1.0, 0.65, 0.5))
+		player.hud.deny()   # (the ring on the ground was red)
 		_ready_again()
 		return
 	_perfect = _power >= perfect_from
@@ -501,7 +502,7 @@ func _cast() -> void:
 	_enter(State.CAST)
 	_sound(&"cast", -6.0, 1.15 if _perfect else 1.0)
 	if _perfect:
-		hud.flash("PERFECT CAST!", Color(1.0, 0.85, 0.3))
+		_sound(&"ready", -10.0)
 
 
 func _update_cast() -> void:
@@ -512,8 +513,10 @@ func _update_cast() -> void:
 	Water.splash(self, _target, 0.25)
 	_sound(&"plop")
 	_hot = _in_bubbles(_target)
-	if _hot:
-		hud.flash("In the bubbles!", Color(1.0, 0.85, 0.3))
+	if _hot:   # the water answers: rings spread where it landed among the bubbles
+		Water.ripple(self, _target, 0.9, 1.0)
+		Water.ripple(self, _target, 1.5, 1.4)
+		_sound(&"ready", -16.0, 1.5)
 	_begin_wait()
 
 
@@ -554,7 +557,7 @@ func _bite() -> void:
 func _update_bite() -> void:
 	if _time < _bite_seconds():
 		return
-	hud.flash("It got away...", Color(0.8, 0.8, 0.85))
+	Water.ripple(self, _bobber.global_position, 1.2, 1.2)   # it got away
 	_sound(&"lost", -12.0)
 	_begin_wait()
 
@@ -596,7 +599,6 @@ func _hook() -> void:
 	_sweet_time = 0.0
 	_fight_time = 0.0
 	_enter(State.FIGHT)
-	hud.flash("HOOKED!", Color(0.55, 1.0, 0.6))
 	Water.splash(self, _bobber.global_position, 0.7)
 	_sound(&"surge", -8.0, 1.2)
 	player.add_shake(0.3, 0.3)
@@ -664,12 +666,13 @@ func _update_fight(delta: float) -> void:
 	if _strain >= snap_grace:
 		_sound(&"snap", -4.0)
 		player.add_shake(0.6, 0.35)
-		_lose("SNAP! The line was too tight.")
+		_lose()   # snapped
 	elif _slack >= slack_seconds:
-		_lose("The line went slack and it slipped off.")
+		_sound(&"plop", -8.0, 0.7)
+		_lose()   # slack: it slipped off
 	elif _line_left > _line_total + spare_line:
 		_sound(&"snap", -4.0)
-		_lose("It ran off with all your line.")
+		_lose()   # it took all the line
 	elif _line_left <= 0.0:
 		_land()
 
@@ -737,18 +740,19 @@ func _yank() -> void:
 		_land()
 
 
-func _lose(message: String) -> void:
+func _lose() -> void:
 	streak = 0
 	_sound(&"lost", -10.0)
 	Water.splash(self, _bobber.global_position, 0.35)
-	_reel_in("")
-	hud.flash(message, Color(1.0, 0.45, 0.4))
+	_reel_in()
 
 
 # ---- landing ---------------------------------------------------------------------------------------------------
 func _land() -> void:
 	var item := ItemCatalog.find(_catch.id)
 	_pull = Pull.CALM
+	_clean = _highest < 0.93 and _sweet_time > _fight_time * 0.45
+	streak = mini(streak + 1, 5) if _clean else 0
 	_enter(State.LAND)
 	_prize_from = _bobber.global_position
 	var visual := item.create_visual()
@@ -776,20 +780,25 @@ func _update_land(delta: float) -> void:
 	_prize.global_position = _prize_from.lerp(show_at, smoothstep(0.0, 1.0, t)) + arc
 	_prize.rotate_y(delta * (9.0 - 6.5 * t))
 	_prize.rotation.x = sin(_time * 3.0) * 0.25
-	if _time >= 1.5:
+	if _time >= 0.75:
+		if _tag == null:   # its tag drops into view under it
+			_tag = TAG_SCENE.instantiate() as SalvageTag
+			add_child(_tag)
+			_tag.fill(ItemCatalog.find(_catch.id), streak)
+			if _clean:
+				Cues.play(self, &"good", -10.0)
+		_tag.hang(view * Vector3(0.05, -0.22, -0.76), view.basis, delta)
+	if _time >= show_catch_seconds:
 		_give()
 
 
 func _give() -> void:
 	var item := ItemCatalog.find(_catch.id)
-	var clean := _highest < 0.93 and _sweet_time > _fight_time * 0.45
-	streak = mini(streak + 1, 5) if clean else 0
 	if player.inventory.has_room():
 		player.inventory.add(InventoryEntry.make_item(item, null))
 	else:
 		WorldItem.spawn_loose(item, player.get_parent(), player.global_position + _forward() * 0.8 + Vector3.UP)
 	Stats.add(&"trash_fished")
-	hud.show_catch(item, clean, streak)
 	_drop_prize()
 	_ready_again()
 
@@ -798,6 +807,9 @@ func _drop_prize() -> void:
 	if _prize != null:
 		_prize.queue_free()
 		_prize = null
+	if _tag != null:
+		_tag.queue_free()
+		_tag = null
 
 
 # ---- the rod, the arms, the float, the line --------------------------------------------------------------------

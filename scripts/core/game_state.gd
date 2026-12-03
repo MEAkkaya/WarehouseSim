@@ -9,6 +9,8 @@ extends Node
 
 ## Emitted when the bank balance changes.
 signal bank_changed(bank: int)
+## Money came in (positive) or went out (negative); `what` is the short name it is listed under (see PickupFeed).
+signal money_moved(amount: int, what: String)
 ## Emitted when energy changes.
 signal energy_changed(energy: float, max_energy: float)
 ## Emitted every time the in-game MINUTE changes (not every frame).
@@ -25,8 +27,9 @@ signal multiplier_changed(multiplier: float, unpaid: int)
 signal payout_made(amount: int, multiplier: float)
 ## Emitted when the phone is opened or put away (supervisors will care later).
 signal phone_toggled(open: bool)
-## A message for the player (rent paid, new rules, bonuses...). The HUD shows it.
-signal notice(text: String)
+## The company's loudspeaker (the boss announces the day's event): the one banner on the screen. NOT for the result of
+## something the player did - that is shown by the world itself (see Cues).
+signal announcement(text: String)
 ## Something at work knocked the player out (wrecking ball, burning floor...). The
 ## warehouse carries them outside, like passing out but without the energy loss.
 signal knocked_out(reason: String)
@@ -157,9 +160,10 @@ func is_night() -> bool:
 
 # ---- Money ------------------------------------------------------------------
 
-func add_money(amount: int) -> void:
+func add_money(amount: int, what: String = "Money") -> void:
 	bank += amount
 	bank_changed.emit(bank)
+	money_moved.emit(amount, what)
 	Career.check_retirement()
 
 
@@ -239,10 +243,11 @@ func clock_out() -> void:
 		return
 	on_shift = false
 	var payout := roundi(get_pending_payout() * shift_pay_factor)
+	var wages := "Wages" if shift_pay_factor >= 1.0 else "Half wages"
 	shift_pay_factor = 1.0
 	var paid_multiplier := multiplier
 	if payout > 0:
-		add_money(payout)
+		add_money(payout, wages)
 	_reset_shift_pay()
 	if payout > 0:
 		payout_made.emit(payout, paid_multiplier)

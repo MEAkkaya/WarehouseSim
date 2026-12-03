@@ -42,18 +42,18 @@ func interact(who: Node) -> void:
 	var player := who as Player
 	if kind == Kind.SMOKE:
 		player.start_activity(&"smoking", duration, energy_per_second)
-		GameState.notice.emit("Smoking... hope nobody is watching.")
 	else:
 		if not GameState.spend_money(bet):
 			return
 		player.start_activity(&"gambling", duration, 0.0, _resolve_bet)
-		GameState.notice.emit("Cards are dealt... hope nobody is watching.")
 	super(who)
 
 
 func _resolve_bet() -> void:
 	if randf() < win_chance:
 		GameState.add_money(bet * 2)
-		GameState.notice.emit("You won! +$%d" % bet)
+		Cues.play(self, &"coin", -8.0)
+		Cues.say(self, ["Ugh. Take it.", "Beginner's luck.", "You are cheating."].pick_random(), 1.7)
 	else:
-		GameState.notice.emit("You lost $%d." % bet)
+		Cues.play(self, &"bad", -12.0)
+		Cues.say(self, ["Come to papa.", "Thank you kindly.", "Better luck next shift."].pick_random(), 1.7)

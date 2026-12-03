@@ -45,17 +45,13 @@ func interact(who: Node) -> void:
 	var player := who as Player
 	var slots := _trash_slots(player)
 	if slots.is_empty():
-		GameState.notice.emit("Nothing to hand in. The lake is full of it: get a rod at the fishing shop.")
+		player.hud.deny()
 		return
 	var worth := 0
-	var names: PackedStringArray = []
 	for i in slots:
-		var item := player.inventory.slots[i].item
-		worth += item.price
-		names.append(item.display_name)
+		worth += player.inventory.slots[i].item.price
 		player.inventory.remove_at(i)
 	_pay(worth, slots.size())
-	GameState.notice.emit("Handed in %s: +$%d" % [", ".join(names), worth])
 	super(who)
 
 
@@ -65,7 +61,6 @@ func _dropped_in(body: Node3D) -> void:
 	if thing == null or thing.item == null or not thing.item.trash or thing.is_queued_for_deletion():
 		return
 	_pay(thing.item.price, 1)
-	GameState.notice.emit("%s in the bin: +$%d" % [thing.item.display_name, thing.item.price])
 	thing.queue_free()
 
 

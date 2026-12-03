@@ -30,9 +30,10 @@ func get_prompt(_who: Node) -> String:
 
 func interact(who: Node) -> void:
 	if not GameState.spend_money(price):
-		GameState.notice.emit("You cannot afford the %s ($%d)." % [product, price])
+		(who as Player).hud.deny()
 		return
 	GameState.restore_energy(energy)
 	Stats.add(stat_key)
-	GameState.notice.emit("You bought a %s. +%d energy." % [product, roundi(energy)])
+	Cues.play(self, &"coin", -10.0)
+	Cues.play(self, &"gulp" if stat_key == &"drinks" else &"munch", -8.0)
 	super(who)

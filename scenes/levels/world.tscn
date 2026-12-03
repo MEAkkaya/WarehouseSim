@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/world/weather_view.gd" id="4_weather"]
 [ext_resource type="Script" uid="uid://dxb6shjpoc42" path="res://scripts/world/warehouse_site.gd" id="5_site"]
 [ext_resource type="Script" uid="uid://cqpwwwj04d8d2" path="res://scripts/world/loading_yard.gd" id="6_yard"]
+[ext_resource type="PackedScene" path="res://scenes/props/verdict_lamp.tscn" id="90_verdict"]
 [ext_resource type="Script" uid="uid://do0avfekex8nb" path="res://scripts/world/warehouse_outside.gd" id="7_outside"]
 [ext_resource type="Script" uid="uid://1pkxvx1esf70" path="res://scripts/world/ceiling_lights.gd" id="8_lights"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture_shop.tscn" id="8_rny25"]
@@ -4504,6 +4505,9 @@ post_to_y = nan
 
 [node name="LoadingYard" type="Node3D" parent="." unique_id=1350133972]
 script = ExtResource("6_yard")
+
+[node name="VerdictLamp" parent="LoadingYard" instance=ExtResource("90_verdict")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.9, 0, 7.9)
 
 [node name="WarehouseOutside" type="Node3D" parent="." unique_id=83188466]
 script = ExtResource("7_outside")

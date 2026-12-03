@@ -61,16 +61,20 @@ func interact(who: Node) -> void:
 	if not _asked:
 		_asked = true
 		if _offer == null:
-			GameState.notice.emit("\"Nothing today. Come back later.\"")
+			Cues.say(self, "\"Nothing today. Come back later.\"")
 		else:
-			GameState.notice.emit("\"Psst... I've got %s. $%d.\"" % [_offer.display_name, _price()])
+			Cues.say(self, "\"Psst... I've got %s. $%d.\"" % [_offer.display_name, _price()])
 		return
-	if _offer == null or not player.inventory.has_room():
+	if _offer == null:
+		return
+	if not player.inventory.has_room():
+		player.hud.deny(true)
 		return
 	if not GameState.spend_money(_price()):
-		GameState.notice.emit("\"No money, no snack.\"")
+		player.hud.deny()
+		Cues.say(self, "\"No money, no snack.\"")
 		return
 	player.inventory.add(InventoryEntry.make_item(_offer, null))
-	GameState.notice.emit("Bought %s. Eat it with E." % _offer.display_name)
+	Cues.play(self, &"coin", -10.0)
 	_offer = null
 	super(who)

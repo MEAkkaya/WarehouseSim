@@ -27,11 +27,48 @@ box down (unless you aim at something usable, e.g. the belt), **Q** does too.
   30 s and on window close - only while `SaveGame.active` (set by the main menu). `GameSettings` (class, not an autoload)
   keeps volume / fullscreen / mouse sensitivity in user://settings.cfg.
 - `Quests` (scripts/core/quests.gd): the quest log. `Quests.add(&"id", "Short title", "Description")`, `Quests.complete(&"id")`.
-  Titles show at the top right of the HUD (flash + a message when one is added), titles with descriptions in the phone's
+  Titles show at the top right of the HUD (the log flashes gold when one is added), titles with descriptions in the phone's
   **Quests** app. Saved with the game. The ban after being caught is a quest ("Banned until Tue 14:30") that completes by
-  itself when the ban ends. Messages (`GameState.notice`, `hud.show_message`) appear above the hotbar.
+  itself when the ban ends.
 - `Stats` (scripts/core/stats.gd): counters for the phone's Stats app (days passed, shifts, orders, gambling...).
   Call `Stats.add(&"key", amount)` from anywhere.
+
+## Telling the player what happened (no narration on the screen)
+**Rule: no HUD text about the result of an action** ("You bought...", "Clocked in", "It got away"). The place, the people and
+the things show it. This holds for everything added from now on. What stays on screen: interaction prompts and key hints (they
+say what you CAN do, including why not: "- you cannot afford it"), bars and the shift line, the hotbar, the carried box, the
+bill, the quest log, the reel dial's gauges and buttons, the pickup feed, and the one banner: the company loudspeaker
+(`GameState.announcement`, the boss announcing the day's event).
+
+**Pickup feed** (bottom left, clear of the phone; `scenes/ui/pickup_feed.tscn` + `pickup_row.tscn`, `PickupFeed`): one row per thing - icon,
+name, count, green in, red out.
+- **Money:** every `GameState.add_money(amount, what)`; icon `assets/ui/feed/money.png`, name `what` ("Money" unless given;
+  "Wages", "Half wages", "Rent", "Bonus").
+- **Items and bills:** whatever enters or leaves the hotbar, for any reason (picked up, bought, caught, eaten, dropped,
+  packed, handed in, left behind on clocking out). `PlayerHUD` compares the hotbar's contents after each change
+  (`_list_item_changes`), so new ways of getting things need no extra code; moving or selecting lists nothing. Items show
+  a rendered picture of their model, bills `assets/ui/feed/bill.png`. Call `hud.take_stock()` after filling the hotbar
+  silently (loading a save does).
+- More of the same adds to its row. Rows stay `stay_seconds`, turn transparent and vanish one by one, oldest first (at
+  most `max_rows`); they wait while the screen is black. The key hints sit a little above the middle to leave it room.
+
+Tools (`Cues`, scripts/core/cues.gd; the sounds are made in code, placeholders):
+- `Cues.play(node, &"coin")` a sound that is yours; `Cues.at(node3d, &"rattle")` a sound from a place.
+- `Cues.say(speaker, words, height)` words over a character or a machine; `Cues.shake(thing)` a refusing wobble.
+- `PlayerHUD.deny(hotbar)` "that does not work": a buzz, with `true` the slots shake red. `pulse_quests()` flashes the log.
+
+| What happened | How you see it |
+|---|---|
+| bought, sold, paid, ate, drank | coin / munch / gulp, the pickup feed and bars, the thing in your hotbar |
+| not possible (full, no money, box shut...) | `deny`; a shop price tag also shakes |
+| nurse, black market, supervisor lectures and kick-out, the card table | they say it (words over them) |
+| ATM | the figures on its screen |
+| slot machines | reels spinning over the machine, then gold or red |
+| box checked at the end of the belt | the signal tower there (`scenes/props/verdict_lamp.tscn`, under LoadingYard) lights green or red |
+| locked door | rattle (swing door shakes, a timed door's sign wobbles) |
+| clock in / out, pay | the time clock's stamp, a coin, the shift line, "Wages" in the pickup feed |
+| alarm, aftershock, rat | siren and flashing red light, rumble and shaking, a squeak and the stolen thing in its jaws |
+| fishing | water, rod, sounds; the catch is held up with its paper tag |
 
 ## The week
 The game shows WEEKDAYS only (Monday to Sunday; the first day is a Monday). `GameState.weekday` (0 = Monday),
@@ -42,7 +79,7 @@ The game shows WEEKDAYS only (Monday to Sunday; the first day is a Monday). `Gam
 ## Weather
 `Weather` autoload (`scripts/core/weather.gd`): every day is clear, rain (10% of days) or fog (3%), the whole day, drawn from the day
 number (`DAILY_CHANCE`; same day, same weather, also after loading). Changes fade over 8 real seconds. It is shown next to the weekday on the
-phone, in the notices app and in the new-day message.
+phone and in the notices app.
 
 **Triggering it from code** (strongest first):
 ```gdscript
@@ -139,7 +176,7 @@ can be climbed without knocking the stock off.
   flag), `Buildings` (Houses = 74 houses + 7 apartment blocks, one node each; Industrial, Shops, Farms, Station,
   GamblingApartment, ClubApartment), `Props`, `Trees`. All are plain nodes: select and move them in the editor. The node
   `TownBuilder` (scripts/world/town_builder.gd) only generates the high count things at game start: the lake beds, the
-  sidewalks and vegetation, the shore fence, the world border, the landscape.
+  sidewalks and vegetation, the lakes, the world border, the landscape.
   Lakes (scripts/world/lake_basin.gd, assets/shaders/lake_water.gdshader): the lake disc in the scene is the handle; at game
   start the builder cuts a hole in the ground slab, builds a bowl-shaped bed with sloping banks (sand next to the beach
   lake, 3 m deep in the middle, collider included) and puts the water 0.7 m below the ground with a depth shader: colour and
@@ -221,24 +258,40 @@ New event = a script + a .tres, no other changes.
 ## Vehicles and the bicycle
 
 **Riding** (the bicycle, `scenes/props/bike.tscn`): **E** to get on (you move to its saddle; empty arms, no box). **W** pedal,
-**Shift** stand on the pedals, **S** brake, and walk it backwards when stopped, **A/D** steer, mouse looks around (it does NOT
-steer; the view drifts back to the front while moving), **Ctrl** (hold) lift the front wheel, **V** view from behind, **E** or **Q** get off (above 2.5 m/s it brakes first; E uses
-what you aim at instead, if there is something).
+**Shift** stand on the pedals, **S** brake, and walk it backwards when stopped, **A/D** steer, **Space** hop, mouse looks around
+(it does NOT steer; the view drifts back to the front while moving), **Ctrl** (hold) lift the front wheel, **V** view from behind,
+**E** or **Q** get off (above 2.5 m/s it brakes first; E uses what you aim at instead, if there is something).
 
 **How it handles** (`Bicycle`, all numbers are exports on the node): cruise 8 m/s, standing on the pedals 12.5 m/s, 7.5 m/s²
 brakes, slow coasting, hills count. Rain: 30% less grip. It rolls up curbs to 16 cm. The warehouse door barrier (layer 4
 `no_bikes`) stops it, and the lobby takes you off. Where you leave it is saved.
 
-**Steering is arcade** (the feel asked for: GTA San Andreas bicycles). A/D swing the nose almost at once, at a set turn rate
-per speed (export group "Steering", rad/s): standing 3.1, at 3 m/s 3.5, cruising 2.35, standing on the pedals 1.75. Measured
-U-turns: about 1 s and 1-3 m wide when slow, 1.2 s and 4.4 m at cruise, 1.5 s and 8.7 m sprinting. S + A/D while moving is a
-brake turn (`brake_turn`, 1.45 times quicker). HOLDING a turn takes off up to 35% of the top speed (`turn_scrub`), which tightens
-it; quick weaving hardly does. Standing still, A/D pivot the bike. The lean and the handlebar are only for looks (group "Lean"):
-they follow the turn, they do not cause it. Below 1 m/s a wall does not swing the bike along itself, so you can turn round beside one.
+**Steering is like a real bicycle, tuned nimble** (export group "Steering"). A/D turn the handlebar; the bike follows its front
+wheel and turns round the back one, so **standing still it does not turn** (walk it back with S + A/D to get round). At walking
+pace the bar goes to full lock (`max_steer_degrees` 38); faster, it only turns as far as the tyres hold (`turn_grip` 9 m/s²
+sideways). Measured U-turns: 2.8 m wide up to 3 m/s (1.6 s at 3 m/s), 14 m at cruise (2.8 s), 32 m at 12 m/s: brake before
+corners. S while turning gives `brake_grip` more. Holding a turn takes off up to 20% of the top speed (`turn_scrub`). Below
+1 m/s a wall does not swing the bike along itself.
+
+**Hop** (export group "Hop"): hold Space to crouch over the bars, let go to jump; a tap is a small hop. Measured heights: 0.2 m
+(tap, standing) to 0.8 m (held `hop_charge_seconds`, at speed), enough for a half metre wall. In the air there is no pedalling,
+braking or turning. Landing faster than 6 m/s downwards hurts (`hard_landing_speed`), faster than 9.5 m/s throws you
+(`crash_landing_speed`).
+
+**Lean** (group "Lean", looks only): `lean_amount` of the physically right lean, at most 17 degrees, and the rider's upper body
+takes `rider_upright` of it back.
+
+**Places you cannot ride** (`Vehicle.get_no_ride_place`; today: water deeper than `ride_water_depth` 0.3 m): you ride in, are put
+off on the spot (keeping some momentum, `Player.bail_off_vehicle`) and the bike goes on **by itself** with the speed it had
+(`Vehicle.cast_off`, group "In water"). On dry ground it would roll until too slow and topple; in water it is braked hard, tips
+over and sinks to the bed with ripples. **E** on it ("Drag the bicycle out", if you can reach it) puts it back on the last good
+ground; left `sunk_return_seconds` (30) on the bottom it turns up there by itself. Saving while it is sunk saves that spot. A new
+kind of place is one more line in `get_no_ride_place` (plus its drag or friction in `_roll_loose`). The warehouse is not one: its
+barrier simply stops you.
 
 **The camera in turns** stays calm: in first person only 30% of the lean is shown (`first_person_lean`) and the view rolls
 with a tenth of that (`camera_roll_factor`). The view follows the nose with a short delay (`Vehicle.view_follow` 18, higher =
-stiffer); behind the bike (**V**) it swings round more lazily (`chase_follow` 5.5), so you see the bike turn.
+stiffer); behind the bike (**V**) it swings round a little more lazily (`chase_follow` 8.5).
 
 **Front wheel and bumps** (export group "Wheelie and bumps"): Ctrl brings the front up slowly (about 1.2 s to 30 degrees at
 speed; slower and lower when slow, not at all below 1.5 m/s) and leaves less steering. The front tyre can get onto anything no
@@ -312,8 +365,7 @@ hiding the body or a seated pose, passenger doors/seats if wanted, and its own c
 - **Sleeping** (`HomeBed`): interact with the bed -> the camera lies on the mattress (Player.sleep_blend / sleep_eye), the screen dims and the
   clock runs at 30 in-game minutes per second. Energy (the bed's `sleep_restore` per 8 h night) and health come back as the hours pass.
   E or a left click gets you up at any time. The weekly rent (Monday midnight) is still charged.
-- **Order results** (belt check) appear as a small "achievement" box that slides down from the top centre (`PlayerHUD.show_achievement`);
-  other notices stay above the hotbar (`show_message`).
+- **Order results** (belt check): the signal tower at the end of the belt (`VerdictLamp`) lights green or red with a ding or a buzzer.
 - **Carried box**: its details (size, space, weight, contents, bill) are listed on the right side, half transparent
   (`Box.get_detail_lines` -> `PlayerHUD.set_carry_lines`).
 - Bike speeds are exports on the bike (see "Vehicles and the bicycle"). Food energy is `energy_restore` in data/items/*.tres (2.5 x the old values).
@@ -446,8 +498,7 @@ off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for othe
   (`GameState.spend_money`); eating (E) now also heals (`ItemData.health_restore`).
 - Fainting (energy) and knock-outs (wrecking ball, burning floor) wake you up in the clinic ward: `WarehouseSite._wake_in_clinic` finds the node in the group
   "wake_spot" (without one it uses `wake_position`). Being caught by a supervisor still throws you out at the warehouse door.
-- The lake shore barrier only stops vehicles (collision layer 4 "no_bikes"); people walk into the water. It has a gap where a node of
-  the group "pier_gate" is (`TownBuilder._at_pier_gate`), so a pier can cross it.
+- The shore is open: people walk in; a vehicle ridden in loses its rider and sinks ("Vehicles and the bicycle").
 - `TownRoad.dirt` tracks: FishingTrack leads to the fishing shop. The building generator (make_town_buildings.py, townlib.py) is not in the project: ask for a
   regeneration, or edit the scenes by hand.
 
@@ -462,7 +513,9 @@ off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for othe
 ## Fishing
 - Select the fishing rod (fishing shop, $45) in the hotbar. `Fishing` (scripts/fishing/fishing.gd, a child node of the player) draws the
   rod, line, float and bubbles and poses the arms; the screen part is `scenes/ui/fishing_hud.tscn` (`FishingHud`): one round **reel
-  dial** used for the cast, the bite and the fight, plus the paper "salvage tag" of a new catch.
+  dial** used for the cast, the bite and the fight (gauges and buttons only). A new catch is held up for `show_catch_seconds`
+  with its paper tag hanging in the world (`scenes/props/salvage_tag.tscn`, `SalvageTag`: name, price, a star per clean catch
+  in a row; the paper is `assets/ui/fishing/tag.png`).
 - **Cast:** hold the left button, the power swings up and down and a ring shows the landing spot (red = dry, green = water, gold = in
   the bubbles); let go to throw (`min_cast` 3.5 to `max_cast` 15 m). Power from `perfect_from` up is a perfect cast.
 - **Bite:** the float may be nibbled (a click then = too early). When it goes under ("!") click within `bite_window` (1 s). Bubbles, a

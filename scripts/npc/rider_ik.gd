@@ -23,6 +23,11 @@ static func apply(skeleton: Skeleton3D, to_skeleton: Transform3D, pose: RiderPos
 	_tip(skeleton, "Hips", tip, pose.pelvis_lean)
 	_tip(skeleton, "Spine", tip, pose.spine_lean)
 	_tip(skeleton, "Head", tip, pose.head_lean)
+	if pose.torso_roll != 0.0:   # (turning about "backwards" tips towards the left)
+		var back := -forward
+		var spine := skeleton.find_bone("Spine")
+		if spine >= 0:
+			_set_global_basis(skeleton, spine, Basis(back, pose.torso_roll) * skeleton.get_bone_global_pose(spine).basis.orthonormalized())
 	if pose.shoulder_shift != Vector3.ZERO:
 		_shift(skeleton, "LeftShoulder", to_skeleton.basis * (pose.shoulder_shift * Vector3(-1.0, 1.0, 1.0)))
 		_shift(skeleton, "RightShoulder", to_skeleton.basis * pose.shoulder_shift)

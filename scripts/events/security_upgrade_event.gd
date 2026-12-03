@@ -115,10 +115,10 @@ func _physics_process(delta: float) -> void:
 		var from: Vector3 = beam.from
 		var to: Vector3 = beam.to
 		if _segment_distance(feet, head, from, to) < capsule.radius + BEAM_THICKNESS:
-			_alarm("your body touched a laser")
+			_alarm(feet.lerp(head, 0.5))
 			return
 		if has_box and _point_distance(box_point, from, to) < BOX_REACH:
-			_alarm("the box you carry touched a laser")
+			_alarm(box_point)
 			return
 
 
@@ -160,11 +160,24 @@ static func _point_distance(point: Vector3, from: Vector3, to: Vector3) -> float
 	return point.distance_to(from + ab * t)
 
 
-func _alarm(reason: String) -> void:
+## A beam was touched: the siren, red light flashing where it happened, the beams flaring - and the supervisors come.
+func _alarm(at: Vector3) -> void:
 	_cooldown = COOLDOWN
 	GameState.multiplier = 1.0
 	GameState.multiplier_changed.emit(GameState.multiplier, GameState.shift_earnings)
-	GameState.notice.emit("ALARM! %s. Multiplier lost - the supervisors are coming!" % reason.capitalize())
+	Cues.play(self, &"siren", -7.0)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.08, 0.05)
+	lamp.omni_range = 9.0
+	lamp.light_energy = 0.0
+	add_to_interior(lamp)
+	lamp.global_position = at + Vector3.UP * 0.6
+	var flash := lamp.create_tween().set_loops(5)
+	flash.tween_property(lamp, "light_energy", 5.0, 0.12)
+	flash.parallel().tween_property(_material, "emission_energy_multiplier", 11.0, 0.12)
+	flash.tween_property(lamp, "light_energy", 0.0, 0.36)
+	flash.parallel().tween_property(_material, "emission_energy_multiplier", 3.0, 0.36)
+	get_tree().create_timer(2.5).timeout.connect(lamp.queue_free)
 	var manager := interior.get_node_or_null("SupervisorManager") as SupervisorManager
 	if manager != null:
 		manager.alert_all()

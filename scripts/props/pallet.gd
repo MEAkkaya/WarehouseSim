@@ -112,8 +112,6 @@ func _show_result(text: String) -> void:
 	_result_label.text = text
 	_result_label.visible = true
 	_result_time_left = result_seconds
-	for p in get_tree().get_nodes_in_group("players"):
-		(p as Player).hud.show_message(text, result_seconds)
 
 
 ## All boxes currently on the pallet.

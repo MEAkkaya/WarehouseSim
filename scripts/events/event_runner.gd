@@ -51,7 +51,7 @@ func _begin(event: EventData) -> void:
 		_active.append(effect)
 	# Only the title on the screen: the first time it is a puzzle, later it takes little room. (The full text is
 	# still on the notice board of the phone: Career.get_notice_text.)
-	GameState.notice.emit("BOSS ANNOUNCEMENT - %s" % event.title.to_upper())
+	GameState.announcement.emit("BOSS ANNOUNCEMENT - %s" % event.title.to_upper())
 
 
 func _end() -> void:

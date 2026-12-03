@@ -96,8 +96,23 @@ func _find_box() -> Box:
 func _steal(box: Box) -> void:
 	var item := box.remove_item_at(randi() % box.contents.size())
 	if item != null:
-		GameState.notice.emit("A giant rat stole a %s from your box!" % item.display_name)
+		Cues.at(self, &"squeak", 6.0)
+		_carry_off(item)
 		_flee_left = 2.0
+
+
+## It runs off with the thing in its jaws, so you can see what is gone (it eats it a little later).
+func _carry_off(item: ItemData) -> void:
+	var holder := Node3D.new()
+	var visual := item.create_visual()
+	var bounds := item.measure_visual(visual)
+	var shown := minf(1.0, 0.35 / maxf(bounds.size[bounds.size.max_axis_index()], 0.01))
+	visual.scale = Vector3.ONE * shown
+	visual.position = -bounds.get_center() * shown
+	holder.add_child(visual)
+	add_child(holder)
+	holder.position = Vector3(0.0, 0.42, -0.65)
+	get_tree().create_timer(6.0).timeout.connect(holder.queue_free)
 
 
 ## Walks towards `target` (flat) and returns the remaining distance.

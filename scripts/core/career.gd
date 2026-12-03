@@ -224,30 +224,23 @@ func _on_minute() -> void:
 	# A ban quest ends when the ban does.
 	if Quests.has(&"ban") and not is_banned():
 		Quests.complete(&"ban")
-		GameState.notice.emit("Your ban is over. You can go back to work.")
 	for employee in employees:
 		employee.score += employee.skill * NPC_ORDERS_PER_HOUR / 60.0 * randf_range(0.4, 1.6)
 
 
-## Midnight: best-employee bonus, rent (Mondays only), a new ranking and a new event (or none).
+## Midnight: best-employee bonus, rent (Mondays only), a new ranking and a new event (or none - today's is on the
+## phone's notice board, and the boss announces it at work).
 func _on_new_day(_day: int) -> void:
 	if orders_today >= ORDERS_FOR_BONUS and get_player_rank() == 1:
 		Stats.add(&"best_employee_days")
-		GameState.add_money(BEST_EMPLOYEE_BONUS)
-		GameState.notice.emit("Best employee of the day! Bonus: $%d" % BEST_EMPLOYEE_BONUS)
-	var text := GameState.get_weekday_name() + "."
-	if GameState.weekday == 0:
-		GameState.add_money(-RENT_PER_WEEK)
+		GameState.add_money(BEST_EMPLOYEE_BONUS, "Bonus")
+		Cues.play(self, &"coin", -8.0)
+	if GameState.weekday == 0:   # Monday: the rent goes out
+		GameState.add_money(-RENT_PER_WEEK, "Rent")
 		Stats.add(&"rent_paid", RENT_PER_WEEK)
-		text += " Weekly rent: -$%d." % RENT_PER_WEEK
 	orders_today = 0
 	_reset_employees()
 	pick_event()
-	if Weather.current != Weather.CLEAR:
-		text += " Weather: %s." % Weather.get_title().to_lower()
-	if todays_event != null:
-		text += "\nTODAY: %s - %s" % [todays_event.title, todays_event.description]
-	GameState.notice.emit(text)
 
 
 # ---- Home and furniture ---------------------------------------------------------------

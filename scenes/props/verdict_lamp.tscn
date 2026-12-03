@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/verdict_lamp.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.2, 0.21, 0.23, 1)
+metallic = 0.6
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="glass_green"]
+albedo_color = Color(0.1, 0.32, 0.16, 1)
+roughness = 0.2
+emission = Color(0.05, 1, 0.2, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="StandardMaterial3D" id="glass_red"]
+albedo_color = Color(0.36, 0.09, 0.08, 1)
+roughness = 0.2
+emission = Color(1, 0.03, 0.01, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="CylinderMesh" id="post"]
+material = SubResource("metal")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 1.7
+
+[sub_resource type="CylinderMesh" id="foot"]
+material = SubResource("metal")
+top_radius = 0.12
+bottom_radius = 0.15
+height = 0.05
+
+[sub_resource type="CylinderMesh" id="cap"]
+material = SubResource("metal")
+top_radius = 0.07
+bottom_radius = 0.13
+height = 0.05
+
+[sub_resource type="CylinderMesh" id="lamp_green"]
+material = SubResource("glass_green")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="lamp_red"]
+material = SubResource("glass_red")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.2
+
+[node name="VerdictLamp" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+mesh = SubResource("foot")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("post")
+
+[node name="Green" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+mesh = SubResource("lamp_green")
+
+[node name="Red" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 0)
+mesh = SubResource("lamp_red")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.145, 0)
+mesh = SubResource("cap")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.87, 0)
+light_energy = 0.0
+omni_range = 5.0

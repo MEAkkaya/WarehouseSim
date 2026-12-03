@@ -12,13 +12,15 @@ extends Interactable
 @export var size: Vector3 = Vector3(0.9, 0.8, 0.5)
 @export var color: Color = Color(0.62, 0.5, 0.36)
 
+var _price_tag: Label3D
+
 
 func _ready() -> void:
 	_build_body()
 	if item == null:
 		return
 	_place_items()
-	ApartmentKit.label(self, "%s
+	_price_tag = ApartmentKit.label(self, "%s
 $%d" % [item.display_name, _price()], _label_at(), 0.0028, Color(0.1, 0.1, 0.1))
 
 
@@ -77,12 +79,13 @@ func get_prompt(_who: Node) -> String:
 func interact(who: Node) -> void:
 	var player := who as Player
 	if not player.inventory.has_room():
-		GameState.notice.emit("Your hotbar is full.")
+		player.hud.deny(true)
 		return
 	if not GameState.spend_money(_price()):
-		GameState.notice.emit("You cannot afford %s ($%d)." % [item.display_name, _price()])
+		player.hud.deny()
+		Cues.shake(_price_tag)
 		return
 	player.inventory.add(InventoryEntry.make_item(item, null))
 	Stats.add(&"shop_purchases")
-	GameState.notice.emit("Bought %s for $%d." % [item.display_name, _price()])
+	Cues.play(self, &"coin", -10.0)
 	super(who)

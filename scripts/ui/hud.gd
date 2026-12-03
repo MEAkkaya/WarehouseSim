@@ -3,7 +3,8 @@ extends CanvasLayer
 ## Per-player HUD. Each Player owns one, so a second player (split-screen/co-op)
 ## gets their own HUD instead of fighting over a global one.
 ## Health and energy bars, crosshair, interaction prompts, carried-box readout, the
-## hotbar, the selected bill, a message line, and the phone (bottom right).
+## hotbar, the selected bill, the company announcement line, the pickup feed (bottom left) and the phone (bottom right).
+## No text about what just happened: the world shows that (see Cues). `deny` is the wordless "that does not work".
 
 @onready var prompt_label: Label = $Root/Prompt
 @onready var carry_label: Label = $Root/CarryInfo
@@ -12,11 +13,15 @@ extends CanvasLayer
 @onready var toast_label: Label = $Root/Toast
 @onready var status_label: Label = $Root/StatusInfo
 @onready var phone: Phone = $Root/Phone
+@onready var feed: PickupFeed = $Root/PickupFeed
 
 const SLOT_SIZE := Vector2(92, 64)
 const SLOT_GAP := 8
+const MONEY_ICON := preload("res://assets/ui/feed/money.png")
+const BILL_ICON := preload("res://assets/ui/feed/bill.png")
 
 var _toast_id: int = 0
+var _deny_tween: Tween = null
 var _health_bar: ProgressBar
 var _energy_bar: ProgressBar
 var _inventory: Inventory = null
@@ -29,6 +34,9 @@ var _slot_stages: Array[Node3D] = []
 var _slot_bill_labels: Array[Label] = []
 var _slot_items: Array[ItemData] = []
 var _held_name: Label
+var _stock: Dictionary = {}          # what was in the hotbar last: ItemData or Order -> how many
+var _stock_check_due: bool = false
+var _pictures: Dictionary = {}       # ItemData -> its little rendered picture, for the feed
 static var _thumb_environment: Environment = null
 
 
@@ -44,14 +52,14 @@ func _ready() -> void:
 	_build_throw_bar()
 	_build_hint_panel()
 	_build_carry_panel()
-	_build_achievement_box()
 	# Health, energy and the shift come from the global GameState.
 	GameState.health_changed.connect(_refresh_status)
 	GameState.energy_changed.connect(_refresh_status)
 	GameState.multiplier_changed.connect(_refresh_status)
 	GameState.shift_changed.connect(_on_shift_changed)
 	GameState.payout_made.connect(_on_payout_made)
-	GameState.notice.connect(func(text: String) -> void: show_message(text, 5.0))
+	GameState.money_moved.connect(func(amount: int, what: String) -> void: feed.add(MONEY_ICON, what, amount, true))
+	GameState.announcement.connect(_show_announcement)
 	Career.retired.connect(_show_ending)
 	_refresh_status()
 
@@ -101,7 +109,6 @@ You hand in your badge, buy the little house by the lake, and never touch a card
 
 Retirement: achieved. The company would like you to know that you will be missed, and that your replacement is already on shift."
 
-var _payout_text: String = ""
 var _fade: ColorRect
 var _screen_effects: ColorRect
 var _hurt_tween: Tween = null
@@ -199,29 +206,27 @@ func flash_hurt(strength: float = 0.9, seconds: float = 0.9) -> void:
 
 ## Fades the screen to `alpha` (1 = black, 0 = clear). `await` it to wait.
 func fade_to(alpha: float, seconds: float) -> void:
+	feed.hold = alpha > 0.8   # (nothing to see on a black screen: the money rows wait)
 	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", alpha, seconds)
 	await tween.finished
 
 
-func _on_payout_made(amount: int, multiplier: float) -> void:
-	_payout_text = "  -  paid $%s (x%.2f)" % [_money(amount), multiplier]
+func _on_payout_made(amount: int, _multiplier: float) -> void:
+	if amount > 0:
+		Cues.play(self, &"coin", -9.0)
 
 
-func _on_shift_changed(on_shift: bool) -> void:
+func _on_shift_changed(_on_shift: bool) -> void:
 	_refresh_status()
-	if on_shift:
-		show_message("Clocked in - " + GameState.get_clock_text(), 3.0)
-	else:
-		show_message("Clocked out - " + GameState.get_clock_text() + _payout_text, 4.0)
-		_payout_text = ""
+	Cues.play(self, &"punch", -9.0)   # the time clock
 
 
 func _refresh_status(_unused1: Variant = null, _unused2: Variant = null) -> void:
-	# One warning when energy drops low.
+	# The energy bar throbs once when you run low.
 	var exhausted := GameState.energy < GameState.max_energy * 0.2 and GameState.on_shift
 	if exhausted and not _was_exhausted:
-		show_message("You're exhausted... you need a rest.", 3.0)
+		_throb(_energy_bar)
 	_was_exhausted = exhausted
 	_health_bar.max_value = GameState.max_health
 	_health_bar.value = GameState.health
@@ -258,6 +263,7 @@ func set_hotbar_locked(locked: bool) -> void:
 func set_hotbar_visible(shown: bool) -> void:
 	if _hotbar_row != null:
 		_hotbar_row.visible = shown
+		_held_name.modulate.a = 1.0 if shown else 0.0   # (the name of the held thing goes with it)
 
 
 ## Builds the hotbar (bottom centre) for `inventory` and keeps it redrawn.
@@ -295,12 +301,7 @@ func bind_inventory(inventory: Inventory) -> void:
 		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		thumb.visible = false
 		content.add_child(thumb)
-		var viewport := SubViewport.new()
-		viewport.size = Vector2i(184, 128)
-		viewport.own_world_3d = true
-		viewport.transparent_bg = true
-		viewport.msaa_3d = Viewport.MSAA_4X
-		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		var viewport := _new_picture_viewport(Vector2i(184, 128))
 		thumb.add_child(viewport)
 		var stage := _build_thumbnail_stage(viewport)
 		thumb.texture = viewport.get_texture()
@@ -355,7 +356,72 @@ func bind_inventory(inventory: Inventory) -> void:
 	_held_name.visible = false
 	$Root.add_child(_held_name)
 	inventory.changed.connect(_redraw_hotbar)
+	inventory.changed.connect(_stock_changed)
 	_redraw_hotbar()
+	take_stock()
+
+
+## Takes the hotbar as it is now for granted: nothing in it is listed as new (a loaded game).
+func take_stock() -> void:
+	_stock = _count_stock()
+
+
+func _count_stock() -> Dictionary:
+	var counted := {}
+	for entry in _inventory.slots:
+		if entry == null:
+			continue
+		var thing: Object = entry.order if entry.kind == InventoryEntry.Kind.BILL else entry.item
+		counted[thing] = int(counted.get(thing, 0)) + 1
+	return counted
+
+
+## Looked at once the dust has settled (several slots may change in one go).
+func _stock_changed() -> void:
+	if not _stock_check_due:
+		_stock_check_due = true
+		_list_item_changes.call_deferred()
+
+
+## What came into the hotbar or left it goes into the feed: whatever the cause (picked up, bought, eaten, dropped,
+## packed, handed in...), because only the difference counts.
+func _list_item_changes() -> void:
+	_stock_check_due = false
+	var now := _count_stock()
+	var things := _stock.keys()
+	for thing: Object in now:
+		if not _stock.has(thing):
+			things.append(thing)
+	for thing: Object in things:
+		var difference := int(now.get(thing, 0)) - int(_stock.get(thing, 0))
+		if difference == 0:
+			continue
+		if thing is ItemData:
+			feed.add(_item_picture(thing as ItemData), (thing as ItemData).display_name, difference)
+		else:
+			feed.add(BILL_ICON, "Bill #%d" % (thing as Order).number, difference)
+	_stock = now
+
+
+## A square picture of `item`, rendered once.
+func _item_picture(item: ItemData) -> Texture2D:
+	if not _pictures.has(item):
+		var viewport := _new_picture_viewport(Vector2i(96, 96))
+		add_child(viewport)
+		_stand_on_stage(_build_thumbnail_stage(viewport), item)
+		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		_pictures[item] = viewport.get_texture()
+	return _pictures[item]
+
+
+func _new_picture_viewport(pixels: Vector2i) -> SubViewport:
+	var viewport := SubViewport.new()
+	viewport.size = pixels
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.msaa_3d = Viewport.MSAA_4X
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	return viewport
 
 
 ## The little 3D scene behind one slot picture: a camera, two lights and an empty
@@ -394,6 +460,12 @@ func _set_slot_model(i: int, item: ItemData) -> void:
 	_slot_thumbs[i].visible = item != null
 	if item == null:
 		return
+	_stand_on_stage(_slot_stages[i], item)
+	_slot_viewports[i].render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Puts the model of `item` on a picture stage, sized to fill it.
+func _stand_on_stage(stage: Node3D, item: ItemData) -> void:
 	var visual := item.create_visual()
 	var bounds := item.measure_visual(visual)
 	var longest := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
@@ -403,8 +475,7 @@ func _set_slot_model(i: int, item: ItemData) -> void:
 	var pivot := Node3D.new()
 	pivot.add_child(visual)
 	pivot.rotation_degrees = Vector3(22.0, -35.0, 0.0)  # a three-quarter view from above
-	_slot_stages[i].add_child(pivot)
-	_slot_viewports[i].render_target_update_mode = SubViewport.UPDATE_ONCE
+	stage.add_child(pivot)
 
 
 func _redraw_hotbar() -> void:
@@ -440,8 +511,8 @@ func _build_hint_panel() -> void:
 	_hint_box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_hint_box.offset_left = 24.0
 	_hint_box.offset_right = 360.0
-	_hint_box.offset_top = -60.0
-	_hint_box.offset_bottom = 60.0
+	_hint_box.offset_top = -110.0   # (a little above the middle: the pickup feed is below)
+	_hint_box.offset_bottom = 10.0
 	_hint_box.add_theme_constant_override("separation", 2)
 	_hint_box.modulate = Color(1, 1, 1, 0.55)
 	_hint_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -586,16 +657,44 @@ func _refresh_quest_log() -> void:
 	_quest_log.visible = not Quests.quests.is_empty()
 
 
-## A new quest: the log flashes gold for a moment and a message says so.
-func _on_quest_added(id: StringName) -> void:
-	show_message("New quest: " + str(Quests.get_quest(id).get("title", "")), 4.0)
+## A new quest: the log flashes gold for a moment.
+func _on_quest_added(_id: StringName) -> void:
+	pulse_quests()
+
+
+func pulse_quests() -> void:
 	_quest_log.modulate = Color(1.6, 1.4, 0.7)
 	create_tween().tween_property(_quest_log, "modulate", Color.WHITE, 1.2)
 
 
-## Shows a message just above the hotbar (above the bill too, when one is open) for a few
-## seconds.
-func show_message(text: String, seconds: float = 6.0) -> void:
+## "That does not work": a buzz, and if it is about the hotbar (full, locked, no bill in it) the slots shake red.
+## The why is in the prompt, or plain to see.
+func deny(hotbar: bool = false) -> void:
+	Cues.play(self, &"deny", -10.0)
+	if not hotbar or _hotbar_row == null:
+		return
+	if _deny_tween != null:
+		_deny_tween.kill()
+	var width := _slot_panels.size() * SLOT_SIZE.x + (_slot_panels.size() - 1) * SLOT_GAP
+	_deny_tween = create_tween()
+	_deny_tween.tween_method(func(t: float) -> void:
+		var dx := sin(t * 28.0) * 9.0 * (1.0 - t)
+		_hotbar_row.offset_left = -width / 2.0 + dx
+		_hotbar_row.offset_right = width / 2.0 + dx
+		for panel in _slot_panels:
+			panel.modulate = Color(2.2, 0.6, 0.5).lerp(Color.WHITE, t), 0.0, 1.0, 0.45)
+
+
+## A bar blinks bright a few times (to catch the eye without a word).
+func _throb(bar: Control) -> void:
+	var tween := bar.create_tween()
+	for i in 3:
+		tween.tween_property(bar, "modulate", Color(2.6, 0.8, 0.6), 0.18)
+		tween.tween_property(bar, "modulate", Color.WHITE, 0.3)
+
+
+## The company announcement, just above the hotbar (above the bill too, when one is open).
+func _show_announcement(text: String, seconds: float = 5.0) -> void:
 	_toast_id += 1
 	var my_id := _toast_id
 	toast_label.text = text
@@ -605,15 +704,11 @@ func show_message(text: String, seconds: float = 6.0) -> void:
 	toast_label.offset_bottom = bottom
 	toast_label.visible = true
 	await get_tree().create_timer(seconds).timeout
-	if my_id == _toast_id:  # a newer message may have replaced this one
+	if my_id == _toast_id:  # a newer one may have replaced it
 		toast_label.visible = false
 
 
 var _carry_box: VBoxContainer
-var _ach_panel: PanelContainer
-var _ach_title: Label
-var _ach_text: Label
-var _ach_id: int = 0
 var _sleep_label: Label
 
 
@@ -648,64 +743,6 @@ func set_carry_lines(lines: PackedStringArray) -> void:
 		label.add_theme_constant_override("outline_size", 4)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_carry_box.add_child(label)
-
-
-## A small box that slides down from the top of the screen, like an achievement
-## notification: a coloured title line and one line of text.
-func _build_achievement_box() -> void:
-	_ach_panel = PanelContainer.new()
-	_ach_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_ach_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_ach_panel.offset_left = -125.0
-	_ach_panel.offset_right = 125.0
-	_ach_panel.custom_minimum_size = Vector2(250, 0)
-	_ach_panel.offset_top = -90.0
-	_ach_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.05, 0.07, 0.8)
-	style.border_color = Color(0.85, 0.68, 0.25)
-	style.border_width_left = 4
-	style.set_corner_radius_all(5)
-	style.content_margin_left = 12.0
-	style.content_margin_right = 12.0
-	style.content_margin_top = 6.0
-	style.content_margin_bottom = 7.0
-	_ach_panel.add_theme_stylebox_override("panel", style)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 0)
-	_ach_panel.add_child(column)
-	_ach_title = Label.new()
-	_ach_title.add_theme_font_size_override("font_size", 12)
-	column.add_child(_ach_title)
-	_ach_text = Label.new()
-	_ach_text.add_theme_font_size_override("font_size", 15)
-	_ach_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(_ach_text)
-	_ach_panel.visible = false
-	$Root.add_child(_ach_panel)
-
-
-## Order results and the like: slides in from the top, stays `seconds`, slides out.
-func show_achievement(title: String, text: String, good: bool = true, seconds: float = 4.0) -> void:
-	_ach_id += 1
-	var my_id := _ach_id
-	var accent := Color(0.55, 0.9, 0.45) if good else Color(1.0, 0.5, 0.4)
-	_ach_title.text = title.to_upper()
-	_ach_title.add_theme_color_override("font_color", accent)
-	_ach_text.text = text
-	(_ach_panel.get_theme_stylebox("panel") as StyleBoxFlat).border_color = accent
-	_ach_panel.visible = true
-	_ach_panel.offset_top = -90.0
-	var slide_in := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	slide_in.tween_property(_ach_panel, "offset_top", 20.0, 0.45)
-	await get_tree().create_timer(seconds).timeout
-	if my_id != _ach_id:
-		return  # a newer one took over
-	var slide_out := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	slide_out.tween_property(_ach_panel, "offset_top", -90.0, 0.35)
-	await slide_out.finished
-	if my_id == _ach_id:
-		_ach_panel.visible = false
 
 
 ## The text shown while the player sleeps ("" hides it).

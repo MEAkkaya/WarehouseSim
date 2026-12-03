@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/phone.tscn" id="3_phone"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pickup_feed.tscn" id="4_feed"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_paper"]
 bg_color = Color(0.96, 0.95, 0.88, 0.96)
@@ -120,6 +121,9 @@ offset_bottom = 104.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 text = ""
+
+[node name="PickupFeed" parent="Root" instance=ExtResource("4_feed")]
+layout_mode = 1
 
 [node name="Phone" parent="Root" instance=ExtResource("3_phone")]
 layout_mode = 1

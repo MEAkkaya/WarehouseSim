@@ -111,8 +111,11 @@ development. Ordered by when the game needs it. Make them when you have time.
     (turns), `cap` (behind the number), `claw` / `claw_on` (drawn at the top, spans about 29 degrees each side), `arrow` (bolt
     chevrons at the top, pointing right);
   - pieces: `catch` and `ghost` 96 x 96, `star` 48, `burst` 260 (bite), `key` / `key_lit` 112 (the letters are labels), `pill` /
-    `pill_fill` / `pill_ready` 340 x 80 (yank button), `mouse` / `mouse_lit` 72 x 96, `tag` 520 x 320 (string hole at 260, 50).
+    `pill_fill` / `pill_ready` 340 x 80 (yank button), `mouse` / `mouse_lit` 72 x 96, `tag` 520 x 320 (string hole at 260, 50; hung in the world under a new catch).
 - **Float** (`scenes/props/bobber.tscn`): a placeholder box; origin at the waterline.
 - **Lake junk** (`scenes/trash/*.tscn`): primitive placeholders for the can, bottle, newspaper, boot, tyre, battery, duck, phone and
   watch (the soda can and trash bag use your models). Real size, origin anywhere (items are centred on their feet); replace a scene or
   point the item's `model` at a glb.
+
+## HUD
+- **Pickup feed icons** (`assets/ui/feed/money.png`, `bill.png`, placeholders): 64 x 64, transparent background.

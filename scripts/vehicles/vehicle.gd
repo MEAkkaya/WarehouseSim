@@ -18,6 +18,10 @@ extends CharacterBody3D
 ##      ├─ Model
 ##      └─ Eye (Marker3D)         <- first-person camera
 
+## Places you cannot ride into (deep water; add more in `get_no_ride_place`): you are put off where you are and the
+## vehicle goes on by itself with the speed it had ("loose"). In water it slows, sinks and lies on the bottom; E on it
+## drags it out if you can reach it, otherwise it turns up on the shore again after a while.
+
 signal rider_changed(rider: Player)
 
 ## Name shown in the prompt and in notices.
@@ -35,7 +39,12 @@ signal rider_changed(rider: Player)
 @export var chase_height: float = 1.35
 ## How quickly the view turns after the vehicle (higher = stuck to it, lower = it swings under you / lags behind).
 @export var view_follow: float = 18.0          ## through the rider's eyes
-@export var chase_follow: float = 5.5          ## the camera behind
+@export var chase_follow: float = 8.5          ## the camera behind (low = the vehicle swings across the view in turns)
+@export_group("In water")
+@export var ride_water_depth: float = 0.3       ## deeper than this at the wheels and you cannot ride
+@export var water_drag: float = 1.1             ## how hard the water brakes it (per m/s, fully under)
+@export var sink_speed: float = 0.55            ## m/s downwards
+@export var sunk_return_seconds: float = 30.0   ## on the bottom this long, it turns up on the shore again
 
 @onready var visual: Node3D = $Visual
 
@@ -45,6 +54,7 @@ var throttle: float = 0.0
 var steer_input: float = 0.0
 var boost: bool = false
 var lift: bool = false      # pull the front up (a wheelie), for those that can
+var jump_held: bool = false # the jump key, for those that can
 ## Signed speed along the vehicle's nose (m/s, negative = backwards).
 var speed: float = 0.0
 
@@ -54,6 +64,14 @@ var _home: Transform3D
 var _ride_shapes: Array[CollisionShape3D] = []
 var _parked_shapes: Dictionary = {}     # "Parked..." shape -> where it sits relative to the visual
 var _parked_active: bool = false
+var _loose: bool = false             # going on by itself after you were put off
+var _dry_spot: Transform3D           # the last good ground: where it is put back after sinking
+var _dry_wait: float = 0.0
+var _sunk_time: float = 0.0
+var _depth: float = 0.0              # how deep in the water, last frame
+var _ripple_wait: float = 0.0
+var _left_by: Player = null          # still on top of us: no bumping into each other until apart
+var _left_time: float = 0.0
 
 
 func _ready() -> void:
@@ -73,6 +91,7 @@ func _ready() -> void:
 		global_position = Vector3(float(saved[0]), float(saved[1]), float(saved[2]))
 		rotation = Vector3(0.0, float(saved[3]), 0.0)
 		reset_physics_interpolation()
+	_dry_spot = global_transform
 
 
 # ------------------------------------------------------------------------------------------ interaction (see Interactor)
@@ -81,11 +100,19 @@ func can_interact(who: Node) -> bool:
 	return player != null and rider == null and player.vehicle == null and not player.frozen and not GameState.on_shift
 
 
-func get_prompt(_who: Node) -> String:
+func get_prompt(who: Node) -> String:
+	if get_no_ride_place() != &"":
+		return "Drag the %s out" % display_name
+	if (who as Player).held != null:
+		return "Ride the %s (put the box down first)" % display_name
 	return "Ride the %s" % display_name
 
 
 func interact(who: Node) -> void:
+	if get_no_ride_place() != &"":
+		Cues.at(who as Node3D, &"plop", 2.0, 0.7)
+		recover()
+		return
 	(who as Player).enter_vehicle(self)
 
 
@@ -97,6 +124,9 @@ func mount(who: Player) -> void:
 	speed = 0.0
 	velocity = Vector3.ZERO
 	_settled = false
+	_loose = false
+	_sunk_time = 0.0
+	_forget_left_by()
 	_use_parked_shapes(false)
 	_clear_controls()
 	_on_mounted()
@@ -119,11 +149,66 @@ func _clear_controls() -> void:
 	steer_input = 0.0
 	boost = false
 	lift = false
+	jump_held = false
+
+
+# ------------------------------------------------------------------------------------------ where you cannot ride
+## &"" = you may ride here, else what is wrong with the place. A new kind of place is one more line here.
+func get_no_ride_place() -> StringName:
+	if Water.depth_at(global_position) > ride_water_depth:
+		return &"water"
+	return &""
+
+
+## The rider has just been put off in such a place (after `dismount`): carry on with the speed it had.
+func cast_off(from: Player) -> void:
+	_loose = true
+	_settled = false
+	_use_parked_shapes(false)
+	collision_mask = ride_collision_mask
+	_left_by = from
+	_left_time = 0.0
+	add_collision_exception_with(from)
+	from.add_collision_exception_with(self)
+	if Water.depth_at(global_position) > 0.0:
+		Water.splash(get_parent(), global_position, clampf(absf(speed) / 8.0, 0.3, 1.2))
+	_on_cast_off()
+
+
+func is_loose() -> bool:
+	return _loose
+
+
+## Puts it back on the last good ground (out of the lake).
+func recover() -> void:
+	global_transform = _dry_spot
+	velocity = Vector3.ZERO
+	speed = 0.0
+	_loose = false
+	_settled = false
+	_sunk_time = 0.0
+	_depth = 0.0
+	collision_mask = 1
+	_use_parked_shapes(false)
+	_on_recovered()
+	reset_physics_interpolation()
+
+
+func _forget_left_by() -> void:
+	if is_instance_valid(_left_by):
+		remove_collision_exception_with(_left_by)
+		_left_by.remove_collision_exception_with(self)
+	_left_by = null
 
 
 ## One physics frame with a rider on (called by the rider, after setting the controls).
 func simulate(delta: float) -> void:
 	_drive(delta)
+	_dry_wait -= delta
+	if _dry_wait <= 0.0 and rider != null and is_on_floor() \
+			and not Water.is_water(Vector2(global_position.x, global_position.z), -0.15):
+		_dry_wait = 0.4
+		_dry_spot = Transform3D(Basis(Vector3.UP, rotation.y + PI), global_position)   # (facing away from where it went)
 
 
 func _physics_process(delta: float) -> void:
@@ -143,10 +228,19 @@ func _park(delta: float) -> void:
 		velocity = Vector3.ZERO
 		speed = 0.0
 		reset_physics_interpolation()
+	if _left_by != null:
+		_left_time += delta
+		var apart := _left_by.global_position - global_position
+		if Vector2(apart.x, apart.z).length() > 1.6 or _left_time > 4.0:
+			_forget_left_by()
+	_update_in_water(delta)
 	_update_parked_visual(delta)
 	if _settled:
 		if _parked_active:
 			_follow_model()
+		return
+	if _loose or _depth > 0.0:
+		_roll_loose(delta)
 		return
 	speed = move_toward(speed, 0.0, 6.0 * delta)
 	var forward := get_forward()
@@ -157,6 +251,61 @@ func _park(delta: float) -> void:
 	_settled = is_on_floor() and absf(speed) < 0.01
 	if _settled:
 		_use_parked_shapes(true)   # (it no longer moves: the shapes may tip over with the model)
+
+
+## Going on by itself: it keeps its speed, less what the ground or the water takes, and sinks in deep water.
+func _roll_loose(delta: float) -> void:
+	var wet := clampf(_depth / 0.7, 0.0, 1.0)
+	var down := is_on_floor()
+	var forward := get_forward()
+	var friction := _get_loose_friction() * (1.0 - 0.6 * wet) if down else 0.0   # (in water it half floats)
+	speed = move_toward(speed, 0.0, (friction + wet * (0.6 + water_drag * absf(speed))) * delta)
+	if down and wet == 0.0 and _rolls_on_slopes():
+		var normal := get_floor_normal()
+		speed += _gravity * (normal.x * forward.x + normal.z * forward.z) * delta
+	velocity.x = forward.x * speed
+	velocity.z = forward.z * speed
+	if _depth > ride_water_depth:   # the water breaks the fall, then it goes down steadily
+		velocity.y = lerpf(velocity.y, -sink_speed, 1.0 - exp(-5.0 * delta))
+	else:
+		velocity.y = 0.0 if down else velocity.y - _gravity * delta
+	var before := speed
+	move_and_slide()
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		var normal := collision.get_normal()
+		if normal.y > 0.6 or collision.get_collider() is RigidBody3D:
+			continue
+		if -(forward * signf(before)).dot(normal) > 0.5:
+			speed = -before * 0.15    # clonk: it bounces back a little
+			break
+	if is_on_floor() and absf(speed) < 0.05 and (_is_loose_done() or not _loose):
+		speed = 0.0
+		velocity = Vector3.ZERO
+		_loose = false
+		_settled = true
+		_use_parked_shapes(true)
+
+
+## Splashes and bubbles, and the clock that brings a sunken vehicle back.
+func _update_in_water(delta: float) -> void:
+	var depth := Water.depth_at(global_position)
+	if depth > 0.05 and _depth <= 0.05:
+		Water.splash(get_parent(), global_position, clampf(0.3 + absf(speed) / 10.0 - velocity.y / 10.0, 0.3, 1.3))
+		Cues.at(self, &"plop", 4.0, 0.6)
+	_depth = depth
+	if depth <= 0.05:
+		_sunk_time = 0.0
+		return
+	var sinking := not _settled
+	_sunk_time = 0.0 if sinking or depth <= ride_water_depth else _sunk_time + delta
+	_ripple_wait -= delta
+	if _ripple_wait <= 0.0 and (sinking or _sunk_time < 6.0):   # bubbles coming up
+		_ripple_wait = 0.22 if sinking else 0.7
+		var spread := Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
+		Water.ripple(get_parent(), global_position + spread, randf_range(0.15, 0.6), 1.0)
+	if _sunk_time > sunk_return_seconds:
+		recover()   # (somebody fished it out)
 
 
 ## Switches between the upright riding shapes and the ones that follow the model (if the scene has any).
@@ -214,9 +363,10 @@ func get_save_id() -> StringName:
 	return vehicle_id if vehicle_id != &"" else StringName(name)
 
 
-## [x, y, z, yaw]
+## [x, y, z, yaw]  (in the lake: where it would be put back)
 func get_save_data() -> Array:
-	return [global_position.x, global_position.y, global_position.z, rotation.y]
+	var at := global_transform if get_no_ride_place() == &"" else _dry_spot
+	return [at.origin.x, at.origin.y, at.origin.z, at.basis.get_euler().y]
 
 
 # ------------------------------------------------------------------------------------------ to override
@@ -240,6 +390,28 @@ func _on_dismounted() -> void:
 
 
 func _update_parked_visual(_delta: float) -> void:
+	pass
+
+
+## Going on by itself: how fast the ground stops it (m/s²), whether slopes still push it, and whether it has come to
+## the end of that (fallen over).
+func _get_loose_friction() -> float:
+	return 3.0
+
+
+func _rolls_on_slopes() -> bool:
+	return true
+
+
+func _is_loose_done() -> bool:
+	return true
+
+
+func _on_cast_off() -> void:
+	pass
+
+
+func _on_recovered() -> void:
 	pass
 
 

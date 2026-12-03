@@ -133,7 +133,8 @@ func _on_zone_changed(body: Node3D, is_lobby: bool, inside: bool) -> void:
 		if inside and _player.vehicle != null and not _player.vehicle.allowed_at_work:
 			_player.exit_vehicle(true)  # (the barrier outside normally stops bikes before this)
 		if inside and Career.is_banned():
-			_player.hud.show_message("You are banned from the warehouse until %s." % Career.get_ban_end_text(), 5.0)
+			_player.hud.deny()   # (the quest log says until when)
+			_player.hud.pulse_quests()
 	else:
 		_in_work = inside
 	# Physics callbacks must not add/remove physics nodes right away (the interior
@@ -319,7 +320,6 @@ func _on_passed_out() -> void:
 	player.hud.phone.close()
 	await player.fall_over(1.0)   # the camera drops to the floor and tips onto its side
 	await player.hud.fade_to(1.0, 0.9)
-	var pay := roundi(GameState.get_pending_payout() * GameState.PASSED_OUT_PAY_FACTOR)
 	GameState.shift_pay_factor = GameState.PASSED_OUT_PAY_FACTOR
 	# Moving out of the zones makes the warehouse clock the player out and pay the
 	# reduced amount.
@@ -330,7 +330,6 @@ func _on_passed_out() -> void:
 	player.hud.fade_to(0.0, 1.0)
 	await player.get_up(1.8)   # ...and get up
 	player.frozen = false
-	player.hud.show_message("You passed out at work and woke up in the town clinic. Half pay: $%d" % pay, 6.0)
 
 
 ## Caught breaking the rules (the multiplier is already halved, see Career.catch). The
@@ -351,7 +350,8 @@ func _on_caught(reason: String, by: Node3D) -> void:
 		by.rotation.y = atan2(-flat.x, -flat.z)
 		await player.look_at_point(by.global_position + Vector3(0.0, 1.5, 0.0), 0.9)
 	player.frozen = true  # (the supervisors let go of you when you were caught: hold on again)
-	player.hud.show_message('SUPERVISOR: "You are kicked out! You were %s."' % reason, 3.4)
+	if has_supervisor:
+		Cues.say(by, "\"You are kicked out! You were %s.\"" % reason, 2.2, 3.4)
 	await get_tree().create_timer(3.0).timeout
 	player.frozen = true
 	await player.hud.fade_to(1.0, 0.8)
@@ -381,7 +381,7 @@ func _wake_in_clinic(player: Player) -> void:
 
 ## Something at work knocked the player out (wrecking ball, burning floor...): they
 ## wake up outside after an hour, with half pay.
-func _on_knocked_out(reason: String) -> void:
+func _on_knocked_out(_reason: String) -> void:
 	if _player == null or _knocked_out_busy or not GameState.on_shift:
 		return
 	_knocked_out_busy = true
@@ -391,7 +391,6 @@ func _on_knocked_out(reason: String) -> void:
 	player.start_activity_cancel()
 	await player.fall_over(0.9)   # the camera drops to the floor and tips onto its side
 	await player.hud.fade_to(1.0, 0.8)
-	var pay := roundi(GameState.get_pending_payout() * GameState.PASSED_OUT_PAY_FACTOR)
 	GameState.shift_pay_factor = GameState.PASSED_OUT_PAY_FACTOR
 	_wake_in_clinic(player)
 	GameState.advance_hours(1.0)
@@ -405,4 +404,3 @@ func _on_knocked_out(reason: String) -> void:
 	await player.get_up(1.8)   # ...and get up
 	player.frozen = false
 	_knocked_out_busy = false
-	player.hud.show_message("You %s and woke up in the town clinic an hour later. Half pay: $%d" % [reason, pay], 6.0)

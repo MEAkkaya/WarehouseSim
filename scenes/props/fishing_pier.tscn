@@ -473,6 +473,3 @@ mesh = SubResource("BM_25")
 [node name="SignPost2" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1, 1)
 mesh = SubResource("BM_25")
-
-[node name="PierGate" type="Marker3D" parent="." groups=["pier_gate"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 13.4)

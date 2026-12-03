@@ -1,13 +1,17 @@
 class_name Bicycle
 extends Vehicle
 ## Your bicycle. E gets you on. W pedals, S brakes (and walks it backwards when stopped), A/D steer, Shift stands on
-## the pedals, Ctrl pulls the front wheel up, E or Q gets off (it brakes first if you are fast).
+## the pedals, Space hops (hold it to crouch first: higher), Ctrl pulls the front wheel up, E or Q gets off (it brakes
+## first if you are fast).
 ##
-## It handles like an arcade bike:
+## It steers like a real bicycle, tuned to be nimble:
 ## - speed builds up with pedalling and fades slowly when you coast; hills help or hold you back,
-## - A/D swing it round at once, tight when slow (a U-turn in a couple of metres), wider the faster you go; hard turns
-##   cost a little speed, and braking while turning whips it round,
+## - A/D turn the handlebar; the bike only turns while it ROLLS, round its back wheel. At walking pace the bar goes to
+##   full lock (a U-turn in under 3 metres); the faster you go the less the tyres let it turn, so brake before corners,
+## - hard turns cost a little speed; braking while turning lets it come round tighter,
+## - in the air there is no pedalling, braking or turning; coming down too hard hurts, or throws you,
 ## - rain makes it grip less: longer braking, wider turns,
+## - deep water is no place to ride: you hop off and it rolls on and sinks (see Vehicle),
 ## - brushing a wall (or a car) at a flat angle scrapes you: it turns the bike along it and you ride on, a bit hurt,
 ## - the front tyre rides up onto anything no higher than its axle (half the tyre): the bike bounces off it like off a
 ##   ramp. With the front wheel up (Ctrl) the axle is higher, so higher things can be taken,
@@ -27,25 +31,28 @@ extends Vehicle
 @export var rolling_drag: float = 0.2        ## m/s², always
 @export var air_drag: float = 0.0055         ## x speed²
 @export_group("Steering")
-## Arcade steering: A/D turn the bike at once, at these rates (rad/s; a U-turn is 3.14). In between it blends.
-@export var turn_rate_still: float = 3.1         ## standing: swung round on the spot
-@export var turn_rate_slow: float = 3.5          ## at `slow_speed`
-@export var turn_rate_cruise: float = 2.35       ## at `cruise_speed`
-@export var turn_rate_sprint: float = 1.75       ## at `sprint_speed`
-@export var slow_speed: float = 3.0
-@export var turn_response: float = 20.0          ## rad/s², how quickly it gets there (higher = snappier)
-@export var turn_scrub: float = 0.35             ## share of the top speed given up in a long full turn (tighter turns)
-@export var turn_slowing: float = 5.0            ## m/s², how fast that speed comes off
-@export var sprint_response: float = 0.65        ## share of `turn_response` at sprint speed (steadier when flat out)
-@export var brake_turn: float = 1.45             ## S + A/D: this much quicker round
-@export var max_steer_degrees: float = 40.0      ## the handlebar (looks only)
-@export var steer_speed_degrees: float = 220.0
+@export var max_steer_degrees: float = 38.0      ## full lock, at walking pace
+@export var turn_grip: float = 9.0               ## m/s² sideways the tyres hold on a dry road: higher = tighter at speed
+@export var steer_speed_degrees: float = 140.0   ## how fast the bar is turned in...
+@export var steer_return_degrees: float = 240.0  ## ...and comes back
+@export var brake_grip: float = 1.25             ## S + A/D: the back wheel gives a little, so it comes round tighter
+@export var turn_scrub: float = 0.2              ## share of the top speed given up in a long full turn
+@export var turn_slowing: float = 4.0            ## m/s², how fast that speed comes off
 @export_group("Lean")
-## Looks only: the bike leans into the turn it is making.
-@export var max_lean_degrees: float = 34.0
-@export var lean_stiffness: float = 11.0         ## higher = it swings from side to side faster
-@export var lean_damping: float = 0.85
-@export var first_person_lean: float = 0.3       ## share of that lean shown through your own eyes (less motion)
+## Looks only: the bike leans into the turn it is making, less than a real one would (the view stays calm).
+@export var max_lean_degrees: float = 17.0
+@export var lean_amount: float = 0.45            ## share of the physically right lean that is shown
+@export var lean_stiffness: float = 9.0          ## higher = it swings from side to side faster
+@export var lean_damping: float = 0.9
+@export var first_person_lean: float = 0.35      ## share of that lean shown through your own eyes (less motion)
+@export var rider_upright: float = 0.45          ## share of the lean your upper body takes back (it stays more upright)
+@export_group("Hop (Space)")
+@export var hop_speed_min: float = 2.5           ## a tap, m/s upwards...
+@export var hop_speed_max: float = 3.9           ## ...held down first
+@export var hop_charge_seconds: float = 0.45
+@export var standing_hop: float = 0.7            ## share of the hop from a standstill
+@export var hard_landing_speed: float = 6.0      ## coming down faster than this (m/s) hurts...
+@export var crash_landing_speed: float = 9.5     ## ...and faster than this throws you off
 @export_group("Feel")
 @export var rain_grip_loss: float = 0.3
 @export_group("Wheelie and bumps")
@@ -84,6 +91,7 @@ extends Vehicle
 const GRAVITY := 9.81
 const FRONT_AXLE := 0.57       ## metres ahead of the middle (and the rear one REAR_AXLE behind it)
 const REAR_AXLE := 0.5
+const WHEELBASE := FRONT_AXLE + REAR_AXLE
 
 var _skeleton: Skeleton3D = null
 var _bones: Dictionary = {}
@@ -107,6 +115,9 @@ var _scrape_wait: float = 0.0  # one scrape is counted once, not every frame we 
 var _wheelie: float = 0.0      # how far the front is up (rad)
 var _popped: float = 0.0       # <= 0: the model still catching up after popping onto a bump
 var _air_time: float = 0.0
+var _crouch: float = 0.0       # 0..1 loading up for a hop
+var _hop_armed: bool = false   # Space is down: letting go hops
+var _hopping: bool = false     # in the air because of a hop
 
 
 func _ready() -> void:
@@ -148,6 +159,9 @@ func _on_mounted() -> void:
 	_wheelie = 0.0
 	_popped = 0.0
 	_air_time = 0.0
+	_crouch = 0.0
+	_hop_armed = false
+	_hopping = false
 
 
 func _on_dismounted() -> void:
@@ -156,12 +170,18 @@ func _on_dismounted() -> void:
 	_lean_velocity = 0.0
 	_wheelie = 0.0
 	_popped = 0.0
+	_crouch = 0.0
+	_hop_armed = false
+	_hopping = false
 
 
 # ------------------------------------------------------------------------------------------ riding
 func _drive(delta: float) -> void:
 	var grip := get_grip()
-	_drive_speed(delta, grip)
+	if _air_time <= 0.1:
+		_drive_speed(delta, grip)
+	else:   # (flying: only the air slows you)
+		speed = move_toward(speed, 0.0, air_drag * speed * speed * delta)
 	_drive_wheelie(delta)
 	var yaw_rate := _drive_steering(delta, grip) * lerpf(1.0, wheelie_steering, clampf(_wheelie / 0.25, 0.0, 1.0))
 	_scrape_wait = maxf(0.0, _scrape_wait - delta)
@@ -169,33 +189,80 @@ func _drive(delta: float) -> void:
 		_align_left -= delta
 		rotation.y = rotate_toward(rotation.y, _align_yaw, wall_align_speed * delta)
 		_steer = 0.0
+		yaw_rate = 0.0
 		_yaw_rate = 0.0
 	else:
 		rotation.y = wrapf(rotation.y + yaw_rate * delta, -PI, PI)
 
 	var forward := get_forward()
-	var bounce := _front_tire(delta, forward)
+	var hop := _drive_hop(delta)
+	var bounce := maxf(_front_tire(delta, forward), hop)
 	if rider == null:
 		return   # (the front wheel hit something too high: you are flying)
-	velocity.x = forward.x * speed
-	velocity.z = forward.z * speed
+	# It turns round the back wheel, so the middle of the bike swings a little into the turn.
+	var left := Vector3(forward.z, 0.0, -forward.x)
+	var swing := left * yaw_rate * REAR_AXLE
+	velocity.x = forward.x * speed + swing.x
+	velocity.z = forward.z * speed + swing.z
 	velocity.y = 0.0 if is_on_floor() else velocity.y - _gravity * delta
 	if bounce > 0.0:
 		velocity.y = bounce
+	if hop > 0.0:
+		_air_time = 0.12
+		_hopping = true
 	var before := speed
+	var falling := maxf(0.0, -velocity.y)
 	_step_up(delta)
 	move_and_slide()
 	_collide(delta, before, forward)
 	if rider == null:
 		return
-	_air_time = 0.0 if is_on_floor() else _air_time + delta
+	if is_on_floor():
+		if _air_time > 0.15:
+			_touch_down(falling, forward)
+			if rider == null:
+				return
+		_air_time = 0.0
+		_hopping = false
+	else:
+		_air_time += delta
 	_popped = move_toward(_popped, 0.0, delta * (1.2 - 7.0 * _popped))
 
 	_update_ground_pitch(delta)
-	var stopped := absf(speed) < 0.45 and throttle <= 0.0
-	_foot_down = move_toward(_foot_down, 1.0 if stopped else 0.0, delta * 3.5)
-	_standing = move_toward(_standing, 1.0 if boost and is_pedalling() else 0.0, delta * 3.0)
+	var stopped := absf(speed) < 0.45 and throttle <= 0.0 and _air_time <= 0.1
+	_foot_down = move_toward(_foot_down, 1.0 if stopped and not _hop_armed else 0.0, delta * 3.5)
+	var up_on_pedals := (boost and is_pedalling()) or _air_time > 0.1
+	_standing = move_toward(_standing, 1.0 if up_on_pedals else 0.0, delta * (6.0 if _air_time > 0.1 else 3.0))
 	_apply_visual()
+
+
+## Space: down = crouch over the bars, let go = hop (higher the longer you crouched). Returns the take-off speed.
+func _drive_hop(delta: float) -> float:
+	var grounded := _air_time <= 0.1
+	if jump_held and grounded:
+		_hop_armed = true
+		_crouch = move_toward(_crouch, 1.0, delta / hop_charge_seconds)
+		return 0.0
+	var power := 0.0
+	if _hop_armed and not jump_held and grounded:
+		power = lerpf(hop_speed_min, hop_speed_max, _crouch) * lerpf(standing_hop, 1.0, smoothstep(0.0, 3.0, absf(speed)))
+	if not jump_held:
+		_hop_armed = false
+	_crouch = move_toward(_crouch, 0.0, delta * 7.0)
+	return power
+
+
+## The wheels meet the ground again, coming down at `falling` m/s.
+func _touch_down(falling: float, forward: Vector3) -> void:
+	if falling > crash_landing_speed:
+		_crash(falling, forward * speed)
+		return
+	if falling > hard_landing_speed:
+		rider.hurt_in_crash((falling - hard_landing_speed) * 5.0)
+		speed *= 0.8
+	elif falling > 1.5:
+		rider.add_shake(clampf(falling * 0.07, 0.1, 0.4), 0.2)
+	_lean_velocity += randf_range(-0.25, 0.25) * clampf(falling / 4.0, 0.0, 1.0)
 
 
 func _drive_speed(delta: float, grip: float) -> void:
@@ -224,39 +291,35 @@ func _drive_speed(delta: float, grip: float) -> void:
 		speed += GRAVITY * (normal.x * get_forward().x + normal.z * get_forward().z) * delta
 
 
-## How fast the bike can swing round at this speed (rad/s, full lock, dry road).
-func get_turn_rate(at_speed: float) -> float:
-	var fast := absf(at_speed)
-	if fast < slow_speed:
-		return lerpf(turn_rate_still, turn_rate_slow, fast / slow_speed)
-	if fast < cruise_speed:
-		return lerpf(turn_rate_slow, turn_rate_cruise, (fast - slow_speed) / (cruise_speed - slow_speed))
-	return lerpf(turn_rate_cruise, turn_rate_sprint, clampf((fast - cruise_speed) / (sprint_speed - cruise_speed), 0.0, 1.0))
+## How far the handlebar may be turned at this speed (rad): full lock when slow, then only as far as the tyres hold
+## (sideways acceleration = speed² x tan(bar) / wheelbase).
+func get_max_steer(at_speed: float, grip: float = 1.0) -> float:
+	var held := turn_grip * grip * (brake_grip if throttle < 0.0 and at_speed > 1.0 else 1.0)
+	var fast := maxf(absf(at_speed), 0.1)
+	return minf(deg_to_rad(max_steer_degrees), atan(WHEELBASE * held / (fast * fast)))
 
 
-## A/D swing the nose almost at once (arcade style); the lean and the handlebar follow along for the look of it.
+## A/D turn the handlebar; the bike follows its front wheel, so standing still it goes nowhere.
 ## Returns how fast the nose swings (rad/s, positive = left).
 func _drive_steering(delta: float, grip: float) -> float:
 	var fast := absf(speed)
-	var rate := get_turn_rate(speed) * lerpf(1.0, grip, smoothstep(2.0, 8.0, fast))
-	if throttle < 0.0 and speed > 1.0:
-		rate *= brake_turn
-	var wanted := -steer_input * rate
-	_long_turn = move_toward(_long_turn, steer_input, delta * (1.8 if absf(steer_input) > absf(_long_turn) else 3.0))
-	var response := turn_response * grip * lerpf(1.0, sprint_response, smoothstep(cruise_speed, sprint_speed, fast))
-	# (coming back, or across to the other side, is quicker still)
-	var snap := 1.5 if absf(wanted) < absf(_yaw_rate) or wanted * _yaw_rate < 0.0 else 1.0
-	_yaw_rate = move_toward(_yaw_rate, wanted, response * snap * delta)
+	var limit := get_max_steer(speed, grip)
+	var wanted := steer_input * limit
+	var turning_in := wanted * _steer >= 0.0 and absf(wanted) > absf(_steer)
+	_steer = clampf(move_toward(_steer, wanted, deg_to_rad(steer_speed_degrees if turning_in else steer_return_degrees) * delta),
+			-deg_to_rad(max_steer_degrees), deg_to_rad(max_steer_degrees))
+	_steer = clampf(_steer, -limit, limit)
+	_yaw_rate = 0.0 if _air_time > 0.1 else -speed * tan(_steer) / WHEELBASE
+	_long_turn = move_toward(_long_turn, steer_input * clampf(fast / 4.0, 0.0, 1.0),
+			delta * (1.8 if absf(steer_input) > absf(_long_turn) else 3.0))
 
-	var bar := steer_input * deg_to_rad(max_steer_degrees) * lerpf(1.0, 0.35, smoothstep(2.0, sprint_speed, fast))
-	_steer = move_toward(_steer, bar, deg_to_rad(steer_speed_degrees) * delta)
-
-	var needed := deg_to_rad(max_lean_degrees) * clampf(-_yaw_rate * speed / 15.0, -1.0, 1.0)
+	var right_lean := atan(-_yaw_rate * speed / GRAVITY) * lean_amount
+	var needed := clampf(right_lean, -deg_to_rad(max_lean_degrees), deg_to_rad(max_lean_degrees))
 	# A little wobble when crawling along.
 	if fast > 0.2 and fast < 2.0 and steer_input == 0.0:
 		needed += sin(Time.get_ticks_msec() / 1000.0 * 5.1) * 0.03 * (1.0 - fast / 2.0)
 	# Standing on the pedals the bike rocks from side to side with every stroke.
-	needed += sin(_crank_angle) * 0.07 * _standing
+	needed += sin(_crank_angle) * 0.06 * _standing * (1.0 if _air_time <= 0.1 else 0.0)
 	_lean_velocity += (lean_stiffness * lean_stiffness * (needed - _lean) - 2.0 * lean_damping * lean_stiffness * _lean_velocity) * delta
 	_lean += _lean_velocity * delta
 	return _yaw_rate
@@ -455,18 +518,60 @@ func _update_ground_pitch(delta: float) -> void:
 		if not hit.is_empty():
 			heights.append((hit.position as Vector3).y)
 	var wanted := atan2(heights[0] - heights[1], 1.04) if heights.size() == 2 else 0.0
-	if _air_time > 0.1:   # (flying: the nose follows the arc)
-		wanted = atan2(velocity.y, maxf(absf(speed), 5.0)) * 0.7
+	if _air_time > 0.1:   # (flying: after a hop the front leads and levels out, off a bump the nose follows the arc)
+		wanted = clampf(velocity.y * 0.09, -0.06, 0.3) if _hopping else atan2(velocity.y, maxf(absf(speed), 5.0)) * 0.7
 	_pitch = lerpf(_pitch, clampf(wanted, -0.7, 0.7), 1.0 - exp(-12.0 * delta))
 
 
 # ------------------------------------------------------------------------------------------ the model
 func _update_parked_visual(delta: float) -> void:
+	var depth := Water.depth_at(global_position)
+	# Rolling on by itself it stays up while it has the speed for it, then topples.
+	if is_loose() and _fall_side == 0.0 and (absf(speed) < 1.4 or depth > 0.75):
+		_fall_side = 1.0 if _lean + _rest_lean > 0.0 or randf() < 0.5 else -1.0
 	var wanted := _fall_side * deg_to_rad(78.0) if _fall_side != 0.0 else -deg_to_rad(parked_lean_degrees)
-	_rest_lean = lerpf(_rest_lean, wanted, 1.0 - exp(-6.0 * delta))
+	if is_loose() and _fall_side == 0.0:
+		wanted = sin(Time.get_ticks_msec() / 1000.0 * 6.0) * 0.12 / maxf(absf(speed) - 0.6, 0.8)
+	_pitch = lerpf(_pitch, _loose_pitch(), 1.0 - exp(-5.0 * delta))
+	_rest_lean = lerpf(_rest_lean, wanted, 1.0 - exp(-(1.6 if depth > 0.3 else 6.0) * delta))   # (slowly under water)
 	_lean = lerpf(_lean, 0.0, 1.0 - exp(-8.0 * delta))
 	_foot_down = 1.0
 	_standing = 0.0
+	_apply_visual()
+
+
+## The slope under a bike nobody sits on (sinking: the heavy middle goes first, nose a little down).
+func _loose_pitch() -> float:
+	if not is_on_floor():
+		return -0.18 if Water.depth_at(global_position) > 0.3 else _pitch
+	var normal := get_floor_normal()
+	var forward := get_forward()
+	return clampf(atan2(-(normal.x * forward.x + normal.z * forward.z), maxf(normal.y, 0.3)), -0.6, 0.6)
+
+
+func _get_loose_friction() -> float:
+	return 0.7 if _fall_side == 0.0 else 6.0    # rolling on its wheels / sliding on its side
+
+
+func _rolls_on_slopes() -> bool:
+	return _fall_side == 0.0
+
+
+func _is_loose_done() -> bool:
+	return _fall_side != 0.0
+
+
+func _on_cast_off() -> void:
+	_fall_side = 0.0
+	_rest_lean = _lean
+	_lean = 0.0
+
+
+func _on_recovered() -> void:
+	_fall_side = 0.0
+	_rest_lean = -deg_to_rad(parked_lean_degrees)
+	_lean = 0.0
+	_pitch = 0.0
 	_apply_visual()
 
 
@@ -554,6 +659,10 @@ func get_rider_pose() -> RiderPose:
 	_pose.pelvis_lean = lerpf(lerpf(0.36, 0.5, _standing), 0.2, down)
 	_pose.spine_lean = lerpf(lerpf(0.86, 0.98, _standing), 0.7, down)
 	_pose.head_lean = 0.12
+	# crouched for a hop: low over the bars; leaning in a turn: the upper body stays more upright than the bike
+	_pose.hips += Vector3(0.0, -0.11, -0.05) * _crouch
+	_pose.spine_lean += 0.16 * _crouch
+	_pose.torso_roll = _shown_lean() * rider_upright
 	_pose.left_hand = (visual.get_node("GripLeft") as Node3D).position
 	_pose.right_hand = (visual.get_node("GripRight") as Node3D).position
 	# The ankle sits above and behind the pedal (the ball of the foot is on it); toes dip on the way down and back.
@@ -571,7 +680,8 @@ func get_rider_pose() -> RiderPose:
 func get_eye_position() -> Vector3:
 	var eye := super()
 	var stroke := sin(_crank_angle * 2.0) * 0.012 * (1.0 if is_pedalling() else 0.0)
-	return eye + Vector3(sin(_crank_angle) * 0.015 * _standing, stroke + 0.03 * _standing, -0.1 * _standing) 			+ Vector3(-0.06, -0.06, -0.08) * _foot_down
+	return eye + Vector3(sin(_crank_angle) * 0.015 * _standing, stroke + 0.03 * _standing, -0.1 * _standing) \
+			+ Vector3(-0.06, -0.06, -0.08) * _foot_down + Vector3(0.0, -0.13, -0.06) * _crouch
 
 
 func get_view_roll() -> float:
@@ -595,7 +705,8 @@ func get_hints() -> PackedStringArray:
 		"%d km/h%s" % [roundi(absf(speed) * 3.6), "  (wet road)" if Weather.rain > 0.3 else ""],
 		"[W] Pedal   [Shift] Stand on the pedals",
 		"[S] Brake / walk it back",
-		"[A] [D] Steer",
+		"[A] [D] Steer (only while rolling)",
+		"[Space] Hop - hold, then let go: higher",
 		"[Ctrl] Lift the front wheel",
 		"[V] Change view",
 		"[E] / [Q] Get off",

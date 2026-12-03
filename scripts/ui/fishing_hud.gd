@@ -1,7 +1,8 @@
 class_name FishingHud
 extends Control
-## The screen part of fishing (scenes/ui/fishing_hud.tscn): one round REEL DIAL that serves the whole catch, and the
-## paper salvage tag of a new catch. The dial's pictures are the PNGs in assets/ui/fishing (placeholders: replace a file
+## The screen part of fishing (scenes/ui/fishing_hud.tscn): one round REEL DIAL that serves the whole catch. It shows
+## gauges and buttons only - what happened (hooked, snapped, got away, caught) is shown by the water, the rod, the sounds
+## and the tag on the catch (SalvageTag). The dial's pictures are the PNGs in assets/ui/fishing (placeholders: replace a file
 ## with the same size and name, or assign another texture to the node). It only reads from `fishing`.
 ##   winding up a cast  the rim is the power (gold lamps = perfect), shown beside the aim
 ##   a bite             "!" in the middle, the rim runs out: click
@@ -39,10 +40,6 @@ var _shown: float = 0.0
 var _at := Vector2.ZERO
 var _size: float = 0.4
 var _punch: float = 0.0                           # a yank kicks the dial
-var _flash_left: float = 0.0
-var _flash_age: float = 0.0
-var _tag_left: float = 0.0
-var _tag_age: float = 0.0
 
 @onready var _reel: Control = $Reel
 @onready var _rim: TextureProgressBar = $Reel/Rim
@@ -64,49 +61,23 @@ var _tag_age: float = 0.0
 @onready var _mouse_text: Label = $Reel/Mouse/Text
 @onready var _pill: TextureProgressBar = $Reel/Pill
 @onready var _pill_text: Label = $Reel/Pill/Text
-@onready var _banner: Label = $Reel/Banner
-@onready var _flash: Label = $Flash
-@onready var _tag: Control = $Tag
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_reel.visible = false
-	_flash.visible = false
-	_tag.visible = false
 
 
-func flash(text: String, colour: Color) -> void:
-	_flash.text = text
-	_flash.add_theme_color_override("font_color", colour)
-	_flash_left = 1.8
-	_flash_age = 0.0
-
-
+## A yank went off: the dial kicks.
 func yanked() -> void:
 	_punch = 1.0
-	flash("YANK!", Color(1.0, 0.85, 0.3))
-
-
-func show_catch(item: ItemData, clean: bool, streak: int) -> void:
-	($Tag/Paper/Name as Label).text = item.display_name
-	($Tag/Paper/Name as Label).add_theme_font_size_override("font_size", 42 if item.display_name.length() < 18 else 32)
-	($Tag/Paper/Price as Label).text = "Trash collection pays $%d" % item.price
-	($Tag/Paper/Note as Label).text = "CLEAN CATCH  -  luck x%d" % streak if clean else ""
-	_tag_left = 3.8
-	_tag_age = 0.0
-	_flash_left = 0.0
 
 
 func clear() -> void:
-	_flash_left = 0.0
-	_tag_left = 0.0
 	_shown = 0.0
 	_mode = Fishing.State.OFF
 	if is_node_ready():
 		_reel.visible = false
-		_flash.visible = false
-		_tag.visible = false
 
 
 func _process(delta: float) -> void:
@@ -129,8 +100,6 @@ func _process(delta: float) -> void:
 			Fishing.State.FIGHT:
 				_update_fight(clock)
 		_place(delta, clock)
-	_update_flash(delta)
-	_update_tag(delta)
 
 
 ## Shows the parts that belong to `state`.
@@ -141,7 +110,7 @@ func _set_mode(state: Fishing.State) -> void:
 		_at = _spot(state)
 		_size = charge_scale if state == Fishing.State.CHARGE else fight_scale
 	_mode = state
-	for part: CanvasItem in [_line, _track, _claw, _catch, _key_a, _key_d, _pill, _banner]:
+	for part: CanvasItem in [_line, _track, _claw, _catch, _key_a, _key_d, _pill]:
 		part.visible = fight
 	for part: CanvasItem in [_ghost, _arrow, _stars]:
 		part.visible = false
@@ -180,10 +149,10 @@ func _update_charge(clock: float) -> void:
 	_rim.value = power * 100.0
 	_spool.rotation = -power * TAU
 	_value.text = "%d" % roundi(power * 100.0)
-	_unit.text = "PERFECT" if perfect else "POWER"
+	_unit.text = "POWER"
 	_value.modulate = WARN if perfect else Color.WHITE
 	_unit.modulate = WARN if perfect else Color.WHITE
-	_set_mouse(true, "LET GO", WARN if perfect and fmod(clock, 0.16) < 0.08 else Color.WHITE)
+	_set_mouse(true, "LET GO", WARN if perfect and fmod(clock, 0.16) < 0.08 else Color.WHITE)   # gold: let go now
 
 
 func _update_bite(clock: float) -> void:
@@ -242,39 +211,21 @@ func _update_fight(clock: float) -> void:
 	_set_key(_key_a, Input.is_action_pressed("move_left"), not held and off < 0.0, clock)
 	_set_key(_key_d, Input.is_action_pressed("move_right"), not held and off > 0.0, clock)
 	if tension > fishing.sweet_to and not held:
-		_set_mouse(reeling, "EASE OFF!", BAD if fmod(clock, 0.2) < 0.12 else Color.WHITE)
+		_set_mouse(reeling, "REEL", BAD if fmod(clock, 0.2) < 0.12 else Color.WHITE)   # red: let up
 	else:
 		_set_mouse(reeling, "REEL", GOOD if reeling and held else Color.WHITE)
 	var ready := fishing.is_yank_ready()
 	_pill.texture_progress = PILL_READY if ready else PILL_FILL
 	_pill.value = fishing.get_yank_charge() * 100.0
 	_pill.scale = Vector2.ONE * (1.0 + 0.07 * absf(sin(clock * 9.0)) if ready else 1.0)
-	_pill_text.text = "SPACE  YANK!" if ready else "SPACE  YANK"
+	_pill_text.text = "SPACE  YANK"
 	_pill_text.modulate = Color.WHITE if ready else Color(1.0, 1.0, 1.0, 0.65)
-	# one short call above the dial
-	if dazed:
-		_say("DAZED - REEL IT IN!", GOOD)
-	elif pull == Fishing.Pull.WARNING:
-		_say("IT IS ABOUT TO BOLT!", WARN if fmod(clock, 0.18) < 0.12 else Color.WHITE)
-	elif pull == Fishing.Pull.PULLING:
-		_say("HOLDING ON!" if held else "CHASE IT!", GOOD if held else BAD)
-	elif ready:
-		_say("YANK IT!", WARN)
-	elif not held:
-		_say("GET THE CLAW ON IT", Color.WHITE)
-	else:
-		_say("", Color.WHITE)
 
 
 ## A point of the track, in the dial's own pixels (0 degrees = up).
 func _on_track(degrees: float) -> Vector2:
 	var angle := deg_to_rad(degrees)
 	return Vector2(sin(angle), -cos(angle)) * TRACK_RADIUS
-
-
-func _say(text: String, colour: Color) -> void:
-	_banner.text = text
-	_banner.modulate = colour
 
 
 func _set_mouse(lit: bool, text: String, colour: Color) -> void:
@@ -291,30 +242,3 @@ func _set_key(key: TextureRect, down: bool, call_for: bool, clock: float) -> voi
 	key.scale = Vector2.ONE * (1.0 + 0.1 * absf(sin(clock * 10.0)) if call_for and not down else 1.0)
 	key.self_modulate = Color(1.9, 1.6, 0.8) if call_for and not down and fmod(clock, 0.3) < 0.18 else Color.WHITE
 	(key.get_node("Hint") as Control).visible = call_for
-
-
-func _update_flash(delta: float) -> void:
-	_flash_left -= delta
-	_flash_age += delta
-	_flash.visible = _flash_left > 0.0
-	if not _flash.visible:
-		return
-	_flash.size.x = size.x
-	_flash.position = Vector2(0.0, size.y / 2.0 - 190.0)
-	_flash.pivot_offset = _flash.size / 2.0
-	_flash.scale = Vector2.ONE * (1.0 + 0.45 * maxf(0.0, 1.0 - _flash_age * 6.0))
-	_flash.modulate.a = clampf(_flash_left * 2.0, 0.0, 1.0)
-
-
-## The tag drops in from above on its string and swings to rest.
-func _update_tag(delta: float) -> void:
-	_tag_left -= delta
-	_tag_age += delta
-	_tag.visible = _tag_left > 0.0
-	if not _tag.visible:
-		return
-	var t := clampf(_tag_age / 0.35, 0.0, 1.0) - 1.0
-	var drop := 1.0 + 2.2 * t * t * t + 1.2 * t * t
-	_tag.position = Vector2(size.x / 2.0, lerpf(-220.0, 70.0, drop))
-	_tag.rotation = 0.22 * exp(-_tag_age * 2.2) * sin(_tag_age * 10.0)
-	_tag.modulate.a = clampf(_tag_left * 2.0, 0.0, 1.0)

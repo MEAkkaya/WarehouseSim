@@ -9,6 +9,8 @@ var hips: Vector3 = Vector3(0.0, 1.0, 0.2)
 var pelvis_lean: float = 0.3
 var spine_lean: float = 0.7
 var head_lean: float = 0.15
+## The upper body tipped sideways from the vehicle (radians, positive = to the left).
+var torso_roll: float = 0.0
 ## Wrists (on the grips / the wheel) and ankles (on the pedals / the floor).
 var left_hand: Vector3 = Vector3.ZERO
 var right_hand: Vector3 = Vector3.ZERO

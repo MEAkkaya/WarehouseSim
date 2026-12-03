@@ -9,7 +9,10 @@ func get_prompt(_who: Node) -> String:
 	var next := Career.get_next_furniture()
 	if next == null:
 		return "Everything bought - your home is perfect"
-	return "Buy %s - $%s  (%s)" % [next.display_name, _money(next.price), _perk_text(next)]
+	var text := "Buy %s - $%s  (%s)" % [next.display_name, _money(next.price), _perk_text(next)]
+	if GameState.bank < next.price:
+		text += " - you cannot afford it"
+	return text
 
 
 func interact(who: Node) -> void:
@@ -17,9 +20,9 @@ func interact(who: Node) -> void:
 	if next == null:
 		return
 	if Career.buy_next_furniture() == null:
-		GameState.notice.emit("Not enough money for the %s ($%s)." % [next.display_name, _money(next.price)])
+		(who as Player).hud.deny()
 		return
-	GameState.notice.emit("Bought %s! (%s)" % [next.display_name, _perk_text(next)])
+	Cues.play(self, &"coin", -8.0)
 	super(who)
 
 
