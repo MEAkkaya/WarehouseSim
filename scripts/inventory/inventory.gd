@@ -40,10 +40,11 @@ func add(entry: InventoryEntry) -> bool:
 	return true
 
 
-## Empties every slot.
-func clear() -> void:
+## Empties every slot. `keep_vehicles`: a vehicle in your pocket is yours and stays.
+func clear(keep_vehicles: bool = false) -> void:
 	for i in slots.size():
-		slots[i] = null
+		if not (keep_vehicles and slots[i] != null and slots[i].is_vehicle()):
+			slots[i] = null
 	changed.emit()
 
 

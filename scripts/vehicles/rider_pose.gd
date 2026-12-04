@@ -19,6 +19,12 @@ var right_foot: Vector3 = Vector3.ZERO
 ## Moves the shoulders (x = away from the middle): the player's own view pushes them low and back, so the (headless)
 ## body does not fill the screen. Zero when seen from outside.
 var shoulder_shift: Vector3 = Vector3.ZERO
+## The way the body faces, turned from the vehicle's nose (radians, positive = to the left): sideways on a board.
+var facing: float = 0.0
+## The head turned from the way the body faces (radians, positive = to the left).
+var head_turn: float = 0.0
+## True: the hands just hang off the arms (balancing) instead of closing round grips.
+var loose_hands: bool = false
 ## Toes pointing down (radians).
 var left_foot_pitch: float = 0.0
 var right_foot_pitch: float = 0.0

@@ -1,66 +1,38 @@
 class_name Cues
 extends RefCounted
-## How the game tells you what just happened WITHOUT writing it on the screen: little sounds made in code, speech over a
-## character's head, a thing that shakes. (The rule: no HUD text that narrates the result of an action - let the place,
-## the people and the objects show it. The only banner left is the company's announcement, GameState.announcement.)
-## Sounds are placeholders: replace a case in `_make` with a loaded file when there are real recordings.
+## How the game tells you what just happened WITHOUT writing it on the screen: sounds, speech over a character's head, a
+## thing that shakes. (The rule: no HUD text that narrates the result of an action - let the place, the people and the
+## objects show it. The only banner left is the company's announcement, GameState.announcement.)
+##
+## SOUNDS: the game ships without any. Every place that should make a noise asks for it by name here; put a file called
+## <name>.ogg, .wav or .mp3 into assets/sounds/ and it plays (the names: docs/SOUNDS.md). No file = silence.
 
-static var _made: Dictionary = {}
+const FOLDER := "res://assets/sounds/"
+const EXTENSIONS: Array[String] = ["ogg", "wav", "mp3"]
+
+static var _found: Dictionary = {}
 
 
-static func fetch(sound: StringName) -> AudioStreamWAV:
-	if not _made.has(sound):
-		_made[sound] = _make(sound)
-	return _made[sound]
-
-
-static func _make(sound: StringName) -> AudioStreamWAV:
-	match sound:
-		&"deny":     # two low buzzes: "no"
-			return FishingSounds.render(0.22, func(t: float, u: float, _noise: float) -> float:
-				return signf(sin(TAU * 140.0 * t)) * 0.16 * float(u < 0.4 or u > 0.55) * (1.0 - u * 0.5))
-		&"coin":
-			return FishingSounds.fetch(&"coin")
-		&"good":     # a bright two-note ding
-			return FishingSounds.render(0.45, func(t: float, u: float, _noise: float) -> float:
-				var pitch := 784.0 if u < 0.3 else 1175.0
-				return (sin(TAU * pitch * t) + 0.2 * sin(TAU * pitch * 2.0 * t)) * 0.3 * (1.0 - u))
-		&"bad":      # a falling buzzer
-			return FishingSounds.render(0.5, func(t: float, u: float, _noise: float) -> float:
-				return signf(sin(TAU * (170.0 - 70.0 * u) * t)) * 0.17 * (1.0 - u * u))
-		&"munch":    # three crunches
-			return FishingSounds.render(0.6, func(_t: float, u: float, noise: float) -> float:
-				return noise * pow(absf(sin(u * PI * 3.0)), 6.0) * 0.35 * (1.0 - u * 0.4))
-		&"gulp":     # two swallows
-			return FishingSounds.render(0.5, func(t: float, u: float, _noise: float) -> float:
-				var part := fmod(u, 0.5)
-				return sin(TAU * (180.0 + 520.0 * part) * t) * sin(PI * minf(part * 3.0, 1.0)) * 0.35)
-		&"rattle":   # a handle that does not give
-			return FishingSounds.render(0.3, func(t: float, u: float, noise: float) -> float:
-				return (noise * 0.6 + sin(TAU * 120.0 * t) * 0.4) * pow(absf(sin(u * PI * 4.0)), 8.0) * 0.5)
-		&"siren":    # the alarm, up and down
-			return FishingSounds.render(2.4, func(t: float, u: float, _noise: float) -> float:
-				var phase := TAU * (720.0 * t - 220.0 / (TAU * 1.7) * cos(TAU * 1.7 * t))
-				return signf(sin(phase)) * 0.13 * minf(1.0, (1.0 - u) * 6.0))
-		&"rumble":   # the ground
-			return FishingSounds.render(2.0, func(t: float, u: float, noise: float) -> float:
-				return (sin(TAU * 38.0 * t) * 0.5 + sin(TAU * 57.0 * t + noise) * 0.25 + noise * 0.12) * sin(PI * sqrt(u)))
-		&"squeak":
-			return FishingSounds.render(0.28, func(t: float, u: float, _noise: float) -> float:
-				return sin(TAU * (2100.0 + 500.0 * sin(TAU * 17.0 * t)) * t) * 0.16 * absf(sin(u * PI * 2.0)))
-		&"spin":     # reels ticking, slowing down
-			return FishingSounds.render(2.4, func(_t: float, u: float, noise: float) -> float:
-				return noise * pow(absf(sin(TAU * (14.0 * u - 6.0 * u * u))), 24.0) * 0.3)
-		&"punch":    # the time clock stamping a card
-			return FishingSounds.render(0.2, func(t: float, u: float, noise: float) -> float:
-				return noise * exp(-u * 30.0) * 0.5 + sin(TAU * 90.0 * t) * exp(-u * 9.0) * 0.5 + sin(TAU * 1500.0 * t) * float(u > 0.5) * 0.1)
-	return FishingSounds.fetch(sound)
+## The sound of that name, or null while there is no file for it.
+static func fetch(sound: StringName) -> AudioStream:
+	if not _found.has(sound):
+		var stream: AudioStream = null
+		for extension in EXTENSIONS:
+			var path := "%s%s.%s" % [FOLDER, sound, extension]
+			if ResourceLoader.exists(path):
+				stream = load(path) as AudioStream
+				break
+		_found[sound] = stream
+	return _found[sound]
 
 
 ## A sound that belongs to YOU (your pocket, your mouth): the same wherever you look.
 static func play(parent: Node, sound: StringName, volume_db: float = -8.0, pitch: float = 1.0) -> void:
+	var stream := fetch(sound)
+	if stream == null:
+		return
 	var voice := AudioStreamPlayer.new()
-	voice.stream = fetch(sound)
+	voice.stream = stream
 	voice.volume_db = volume_db
 	voice.pitch_scale = pitch
 	parent.add_child(voice)
@@ -70,8 +42,11 @@ static func play(parent: Node, sound: StringName, volume_db: float = -8.0, pitch
 
 ## A sound that comes from a place in the world.
 static func at(source: Node3D, sound: StringName, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+	var stream := fetch(sound)
+	if stream == null:
+		return
 	var voice := AudioStreamPlayer3D.new()
-	voice.stream = fetch(sound)
+	voice.stream = stream
 	voice.volume_db = volume_db
 	voice.pitch_scale = pitch
 	voice.unit_size = 6.0

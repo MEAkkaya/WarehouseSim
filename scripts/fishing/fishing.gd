@@ -432,7 +432,7 @@ func _reel_in() -> void:
 
 
 func _sound(sound: StringName, volume: float = -8.0, pitch: float = 1.0) -> void:
-	FishingSounds.play(self, sound, volume, pitch)
+	Cues.play(self, sound, volume, pitch)
 
 
 # ---- casting ---------------------------------------------------------------------------------------------------

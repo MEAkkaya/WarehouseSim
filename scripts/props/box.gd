@@ -409,6 +409,8 @@ func get_use_prompt(entry: InventoryEntry) -> String:
 func get_use_hint(entry: InventoryEntry) -> String:
 	if entry.kind == InventoryEntry.Kind.BILL:
 		return "This box already has a bill" if attached_order != null else "Attach the bill"
+	if entry.is_vehicle():
+		return "It does not fit in a box"
 	if forming:
 		return "The box is not formed yet"
 	if not is_open:
@@ -425,7 +427,7 @@ func use_entry(entry: InventoryEntry) -> bool:
 			return false
 		attach_order(entry.order)
 		return true
-	return add_item(entry.item)
+	return not entry.is_vehicle() and add_item(entry.item)
 
 
 var _bill_paper: MeshInstance3D = null

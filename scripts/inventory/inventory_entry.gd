@@ -28,6 +28,11 @@ static func make_bill(p_order: Order) -> InventoryEntry:
 	return entry
 
 
+## A vehicle in your pocket (see ItemData.vehicle_scene): yours, not the job's; it goes in no box.
+func is_vehicle() -> bool:
+	return kind == Kind.ITEM and item.vehicle_scene != ""
+
+
 ## Short text for the hotbar slot.
 func get_label() -> String:
 	if kind == Kind.BILL:

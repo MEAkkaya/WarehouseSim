@@ -37,6 +37,11 @@ extends Resource
 ## Scales the model to real-world metres. Models are often drawn at another scale in
 ## Blender: a model 1.15 long that should be a 15 cm bar needs 0.13 here.
 @export var model_scale: float = 1.0
+## How it is turned in your hand (a long thing reads better held at a slant).
+@export var hand_rotation_degrees: Vector3 = Vector3.ZERO
+## A vehicle you can pocket (the skateboard): put down or thrown, it is this scene (a Vehicle whose `item_id` is this
+## item's id) and not a loose item. A path, not a PackedScene: the scene and the item may not load each other.
+@export_file("*.tscn") var vehicle_scene: String = ""
 
 @export_group("Placeholder (used when no model is set)")
 @export var placeholder_size: Vector3 = Vector3(0.25, 0.25, 0.25)

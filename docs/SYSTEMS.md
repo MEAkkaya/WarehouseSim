@@ -21,8 +21,9 @@ box down (unless you aim at something usable, e.g. the belt), **Q** does too.
 
 - `SaveGame` (scripts/core/save_game.gd): ONE save slot (user://savegame.json) + a backup of the last good save
   (savegame.bak; written via a temp file, loading falls back to the backup). Saves bank, health, energy, date, furniture,
-  ban, stats, the player's position/look direction and hotbar. The warehouse is never saved: inside it you are saved as
-  clocked out, in front of the door, hotbar empty; closing the window inside asks first ("Clock out and quit").
+  ban, stats, the player's position/look direction, hotbar and where vehicles are. The warehouse is never saved: inside
+  it you are saved as clocked out, in front of the door, hotbar empty (but for a pocketed skateboard); closing the window
+  inside asks first ("Clock out and quit").
   Autosave: Saves a second after money changes, at shift end, at midnight, every
   30 s and on window close - only while `SaveGame.active` (set by the main menu). `GameSettings` (class, not an autoload)
   keeps volume / fullscreen / mouse sensitivity in user://settings.cfg.
@@ -52,10 +53,11 @@ name, count, green in, red out.
 - More of the same adds to its row. Rows stay `stay_seconds`, turn transparent and vanish one by one, oldest first (at
   most `max_rows`); they wait while the screen is black. The key hints sit a little above the middle to leave it room.
 
-Tools (`Cues`, scripts/core/cues.gd; the sounds are made in code, placeholders):
+Tools (`Cues`, scripts/core/cues.gd). **The game ships without sound effects** (the user adds their own): sounds are asked for
+by name and play once a file of that name is in `assets/sounds/` (docs/SOUNDS.md).
 - `Cues.play(node, &"coin")` a sound that is yours; `Cues.at(node3d, &"rattle")` a sound from a place.
 - `Cues.say(speaker, words, height)` words over a character or a machine; `Cues.shake(thing)` a refusing wobble.
-- `PlayerHUD.deny(hotbar)` "that does not work": a buzz, with `true` the slots shake red. `pulse_quests()` flashes the log.
+- `PlayerHUD.deny(hotbar)` "that does not work": the `deny` sound, with `true` the slots shake red. `pulse_quests()` flashes the log.
 
 | What happened | How you see it |
 |---|---|
@@ -330,7 +332,68 @@ Today there is no such bone, so the handlebar does not move. Seat, camera and gr
 direct children and a `Visual` node holding the model and an `Eye` marker. Shapes named `Parked...` are optional (see Collision). Override `_drive` (handling), `animate` (model parts),
 `get_rider_pose` (null = body not posed), `get_eye_position`, `get_hints`. Mounting, the camera (both views), getting off,
 saving, the warehouse rule (`allowed_at_work`) and the input are already done by `Vehicle` + `Player`. A car will still need:
-hiding the body or a seated pose, passenger doors/seats if wanted, and its own camera numbers.
+hiding the body or a seated pose, passenger doors/seats if wanted, and its own camera numbers. Also available: `crouch_held`
+(the crouch key), `chase_view` (you get on seeing yourself from behind; V is remembered per vehicle), `get_view_follow_scale`
+(let the camera lag for a moment), and in `RiderPose` the way the body faces (`facing`, `head_turn`, `loose_hands`).
+
+### The skateboard
+`scenes/props/skateboard.tscn` (class `Skateboard`, a `Vehicle`). One lies on the pavement beside the bike near spawn.
+Two places are built for it: the **skate spot** on the paving east of the warehouse (`Town/Props/SkateSpot` at x 100,
+z 4) and the **home-made park** in the field north of the barn (`Town/Props/FarmSkatePark` at x 276, z 63).
+It is built to play like the "Skate" games as far as momentum, ramps and grinds go, with far simpler controls (user request):
+**you only steer, crouch and jump** (plus push and brake) and the move is picked from the situation. Nothing names the moves
+on screen.
+
+| Key | On the ground | In the air |
+|---|---|---|
+| **W** | push with the back foot (to about 7.6 m/s) | |
+| **S** | drag a foot; at a standstill, step backwards. With **A/D** above 3.5 m/s: powerslide | |
+| **A / D** | carve (the faster, the wider); standing still, pivot | spin (always comes to rest on a half turn before the ground) |
+| **Ctrl / C** | tuck (less drag); through a ramp's curve it **pumps** speed | grab |
+| **Space** | hold to load, let go to jump (tap 0.45 m, held about 0.9 m) | |
+| **V** / **E, Q** | view (starts behind you) / get off (brakes first) | |
+
+**It goes in your pocket** (user request: take it anywhere, put it down, skate there). Aim at a lying board: **E** rides it,
+**Left click** picks it up into the hotbar. With it selected: **Left click** puts it down where you aim (on anything flat,
+up to 3.4 m; else on the ground just in front of you), nose the way you look; **Q** puts it at your feet; **hold right
+click** throws it (it lands and rolls off). So: walk or climb anywhere, put it down, E, push off. Not while on shift; it
+goes in no box; clocking out keeps it (the job's things are dropped); saves keep it wherever it is.
+- Any vehicle can do this: give it an `item_id` and an item in data/items with `vehicle_scene` set to its scene (see
+  `data/items/skateboard.tres`). In the world it is always the vehicle, never a loose item. The save lists such vehicles
+  separately (`item_vehicles`: where each one lies); the one in the world scene steps aside when that list is loaded.
+- The board you ride and the one in your hand are the same model, `scenes/props/skateboard_model.tscn`.
+
+**What happens by itself**
+- **Flips and grabs:** a jump picks one that fits the time in the air (`Skateboard.FLIPS`: ollie, kickflip, heelflip, two
+  shove-its, varial flip, 360 flip, double flip; `GRABS`: indy, melon, nose, tail), never the same twice running. A flip is
+  always finished before the ground: flips never make you fall.
+- **Grinds:** in the air near the top edge of **any box-shaped static thing** (`GrindFinder`: StaticBody3D + BoxShape3D, 0.16
+  to 1.4 m above the ground beside it, at least 0.7 m long, roughly the way you are going) you lock on and grind: rail, ledge,
+  bench, low wall, a ramp's coping. Nothing needs marking. Jumping beside an edge up to 1.05 m high also lifts you enough
+  and steers you onto it (touch A/D and it leaves you alone). Landing well in on top of a wide block is not a grind. Styles
+  (picked): 50-50, 5-0, nosegrind, boardslide, crooked. It follows edges that continue. Space jumps off; hold A/D to step off.
+- **Ramps:** speed trades with height. Too slow for the top: you roll back down **switch** (other foot first). Leaving a ramp
+  steeper than 44 degrees (`vert_angle_degrees`) you go straight up, turn round in the air and come back down into it.
+- **Manual:** landing on a low block with a drop on both sides rolls it on two wheels.
+- **Curbs:** anything up to 20 cm (`step_height`: every sidewalk) is rolled up. The slope of the ground is read from the
+  face straight below, never from the contact with an edge.
+- **Bails** (ragdoll, the board flies off on its own): riding or flying into something faster than 4.2 m/s into it (a rail,
+  ledge, bench or post too, if you do not jump), or coming down faster than 9.4 m/s: a one-storey roof (4.5 m) can be
+  landed, about 7 m with Ctrl held, and dropping back into a ramp is kinder still. Spinning never throws you; something in
+  the way of a grind makes you hop off.
+
+**Feedback:** the pose (`get_rider_pose`: sideways stance, pushing, crouch, grabs, feet clear of a flipping board), and
+the `deck_*` sounds (docs/SOUNDS.md).
+
+**Skate ramps** (`scripts/props/skate_ramp.gd`, @tool): quarter pipe or kicker from `width`, `height`, `lip_degrees` (up to 62)
+and `deck`; ride up towards its local -z. `open_frame` makes one look knocked together (separate sheets on a timber frame
+you can see under; `surface`, `patch`, `timber`); what you ride is the same. Add more by copying the nodes in
+`scenes/props/skate_spot.tscn` or `makeshift_park.tscn`.
+
+**The home-made park** (`scenes/props/makeshift_park.tscn`, plain nodes): patches of old concrete and trodden earth, a big
+and a small plywood quarter pipe facing each other (run along x), a door on a cinder block as a kicker, a scaffold pipe
+rail, a timber beam ledge, two pallets with a sheet on top (manual pad), loose cones, tyres, barrels, a windbreak of
+corrugated iron with spray paint, a hand-painted sign and some salvaged seats.
 
 ## Apartments and the gambling flat
 - The neighbourhood has standard apartment blocks (scenes/buildings/apartment_block.tscn: 6 flats, only flat 3 has an interior; the rest are locked masses).
@@ -542,7 +605,7 @@ off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for othe
   The arms are IK on top of the clips (`ArmIK` + `RiderIK.hold`). The rod in your hands is `scenes/props/fishing_rod_view.tscn` (the
   model plus a `Grip` marker; `FishingRodView` bends it from the `Bend` clip and turns the reel from the `reel` clip); the rod lying in
   the world or on the shop stand is `scenes/props/fishing_rod_item.tscn`.
-- The float is `scenes/props/bobber.tscn` (placeholder box); the sounds are made in code (`FishingSounds`, replace with recordings later).
+- The float is `scenes/props/bobber.tscn` (placeholder box); sounds: docs/SOUNDS.md.
 - Stats app: pieces pulled out, handed in and the money (`trash_fished`, `trash_handed_in`, `trash_money`).
 
 ## Fighting (bare hands)

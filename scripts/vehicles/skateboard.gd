@@ -1,0 +1,1143 @@
+class_name Skateboard
+extends Vehicle
+## A skateboard in the spirit of the "Skate" games: it is all momentum, and YOU only steer, crouch and jump (plus W to
+## push and S to brake). Which move comes out is decided for you by the situation:
+## - rolling: W pushes with the back foot, A/D carve (the faster, the wider), S drags a foot; S while carving at speed
+##   throws it sideways into a powerslide; at a standstill A/D pivot it round (a kick turn),
+## - hills and ramps give and take speed; crouching tucks you in (less drag) and PUMPS: staying low through the curve of a
+##   ramp adds speed. Too little to reach the top and you roll back down the other way round ("switch"),
+## - Space: hold to load, let go to jump (ollie). With enough air a flip or a grab is picked by itself; crouch in the air
+##   to grab. A/D in the air spin you; the spin is always finished on a half turn before the ground,
+## - jumping near anything with an edge (a rail, a ledge, a bench, a ramp's coping: see GrindFinder) steers you onto it
+##   and you grind it; Space jumps off, holding A or D steps off that side,
+## - riding hard up a steep ramp takes you straight up, turns you round in the air and sets you back down on it,
+## - landing on top of a low block rolls it as a manual,
+## - bails: coming down from too high, or riding into something fast. You fly. Curbs and cracks it just rolls over.
+## Nothing is written on the screen about any of it: you see it, hear it, and feel it.
+
+@export_group("Rolling")
+@export var push_top_speed: float = 7.6       ## m/s you can reach by pushing
+@export var push_gain: float = 2.3            ## m/s one push adds from a standstill
+@export var push_seconds: float = 0.62
+@export var rolling_drag: float = 0.2         ## m/s², always
+@export var air_drag: float = 0.01            ## x speed²
+@export var tuck_drag: float = 0.4            ## share of the air drag left when crouched
+@export var brake_deceleration: float = 3.8   ## the foot dragging
+@export var back_speed: float = 0.9           ## stepping it backwards
+@export var max_speed: float = 17.0
+@export var pump_gain: float = 1.2            ## m/s per radian of ramp curve ridden crouched
+@export_group("Turning")
+@export var turn_rate: float = 2.3            ## rad/s at walking pace
+@export var turn_grip: float = 8.0            ## m/s² sideways the wheels hold: higher = tighter at speed
+@export var kick_turn_rate: float = 2.2       ## rad/s pivoting on the spot
+@export var slide_min_speed: float = 3.5      ## S + A/D faster than this: powerslide
+@export var slide_deceleration: float = 6.0
+@export_group("Jumping")
+@export var ollie_speed_min: float = 2.9      ## a tap, m/s upwards...
+@export var ollie_speed_max: float = 4.0      ## ...loaded first
+@export var ollie_charge_seconds: float = 0.45
+@export var spin_rate: float = 6.4            ## rad/s in the air
+@export_range(30.0, 85.0) var vert_angle_degrees: float = 44.0   ## leaving a ramp steeper than this: straight up and back
+@export_group("Landing and crashing")
+@export var hard_landing_speed: float = 9.4   ## m/s into the ground you can take (a drop of 4.5 m, one roof)...
+@export var crouch_absorb: float = 2.6        ## ...plus this when crouched (7 m)
+@export var wall_bail_speed: float = 4.2      ## into something faster than this throws you
+@export var step_height: float = 0.2          ## cracks and curbs it rolls up (anything higher you must jump)
+@export_group("Grinding")
+@export var grind_reach: float = 0.65         ## metres sideways an edge catches you in the air
+@export var assist_reach: float = 1.1         ## ...and when you jump beside it
+@export var assist_max_rise: float = 1.05     ## the highest edge a jump takes you up to
+@export var ledge_drag: float = 1.0           ## m/s² while grinding stone and wood...
+@export var rail_drag: float = 0.6            ## ...and a rail
+@export_group("")
+
+const GRAVITY := 9.81
+const DECK := 0.115            ## height of the top of the board
+const AXLE := 0.22             ## the wheels sit this far in front of and behind the middle
+const WHEEL_RADIUS := 0.028
+const BODY_RADIUS := 0.24      ## of the collision capsule
+
+## name -> [flips (turns round the board's length), half spins of the board, seconds, least air time to choose it, weight]
+const FLIPS := {
+	&"ollie": [0, 0, 0.3, 0.0, 1.0],
+	&"kickflip": [1, 0, 0.42, 0.42, 2.0],
+	&"heelflip": [-1, 0, 0.42, 0.42, 1.6],
+	&"shove_it": [0, 1, 0.36, 0.42, 1.2],
+	&"front_shove": [0, -1, 0.36, 0.42, 0.9],
+	&"varial_flip": [1, 1, 0.46, 0.55, 1.0],
+	&"tre_flip": [1, 2, 0.56, 0.68, 1.0],
+	&"double_flip": [2, 0, 0.58, 0.72, 0.7],
+}
+const GRABS: Array[StringName] = [&"indy", &"melon", &"nose", &"tail"]
+const GRINDS: Array[StringName] = [&"fifty", &"fifty", &"five_o", &"nosegrind", &"boardslide", &"boardslide", &"crooked"]
+
+enum State { ROLL, AIR, GRIND }
+
+var state: State = State.ROLL
+## What the last jump chose (a key of FLIPS or one of GRABS) and the current grind: read by tests and effects.
+var trick: StringName = &""
+var grab: StringName = &""
+var grind_style: StringName = &""
+## True: riding with the other foot first (after a half turn).
+var switch_stance: bool = false
+## True: rolling on two wheels over a block.
+var manual: bool = false
+## Why you last came off (&"wall", &"hard"): for tests and effects.
+var last_bail: StringName = &""
+
+var _pose := RiderPose.new()
+var _board: Node3D = null
+var _wheels: Array[Node3D] = []
+var _steer: float = 0.0
+var _crouch: float = 0.0       # 0 standing .. 1 as low as it goes
+var _charge: float = 0.0
+var _jump_armed: bool = false
+var _push: float = -1.0        # 0..1 through a push, -1 = not pushing
+var _push_blend: float = 0.0
+var _slide: float = 0.0        # 0..1 into a powerslide
+var _sliding: bool = false
+var _lean: float = 0.0         # carving (rad, positive = right)
+var _pitch: float = 0.0
+var _sink: float = 0.0         # the board lowered onto a slope (the round body touches it higher up)
+var _dip: float = 0.0          # knees giving after a landing
+var _popped: float = 0.0       # <= 0: the board and the camera still catching up after popping up a curb
+var _pop: float = 0.0          # the nose coming up at take-off
+var _slope: float = 0.0        # of the ground in the way you go (rad, positive = uphill)
+var _recent_slope: float = 0.0 # the steepest of the last moments
+var _air_time: float = 0.0
+var _air_left: float = 0.0     # seconds until the ground, as far as can be told
+var _spin: float = 0.0         # turned in the air (rad), on top of the way you are going
+var _vert_turn: float = 0.0    # still to turn round after going straight up
+var _vert_rate: float = 0.0
+var _vert: bool = false        # in the air because of going straight up a ramp
+var _vert_pitch: float = 0.0
+var _slow_view: float = 0.0
+var _trick_at: float = 1.0     # 0..1 through the flip
+var _grab_blend: float = 0.0
+var _grab_by_hand: bool = false  # asked for with the crouch key (lasts while it is held)
+var _last_trick: StringName = &""
+var _aim: GrindFinder.Hit = null   # the edge a jump is steering for
+var _grind: GrindFinder.Edge = null
+var _grind_way: float = 1.0
+var _grind_wait: float = 0.0
+var _lean_off: float = 0.0     # how long A/D has been held while grinding
+var _grind_side: float = 1.0   # which way a sideways board points
+var _grind_time: float = 0.0
+var _manual_end: float = 1.0   # +1 on the tail, -1 on the nose
+var _manual_blend: float = 0.0
+var _manual_body: Object = null
+var _wheel_angle: float = 0.0
+var _tumble: float = 0.0       # the loose board spinning after a bail
+var _roll_voice: AudioStreamPlayer3D = null
+var _grind_voice: AudioStreamPlayer3D = null
+
+
+func _ready() -> void:
+	_board = $Visual/Board as Node3D
+	for wheel in _board.find_children("Wheel*", "Node3D", false):
+		_wheels.append(wheel as Node3D)
+	super()
+	floor_max_angle = deg_to_rad(68.0)
+	floor_stop_on_slope = false
+	_roll_voice = _make_voice(&"deck_roll")
+	_grind_voice = _make_voice(&"deck_grind")
+
+
+func _make_voice(sound: StringName) -> AudioStreamPlayer3D:
+	var voice := AudioStreamPlayer3D.new()
+	voice.stream = Cues.fetch(sound)   # (started again whenever it runs out: see _set_voice)
+	voice.unit_size = 5.0
+	add_child(voice)
+	return voice
+
+
+func _on_mounted() -> void:
+	_reset_ride()
+	_air_time = -0.4   # (a moment to find the ground)
+	switch_stance = false
+
+
+func _on_dismounted() -> void:
+	_reset_ride()
+	_grind_voice.stop()
+
+
+func _reset_ride() -> void:
+	state = State.ROLL
+	trick = &""
+	grab = &""
+	grind_style = &""
+	manual = false
+	_steer = 0.0
+	_crouch = 0.0
+	_charge = 0.0
+	_jump_armed = false
+	_push = -1.0
+	_slide = 0.0
+	_sliding = false
+	_lean = 0.0
+	_dip = 0.0
+	_pop = 0.0
+	_popped = 0.0
+	_slope = 0.0
+	_recent_slope = 0.0
+	_air_time = 0.0
+	_spin = 0.0
+	_vert = false
+	_vert_turn = 0.0
+	_slow_view = 0.0
+	_trick_at = 1.0
+	_grab_blend = 0.0
+	_aim = null
+	_grind = null
+	_grind_wait = 0.0
+	_manual_blend = 0.0
+
+
+# ------------------------------------------------------------------------------------------ riding
+func _drive(delta: float) -> void:
+	_grind_wait = maxf(0.0, _grind_wait - delta)
+	_slow_view = maxf(0.0, _slow_view - delta)
+	match state:
+		State.ROLL:
+			_drive_roll(delta)
+		State.AIR:
+			_drive_air(delta)
+		State.GRIND:
+			_drive_grind(delta)
+	if rider == null:
+		return   # (thrown off)
+	_update_looks(delta)
+	_apply_visual()
+	_update_sounds()
+
+
+## The direction along the ground under you, in the way you are going.
+func _along_ground(normal: Vector3) -> Vector3:
+	var flat := get_forward()
+	return (flat - normal * flat.dot(normal)).normalized()
+
+
+func _drive_roll(delta: float) -> void:
+	var grounded := is_on_floor()
+	var normal := _ground_normal() if grounded else Vector3.UP
+	var along := _along_ground(normal)
+	var slope := asin(clampf(along.y, -1.0, 1.0))
+	if grounded:
+		speed -= GRAVITY * along.y * delta
+		# pumping: staying low while the ground curves up under you (into a ramp, or out of it on the way down)
+		var curve := slope - _slope
+		if crouch_held and speed > 1.0 and curve > 0.0 and curve < 0.4:
+			speed += pump_gain * curve
+		_slope = slope
+		_recent_slope = maxf(slope, _recent_slope - 2.5 * delta)
+	_drive_brake_and_push(delta, along)
+	var drag := rolling_drag + air_drag * speed * speed * (tuck_drag if crouch_held else 1.0)
+	speed = move_toward(speed, 0.0, drag * delta)
+	if absf(speed) < 0.06 and throttle == 0.0 and absf(along.y) < 0.04:
+		speed = 0.0
+	speed = clampf(speed, -max_speed, max_speed)
+	if speed < -0.35 and along.y > 0.12 and throttle > -0.2:
+		_roll_back()   # (did not make it up: back down the other way round)
+		along = _along_ground(normal)
+	_drive_turn(delta)
+	along = _along_ground(normal)
+	# Space: load, let go to jump.
+	if jump_held:
+		_jump_armed = true
+		_charge = move_toward(_charge, 1.0, delta / ollie_charge_seconds)
+	elif _jump_armed and (grounded or _air_time < 0.12):
+		_jump_armed = false
+		_ollie(along)
+		return
+	velocity = along * speed
+	if not grounded:
+		velocity.y -= GRAVITY * delta
+	var before := velocity
+	_step_up(delta)
+	move_and_slide()
+	_hit_things(before, true)
+	if rider == null:
+		return
+	if grounded and not is_on_floor():
+		_hug_curve(slope)
+	if is_on_floor():
+		_air_time = 0.0
+		if manual and _floor_body() != _manual_body:
+			manual = false
+	else:
+		_air_time += delta
+		# (going up off a lip you fly at once, keeping the climb; over a flat edge there is a moment's grace)
+		if _air_time > 0.07 or (grounded and before.y > 0.6):
+			_leave_ground(before)
+
+
+## The slope of the ground under the board, taken from the face of what is straight below. (Not from what the round body
+## touches: against the edge of a curb that is a slant that is not there, and it used to throw you in the air.)
+func _ground_normal() -> Vector3:
+	var under := _surface_under()
+	return under if under != Vector3.ZERO else Vector3.UP
+
+
+## ZERO when there is no ground to stand on straight below (within reach of the steepest ramp).
+func _surface_under() -> Vector3:
+	var middle := global_position + Vector3.UP * BODY_RADIUS
+	var reach := BODY_RADIUS / cos(floor_max_angle) + 0.14
+	var query := PhysicsRayQueryParameters3D.create(middle, middle + Vector3.DOWN * reach, 1, _skip())
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty() or (hit.normal as Vector3).y < cos(floor_max_angle):
+		return Vector3.ZERO
+	return hit.normal
+
+
+## Going up into a curve the body can lift off by a hair between two flat pieces of it: pull it back on, unless the
+## ground really falls away (the top of the ramp, an edge).
+func _hug_curve(slope: float) -> void:
+	var under := _surface_under()
+	if under == Vector3.ZERO or slope < 0.05:
+		return
+	if asin(clampf(_along_ground(under).y, -1.0, 1.0)) >= slope - 0.06:
+		apply_floor_snap()
+
+
+func _drive_brake_and_push(delta: float, along: Vector3) -> void:
+	_sliding = false
+	if throttle < -0.2:
+		_push = -1.0
+		if speed > slide_min_speed and absf(steer_input) > 0.4:
+			_sliding = true
+			speed = move_toward(speed, 0.0, slide_deceleration * delta)
+		elif speed > 0.05:
+			speed = move_toward(speed, 0.0, brake_deceleration * delta)
+		elif along.y < 0.12:
+			speed = move_toward(speed, -back_speed, 2.2 * delta)
+		return
+	var may_push := throttle > 0.2 and not crouch_held and not jump_held and speed < push_top_speed and along.y < 0.35 \
+			and is_on_floor() and not manual
+	if _push < 0.0:
+		if may_push:
+			_push = 0.0
+		return
+	if crouch_held or jump_held:
+		_push = -1.0
+		return
+	var before := _push
+	_push += delta / push_seconds
+	if before < 0.22 and _push >= 0.22:
+		Cues.at(self, &"deck_push", -8.0, randf_range(0.9, 1.1))
+	if _push > 0.22 and _push < 0.64:   # (the foot is on the ground, sweeping back)
+		var gain := push_gain * clampf(1.0 - speed / (push_top_speed + 0.6), 0.15, 1.0)
+		speed = move_toward(speed, 0.0, 8.0 * delta) if speed < -0.05 else speed + gain * delta / (0.42 * push_seconds)
+	if _push >= 1.0:
+		_push = -1.0
+
+
+func _drive_turn(delta: float) -> void:
+	_steer = move_toward(_steer, steer_input, 5.5 * delta)
+	var rate := kick_turn_rate
+	if absf(speed) > 0.8:
+		rate = minf(turn_rate, turn_grip / absf(speed)) * (1.2 if crouch_held else 1.0)
+	if _sliding:
+		rate *= 0.7
+	if manual:
+		rate *= 0.35
+	if absf(_slope) > 0.5:
+		rate *= 0.35   # (high on a ramp you hold your line)
+	var yaw := -_steer * rate
+	if speed < -0.1:
+		yaw = -yaw
+	rotation.y = wrapf(rotation.y + yaw * delta, -PI, PI)
+
+
+## Rolling back down: the way you are going is now behind you, and you ride it switch.
+func _roll_back() -> void:
+	rotation.y = wrapf(rotation.y + PI, -PI, PI)
+	speed = -speed
+	_slope = -_slope
+	_recent_slope = 0.0
+	_pitch = -_pitch
+	switch_stance = not switch_stance
+	_slow_view = 0.8
+
+
+# ------------------------------------------------------------------------------------------ jumping and flying
+func _ollie(along: Vector3) -> void:
+	var power := lerpf(ollie_speed_min, ollie_speed_max, _charge)
+	_charge = 0.0
+	Cues.at(self, &"deck_pop", 0.0, randf_range(0.95, 1.08))
+	_pop = 1.0
+	var steep := maxf(_slope, _recent_slope) > deg_to_rad(vert_angle_degrees) and speed > 1.0
+	var take_off := along * speed
+	if steep:
+		take_off.y += power * 0.55
+		_start_air(take_off)
+		_go_vert()
+	else:
+		take_off.y += power
+		_start_air(take_off)
+		_aim_for_edge()
+	_choose_trick(_predict_air(velocity))
+
+
+## Rolled off an edge, a kicker or the top of a ramp without jumping.
+func _leave_ground(with: Vector3) -> void:
+	var steep := _recent_slope > deg_to_rad(vert_angle_degrees) and with.y > 1.0
+	_start_air(with)
+	if steep:
+		_go_vert()
+	var air := _predict_air(velocity)
+	if air > 0.75:
+		grab = GRABS.pick_random()
+
+
+func _start_air(with: Vector3) -> void:
+	state = State.AIR
+	grind_style = &""
+	velocity = with
+	_air_time = 0.08
+	_air_left = 1.0
+	_spin = 0.0
+	trick = &""
+	grab = &""
+	_grab_by_hand = false
+	_trick_at = 1.0
+	_aim = null
+	_push = -1.0
+	_sliding = false
+	_jump_armed = false
+	_charge = 0.0
+	_vert = false
+	manual = false
+
+
+## Off the top of a steep ramp: straight up, a half turn, and back down onto it.
+func _go_vert() -> void:
+	var total := velocity.length()
+	var up := total * 0.93
+	var air := maxf(2.0 * up / GRAVITY, 0.3)
+	var back := clampf(0.42 / air, 0.35, 1.6)
+	var forward := get_forward()
+	velocity = Vector3.UP * up - forward * back
+	_vert = true
+	_vert_turn = PI * (-1.0 if steer_input > 0.0 else 1.0)
+	_vert_rate = PI / (air * 0.62)
+	_vert_pitch = maxf(_recent_slope, 0.9)
+	_slow_view = air + 0.5
+
+
+## Seconds in the air if you take off with `with` from here.
+func _predict_air(with: Vector3) -> float:
+	var space := get_world_3d().direct_space_state
+	var from := global_position
+	var last := from + Vector3.UP * 0.05
+	var step := 0.07
+	for i in range(1, 36):
+		var t := step * i
+		var at := from + Vector3(with.x * t, with.y * t - 0.5 * GRAVITY * t * t, with.z * t)
+		if with.y - GRAVITY * t < 0.0:
+			var query := PhysicsRayQueryParameters3D.create(last, at, 1, [get_rid()])
+			if not space.intersect_ray(query).is_empty():
+				return t
+		last = at
+	return step * 36.0
+
+
+## Seconds until the ground under you.
+func _time_to_ground() -> float:
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.25, global_position + Vector3.DOWN * 12.0, 1, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return 2.0
+	var height := maxf(0.0, global_position.y - (hit.position as Vector3).y)
+	return (velocity.y + sqrt(maxf(0.0, velocity.y * velocity.y + 2.0 * GRAVITY * height))) / GRAVITY
+
+
+## Picks what to do with `air` seconds of it: only what can be finished, not twice the same in a row.
+func _choose_trick(air: float) -> void:
+	if _vert_turn != 0.0:
+		if air > 0.5:
+			grab = GRABS.pick_random()
+		return
+	var names: Array[StringName] = []
+	var weights: Array[float] = []
+	for key: StringName in FLIPS:
+		var data: Array = FLIPS[key]
+		if air >= float(data[3]) and key != _last_trick:
+			names.append(key)
+			weights.append(float(data[4]))
+	if air >= 0.7:
+		for key in GRABS:
+			if key != _last_trick:
+				names.append(key)
+				weights.append(0.45)
+	var total := 0.0
+	for weight in weights:
+		total += weight
+	var roll := randf() * total
+	for i in names.size():
+		roll -= weights[i]
+		if roll <= 0.0:
+			start_trick(names[i])
+			return
+	start_trick(&"ollie")
+
+
+## Starts a certain flip or grab (the jump picks one by itself; this is also for tests and scripted moments).
+func start_trick(key: StringName) -> void:
+	_last_trick = key
+	if FLIPS.has(key):
+		trick = key
+		_trick_at = 0.0 if key != &"ollie" else 1.0
+	else:
+		grab = key
+
+
+## Jumping beside an edge: lift enough to get on it and remember it, to steer for it.
+func _aim_for_edge() -> void:
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	if flat.length() < 1.5:
+		return
+	var travel := flat.normalized()
+	var skip: Array[RID] = _skip()
+	var edges := GrindFinder.gather(get_world_3d(), global_position + travel * 1.8, 3.2, skip)
+	if _grind != null:
+		edges = edges.filter(func(e: GrindFinder.Edge) -> bool: return not e.a.is_equal_approx(_grind.a))
+	for t: float in [0.18, 0.3, 0.42, 0.55]:
+		var hit := GrindFinder.pick(get_world_3d(), edges, global_position + flat * t, travel, assist_reach, 0.3,
+				assist_max_rise, deg_to_rad(36.0), skip)
+		if hit != null:
+			var rise := hit.point.y - global_position.y
+			velocity.y = maxf(velocity.y, sqrt(2.0 * GRAVITY * (maxf(rise, 0.05) + 0.24)))
+			_aim = hit
+			return
+
+
+func _skip() -> Array[RID]:
+	var skip: Array[RID] = [get_rid()]
+	if rider != null:
+		skip.append(rider.get_rid())
+	return skip
+
+
+func _drive_air(delta: float) -> void:
+	_air_time += delta
+	velocity.y -= GRAVITY * delta
+	_air_left = _time_to_ground()
+	# spinning: A/D turn you; whatever you do, it comes to rest on a half turn before the ground
+	_steer = move_toward(_steer, steer_input, 5.5 * delta)
+	if _vert_turn != 0.0:
+		var step := minf(absf(_vert_turn), _vert_rate * delta) * signf(_vert_turn)
+		rotation.y = wrapf(rotation.y + step, -PI, PI)
+		_vert_turn = move_toward(_vert_turn, 0.0, absf(step))
+	else:
+		_drive_spin(delta)
+	# the flip is finished in time, whatever happens
+	if _trick_at < 1.0:
+		var data: Array = FLIPS.get(trick, FLIPS[&"ollie"])
+		var pace := maxf(1.0 / float(data[2]), (1.0 - _trick_at) / maxf(_air_left - 0.08, 0.02))
+		_trick_at = minf(1.0, _trick_at + pace * delta)
+	elif crouch_held and grab == &"" and _air_left > 0.28 and _air_time > 0.15:
+		grab = GRABS.pick_random()
+		_grab_by_hand = true
+	if _grab_by_hand and not crouch_held:
+		grab = &""
+		_grab_by_hand = false
+	# steering onto the edge jumped for (touch A/D and it is up to you)
+	if _aim != null and absf(steer_input) < 0.2:
+		var line := _aim.edge.b - _aim.edge.a
+		var way := Vector3(line.x, 0.0, line.z).normalized()
+		var off := Vector3(_aim.point.x - global_position.x, 0.0, _aim.point.z - global_position.z)
+		off -= way * off.dot(way)
+		var flat := Vector3(velocity.x, 0.0, velocity.z)
+		var side := flat - way * flat.dot(way)
+		if global_position.y < _aim.point.y - 0.12:   # (still under it: do not run into its side)
+			off -= off.limit_length(BODY_RADIUS + 0.1)
+		side = side.move_toward((off / 0.2).limit_length(4.0), 30.0 * delta)
+		flat = way * flat.dot(way) + side
+		velocity.x = flat.x
+		velocity.z = flat.z
+	if _grind_wait <= 0.0 and _vert_turn == 0.0 and velocity.y < 1.1 and _air_time > 0.12 and _try_grind():
+		return
+	var before := velocity
+	move_and_slide()
+	_hit_things(before, false)
+	if rider == null:
+		return
+	speed = velocity.length()
+	if is_on_floor() and _air_time > 0.12 and before.dot(get_floor_normal()) < 0.05:
+		_land(before)
+
+
+func _drive_spin(delta: float) -> void:
+	var time_left := maxf(_air_left - 0.09, 0.0)
+	var target := roundf(_spin / PI) * PI
+	var rate := spin_rate * 0.75
+	if absf(steer_input) > 0.2 and _air_time > 0.1 and not _vert:
+		var way := -signf(steer_input)
+		var onward := (floorf(_spin / PI + 0.001) + 1.0) * PI if way > 0.0 else (ceilf(_spin / PI - 0.001) - 1.0) * PI
+		if absf(onward - _spin) <= spin_rate * 1.2 * time_left:   # (there is time to get round to the next one)
+			target = onward
+			rate = spin_rate
+	rate = maxf(rate, absf(target - _spin) / maxf(time_left, delta))
+	_spin = move_toward(_spin, target, rate * delta)
+
+
+func _land(coming: Vector3) -> void:
+	var normal := _ground_normal()
+	var into := -coming.dot(normal)
+	var limit := hard_landing_speed + (crouch_absorb if crouch_held else 0.0)
+	if _vert:   # (dropping back into the curve it left: much kinder than a flat landing)
+		limit *= 1.45
+	var half_turns := roundf(_spin / PI)
+	var off := minf(absf(_spin - half_turns * PI), 0.8)   # (something came up sooner than expected: a bit of speed lost)
+	if into > limit:
+		last_bail = &"hard"
+		_bail(into, coming)
+		return
+	if posmod(int(half_turns), 2) == 1:
+		switch_stance = not switch_stance
+	_spin = 0.0
+	if _vert_turn != 0.0:
+		rotation.y = wrapf(rotation.y + _vert_turn, -PI, PI)
+		_vert_turn = 0.0
+	# Keep the speed along the ground: coming down into a ramp sends you off down it.
+	var along_ground := coming - normal * coming.dot(normal)
+	var flat := Vector3(along_ground.x, 0.0, along_ground.z)
+	if flat.length() > 0.25:
+		rotation.y = atan2(-flat.x, -flat.z)
+	speed = along_ground.length()
+	if _vert:   # (set back down into the ramp it came from: the ramp turns the fall into speed)
+		speed = maxf(speed, coming.length() * 0.9)
+	speed *= 1.0 - 0.12 * off
+	var along := _along_ground(normal)
+	_slope = asin(clampf(along.y, -1.0, 1.0))
+	_recent_slope = _slope
+	velocity = along * speed
+	state = State.ROLL
+	_air_time = 0.0
+	_vert = false
+	trick = &""
+	grab = &""
+	_trick_at = 1.0
+	_aim = null
+	_dip = clampf(0.25 + into / limit, 0.0, 1.0)
+	Cues.at(self, &"deck_land", -8.0 + into * 1.4, randf_range(0.92, 1.06))
+	if into > 4.5:
+		rider.add_shake(into * 0.06, 0.25)
+	_check_manual()
+
+
+## Landing on top of a low block (clear air to both sides of you): roll it out on two wheels.
+func _check_manual() -> void:
+	var space := get_world_3d().direct_space_state
+	var right := Vector3(-get_forward().z, 0.0, get_forward().x)
+	var raised := 0
+	for s: float in [-1.4, 1.4]:
+		var from := global_position + right * s + Vector3.UP * 0.4
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.8, 1, _skip()))
+		if not hit.is_empty() and global_position.y - (hit.position as Vector3).y > 0.15:
+			raised += 1
+	if raised == 2 and speed > 1.5:
+		manual = true
+		_manual_end = 1.0 if randf() < 0.6 else -1.0
+		_manual_body = _floor_body()
+
+
+func _floor_body() -> Object:
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.3, global_position + Vector3.DOWN * 0.4, 1, _skip())
+	return get_world_3d().direct_space_state.intersect_ray(query).get("collider")
+
+
+# ------------------------------------------------------------------------------------------ grinding
+func _try_grind() -> bool:
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	if flat.length() < 1.2:
+		return false
+	var skip := _skip()
+	var edges := GrindFinder.gather(get_world_3d(), global_position, 1.8, skip)
+	# (the edge jumped for catches from a little further)
+	var reach := grind_reach if _aim == null else maxf(grind_reach, 0.8)
+	var hit := GrindFinder.pick(get_world_3d(), edges, global_position, flat.normalized(), reach, 0.34, 0.3, deg_to_rad(40.0), skip)
+	if hit == null:
+		return false
+	return start_grind(hit)
+
+
+## Locks onto the edge in `hit`. False when there is not enough speed along it.
+func start_grind(hit: GrindFinder.Hit) -> bool:
+	var along := hit.edge.direction() * hit.way
+	var onto := velocity.dot(along)
+	if onto < 1.2:
+		return false
+	var crossways := absf(sin(_spin))
+	state = State.GRIND
+	_grind = hit.edge
+	_grind_way = hit.way
+	speed = onto
+	global_position = hit.point
+	velocity = along * speed
+	rotation.y = atan2(-along.x, -along.z)
+	grind_style = &"boardslide" if crossways > 0.7 else GRINDS.pick_random()
+	_grind_side = 1.0 if randf() < 0.5 else -1.0
+	var half_turns := roundf(_spin / PI)
+	if posmod(int(half_turns), 2) == 1:
+		switch_stance = not switch_stance
+	_spin = 0.0
+	_vert = false
+	_vert_turn = 0.0
+	trick = &""
+	grab = &""
+	_trick_at = 1.0
+	_aim = null
+	_lean_off = 0.0
+	_grind_time = 0.0
+	_slope = asin(clampf(along.y, -1.0, 1.0))
+	_dip = 0.5
+	Cues.at(self, &"deck_land", -6.0, 1.3)
+	reset_physics_interpolation()
+	return true
+
+
+func _drive_grind(delta: float) -> void:
+	_grind_time += delta
+	var along := _grind.direction() * _grind_way
+	speed -= GRAVITY * along.y * delta
+	var rail := _grind.side == Vector3.ZERO
+	speed = move_toward(speed, 0.0, (rail_drag if rail else ledge_drag) * delta)
+	_slope = asin(clampf(along.y, -1.0, 1.0))
+	if speed < 0.8:
+		_leave_grind(along, _open_side(along) * 0.8, 1.2)
+		return
+	if jump_held:
+		_jump_armed = true
+		_charge = move_toward(_charge, 1.0, delta / ollie_charge_seconds)
+	elif _jump_armed:
+		_jump_armed = false
+		var right := Vector3(-along.z, 0.0, along.x).normalized()
+		var aside := right * steer_input * 1.4 if absf(steer_input) > 0.2 else _open_side(along) * 0.55
+		var power := lerpf(ollie_speed_min, ollie_speed_max, _charge) * 0.9
+		_charge = 0.0
+		Cues.at(self, &"deck_pop", 0.0, 1.1)
+		_pop = 1.0
+		_leave_grind(along, aside, power)
+		_aim_for_edge()
+		_grind = null
+		_choose_trick(_predict_air(velocity))
+		return
+	_lean_off = _lean_off + delta if absf(steer_input) > 0.7 and _grind_time > 0.2 else 0.0
+	if _lean_off > 0.28:   # (leaning far over: off that side)
+		var right := Vector3(-along.z, 0.0, along.x).normalized()
+		_leave_grind(along, right * signf(steer_input) * 1.5, 1.6)
+		return
+	var next := global_position + along * speed * delta
+	var span := _grind.b - _grind.a
+	var t := (next - _grind.a).dot(span) / span.length_squared()
+	if t < 0.0 or t > 1.0:
+		var skip := _skip()
+		var end := _grind.b if t > 1.0 else _grind.a
+		var edges := GrindFinder.gather(get_world_3d(), end, 1.0, skip)
+		var old := _grind
+		edges = edges.filter(func(e: GrindFinder.Edge) -> bool: return not (e.a.is_equal_approx(old.a) and e.b.is_equal_approx(old.b)))
+		var more := GrindFinder.pick(get_world_3d(), edges, end + along * 0.12, Vector3(along.x, 0.0, along.z).normalized(),
+				0.16, 0.12, 0.12, deg_to_rad(30.0), skip)
+		if more == null:   # (the end of it: off you go)
+			_leave_grind(along, Vector3.ZERO, maxf(along.y * speed, 1.0))
+			return
+		_grind = more.edge
+		_grind_way = more.way
+		next = more.point
+		along = _grind.direction() * _grind_way
+	else:
+		next = _grind.a + span * t
+	var ahead := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.55, next + along * 0.3 + Vector3.UP * 0.55, 1, _skip())
+	if not get_world_3d().direct_space_state.intersect_ray(ahead).is_empty():
+		speed *= 0.25   # (something in the way along it: hop off to the side)
+		_leave_grind(along, _open_side(along) * 1.8, 2.2)
+		return
+	global_position = next
+	velocity = along * speed
+	rotation.y = atan2(-along.x, -along.z)
+
+
+## The side of the edge there is room to hop down on (flat).
+func _open_side(along: Vector3) -> Vector3:
+	if _grind != null and _grind.side != Vector3.ZERO:
+		return _grind.side
+	var right := Vector3(-along.z, 0.0, along.x).normalized()
+	return right * _grind_side
+
+
+func _leave_grind(along: Vector3, aside: Vector3, up: float) -> void:
+	var with := along * speed + aside
+	with.y = maxf(up, along.y * speed)
+	_start_air(with)
+	_grind_wait = 0.35
+	global_position.y += 0.03
+
+
+# ------------------------------------------------------------------------------------------ knocks
+## A curb or a crack just ahead: lift the board onto it before the body reaches its edge.
+func _step_up(delta: float) -> void:
+	if not is_on_floor():
+		return
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	var ahead := flat.length() * delta
+	if ahead < 0.001:
+		return
+	var way := flat.normalized()
+	var space := get_world_3d().direct_space_state
+	var low := global_position + Vector3.UP * 0.025
+	var face := space.intersect_ray(PhysicsRayQueryParameters3D.create(low, low + way * (BODY_RADIUS + ahead + 0.05), 1, _skip()))
+	if face.is_empty() or (face.normal as Vector3).y > 0.35:
+		return   # (nothing, or a ramp: that is ridden, not stepped)
+	var over: Vector3 = (face.position as Vector3) + way * 0.03
+	over.y = global_position.y + step_height + 0.1
+	var top := space.intersect_ray(PhysicsRayQueryParameters3D.create(over, over + Vector3.DOWN * (step_height + 0.1), 1, _skip()))
+	if top.is_empty():
+		return
+	var rise: float = (top.position as Vector3).y - global_position.y
+	if rise < 0.01 or rise > step_height or test_move(global_transform, Vector3.UP * (rise + 0.02)):
+		return
+	global_position.y += rise + 0.012
+	_popped = maxf(_popped - rise, -step_height)
+	speed *= 1.0 - rise * 0.25
+	_dip = maxf(_dip, rise * 2.5)
+
+
+## After moving: did something stop us? `before` is the velocity we tried to move with.
+func _hit_things(before: Vector3, grounded: bool) -> void:
+	for i in get_slide_collision_count():
+		var knock := get_slide_collision(i)
+		var normal := knock.get_normal()
+		if normal.y > cos(floor_max_angle):
+			continue
+		var loose := knock.get_collider() as RigidBody3D
+		if loose != null:
+			loose.apply_central_impulse(-normal * minf(before.length(), 5.0) * 0.6)
+			continue
+		var flat_normal := Vector3(normal.x, 0.0, normal.z).normalized()
+		var flat := Vector3(before.x, 0.0, before.z)
+		var into := -flat.dot(flat_normal)
+		if into < 0.35:
+			continue
+		if into > wall_bail_speed:
+			last_bail = &"wall"
+			_bail(into, before)
+			return
+		if grounded:   # a soft bump: slide along it, or stop dead in front of it
+			var slid := flat - flat_normal * flat.dot(flat_normal)
+			if slid.length() > 0.6 and into < flat.length() * 0.8:
+				var yaw := atan2(-slid.x, -slid.z) + (PI if speed < 0.0 else 0.0)
+				rotation.y = rotate_toward(rotation.y, yaw, 0.2)
+				speed = signf(speed) * slid.length()
+			else:
+				speed = -speed * 0.12
+		return
+
+
+## Off you come, flying; the board goes its own way.
+func _bail(impact: float, with: Vector3) -> void:
+	var who := rider
+	var flat := Vector3(with.x, 0.0, with.z)
+	var forward := flat.normalized() if flat.length() > 0.5 else get_forward()
+	var launch := forward * clampf(flat.length() * 0.85, 1.5, 9.0) + Vector3.UP * clampf(1.4 + impact * 0.2, 1.5, 4.0)
+	var spin := Vector3(forward.z, 0.0, -forward.x) * -randf_range(2.5, 4.5) + Vector3.UP * randf_range(-2.0, 2.0)
+	Cues.at(self, &"deck_land", 4.0, 0.7)
+	who.crash_off_vehicle(maxf(impact, 4.5), launch, spin)
+	if rider != null:
+		return
+	speed = clampf(flat.length() * 0.6, 1.0, 7.0)
+	rotation.y = wrapf(atan2(-forward.x, -forward.z) + randf_range(-0.6, 0.6), -PI, PI)
+	velocity = get_forward() * speed + Vector3.UP * randf_range(1.5, 3.0)
+	_tumble = 1.0
+	cast_off(who)
+
+
+# ------------------------------------------------------------------------------------------ looks
+func _update_looks(delta: float) -> void:
+	var low := 0.0
+	if _jump_armed:
+		low = 0.35 + 0.65 * _charge
+	if crouch_held:
+		low = maxf(low, 0.8)
+	match state:
+		State.AIR:
+			low = maxf(low, 0.45 if _air_left > 0.18 else 0.25)
+			if grab != &"" and _air_left > 0.2:
+				low = maxf(low, 1.0)   # (folded up to reach the board)
+		State.GRIND:
+			low = maxf(low, 0.38)
+		State.ROLL:
+			if _sliding:
+				low = maxf(low, 0.55)
+	_dip = move_toward(_dip, 0.0, 2.6 * delta)
+	_popped = move_toward(_popped, 0.0, 1.1 * delta)
+	_pop = move_toward(_pop, 0.0, 4.5 * delta)
+	_crouch = lerpf(_crouch, clampf(low + _dip * 0.6, 0.0, 1.0), 1.0 - exp(-14.0 * delta))
+	var grabbing := grab != &"" and state == State.AIR and _trick_at >= 1.0 and _air_left > 0.16
+	_grab_blend = move_toward(_grab_blend, 1.0 if grabbing else 0.0, delta * 7.0)
+	_push_blend = move_toward(_push_blend, 1.0 if _push >= 0.0 and state == State.ROLL else 0.0, delta * 6.0)
+	_slide = move_toward(_slide, 1.0 if _sliding and state == State.ROLL else 0.0, delta * 6.0)
+	_manual_blend = move_toward(_manual_blend, 1.0 if manual else 0.0, delta * 6.0)
+	var carve := _steer * clampf(absf(speed) / 6.0, 0.0, 1.0) * 0.3 if state == State.ROLL else 0.0
+	_lean = lerpf(_lean, carve, 1.0 - exp(-9.0 * delta))
+	var pitch := _slope
+	var sink := 0.0
+	if state == State.AIR:
+		pitch = clampf(velocity.y * 0.04, -0.25, 0.25)
+		if _vert:   # (straight up: nose up, over the top, nose down)
+			pitch = _vert_pitch * cos(PI - absf(_vert_turn))
+	elif state == State.ROLL and is_on_floor():
+		sink = -BODY_RADIUS * (1.0 / maxf(cos(_slope), 0.4) - 1.0)
+	_pitch = lerpf(_pitch, pitch, 1.0 - exp(-(18.0 if state == State.ROLL else 9.0) * delta))
+	_sink = lerpf(_sink, sink, 1.0 - exp(-18.0 * delta))
+	_wheel_angle = wrapf(_wheel_angle + speed / WHEEL_RADIUS * delta, -PI, PI)
+
+
+## +1: left foot first (regular), -1: right foot first.
+func _stance() -> float:
+	return -1.0 if switch_stance else 1.0
+
+
+func _apply_visual() -> void:
+	var turned := Basis(Vector3.UP, _spin + _slide * 1.25 * _stance())
+	var shown := turned * Basis(Vector3.RIGHT, _pitch) * Basis(Vector3.BACK, -_lean)
+	visual.transform = Transform3D(shown, Vector3(0.0, _sink + _popped, 0.0))
+	_board.transform = _board_place()
+	for wheel in _wheels:
+		wheel.basis = Basis(Vector3.RIGHT, -_wheel_angle)
+
+
+## The tipping of the board that the feet follow (nose up at take-off, manuals, grinds).
+func _deck_tip() -> Transform3D:
+	var pitch := _pop * 0.38
+	var yaw := 0.0
+	var around := 0.0   # z of the point it tips about
+	if _manual_blend > 0.0:
+		pitch += 0.2 * _manual_end * _manual_blend
+		around = AXLE * _manual_end
+	if state == State.GRIND:
+		match grind_style:
+			&"five_o":
+				pitch += 0.24
+				around = AXLE
+			&"nosegrind":
+				pitch -= 0.24
+				around = -AXLE
+			&"boardslide":
+				yaw = PI * 0.5 * _grind_side
+			&"crooked":
+				pitch -= 0.17
+				yaw = 0.38 * _grind_side
+				around = -AXLE
+	var pivot := Vector3(0.0, 0.03, around)
+	return Transform3D(Basis(), pivot) * Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch), Vector3.ZERO) \
+			* Transform3D(Basis(), -pivot)
+
+
+## How high the board comes up under you (a grab tucks it up; a boardslide rides on the middle of the deck).
+func _deck_lift() -> float:
+	var lift_by := 0.26 * _grab_blend
+	if state == State.GRIND and grind_style == &"boardslide":
+		lift_by -= 0.06
+	return lift_by
+
+
+## The whole board: the tip, plus the flip it is doing on its own.
+func _board_place() -> Transform3D:
+	var place := Transform3D(Basis(), Vector3(0.0, _deck_lift(), 0.0)) * _deck_tip()
+	if _trick_at < 1.0 and FLIPS.has(trick):
+		var data: Array = FLIPS[trick]
+		var t := smoothstep(0.0, 1.0, _trick_at)
+		var middle := Vector3(0.0, 0.085, 0.0)
+		var turn := Basis(Vector3.UP, int(data[1]) * PI * t) * Basis(Vector3.BACK, int(data[0]) * TAU * t * _stance())
+		place = place * Transform3D(Basis(), middle) * Transform3D(turn, Vector3.ZERO) * Transform3D(Basis(), -middle)
+	elif _lean != 0.0:
+		place = place * Transform3D(Basis(Vector3.BACK, -_lean * 0.35), Vector3.ZERO)
+	return place
+
+
+func _update_parked_visual(delta: float) -> void:
+	var down := is_on_floor()
+	if _tumble > 0.0:
+		_tumble = 0.0 if down and velocity.y <= 0.01 else _tumble
+	var pitch := 0.0
+	if down:
+		var normal := get_floor_normal()
+		var forward := get_forward()
+		pitch = clampf(atan2(-(normal.x * forward.x + normal.z * forward.z), maxf(normal.y, 0.3)), -1.0, 1.0)
+	_pitch = lerpf(_pitch, pitch, 1.0 - exp(-8.0 * delta))
+	_sink = lerpf(_sink, 0.0, 1.0 - exp(-8.0 * delta))
+	visual.transform = Transform3D(Basis(Vector3.RIGHT, _pitch), Vector3(0.0, _sink, 0.0))
+	var middle := Vector3(0.0, 0.085, 0.0)
+	if _tumble > 0.0:
+		var turn := Basis(Vector3(0.4, 0.3, 1.0).normalized(), 13.0 * delta)
+		_board.transform = Transform3D(Basis(), middle) * Transform3D(turn, Vector3.ZERO) * Transform3D(Basis(), -middle) * _board.transform
+	elif not _board.transform.is_equal_approx(Transform3D.IDENTITY):
+		_board.transform = _board.transform.orthonormalized().interpolate_with(Transform3D.IDENTITY, 1.0 - exp(-14.0 * delta))
+	_update_sounds()
+
+
+func animate(delta: float) -> void:
+	if rider != null or absf(speed) < 0.01:
+		return
+	_wheel_angle = wrapf(_wheel_angle + speed / WHEEL_RADIUS * delta, -PI, PI)
+	for wheel in _wheels:
+		wheel.basis = Basis(Vector3.RIGHT, -_wheel_angle)
+
+
+func _update_sounds() -> void:
+	var rolling := (state == State.ROLL or rider == null) and is_on_floor() and absf(speed) > 0.35
+	_set_voice(_roll_voice, rolling, clampf(absf(speed) / 9.0, 0.05, 1.0) * (1.6 if _sliding else 1.0),
+			0.65 + absf(speed) * 0.065 + (0.5 if _sliding else 0.0))
+	_set_voice(_grind_voice, state == State.GRIND and rider != null, 0.9, 0.8 + absf(speed) * 0.05)
+
+
+func _set_voice(voice: AudioStreamPlayer3D, on: bool, loudness: float, pitch: float) -> void:
+	if voice.stream == null:
+		return
+	if not on:
+		if voice.playing:
+			voice.stop()
+		return
+	voice.volume_db = linear_to_db(loudness) - 4.0
+	voice.pitch_scale = clampf(pitch, 0.4, 2.2)
+	if not voice.playing:
+		voice.play()
+
+
+func _on_cast_off() -> void:
+	_grind_voice.stop()
+
+
+## Thrown: it turns over in the air on the way down.
+func launch(from: Player, with: Vector3) -> void:
+	super(from, with)
+	_tumble = 1.0
+
+
+func _on_recovered() -> void:
+	_tumble = 0.0
+	_pitch = 0.0
+	_sink = 0.0
+	visual.transform = Transform3D.IDENTITY
+	_board.transform = Transform3D.IDENTITY
+
+
+func _get_loose_friction() -> float:
+	return 1.4
+
+
+# ------------------------------------------------------------------------------------------ the rider
+## Sideways on the board, knees loose, arms out for balance. `s` mirrors it all when riding switch.
+func get_rider_pose() -> RiderPose:
+	var s := _stance()
+	var low := _crouch
+	var wobble := sin(_grind_time * 7.0) * 0.05 if state == State.GRIND else 0.0
+	_pose.facing = lerpf(-PI * 0.5 + 0.34, -0.42, _push_blend) * s
+	_pose.head_turn = lerpf(1.02, 0.22, _push_blend) * s
+	_pose.loose_hands = true
+	var lift_by := _deck_lift()
+	_pose.hips = Vector3(-0.045 * s - 0.1 * low * s, DECK + 0.93 - 0.37 * low + lift_by * 0.45, 0.0)
+	_pose.hips = _pose.hips.lerp(Vector3(0.0, DECK + 0.82, -0.12), _push_blend)
+	_pose.pelvis_lean = lerpf(0.08 + 0.34 * low, 0.18, _push_blend)
+	_pose.spine_lean = lerpf(0.14 + 0.55 * low, 0.32, _push_blend)
+	_pose.head_lean = -0.05 - 0.1 * low
+	_pose.torso_roll = wobble * 2.0 - _slide * 0.12
+	# feet: on the bolts, ankles behind the toes; they jump clear of a flipping board
+	var clear := sin(PI * _trick_at) * 0.2 if _trick_at < 1.0 and trick != &"ollie" else 0.0
+	var tip := Transform3D(Basis(), Vector3(0.0, lift_by + clear, 0.0)) * _deck_tip()
+	if state == State.GRIND and (grind_style == &"boardslide" or grind_style == &"crooked"):
+		tip = Transform3D(Basis(), tip.origin * Vector3(0.0, 1.0, 0.0))   # (the feet stay put, the board turns under them)
+	var front := tip * Vector3(-0.045 * s, DECK + 0.085, -0.235)
+	var back := tip * Vector3(-0.045 * s, DECK + 0.085, 0.235)
+	var front_pitch := 0.0
+	var back_pitch := 0.0
+	if _push_blend > 0.0:
+		var p := clampf(_push, 0.0, 1.0)
+		var board_back := back
+		var ground: Vector3
+		if p < 0.22:
+			ground = board_back.lerp(Vector3(0.19 * s, 0.09, -0.14), smoothstep(0.0, 0.22, p))
+		elif p < 0.64:
+			var k := (p - 0.22) / 0.42
+			ground = Vector3(0.19 * s, 0.09 + 0.04 * smoothstep(0.7, 1.0, k), lerpf(-0.14, 0.44, k))
+			back_pitch = 0.5 * smoothstep(0.55, 1.0, k)
+		else:
+			var k := smoothstep(0.64, 1.0, p)
+			ground = Vector3(0.19 * s, 0.13, 0.44).lerp(board_back, k) + Vector3.UP * sin(PI * k) * 0.14
+			back_pitch = 0.5 * (1.0 - k)
+		back = back.lerp(ground, _push_blend)
+		front = front.lerp(Vector3(-0.01 * s, DECK + 0.085, -0.1), _push_blend)
+	var up := 0.2 if state == State.AIR else 0.0
+	var front_hand := _pose.hips + Vector3((0.13 + 0.14 * low) * s, 0.1 + up + wobble, -0.5)
+	var back_hand := _pose.hips + Vector3((0.1 + 0.14 * low) * s, 0.04 + up * 0.8 - wobble, 0.48)
+	if rider != null and not rider.third_person:   # (through your own eyes the arms stay low, out of the way)
+		front_hand = _pose.hips + Vector3((0.06 + 0.1 * low) * s, -0.14 + up * 0.5, -0.36)
+		back_hand = _pose.hips + Vector3((0.04 + 0.1 * low) * s, -0.14 + up * 0.5, 0.36)
+	if _push_blend > 0.0:
+		var swing := sin(clampf(_push, 0.0, 1.0) * TAU) * 0.16
+		front_hand = front_hand.lerp(_pose.hips + Vector3(-0.27, 0.0, -0.12 + swing), _push_blend)
+		back_hand = back_hand.lerp(_pose.hips + Vector3(0.27, 0.0, -0.1 - swing), _push_blend)
+	if _grab_blend > 0.0:
+		match grab:
+			&"indy":    # back hand, toe side, between the feet
+				back_hand = back_hand.lerp(tip * Vector3(0.13 * s, DECK, 0.07), _grab_blend)
+			&"melon":   # front hand, heel side
+				front_hand = front_hand.lerp(tip * Vector3(-0.13 * s, DECK, -0.07), _grab_blend)
+			&"nose":
+				front_hand = front_hand.lerp(tip * Vector3(0.02 * s, DECK + 0.03, -0.39), _grab_blend)
+			&"tail":
+				back_hand = back_hand.lerp(tip * Vector3(0.02 * s, DECK + 0.03, 0.39), _grab_blend)
+		_pose.spine_lean += 0.3 * _grab_blend
+		_pose.hips.y -= 0.08 * _grab_blend
+	# (which of the body's own sides is in front depends on the stance; pushing, the left side is left either way)
+	var swap := switch_stance
+	_pose.left_foot = back if swap else front
+	_pose.right_foot = front if swap else back
+	_pose.left_foot_pitch = back_pitch if swap else front_pitch
+	_pose.right_foot_pitch = front_pitch if swap else back_pitch
+	var hands_swapped := swap and _push_blend <= 0.5
+	_pose.left_hand = back_hand if hands_swapped else front_hand
+	_pose.right_hand = front_hand if hands_swapped else back_hand
+	return _pose
+
+
+func get_eye_position() -> Vector3:
+	var s := _stance()
+	var ahead := Vector3((0.14 + 0.28 * _crouch) * s, 0.0, 0.0).lerp(Vector3(0.0, 0.0, -0.3), _push_blend)
+	return Vector3(-0.1 * _crouch * s, DECK + 1.55 - 0.45 * _crouch, 0.0) + ahead
+
+
+func get_view_roll() -> float:
+	return _lean * 0.25
+
+
+func get_view_pitch() -> float:
+	return _pitch * 0.35
+
+
+func get_view_lift() -> float:
+	return _popped
+
+
+func get_view_fov_boost() -> float:
+	return 12.0 * smoothstep(5.0, 13.0, absf(speed))
+
+
+## Up a ramp and back the camera takes its time coming round.
+func get_view_follow_scale() -> float:
+	return 0.3 if _slow_view > 0.0 else 1.0
+
+
+func get_hints() -> PackedStringArray:
+	return PackedStringArray([
+		"%d km/h" % roundi(absf(speed) * 3.6),
+		"[W] Push   [S] Brake",
+		"[A] [D] Carve / spin in the air",
+		"[S] + [A] [D] Powerslide",
+		"[Ctrl] Crouch (in the air: grab)",
+		"[Space] Jump - hold, then let go: higher",
+		"[V] Change view",
+		"[E] / [Q] Get off",
+	])

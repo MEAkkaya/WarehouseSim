@@ -77,6 +77,9 @@ func _update_prompt() -> void:
 	var text := ""
 	if is_instance_valid(focused) and focused.can_interact(user):
 		text = "[%s] %s" % ["E" if action_for(focused) == &"activate" else "Click", focused.get_prompt(user)]
+		# (some things you USE with E can also be handled with a click: the skateboard can be pocketed)
+		if focused.has_method("get_click_prompt") and not focused.get_click_prompt(user).is_empty():
+			text += "\n[Click] %s" % focused.get_click_prompt(user)
 	# Only emit on change so the HUD isn't spammed every physics tick.
 	if text != _last_prompt:
 		_last_prompt = text

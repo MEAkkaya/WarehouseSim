@@ -101,6 +101,7 @@ const THROW_MAX_SPEED := 15.0
 const THROW_CHARGE_SECONDS := 1.2
 ## How far you can place something with a left click.
 const PLACE_REACH := 2.5
+const VEHICLE_PLACE_REACH := 3.4   ## a board goes on the ground, further from the eyes than a shelf
 ## Eating takes this long (you stand still - and a supervisor can catch you at it).
 const EAT_SECONDS := 3.0
 
@@ -301,6 +302,8 @@ func _ready() -> void:
 	var saved := SaveGame.take_pending_player()
 	if not saved.is_empty():
 		apply_save_data(saved)
+	# ...and the vehicles you pocket are where the save left them (once the whole world is ready).
+	SaveGame.restore_item_vehicles.call_deferred(get_parent())
 
 
 # `_process` runs once per rendered frame (200 Hz on a 200 Hz monitor).
@@ -496,7 +499,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			punch.request()   # the guard is up (right button held): the click is a jab, not an interaction
 		# With something selected in the hotbar a click puts it in a box or places it;
 		# otherwise it takes / handles what you aim at (things you USE want E instead).
-		elif not _click_with_item():
+		elif not _pick_up_vehicle() and not _click_with_item():
 			if interactor.wants(event):
 				interactor.try_interact()
 	elif event.is_action_pressed("attach_bill"):  # B
@@ -591,18 +594,22 @@ func _refresh_hand_item() -> void:
 		var hand_scale := clampf(hand_item_size / maxf(longest, 0.01), 0.6, 2.5)
 		visual.scale = Vector3.ONE * hand_scale
 		visual.position = -bounds.get_center() * hand_scale
+		var turned := Node3D.new()
+		turned.rotation_degrees = wanted.item.hand_rotation_degrees
+		turned.add_child(visual)
 		_hand_visual = Node3D.new()
-		_hand_visual.add_child(visual)
+		_hand_visual.add_child(turned)
 		_hand_anchor.add_child(_hand_visual)
 
 
 ## Gives up everything carried (the box in the hands and the whole hotbar). Used
-## when clocking out: what you carry belongs to the job and stays behind.
+## when clocking out: what you carry belongs to the job and stays behind - except a
+## vehicle in your pocket, which is your own.
 func drop_everything() -> void:
 	if held != null:
 		var thing := release_held()
 		thing.queue_free()
-	inventory.clear()
+	inventory.clear(true)
 	_refresh_carry_hud()
 
 
@@ -652,7 +659,7 @@ func _click_with_item() -> bool:
 	var entry := inventory.get_selected()
 	if entry == null:
 		return false
-	if is_instance_valid(focus) and focus is Box:
+	if is_instance_valid(focus) and focus is Box and not entry.is_vehicle():
 		use_selected_item()
 		return true
 	if is_instance_valid(focus) and focus.can_interact(self):
@@ -666,6 +673,9 @@ func _click_with_item() -> bool:
 func _place_selected() -> void:
 	var entry := inventory.get_selected()
 	if entry == null:
+		return
+	if entry.is_vehicle():
+		_put_down_vehicle(true)
 		return
 	var from := camera.global_position
 	var direction := -camera.global_transform.basis.z
@@ -688,6 +698,62 @@ func _place_selected() -> void:
 		# An item is a real physics object: it settles where it is put.
 		WorldItem.spawn_loose(entry.item, _drop_parent(), spot + Vector3.UP * 0.03)
 		inventory.remove_selected()
+
+
+# ---- A vehicle as an item (the skateboard) -----------------------------------------
+
+## Left click on a vehicle you can pocket: into the hotbar. Returns true if that happened.
+func _pick_up_vehicle() -> bool:
+	if not is_instance_valid(interactor.focused):
+		return false
+	var target := interactor.focused as Vehicle
+	if target == null or not target.can_pick_up(self):
+		return false
+	target.pick_up(self)
+	return true
+
+
+## Puts the selected vehicle down as itself, standing on its wheels with the nose the way you look: where you aim if that
+## is something flat (`aim`), else on the ground just in front of you (over the edge of a roof: it drops). Not at work.
+func _put_down_vehicle(aim: bool) -> void:
+	var spot: Variant = null if GameState.on_shift else _find_vehicle_spot(aim)
+	if spot == null:
+		hud.deny(true)
+		return
+	Vehicle.spawn_from_item(inventory.get_selected().item, get_parent(), spot, _yaw)
+	inventory.remove_selected()
+
+
+func _find_vehicle_spot(aim: bool) -> Variant:
+	var space := get_world_3d().direct_space_state
+	if aim:
+		var from := camera.global_position
+		var query := PhysicsRayQueryParameters3D.create(from, from - camera.global_transform.basis.z * VEHICLE_PLACE_REACH, 1, [get_rid()])
+		var hit := space.intersect_ray(query)
+		if not hit.is_empty() and (hit.normal as Vector3).y > 0.7 and _has_room_for_vehicle(hit.position):
+			return hit.position
+	var forward := -Basis(Vector3.UP, _yaw).z
+	var chest := global_position + Vector3.UP
+	for distance: float in [0.95, 0.7, 0.45]:
+		var over := chest + forward * distance
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(chest, over, 1, [get_rid()])).is_empty():
+			continue   # (a wall in between)
+		var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(over, over + Vector3.DOWN * 1.6, 1, [get_rid()]))
+		var spot: Vector3 = global_position + forward * distance + Vector3.UP * 0.05 if down.is_empty() else down.position
+		if _has_room_for_vehicle(spot):
+			return spot
+	return null
+
+
+func _has_room_for_vehicle(at: Vector3) -> bool:
+	var ball := SphereShape3D.new()
+	ball.radius = 0.25
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.transform = Transform3D(Basis(), at + Vector3.UP * 0.4)
+	query.collision_mask = 1
+	query.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 ## True when the right mouse button may raise the guard: empty hands, on foot, nothing else going on.
@@ -727,6 +793,9 @@ func _update_throw(delta: float) -> void:
 
 ## Throws the selected item; `power` is 0 (a toss) to 1 (full charge).
 func _throw_selected(power: float) -> void:
+	if inventory.get_selected() != null and inventory.get_selected().is_vehicle() and GameState.on_shift:
+		hud.deny(true)
+		return
 	var entry := inventory.remove_selected()
 	if entry == null or entry.kind != InventoryEntry.Kind.ITEM:
 		return
@@ -740,6 +809,10 @@ func _throw_selected(power: float) -> void:
 	if not hit.is_empty():
 		origin = hit.position - forward * 0.1
 	var speed := lerpf(THROW_MIN_SPEED, THROW_MAX_SPEED, clampf(power, 0.0, 1.0))
+	if entry.is_vehicle():   # (a thrown board flies, lands on its wheels and rolls off by itself)
+		var tossed := Vehicle.spawn_from_item(entry.item, get_parent(), origin + Vector3.DOWN * 0.15, _yaw)
+		tossed.launch(self, forward * speed * 0.6 + Vector3.UP * (1.0 + speed * 0.1) + Vector3(velocity.x, 0.0, velocity.z) * 0.5)
+		return
 	var thrown := WorldItem.spawn_loose(entry.item, _drop_parent(), origin,
 			forward * speed + Vector3.UP * speed * 0.12 + Vector3(velocity.x, 0.0, velocity.z) * 0.5)
 	thrown.angular_velocity = Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6))
@@ -988,6 +1061,9 @@ func put_down() -> void:
 	var entry := inventory.get_selected()
 	if entry == null:
 		return
+	if entry.is_vehicle():
+		_put_down_vehicle(false)
+		return
 	if entry.kind == InventoryEntry.Kind.BILL:
 		var bill := BILL_SCENE.instantiate() as Bill
 		bill.order = entry.order
@@ -1126,6 +1202,7 @@ func enter_vehicle(target: Vehicle) -> void:
 		_set_body_height(stand_height)
 	_look_yaw = 0.0   # (the view swings round to where the vehicle points)
 	_look_idle = 0.0
+	third_person = vehicle.chase_view
 	_pitch = THIRD_PERSON_PITCH if third_person else RIDE_PITCH
 	vehicle.mount(self)
 	_view_heading = vehicle.rotation.y
@@ -1244,10 +1321,9 @@ func throw_body(launch: Vector3, spin: Vector3 = Vector3.ZERO) -> void:
 	_throw_ignore = [get_rid()]
 	if vehicle != null:
 		var pose := vehicle.get_rider_pose()
-		body.global_transform = vehicle.visual.global_transform
 		if pose != null:
 			pose.shoulder_shift = Vector3.ZERO
-			body.apply_seated_pose(pose)
+		body.seat_on(vehicle.visual.global_transform, pose)
 		_throw_ignore.append(vehicle.get_rid())
 		_leave_vehicle()
 	else:
@@ -1485,6 +1561,7 @@ func toggle_view() -> void:
 		return
 	_start_view_blend()
 	third_person = not third_person
+	vehicle.chase_view = third_person
 	_look_yaw = 0.0
 	_pitch = THIRD_PERSON_PITCH if third_person else RIDE_PITCH
 	_apply_view_mode()
@@ -1508,6 +1585,7 @@ func _ride(delta: float) -> void:
 	vehicle.boost = able and Input.is_action_pressed("sprint")
 	vehicle.lift = able and Input.is_action_pressed("wheelie")
 	vehicle.jump_held = able and Input.is_action_pressed("jump")
+	vehicle.crouch_held = able and Input.is_action_pressed("crouch")
 	if not able:
 		vehicle.throttle = -1.0 if vehicle.speed > 0.05 else 0.0
 	if _exit_wanted:
@@ -1515,6 +1593,7 @@ func _ride(delta: float) -> void:
 		vehicle.boost = false
 		vehicle.lift = false
 		vehicle.jump_held = false
+		vehicle.crouch_held = false
 		if absf(vehicle.speed) <= 1.0:
 			_exit_wanted = false
 			request_exit_vehicle()
@@ -1542,15 +1621,14 @@ func _follow_vehicle() -> void:
 ## One rendered frame on a vehicle: move its parts, sit the body on it, and let the view swing back to the front.
 func _update_riding_frame(delta: float) -> void:
 	vehicle.animate(delta)
-	var follow := vehicle.chase_follow if third_person else vehicle.view_follow
+	var follow := (vehicle.chase_follow if third_person else vehicle.view_follow) * vehicle.get_view_follow_scale()
 	_view_heading = lerp_angle(_view_heading, vehicle.get_global_transform_interpolated().basis.get_euler().y,
 			1.0 - exp(-follow * delta))
 	var seat := vehicle.visual.get_global_transform_interpolated()
-	body.global_transform = seat
 	var pose := vehicle.get_rider_pose()
 	if pose != null:
 		pose.shoulder_shift = Vector3.ZERO if third_person else FIRST_PERSON_SHOULDERS
-		body.apply_seated_pose(pose)
+	body.seat_on(seat, pose)
 	_look_idle += delta
 	if not third_person and _look_idle > 1.5 and absf(vehicle.speed) > 3.0:
 		_look_yaw = move_toward(_look_yaw, 0.0, 1.2 * delta)

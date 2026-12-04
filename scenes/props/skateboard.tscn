@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/skateboard.gd" id="1_skate"]
+[ext_resource type="PackedScene" path="res://scenes/props/skateboard_model.tscn" id="2_board"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_rider"]
+radius = 0.24
+height = 1.55
+
+[sub_resource type="BoxShape3D" id="Shape_deck"]
+size = Vector3(0.24, 0.13, 0.84)
+
+[node name="Skateboard" type="CharacterBody3D"]
+floor_snap_length = 0.3
+script = ExtResource("1_skate")
+display_name = "skateboard"
+item_id = &"skateboard"
+exit_offsets = Array[Vector3]([Vector3(-0.75, 0, 0), Vector3(0.75, 0, 0), Vector3(0, 0, 0.95), Vector3(0, 0, -0.95)])
+chase_distance = 2.9
+chase_height = 1.05
+view_follow = 12.0
+chase_follow = 5.0
+chase_view = true
+
+[node name="RiderShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+shape = SubResource("Shape_rider")
+
+[node name="ParkedDeck" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
+shape = SubResource("Shape_deck")
+disabled = true
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Board" parent="Visual" instance=ExtResource("2_board")]
+
+[node name="Eye" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)

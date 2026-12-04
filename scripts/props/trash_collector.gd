@@ -68,7 +68,7 @@ func _pay(amount: int, pieces: int) -> void:
 	GameState.add_money(amount)
 	Stats.add(&"trash_handed_in", pieces)
 	Stats.add(&"trash_money", amount)
-	FishingSounds.play(self, &"coin", -9.0)
+	Cues.play(self, &"coin", -9.0)
 	# the money floats up out of the bin
 	var label := Label3D.new()
 	label.text = "+$%d" % amount

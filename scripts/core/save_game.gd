@@ -8,11 +8,12 @@ extends Node
 ## Loading falls back to the backup when the main file cannot be read.
 ##
 ## What is saved: the bank, health, energy, the date, the furniture you own, a ban,
-## the Stats - and where you stand (position, which way you look) and your hotbar.
+## the Stats - and where you stand (position, which way you look), your hotbar and where
+## your vehicles are.
 ##
 ## THE WAREHOUSE IS NOT SAVED. If you are inside it (clocked in, or in its lobby), you are
 ## saved as CLOCKED OUT: standing in front of the warehouse, with an empty hotbar (leaving
-## drops everything anyway). Closing the game while inside asks first, then clocks you out
+## drops everything anyway; only a vehicle in your pocket stays). Closing the game while inside asks first, then clocks you out
 ## (paying the shift as usual). A crash during a shift loses that shift's unpaid earnings.
 ##
 ## The game saves by itself: a second after money changes, when a shift ends, at midnight,
@@ -37,6 +38,9 @@ var active: bool = false:
 var pending_player: Dictionary = {}
 ## Saved vehicle places ({id: [x, y, z, yaw]}), waiting for the vehicles of the world scene (Vehicle._ready).
 var pending_vehicles: Dictionary = {}
+## The vehicles you can pocket (the skateboard): [{item, at: [x, y, z, yaw]}] of those left in the world, waiting to be
+## put there (see restore_item_vehicles). null = nothing to restore: they stay as the world scene has them.
+var pending_item_vehicles: Variant = null
 
 var _timer: Timer
 var _quit_dialog: ConfirmationDialog = null
@@ -149,6 +153,8 @@ func load_game() -> bool:
 	Quests.load_save_data(data.get("quests", []))
 	pending_player = data.get("player", {})
 	pending_vehicles = data.get("vehicles", {})
+	var pocketable: Variant = data.get("item_vehicles")
+	pending_item_vehicles = pocketable if pocketable is Array else null
 	return true
 
 
@@ -164,6 +170,20 @@ func take_pending_vehicle(id: StringName) -> Array:
 	var data: Variant = pending_vehicles.get(String(id), [])
 	pending_vehicles.erase(String(id))
 	return data if data is Array else []
+
+
+## The Player asks for this once the world is ready: makes the pocketable vehicles the save lists. (The ones in the
+## world scene took themselves away: see Vehicle._ready.)
+func restore_item_vehicles(world: Node) -> void:
+	if pending_item_vehicles == null or not is_instance_valid(world):
+		return
+	var list: Array = pending_item_vehicles
+	pending_item_vehicles = null
+	for saved: Dictionary in list:
+		var item := find_item(str(saved.get("item", "")))
+		var at: Array = saved.get("at", [])
+		if item != null and item.vehicle_scene != "" and at.size() == 4:
+			Vehicle.spawn_from_item(item, world, Vector3(float(at[0]), float(at[1]), float(at[2])), float(at[3]))
 
 
 ## The main file if it is readable, otherwise the backup, otherwise {}.
@@ -205,10 +225,15 @@ func save() -> void:
 	if not player_data.is_empty():
 		data["player"] = player_data
 	var vehicles := {}
+	var pocketable: Array = []
 	for node in get_tree().get_nodes_in_group("vehicles"):
 		var vehicle := node as Vehicle
-		vehicles[String(vehicle.get_save_id())] = vehicle.get_save_data()
+		if vehicle.item_id != &"":   # (these come and go: listed, not looked up by name)
+			pocketable.append({"item": String(vehicle.item_id), "at": vehicle.get_save_data()})
+		else:
+			vehicles[String(vehicle.get_save_id())] = vehicle.get_save_data()
 	data["vehicles"] = vehicles
+	data["item_vehicles"] = pocketable
 	_write(JSON.stringify(data, "\t"))
 
 
@@ -250,7 +275,7 @@ func _get_player_data() -> Dictionary:
 		data["position"] = [front.x, front.y, front.z]
 		data["yaw"] = 0.0
 		data["pitch"] = 0.0
-		data["inventory"] = []
+		data["inventory"] = _hotbar_ids(player, true)
 		data["selected"] = 0
 		return data
 	var stand := player.global_position
@@ -260,13 +285,19 @@ func _get_player_data() -> Dictionary:
 	data["position"] = [stand.x, stand.y, stand.z]
 	data["yaw"] = player._yaw
 	data["pitch"] = player._pitch
-	var ids: Array = []
-	for entry in player.inventory.slots:
-		# (Bills only exist at work.) Empty slots stay empty so the layout is kept.
-		ids.append(String(entry.item.id) if entry != null and entry.kind == InventoryEntry.Kind.ITEM else "")
-	data["inventory"] = ids
+	data["inventory"] = _hotbar_ids(player, false)
 	data["selected"] = player.inventory.selected
 	return data
+
+
+## The hotbar as item ids; empty slots stay empty so the layout is kept. (Bills only exist at work.) `own_only`: just
+## what is yours and not the job's, a vehicle in your pocket.
+func _hotbar_ids(player: Player, own_only: bool) -> Array:
+	var ids: Array = []
+	for entry in player.inventory.slots:
+		var keep := entry != null and entry.kind == InventoryEntry.Kind.ITEM and (entry.is_vehicle() or not own_only)
+		ids.append(String(entry.item.id) if keep else "")
+	return ids
 
 
 ## The ItemData with this id (see ItemCatalog).

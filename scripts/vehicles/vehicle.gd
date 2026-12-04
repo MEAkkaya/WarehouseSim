@@ -28,6 +28,8 @@ signal rider_changed(rider: Player)
 @export var display_name: String = "vehicle"
 ## Key in the save file (empty = the node's name). Give two vehicles with the same node name different ids.
 @export var vehicle_id: StringName = &""
+## Not empty: left click pockets it as this item (data/items, whose `vehicle_scene` is this scene).
+@export var item_id: StringName = &""
 ## False: the warehouse lobby makes you get off.
 @export var allowed_at_work: bool = false
 ## What the vehicle hits while ridden: 1 = the world, 8 = the "no bikes" barrier at the warehouse door.
@@ -39,6 +41,8 @@ signal rider_changed(rider: Player)
 @export var chase_height: float = 1.35
 ## How quickly the view turns after the vehicle (higher = stuck to it, lower = it swings under you / lags behind).
 @export var view_follow: float = 18.0          ## through the rider's eyes
+## True: you get on seeing yourself from behind (V changes it, and it stays as you left it).
+@export var chase_view: bool = false
 @export var chase_follow: float = 8.5          ## the camera behind (low = the vehicle swings across the view in turns)
 @export_group("In water")
 @export var ride_water_depth: float = 0.3       ## deeper than this at the wheels and you cannot ride
@@ -49,12 +53,15 @@ signal rider_changed(rider: Player)
 @onready var visual: Node3D = $Visual
 
 var rider: Player = null
+## True: made from an item (put down, thrown, or restored from a save), not part of the world scene.
+var from_item: bool = false
 ## The controls, set by the rider: throttle -1 (brake / back) .. 1, steer_input -1 (left) .. 1 (right).
 var throttle: float = 0.0
 var steer_input: float = 0.0
 var boost: bool = false
 var lift: bool = false      # pull the front up (a wheelie), for those that can
 var jump_held: bool = false # the jump key, for those that can
+var crouch_held: bool = false # the crouch key, for those that can
 ## Signed speed along the vehicle's nose (m/s, negative = backwards).
 var speed: float = 0.0
 
@@ -75,7 +82,10 @@ var _left_time: float = 0.0
 
 
 func _ready() -> void:
-	add_to_group("vehicles")
+	if item_id != &"" and not from_item and SaveGame.pending_item_vehicles != null:
+		queue_free()   # (the save says where such things are: see SaveGame.restore_item_vehicles)
+	else:
+		add_to_group("vehicles")
 	_home = global_transform
 	for child in get_children():
 		var shape := child as CollisionShape3D
@@ -116,6 +126,52 @@ func interact(who: Node) -> void:
 	(who as Player).enter_vehicle(self)
 
 
+## What left click does with it ("" = nothing). See Interactor.
+func get_click_prompt(who: Node) -> String:
+	var player := who as Player
+	return "Pick up" if player != null and can_pick_up(player) else ""
+
+
+# ------------------------------------------------------------------------------------------ as an item
+func can_pick_up(who: Player) -> bool:
+	return item_id != &"" and rider == null and not is_queued_for_deletion() and who.vehicle == null \
+			and who.carried == null and not who.frozen and who.inventory.has_room()
+
+
+## Into `who`'s hotbar: it is gone from the world until it is put down again.
+func pick_up(who: Player) -> void:
+	var item := ItemCatalog.find(String(item_id))
+	if item == null or not can_pick_up(who):
+		return
+	_forget_left_by()
+	remove_from_group("vehicles")
+	queue_free()
+	who.inventory.add(InventoryEntry.make_item(item, null))
+
+
+## The vehicle of `item`, standing at `at` with its nose along `yaw`.
+static func spawn_from_item(item: ItemData, parent: Node, at: Vector3, yaw: float) -> Vehicle:
+	var made := (load(item.vehicle_scene) as PackedScene).instantiate() as Vehicle
+	made.from_item = true
+	made.position = at
+	made.rotation = Vector3(0.0, yaw, 0.0)
+	parent.add_child(made, true)
+	made.global_position = at
+	made.reset_physics_interpolation()
+	return made
+
+
+## Thrown by `from` with `with` (m/s): it flies, comes down and goes on by itself.
+func launch(from: Player, with: Vector3) -> void:
+	var flat := Vector3(with.x, 0.0, with.z)
+	if flat.length() > 0.2:
+		rotation.y = atan2(-flat.x, -flat.z)
+	speed = minf(flat.length(), 7.0)
+	velocity = get_forward() * speed + Vector3.UP * with.y
+	cast_off(from)
+	_dry_spot = Transform3D(Basis(Vector3.UP, rotation.y + PI), from.global_position + Vector3.UP * 0.1)
+
+
 # ------------------------------------------------------------------------------------------ rider
 ## Called by Player.enter_vehicle.
 func mount(who: Player) -> void:
@@ -150,6 +206,7 @@ func _clear_controls() -> void:
 	boost = false
 	lift = false
 	jump_held = false
+	crouch_held = false
 
 
 # ------------------------------------------------------------------------------------------ where you cannot ride
@@ -438,6 +495,11 @@ func get_view_pitch() -> float:
 ## Height the outside camera is still behind by (the vehicle was just popped up onto something).
 func get_view_lift() -> float:
 	return 0.0
+
+
+## Less than 1: the view takes its time coming round after the vehicle (for a moment).
+func get_view_follow_scale() -> float:
+	return 1.0
 
 
 ## Extra field of view in degrees (the feeling of speed).

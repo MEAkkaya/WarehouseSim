@@ -479,9 +479,17 @@ func begin_seated() -> void:
 	skeleton.reset_bone_poses()
 
 
-## The pose is given in this node's own space (this node sits exactly on the vehicle's visual node).
+## Puts this body on a vehicle: `place` is the vehicle's visual node, the pose is given in its space.
+func seat_on(place: Transform3D, pose: RiderPose) -> void:
+	global_transform = place * Transform3D(Basis(Vector3.UP, pose.facing if pose != null else 0.0), Vector3.ZERO)
+	if pose != null:
+		apply_seated_pose(pose)
+
+
+## The pose is given in the vehicle's space (this node sits on the vehicle, turned by pose.facing: see seat_on).
 func apply_seated_pose(pose: RiderPose) -> void:
-	RiderIK.apply(skeleton, skeleton.global_transform.affine_inverse() * global_transform, pose)
+	var vehicle_space := global_transform * Transform3D(Basis(Vector3.UP, -pose.facing), Vector3.ZERO)
+	RiderIK.apply(skeleton, skeleton.global_transform.affine_inverse() * vehicle_space, pose)
 
 
 func end_seated() -> void:

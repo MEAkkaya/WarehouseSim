@@ -1,0 +1,1333 @@
+[gd_scene load_steps=122 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/skate_ramp.gd" id="ramp"]
+[ext_resource type="PackedScene" path="res://scenes/props/crate.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://scenes/props/barrel.tscn" id="barrel"]
+[ext_resource type="PackedScene" path="res://assets/models/pallet.glb" id="pallet"]
+[ext_resource type="PackedScene" path="res://scenes/props/diner/bar_couch.tscn" id="couch"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_table_nor_gl_1k.png" id="woodn"]
+[ext_resource type="Texture2D" path="res://assets/textures/mud_cracked_nor_gl_1k.png" id="crackn"]
+[ext_resource type="Texture2D" path="res://assets/textures/corrugated_iron_diff_1k.png" id="irond"]
+[ext_resource type="Texture2D" path="res://assets/textures/corrugated_iron_nor_gl_1k.png" id="ironn"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/concrete_crack_base.png" id="crack"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/concrete_crack_normal.jpg" id="crackdn"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/leakage.png" id="leak"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/leakage_soft.png" id="dirt"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/industrial_leak_soft.png" id="dirt2"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/litter_edge_base.png" id="litter"]
+
+[sub_resource type="FastNoiseLite" id="Mat_ply_n"]
+frequency = 0.025
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Mat_ply_g"]
+offsets = PackedFloat32Array(0.2, 0.8)
+colors = PackedColorArray(0.56, 0.4, 0.23, 1, 0.74, 0.57, 0.36, 1)
+
+[sub_resource type="NoiseTexture2D" id="Mat_ply_t"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Mat_ply_g")
+noise = SubResource("Mat_ply_n")
+
+[sub_resource type="StandardMaterial3D" id="Mat_ply"]
+albedo_texture = SubResource("Mat_ply_t")
+roughness = 0.75
+metallic = 0
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.25, 0.9, 1.7)
+normal_enabled = true
+normal_texture = ExtResource("woodn")
+normal_scale = 0.5
+
+[sub_resource type="FastNoiseLite" id="Mat_plyold_n"]
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Mat_plyold_g"]
+offsets = PackedFloat32Array(0.2, 0.8)
+colors = PackedColorArray(0.37, 0.3, 0.22, 1, 0.56, 0.47, 0.35, 1)
+
+[sub_resource type="NoiseTexture2D" id="Mat_plyold_t"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Mat_plyold_g")
+noise = SubResource("Mat_plyold_n")
+
+[sub_resource type="StandardMaterial3D" id="Mat_plyold"]
+albedo_texture = SubResource("Mat_plyold_t")
+roughness = 0.85
+metallic = 0
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.25, 0.9, 1.7)
+normal_enabled = true
+normal_texture = ExtResource("woodn")
+normal_scale = 0.7
+
+[sub_resource type="FastNoiseLite" id="Mat_timber_n"]
+frequency = 0.04
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Mat_timber_g"]
+offsets = PackedFloat32Array(0.2, 0.8)
+colors = PackedColorArray(0.24, 0.15, 0.08, 1, 0.4, 0.27, 0.16, 1)
+
+[sub_resource type="NoiseTexture2D" id="Mat_timber_t"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Mat_timber_g")
+noise = SubResource("Mat_timber_n")
+
+[sub_resource type="StandardMaterial3D" id="Mat_timber"]
+albedo_texture = SubResource("Mat_timber_t")
+roughness = 0.85
+metallic = 0
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.4, 2, 2)
+normal_enabled = true
+normal_texture = ExtResource("woodn")
+normal_scale = 1
+
+[sub_resource type="FastNoiseLite" id="Mat_conc_n"]
+frequency = 0.015
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Mat_conc_g"]
+offsets = PackedFloat32Array(0.2, 0.8)
+colors = PackedColorArray(0.44, 0.43, 0.4, 1, 0.58, 0.56, 0.52, 1)
+
+[sub_resource type="NoiseTexture2D" id="Mat_conc_t"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Mat_conc_g")
+noise = SubResource("Mat_conc_n")
+
+[sub_resource type="StandardMaterial3D" id="Mat_conc"]
+albedo_texture = SubResource("Mat_conc_t")
+roughness = 0.95
+metallic = 0
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.22, 0.22, 0.22)
+normal_enabled = true
+normal_texture = ExtResource("crackn")
+normal_scale = 0.45
+
+[sub_resource type="FastNoiseLite" id="Mat_conc2_n"]
+frequency = 0.02
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Mat_conc2_g"]
+offsets = PackedFloat32Array(0.2, 0.8)
+colors = PackedColorArray(0.35, 0.34, 0.32, 1, 0.49, 0.47, 0.43, 1)
+
+[sub_resource type="NoiseTexture2D" id="Mat_conc2_t"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Mat_conc2_g")
+noise = SubResource("Mat_conc2_n")
+
+[sub_resource type="StandardMaterial3D" id="Mat_conc2"]
+albedo_texture = SubResource("Mat_conc2_t")
+roughness = 0.95
+metallic = 0
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.31, 0.31, 0.31)
+normal_enabled = true
+normal_texture = ExtResource("crackn")
+normal_scale = 0.6
+
+[sub_resource type="FastNoiseLite" id="Mat_rust_n"]
+frequency = 0.05
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Mat_rust_g"]
+offsets = PackedFloat32Array(0.2, 0.8)
+colors = PackedColorArray(0.27, 0.13, 0.07, 1, 0.55, 0.36, 0.24, 1)
+
+[sub_resource type="NoiseTexture2D" id="Mat_rust_t"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Mat_rust_g")
+noise = SubResource("Mat_rust_n")
+
+[sub_resource type="StandardMaterial3D" id="Mat_rust"]
+albedo_texture = SubResource("Mat_rust_t")
+roughness = 0.6
+metallic = 0.55
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+
+[sub_resource type="FastNoiseLite" id="Mat_door_n"]
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Mat_door_g"]
+offsets = PackedFloat32Array(0.2, 0.8)
+colors = PackedColorArray(0.16, 0.29, 0.34, 1, 0.31, 0.47, 0.5, 1)
+
+[sub_resource type="NoiseTexture2D" id="Mat_door_t"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Mat_door_g")
+noise = SubResource("Mat_door_n")
+
+[sub_resource type="StandardMaterial3D" id="Mat_door"]
+albedo_texture = SubResource("Mat_door_t")
+roughness = 0.7
+metallic = 0
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.8, 0.8, 0.8)
+normal_enabled = true
+normal_texture = ExtResource("woodn")
+normal_scale = 0.6
+
+[sub_resource type="FastNoiseLite" id="Mat_cinder_n"]
+frequency = 0.2
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="Mat_cinder_g"]
+offsets = PackedFloat32Array(0.2, 0.8)
+colors = PackedColorArray(0.45, 0.44, 0.43, 1, 0.6, 0.59, 0.57, 1)
+
+[sub_resource type="NoiseTexture2D" id="Mat_cinder_t"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Mat_cinder_g")
+noise = SubResource("Mat_cinder_n")
+
+[sub_resource type="StandardMaterial3D" id="Mat_cinder"]
+albedo_texture = SubResource("Mat_cinder_t")
+roughness = 1
+metallic = 0
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.78, 0.7, 0.64, 1)
+albedo_texture = ExtResource("irond")
+metallic = 0.45
+roughness = 0.55
+normal_enabled = true
+normal_texture = ExtResource("ironn")
+uv1_triplanar = true
+uv1_scale = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rubber"]
+albedo_color = Color(0.055, 0.055, 0.06, 1)
+roughness = 0.95
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_orange"]
+albedo_color = Color(0.95, 0.36, 0.06, 1)
+roughness = 0.6
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_white"]
+albedo_color = Color(0.88, 0.87, 0.82, 1)
+roughness = 0.7
+metallic = 0
+
+[sub_resource type="BoxMesh" id="Box0"]
+material = SubResource("Mat_conc")
+size = Vector3(14.8, 0.04, 7.4)
+
+[sub_resource type="BoxShape3D" id="Shape0"]
+size = Vector3(14.8, 0.04, 7.4)
+
+[sub_resource type="BoxMesh" id="Box1"]
+material = SubResource("Mat_conc2")
+size = Vector3(5.6, 0.04, 7.2)
+
+[sub_resource type="BoxShape3D" id="Shape1"]
+size = Vector3(5.6, 0.04, 7.2)
+
+[sub_resource type="BoxMesh" id="Box2"]
+material = SubResource("Mat_conc2")
+size = Vector3(5.8, 0.04, 5.6)
+
+[sub_resource type="BoxShape3D" id="Shape2"]
+size = Vector3(5.8, 0.04, 5.6)
+
+[sub_resource type="BoxMesh" id="Box3"]
+material = SubResource("Mat_conc")
+size = Vector3(9.4, 0.04, 4.3)
+
+[sub_resource type="BoxShape3D" id="Shape3"]
+size = Vector3(9.4, 0.04, 4.3)
+
+[sub_resource type="BoxMesh" id="Box4"]
+material = SubResource("Mat_conc2")
+size = Vector3(8.6, 0.04, 3.6)
+
+[sub_resource type="BoxShape3D" id="Shape4"]
+size = Vector3(8.6, 0.04, 3.6)
+
+[sub_resource type="BoxMesh" id="Box5"]
+material = SubResource("Mat_conc")
+size = Vector3(5.4, 0.04, 2.8)
+
+[sub_resource type="BoxShape3D" id="Shape5"]
+size = Vector3(5.4, 0.04, 2.8)
+
+[sub_resource type="BoxMesh" id="Box6"]
+material = SubResource("Mat_cinder")
+size = Vector3(0.4, 0.186, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape6"]
+size = Vector3(0.4, 0.186, 0.2)
+
+[sub_resource type="BoxMesh" id="Knob"]
+material = SubResource("Mat_rust")
+size = Vector3(0.07, 0.035, 0.07)
+
+[sub_resource type="CylinderMesh" id="Pipe"]
+material = SubResource("Mat_rust")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 4.3
+radial_segments = 10
+
+[sub_resource type="BoxShape3D" id="PipeShape"]
+size = Vector3(0.08, 0.09, 4.3)
+
+[sub_resource type="BoxMesh" id="Box7"]
+material = SubResource("Mat_cinder")
+size = Vector3(0.4, 0.139, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape7"]
+size = Vector3(0.4, 0.139, 0.2)
+
+[sub_resource type="BoxMesh" id="Box8"]
+material = SubResource("Mat_cinder")
+size = Vector3(0.4, 0.162, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape8"]
+size = Vector3(0.4, 0.162, 0.2)
+
+[sub_resource type="BoxMesh" id="Box9"]
+material = SubResource("Mat_cinder")
+size = Vector3(0.4, 0.182, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape9"]
+size = Vector3(0.4, 0.182, 0.2)
+
+[sub_resource type="BoxMesh" id="Box10"]
+material = SubResource("Mat_timber")
+size = Vector3(0.34, 0.13, 3.9)
+
+[sub_resource type="BoxShape3D" id="Shape10"]
+size = Vector3(0.34, 0.13, 3.9)
+
+[sub_resource type="BoxMesh" id="Box11"]
+material = SubResource("Mat_cinder")
+size = Vector3(0.4, 0.141, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape11"]
+size = Vector3(0.4, 0.141, 0.2)
+
+[sub_resource type="BoxMesh" id="PadSheet"]
+material = SubResource("Mat_ply")
+size = Vector3(2.98, 0.026, 1.03)
+
+[sub_resource type="BoxShape3D" id="PadShape"]
+size = Vector3(3.02, 0.213, 1.02)
+
+[sub_resource type="BoxShape3D" id="StepShape0"]
+size = Vector3(1, 0.187, 1.51)
+
+[sub_resource type="BoxShape3D" id="StepShape1"]
+size = Vector3(1, 0.187, 1.51)
+
+[sub_resource type="BoxShape3D" id="StepShape2"]
+size = Vector3(1, 0.187, 1.51)
+
+[sub_resource type="BoxMesh" id="Box12"]
+material = SubResource("Mat_iron")
+size = Vector3(1.3, 1.55, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape12"]
+size = Vector3(1.3, 1.55, 0.03)
+
+[sub_resource type="BoxMesh" id="Box13"]
+material = SubResource("Mat_timber")
+size = Vector3(0.08, 1.67, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape13"]
+size = Vector3(0.08, 1.67, 0.08)
+
+[sub_resource type="BoxMesh" id="Box14"]
+material = SubResource("Mat_iron")
+size = Vector3(1.3, 1.42, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape14"]
+size = Vector3(1.3, 1.42, 0.03)
+
+[sub_resource type="BoxMesh" id="Box15"]
+material = SubResource("Mat_timber")
+size = Vector3(0.08, 1.54, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape15"]
+size = Vector3(0.08, 1.54, 0.08)
+
+[sub_resource type="BoxMesh" id="Box16"]
+material = SubResource("Mat_iron")
+size = Vector3(1.3, 1.62, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape16"]
+size = Vector3(1.3, 1.62, 0.03)
+
+[sub_resource type="BoxMesh" id="Box17"]
+material = SubResource("Mat_timber")
+size = Vector3(0.08, 1.74, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape17"]
+size = Vector3(0.08, 1.74, 0.08)
+
+[sub_resource type="BoxMesh" id="Box18"]
+material = SubResource("Mat_iron")
+size = Vector3(1.3, 1.5, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape18"]
+size = Vector3(1.3, 1.5, 0.03)
+
+[sub_resource type="BoxMesh" id="Box19"]
+material = SubResource("Mat_timber")
+size = Vector3(0.08, 1.62, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape19"]
+size = Vector3(0.08, 1.62, 0.08)
+
+[sub_resource type="BoxMesh" id="Box20"]
+material = SubResource("Mat_iron")
+size = Vector3(1.3, 1.46, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape20"]
+size = Vector3(1.3, 1.46, 0.03)
+
+[sub_resource type="BoxMesh" id="Box21"]
+material = SubResource("Mat_timber")
+size = Vector3(0.08, 1.58, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape21"]
+size = Vector3(0.08, 1.58, 0.08)
+
+[sub_resource type="BoxMesh" id="Box22"]
+material = SubResource("Mat_iron")
+size = Vector3(1.28, 0.02, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape22"]
+size = Vector3(1.28, 0.02, 1.48)
+
+[sub_resource type="BoxMesh" id="Box23"]
+material = SubResource("Mat_timber")
+size = Vector3(0.09, 1.25, 0.09)
+
+[sub_resource type="BoxShape3D" id="Shape23"]
+size = Vector3(0.09, 1.25, 0.09)
+
+[sub_resource type="BoxMesh" id="Box24"]
+material = SubResource("Mat_timber")
+size = Vector3(0.09, 1.18, 0.09)
+
+[sub_resource type="BoxShape3D" id="Shape24"]
+size = Vector3(0.09, 1.18, 0.09)
+
+[sub_resource type="BoxMesh" id="Box25"]
+material = SubResource("Mat_plyold")
+size = Vector3(1.35, 0.6, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape25"]
+size = Vector3(1.35, 0.6, 0.04)
+
+[sub_resource type="BoxShape3D" id="CouchShape"]
+size = Vector3(0.9, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="Couch2Shape"]
+size = Vector3(0.9, 0.5, 0.5)
+
+[sub_resource type="BoxMesh" id="Box26"]
+material = SubResource("Mat_plyold")
+size = Vector3(2.3, 0.07, 0.34)
+
+[sub_resource type="BoxShape3D" id="Shape26"]
+size = Vector3(2.3, 0.07, 0.34)
+
+[sub_resource type="TorusMesh" id="Tyre"]
+material = SubResource("Mat_rubber")
+inner_radius = 0.17
+outer_radius = 0.32
+rings = 24
+ring_segments = 12
+
+[sub_resource type="CylinderShape3D" id="TyresShape"]
+radius = 0.31
+height = 0.44
+
+[sub_resource type="CylinderMesh" id="Cone"]
+material = SubResource("Mat_orange")
+top_radius = 0.025
+bottom_radius = 0.12
+height = 0.38
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Band"]
+material = SubResource("Mat_white")
+top_radius = 0.062
+bottom_radius = 0.082
+height = 0.08
+radial_segments = 12
+
+[sub_resource type="CylinderShape3D" id="ConeShape"]
+radius = 0.1
+height = 0.4
+
+[sub_resource type="BoxMesh" id="ConeBase"]
+material = SubResource("Mat_orange")
+size = Vector3(0.3, 0.03, 0.3)
+
+[node name="MakeshiftSkatePark" type="Node3D"]
+; A skate park the locals knocked together on a patch of old concrete: sheets of plywood on timber frames, a door on a
+; cinder block, a scaffold pipe, a beam, two pallets with a board on top, and somewhere to sit. Everything is a normal
+; node: move, copy and resize it. The ramps are SkateRamps with `open_frame`; any long box can be ground.
+
+[node name="Ground" type="Node3D" parent="."]
+
+[node name="Slab1" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(0.9999, 0, 0.01396, 0, 1, 0, -0.01396, 0, 0.9999, -0.4, -0.005, -0.3)
+mesh = SubResource("Box0")
+layers = 3
+
+[node name="Slab2" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(0.99905, 0, -0.04362, 0, 1, 0, 0.04362, 0, 0.99905, -9.1, -0.0058, 0.3)
+mesh = SubResource("Box1")
+layers = 3
+
+[node name="Slab3" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 8.3, -0.0064, -1.4)
+mesh = SubResource("Box2")
+layers = 3
+
+[node name="Slab4" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(0.99863, 0, -0.05234, 0, 1, 0, 0.05234, 0, 0.99863, 1.6, -0.007, 4.9)
+mesh = SubResource("Box3")
+layers = 3
+
+[node name="Slab5" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(0.99926, 0, 0.03839, 0, 1, 0, -0.03839, 0, 0.99926, -2.6, -0.0076, -5.2)
+mesh = SubResource("Box4")
+layers = 3
+
+[node name="Slab6" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 3.6, -0.0036, -5.9)
+mesh = SubResource("Box5")
+layers = 3
+
+[node name="Crack1" type="Decal" parent="Ground"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -3.5, 0.02, 1.1)
+size = Vector3(4.2, 0.3, 1.05)
+texture_albedo = ExtResource("crack")
+texture_normal = ExtResource("crackdn")
+modulate = Color(1, 1, 1, 0.9)
+cull_mask = 2
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Crack2" type="Decal" parent="Ground"]
+transform = Transform3D(-0.10453, 0, 0.99452, 0, 1, 0, -0.99452, 0, -0.10453, 2.9, 0.02, -2)
+size = Vector3(3.4, 0.3, 0.85)
+texture_albedo = ExtResource("crack")
+texture_normal = ExtResource("crackdn")
+modulate = Color(1, 1, 1, 0.9)
+cull_mask = 2
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Crack3" type="Decal" parent="Ground"]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 5.7, 0.02, 4.6)
+size = Vector3(3, 0.3, 0.75)
+texture_albedo = ExtResource("crack")
+texture_normal = ExtResource("crackdn")
+modulate = Color(1, 1, 1, 0.9)
+cull_mask = 2
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Crack4" type="Decal" parent="Ground"]
+transform = Transform3D(0.45399, 0, 0.89101, 0, 1, 0, -0.89101, 0, 0.45399, -8.8, 0.02, -2)
+size = Vector3(2.8, 0.3, 0.7)
+texture_albedo = ExtResource("crack")
+texture_normal = ExtResource("crackdn")
+modulate = Color(1, 1, 1, 0.9)
+cull_mask = 2
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Crack5" type="Decal" parent="Ground"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 0.4, 0.02, -4.9)
+size = Vector3(3.6, 0.3, 0.9)
+texture_albedo = ExtResource("crack")
+texture_normal = ExtResource("crackdn")
+modulate = Color(1, 1, 1, 0.9)
+cull_mask = 2
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt1_1" type="Decal" parent="Ground"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -9.5, 0.02, 4.6)
+size = Vector3(5, 0.3, 4)
+texture_albedo = ExtResource("dirt")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt1_2" type="Decal" parent="Ground"]
+transform = Transform3D(-0.45399, 0, 0.89101, 0, 1, 0, -0.89101, 0, -0.45399, -9.1, 0.02, 4.3)
+size = Vector3(4.3, 0.3, 3.5)
+texture_albedo = ExtResource("dirt2")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt2_1" type="Decal" parent="Ground"]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -11.2, 0.02, -3.6)
+size = Vector3(4.4, 0.3, 4.6)
+texture_albedo = ExtResource("dirt")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt2_2" type="Decal" parent="Ground"]
+transform = Transform3D(-0.97437, 0, 0.22495, 0, 1, 0, -0.22495, 0, -0.97437, -10.8, 0.02, -3.9)
+size = Vector3(3.7, 0.3, 4.1)
+texture_albedo = ExtResource("dirt2")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt3_1" type="Decal" parent="Ground"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, -3.8, 0.02, -7.4)
+size = Vector3(7.5, 0.3, 3.6)
+texture_albedo = ExtResource("dirt")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt3_2" type="Decal" parent="Ground"]
+transform = Transform3D(-0.20791, 0, 0.97815, 0, 1, 0, -0.97815, 0, -0.20791, -3.4, 0.02, -7.7)
+size = Vector3(6.8, 0.3, 3.1)
+texture_albedo = ExtResource("dirt2")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt4_1" type="Decal" parent="Ground"]
+transform = Transform3D(-0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, -0.64279, 6.8, 0.02, -5.6)
+size = Vector3(5, 0.3, 4.4)
+texture_albedo = ExtResource("dirt")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt4_2" type="Decal" parent="Ground"]
+transform = Transform3D(-0.682, 0, -0.73135, 0, 1, 0, 0.73135, 0, -0.682, 7.2, 0.02, -5.9)
+size = Vector3(4.3, 0.3, 3.9)
+texture_albedo = ExtResource("dirt2")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt5_1" type="Decal" parent="Ground"]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, 10.6, 0.02, 0.6)
+size = Vector3(5.2, 0.3, 6.5)
+texture_albedo = ExtResource("dirt")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt5_2" type="Decal" parent="Ground"]
+transform = Transform3D(0.45399, 0, -0.89101, 0, 1, 0, 0.89101, 0, 0.45399, 11, 0.02, 0.3)
+size = Vector3(4.5, 0.3, 6)
+texture_albedo = ExtResource("dirt2")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt6_1" type="Decal" parent="Ground"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 13.2, 0.02, 2.4)
+size = Vector3(5.5, 0.3, 3.2)
+texture_albedo = ExtResource("dirt")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt6_2" type="Decal" parent="Ground"]
+transform = Transform3D(-0.32557, 0, 0.94552, 0, 1, 0, -0.94552, 0, -0.32557, 13.6, 0.02, 2.1)
+size = Vector3(4.8, 0.3, 2.7)
+texture_albedo = ExtResource("dirt2")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt7_1" type="Decal" parent="Ground"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 15.6, 0.02, 2.8)
+size = Vector3(4, 0.3, 2.4)
+texture_albedo = ExtResource("dirt")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt7_2" type="Decal" parent="Ground"]
+transform = Transform3D(0.01745, 0, 0.99985, 0, 1, 0, -0.99985, 0, 0.01745, 16, 0.02, 2.5)
+size = Vector3(3.3, 0.3, 1.9)
+texture_albedo = ExtResource("dirt2")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt8_1" type="Decal" parent="Ground"]
+transform = Transform3D(-0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, -0.08716, 5.2, 0.02, 6.8)
+size = Vector3(6.4, 0.3, 4)
+texture_albedo = ExtResource("dirt")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt8_2" type="Decal" parent="Ground"]
+transform = Transform3D(-0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, -0.97815, 5.6, 0.02, 6.5)
+size = Vector3(5.7, 0.3, 3.5)
+texture_albedo = ExtResource("dirt2")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt9_1" type="Decal" parent="Ground"]
+transform = Transform3D(-0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, -0.99619, -4.4, 0.02, 6.4)
+size = Vector3(7.6, 0.3, 4.2)
+texture_albedo = ExtResource("dirt")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt9_2" type="Decal" parent="Ground"]
+transform = Transform3D(0.0349, 0, -0.99939, 0, 1, 0, 0.99939, 0, 0.0349, -4, 0.02, 6.1)
+size = Vector3(6.9, 0.3, 3.7)
+texture_albedo = ExtResource("dirt2")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Dirt10_1" type="Decal" parent="Ground"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -1, 0.02, 0.2)
+size = Vector3(9, 0.3, 4)
+texture_albedo = ExtResource("dirt")
+modulate = Color(0.9, 0.78, 0.6, 1)
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Litter1" type="Decal" parent="Ground"]
+transform = Transform3D(0.99985, 0, 0.01745, 0, 1, 0, -0.01745, 0, 0.99985, -4.4, 0.02, 3.6)
+size = Vector3(5.5, 0.3, 1.375)
+texture_albedo = ExtResource("litter")
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Litter2" type="Decal" parent="Ground"]
+transform = Transform3D(-0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, -0.99756, 3, 0.02, -3.9)
+size = Vector3(4.2, 0.3, 1.05)
+texture_albedo = ExtResource("litter")
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="Litter3" type="Decal" parent="Ground"]
+transform = Transform3D(0.0349, 0, 0.99939, 0, 1, 0, -0.99939, 0, 0.0349, -9.4, 0.02, -4.4)
+size = Vector3(3, 0.3, 0.75)
+texture_albedo = ExtResource("litter")
+cull_mask = 3
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+upper_fade = 0.3
+lower_fade = 0.3
+
+[node name="BigQuarter" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.9, 0, 0)
+script = ExtResource("ramp")
+width = 4.6
+height = 1.15
+lip_degrees = 54
+deck = 1.1
+surface = SubResource("Mat_ply")
+metal = SubResource("Mat_rust")
+open_frame = true
+timber = SubResource("Mat_timber")
+patch = SubResource("Mat_plyold")
+
+[node name="SmallQuarter" type="StaticBody3D" parent="."]
+transform = Transform3D(0.06976, 0, -0.99756, 0, 1, 0, 0.99756, 0, 0.06976, 7.2, 0, -1)
+script = ExtResource("ramp")
+width = 3.45
+height = 0.82
+lip_degrees = 48
+deck = 0.8
+surface = SubResource("Mat_plyold")
+metal = SubResource("Mat_rust")
+open_frame = true
+timber = SubResource("Mat_timber")
+patch = SubResource("Mat_ply")
+
+[node name="DoorKicker" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.05234, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.05234, 1.3, 0, 4.9)
+script = ExtResource("ramp")
+curved = false
+width = 0.96
+height = 0.3
+lip_degrees = 17
+deck = 0
+surface = SubResource("Mat_door")
+metal = SubResource("Mat_rust")
+open_frame = true
+timber = SubResource("Mat_timber")
+patch = SubResource("Mat_door")
+
+[node name="DoorProps" type="Node3D" parent="."]
+
+[node name="Under_1" type="MeshInstance3D" parent="DoorProps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 0.095, 4.93)
+mesh = SubResource("Box6")
+
+[node name="DoorKnob" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, 0.62, 0.205, 4.62)
+mesh = SubResource("Knob")
+
+[node name="PipeRail" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.02618, -0.02324, 0.99939, 0, 0.99973, 0.02325, -0.99966, 0.00061, -0.02617, -1.2, 0.375, -3.45)
+
+[node name="Mesh" type="MeshInstance3D" parent="PipeRail"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("Pipe")
+
+[node name="Collision" type="CollisionShape3D" parent="PipeRail"]
+shape = SubResource("PipeShape")
+
+[node name="RailBlocks" type="Node3D" parent="."]
+
+[node name="Stack1_1" type="MeshInstance3D" parent="RailBlocks"]
+transform = Transform3D(0.02618, 0, 0.99966, 0, 1, 0, -0.99966, 0, 0.02618, -3.049, 0.07175, -3.402)
+mesh = SubResource("Box7")
+
+[node name="Stack1_2" type="MeshInstance3D" parent="RailBlocks"]
+transform = Transform3D(-0.09585, 0, 0.9954, 0, 1, 0, -0.9954, 0, -0.09585, -3.034, 0.21525, -3.402)
+mesh = SubResource("Box7")
+
+[node name="Stack2_1" type="MeshInstance3D" parent="RailBlocks"]
+transform = Transform3D(0.02618, 0, 0.99966, 0, 1, 0, -0.99966, 0, 0.02618, -1.15, 0.08275, -3.451)
+mesh = SubResource("Box8")
+
+[node name="Stack2_2" type="MeshInstance3D" parent="RailBlocks"]
+transform = Transform3D(-0.09585, 0, 0.9954, 0, 1, 0, -0.9954, 0, -0.09585, -1.135, 0.24825, -3.451)
+mesh = SubResource("Box8")
+
+[node name="Stack3_1" type="MeshInstance3D" parent="RailBlocks"]
+transform = Transform3D(0.02618, 0, 0.99966, 0, 1, 0, -0.99966, 0, 0.02618, 0.649, 0.09325, -3.498)
+mesh = SubResource("Box9")
+
+[node name="Stack3_2" type="MeshInstance3D" parent="RailBlocks"]
+transform = Transform3D(-0.09585, 0, 0.9954, 0, 1, 0, -0.9954, 0, -0.09585, 0.664, 0.27975, -3.498)
+mesh = SubResource("Box9")
+
+[node name="PlankLedge" type="StaticBody3D" parent="."]
+transform = Transform3D(0.0349, 0, 0.99939, 0, 1, 0, -0.99939, 0, 0.0349, -1.7, 0.355, 3.05)
+
+[node name="Mesh" type="MeshInstance3D" parent="PlankLedge"]
+mesh = SubResource("Box10")
+
+[node name="Collision" type="CollisionShape3D" parent="PlankLedge"]
+shape = SubResource("Shape10")
+
+[node name="LedgeBlocks" type="Node3D" parent="."]
+
+[node name="Stack1_1" type="MeshInstance3D" parent="LedgeBlocks"]
+transform = Transform3D(0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, 0.08716, -3.349, 0.0725, 2.992)
+mesh = SubResource("Box11")
+
+[node name="Stack1_2" type="MeshInstance3D" parent="LedgeBlocks"]
+transform = Transform3D(-0.0349, 0, 0.99939, 0, 1, 0, -0.99939, 0, -0.0349, -3.334, 0.2175, 2.992)
+mesh = SubResource("Box11")
+
+[node name="Stack2_1" type="MeshInstance3D" parent="LedgeBlocks"]
+transform = Transform3D(0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, 0.08716, -1.7, 0.0725, 3.05)
+mesh = SubResource("Box11")
+
+[node name="Stack2_2" type="MeshInstance3D" parent="LedgeBlocks"]
+transform = Transform3D(-0.0349, 0, 0.99939, 0, 1, 0, -0.99939, 0, -0.0349, -1.685, 0.2175, 3.05)
+mesh = SubResource("Box11")
+
+[node name="Stack3_1" type="MeshInstance3D" parent="LedgeBlocks"]
+transform = Transform3D(0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, 0.08716, -0.051, 0.0725, 3.108)
+mesh = SubResource("Box11")
+
+[node name="Stack3_2" type="MeshInstance3D" parent="LedgeBlocks"]
+transform = Transform3D(-0.0349, 0, 0.99939, 0, 1, 0, -0.99939, 0, -0.0349, -0.036, 0.2175, 3.108)
+mesh = SubResource("Box11")
+
+[node name="PalletPad" type="StaticBody3D" parent="."]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, 3.1, 0, -5.7)
+
+[node name="PalletWest" parent="PalletPad" instance=ExtResource("pallet")]
+transform = Transform3D(0, 0, 0.27, 0, 0.27, 0, -0.27, 0, 0, -0.755, 0.1744, 0)
+
+[node name="Cube" parent="PalletPad/PalletWest" index="0"]
+surface_material_override/0 = SubResource("Mat_plyold")
+
+[node name="PalletEast" parent="PalletPad" instance=ExtResource("pallet")]
+transform = Transform3D(-0.01413, 0, 0.26963, 0, 0.27, 0, -0.26963, 0, -0.01413, 0.76, 0.1744, 0.03)
+
+[node name="Cube" parent="PalletPad/PalletEast" index="0"]
+surface_material_override/0 = SubResource("Mat_plyold")
+
+[node name="Sheet" type="MeshInstance3D" parent="PalletPad"]
+transform = Transform3D(0.99978, 0, 0.02094, 0, 1, 0, -0.02094, 0, 0.99978, 0.02, 0.2, 0)
+mesh = SubResource("PadSheet")
+
+[node name="Collision" type="CollisionShape3D" parent="PalletPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1065, 0)
+shape = SubResource("PadShape")
+
+[node name="StepPallet1" type="StaticBody3D" parent="."]
+transform = Transform3D(0.99863, 0, -0.05234, 0, 1, 0, 0.05234, 0, 0.99863, -10.9, 0, -3.2)
+
+[node name="Model" parent="StepPallet1" instance=ExtResource("pallet")]
+transform = Transform3D(0.27, 0, 0, 0, 0.27, 0, 0, 0, 0.27, 0, 0.1744, 0)
+
+[node name="Cube" parent="StepPallet1/Model" index="0"]
+surface_material_override/0 = SubResource("Mat_plyold")
+
+[node name="Collision" type="CollisionShape3D" parent="StepPallet1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0935, 0)
+shape = SubResource("StepShape0")
+
+[node name="StepPallet2" type="StaticBody3D" parent="."]
+transform = Transform3D(0.99985, 0, 0.01745, 0, 1, 0, -0.01745, 0, 0.99985, -10.9, 0.19, -3.2)
+
+[node name="Model" parent="StepPallet2" instance=ExtResource("pallet")]
+transform = Transform3D(0.27, 0, 0, 0, 0.27, 0, 0, 0, 0.27, 0, 0.1744, 0)
+
+[node name="Cube" parent="StepPallet2/Model" index="0"]
+surface_material_override/0 = SubResource("Mat_plyold")
+
+[node name="Collision" type="CollisionShape3D" parent="StepPallet2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0935, 0)
+shape = SubResource("StepShape1")
+
+[node name="StepPallet3" type="StaticBody3D" parent="."]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, -10.9, 0.38, -3.2)
+
+[node name="Model" parent="StepPallet3" instance=ExtResource("pallet")]
+transform = Transform3D(0.27, 0, 0, 0, 0.27, 0, 0, 0, 0.27, 0, 0.1744, 0)
+
+[node name="Cube" parent="StepPallet3/Model" index="0"]
+surface_material_override/0 = SubResource("Mat_plyold")
+
+[node name="Collision" type="CollisionShape3D" parent="StepPallet3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0935, 0)
+shape = SubResource("StepShape2")
+
+[node name="Crate" parent="." instance=ExtResource("crate")]
+transform = Transform3D(0.9563, 0, 0.29237, 0, 1, 0, -0.29237, 0, 0.9563, -10.8, 0, 3)
+
+[node name="Barrel" parent="." instance=ExtResource("barrel")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 4.3, 0, 6.7)
+
+[node name="BarrelUpright" parent="." instance=ExtResource("barrel")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 9.9, 0, 1.9)
+
+[node name="Windbreak" type="Node3D" parent="."]
+
+[node name="Sheet1" type="StaticBody3D" parent="Windbreak"]
+transform = Transform3D(0.99829, -0.02614, 0.05234, 0.02618, 0.99966, 0, -0.05232, 0.00137, 0.99863, -8.7, 0.815, -8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Windbreak/Sheet1"]
+mesh = SubResource("Box12")
+
+[node name="Collision" type="CollisionShape3D" parent="Windbreak/Sheet1"]
+shape = SubResource("Shape12")
+
+[node name="Post1" type="MeshInstance3D" parent="Windbreak"]
+transform = Transform3D(0.99854, -0.01307, 0.05234, 0.01309, 0.99991, 0, -0.05233, 0.00069, 0.99863, -9.25, 0.835, -8.07)
+mesh = SubResource("Box13")
+
+[node name="Sheet2" type="StaticBody3D" parent="Windbreak"]
+transform = Transform3D(0.99844, 0.04359, -0.0349, -0.04362, 0.99905, 0, 0.03487, 0.00152, 0.99939, -7.35, 0.75, -8.07)
+
+[node name="Mesh" type="MeshInstance3D" parent="Windbreak/Sheet2"]
+mesh = SubResource("Box14")
+
+[node name="Collision" type="CollisionShape3D" parent="Windbreak/Sheet2"]
+shape = SubResource("Shape14")
+
+[node name="Post2" type="MeshInstance3D" parent="Windbreak"]
+transform = Transform3D(0.99915, 0.0218, -0.0349, -0.02181, 0.99976, 0, 0.03489, 0.00076, 0.99939, -7.9, 0.77, -8.14)
+mesh = SubResource("Box15")
+
+[node name="Sheet3" type="StaticBody3D" parent="Windbreak"]
+transform = Transform3D(0.99753, -0.00871, 0.06976, 0.00873, 0.99996, 0, -0.06975, 0.00061, 0.99756, -6, 0.85, -8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Windbreak/Sheet3"]
+mesh = SubResource("Box16")
+
+[node name="Collision" type="CollisionShape3D" parent="Windbreak/Sheet3"]
+shape = SubResource("Shape16")
+
+[node name="Post3" type="MeshInstance3D" parent="Windbreak"]
+transform = Transform3D(0.99755, -0.00435, 0.06976, 0.00436, 0.99999, 0, -0.06976, 0.0003, 0.99756, -6.55, 0.87, -8.07)
+mesh = SubResource("Box17")
+
+[node name="Sheet4" type="StaticBody3D" parent="Windbreak"]
+transform = Transform3D(0.9962, -0.05221, -0.06976, 0.05234, 0.99863, 0, 0.06966, -0.00365, 0.99756, -4.62, 0.79, -8.1)
+
+[node name="Mesh" type="MeshInstance3D" parent="Windbreak/Sheet4"]
+mesh = SubResource("Box18")
+
+[node name="Collision" type="CollisionShape3D" parent="Windbreak/Sheet4"]
+shape = SubResource("Shape18")
+
+[node name="Post4" type="MeshInstance3D" parent="Windbreak"]
+transform = Transform3D(0.99722, -0.02611, -0.06976, 0.02618, 0.99966, 0, 0.06973, -0.00183, 0.99756, -5.17, 0.81, -8.17)
+mesh = SubResource("Box19")
+
+[node name="Sheet5" type="StaticBody3D" parent="Windbreak"]
+transform = Transform3D(0.99696, 0.06971, 0.0349, -0.06976, 0.99756, 0, -0.03481, -0.00243, 0.99939, -1.9, 0.77, -8.05)
+
+[node name="Mesh" type="MeshInstance3D" parent="Windbreak/Sheet5"]
+mesh = SubResource("Box20")
+
+[node name="Collision" type="CollisionShape3D" parent="Windbreak/Sheet5"]
+shape = SubResource("Shape20")
+
+[node name="Post5" type="MeshInstance3D" parent="Windbreak"]
+transform = Transform3D(0.99878, 0.03488, 0.0349, -0.0349, 0.99939, 0, -0.03488, -0.00122, 0.99939, -2.45, 0.79, -8.12)
+mesh = SubResource("Box21")
+
+[node name="Tag1" type="Label3D" parent="Windbreak"]
+transform = Transform3D(0.97681, -0.20763, 0.05234, 0.20791, 0.97815, 0, -0.05119, 0.01088, 0.99863, -8.72, 0.95, -7.965)
+pixel_size = 0.004
+shaded = true
+double_sided = false
+modulate = Color(0.1, 0.75, 0.72, 0.92)
+outline_modulate = Color(0.06, 0.06, 0.07, 0.8)
+text = "SK8"
+font_size = 110
+outline_size = 14
+line_spacing = -10.0
+
+[node name="Tag2" type="Label3D" parent="Windbreak"]
+transform = Transform3D(0.99013, 0.12157, 0.06976, -0.12187, 0.99255, 0, -0.06924, -0.0085, 0.99756, -6.05, 0.7, -7.965)
+pixel_size = 0.004
+shaded = true
+double_sided = false
+modulate = Color(0.95, 0.78, 0.12, 0.92)
+outline_modulate = Color(0.06, 0.06, 0.07, 0.8)
+text = "ROLL
+OR DIE"
+font_size = 54
+outline_size = 14
+line_spacing = -10.0
+
+[node name="Tag3" type="Label3D" parent="Windbreak"]
+transform = Transform3D(0.99559, -0.0871, 0.0349, 0.08716, 0.99619, 0, -0.03477, 0.00304, 0.99939, -1.88, 0.98, -8.015)
+pixel_size = 0.004
+shaded = true
+double_sided = false
+modulate = Color(0.88, 0.2, 0.5, 0.92)
+outline_modulate = Color(0.06, 0.06, 0.07, 0.8)
+text = "NO
+COPS"
+font_size = 66
+outline_size = 14
+line_spacing = -10.0
+
+[node name="Fallen" type="MeshInstance3D" parent="Windbreak"]
+transform = Transform3D(0.9205, 0, 0.39073, 0, 1, 0, -0.39073, 0, 0.9205, -3.2, 0.03, -7.2)
+mesh = SubResource("Box22")
+
+[node name="Sign" type="Node3D" parent="."]
+transform = Transform3D(0.52992, 0, -0.84805, 0, 1, 0, 0.84805, 0, 0.52992, 7.9, 0, 4.9)
+
+[node name="PostLeft" type="StaticBody3D" parent="Sign"]
+transform = Transform3D(0.99939, -0.0349, 0, 0.0349, 0.99939, 0, 0, 0, 1, -0.5, 0.625, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Sign/PostLeft"]
+mesh = SubResource("Box23")
+
+[node name="Collision" type="CollisionShape3D" parent="Sign/PostLeft"]
+shape = SubResource("Shape23")
+
+[node name="PostRight" type="StaticBody3D" parent="Sign"]
+transform = Transform3D(0.99863, 0.05234, 0, -0.05234, 0.99863, 0, 0, 0, 1, 0.5, 0.59, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Sign/PostRight"]
+mesh = SubResource("Box24")
+
+[node name="Collision" type="CollisionShape3D" parent="Sign/PostRight"]
+shape = SubResource("Shape24")
+
+[node name="Board" type="MeshInstance3D" parent="Sign"]
+transform = Transform3D(0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 0, 0, 1, 0, 1.03, 0.06)
+mesh = SubResource("Box25")
+
+[node name="PaintFront" type="Label3D" parent="Sign"]
+transform = Transform3D(0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 0, 0, 1, 0, 1.03, 0.084)
+pixel_size = 0.004
+modulate = Color(0.72, 0.1, 0.08, 1)
+outline_modulate = Color(0.93, 0.9, 0.82, 1)
+text = "SKATE
+HERE"
+font_size = 64
+outline_size = 10
+line_spacing = -8.0
+
+[node name="PaintBack" type="Label3D" parent="Sign"]
+transform = Transform3D(-0.99756, 0.06976, 0, 0.06976, 0.99756, 0, -0, 0, -1, 0, 1.03, 0.036)
+pixel_size = 0.004
+modulate = Color(0.72, 0.1, 0.08, 1)
+outline_modulate = Color(0.93, 0.9, 0.82, 1)
+text = "SKATE
+HERE"
+font_size = 64
+outline_size = 10
+line_spacing = -8.0
+
+[node name="Couch" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.99939, 0, 0.0349, 0, 1, 0, -0.0349, 0, -0.99939, -0.2, 0, 7.35)
+
+[node name="Model" parent="Couch" instance=ExtResource("couch")]
+
+[node name="Collision" type="CollisionShape3D" parent="Couch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("CouchShape")
+
+[node name="Couch2" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.98163, 0, 0.19081, 0, 1, 0, -0.19081, 0, -0.98163, 0.85, 0, 7.25)
+
+[node name="Model" parent="Couch2" instance=ExtResource("couch")]
+
+[node name="Collision" type="CollisionShape3D" parent="Couch2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("Couch2Shape")
+
+[node name="BenchCrateLeft" parent="." instance=ExtResource("crate")]
+transform = Transform3D(0.44753, 0, 0.04704, 0, 0.45, 0, -0.04704, 0, 0.44753, -5.2, 0, 7)
+
+[node name="BenchCrateRight" parent="." instance=ExtResource("crate")]
+transform = Transform3D(0.44446, 0, -0.0704, 0, 0.45, 0, 0.0704, 0, 0.44446, -3.5, 0, 7.05)
+
+[node name="BenchPlank" type="StaticBody3D" parent="."]
+transform = Transform3D(0.99966, 0, 0.02618, 0, 1, 0, -0.02618, 0, 0.99966, -4.35, 0.456, 7.02)
+
+[node name="Mesh" type="MeshInstance3D" parent="BenchPlank"]
+mesh = SubResource("Box26")
+
+[node name="Collision" type="CollisionShape3D" parent="BenchPlank"]
+shape = SubResource("Shape26")
+
+[node name="Tyres" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0, 6)
+
+[node name="Tyre1" type="MeshInstance3D" parent="Tyres"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("Tyre")
+
+[node name="Tyre2" type="MeshInstance3D" parent="Tyres"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 0.03, 0.22, -0.02)
+mesh = SubResource("Tyre")
+
+[node name="Tyre3" type="MeshInstance3D" parent="Tyres"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.025, 0.365, 0.02)
+mesh = SubResource("Tyre")
+
+[node name="Collision" type="CollisionShape3D" parent="Tyres"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+shape = SubResource("TyresShape")
+
+[node name="StrayTyre" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.085, 5.2)
+mesh = SubResource("Tyre")
+
+[node name="LeaningTyre" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.96593, -0.24615, -0.07998, 0, 0.30902, -0.95106, 0.25882, 0.91865, 0.29849, 9.65, 0.3, 2.35)
+mesh = SubResource("Tyre")
+
+[node name="Cone1" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0.03, 1.6)
+mass = 0.8
+
+[node name="Foot" type="MeshInstance3D" parent="Cone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+mesh = SubResource("ConeBase")
+
+[node name="Body" type="MeshInstance3D" parent="Cone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+mesh = SubResource("Cone")
+
+[node name="Band" type="MeshInstance3D" parent="Cone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
+mesh = SubResource("Band")
+
+[node name="Collision" type="CollisionShape3D" parent="Cone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("ConeShape")
+
+[node name="Cone2" type="RigidBody3D" parent="."]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -4.6, 0.03, -2.5)
+mass = 0.8
+
+[node name="Foot" type="MeshInstance3D" parent="Cone2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+mesh = SubResource("ConeBase")
+
+[node name="Body" type="MeshInstance3D" parent="Cone2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+mesh = SubResource("Cone")
+
+[node name="Band" type="MeshInstance3D" parent="Cone2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
+mesh = SubResource("Band")
+
+[node name="Collision" type="CollisionShape3D" parent="Cone2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("ConeShape")
+
+[node name="Cone3" type="RigidBody3D" parent="."]
+transform = Transform3D(0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, 0.64279, -6.9, 0.03, 6.3)
+mass = 0.8
+
+[node name="Foot" type="MeshInstance3D" parent="Cone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+mesh = SubResource("ConeBase")
+
+[node name="Body" type="MeshInstance3D" parent="Cone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+mesh = SubResource("Cone")
+
+[node name="Band" type="MeshInstance3D" parent="Cone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
+mesh = SubResource("Band")
+
+[node name="Collision" type="CollisionShape3D" parent="Cone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("ConeShape")

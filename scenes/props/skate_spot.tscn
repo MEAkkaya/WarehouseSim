@@ -1,0 +1,139 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/skate_ramp.gd" id="1_ramp"]
+[ext_resource type="PackedScene" path="res://scenes/props/street_bench.tscn" id="2_bench"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ramp"]
+albedo_color = Color(0.52, 0.36, 0.24, 1)
+roughness = 0.75
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_concrete"]
+albedo_color = Color(0.62, 0.61, 0.58, 1)
+roughness = 0.9
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_metal"]
+albedo_color = Color(0.7, 0.72, 0.76, 1)
+roughness = 0.3
+metallic = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_paint"]
+albedo_color = Color(0.86, 0.62, 0.12, 1)
+roughness = 0.6
+metallic = 0
+
+[sub_resource type="BoxMesh" id="Mesh_bar"]
+material = SubResource("Mat_metal")
+size = Vector3(0.07, 0.06, 4.4)
+
+[sub_resource type="BoxShape3D" id="Shape_bar"]
+size = Vector3(0.07, 0.06, 4.4)
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+material = SubResource("Mat_metal")
+size = Vector3(0.06, 0.39, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_ledge"]
+material = SubResource("Mat_concrete")
+size = Vector3(0.6, 0.44, 4.2)
+
+[sub_resource type="BoxShape3D" id="Shape_ledge"]
+size = Vector3(0.6, 0.45, 4.2)
+
+[sub_resource type="BoxMesh" id="Mesh_edge"]
+material = SubResource("Mat_paint")
+size = Vector3(0.61, 0.025, 4.21)
+
+[sub_resource type="BoxMesh" id="Mesh_pad"]
+material = SubResource("Mat_concrete")
+size = Vector3(1.7, 0.22, 3.2)
+
+[sub_resource type="BoxShape3D" id="Shape_pad"]
+size = Vector3(1.7, 0.22, 3.2)
+
+[node name="SkateSpot" type="Node3D"]
+; A place to skate: two quarter pipes facing each other (run between them along z), a flat rail and a ledge beside the
+; run, a kicker and a manual pad further out, and a bench. Everything is a normal node: move, copy and resize it.
+; ANY box-shaped static thing can be ground, here or anywhere else in town.
+
+[node name="QuarterNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.5)
+script = ExtResource("1_ramp")
+surface = SubResource("Mat_ramp")
+metal = SubResource("Mat_metal")
+width = 6.0
+height = 1.2
+lip_degrees = 56.0
+
+[node name="QuarterSouth" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 7.5)
+script = ExtResource("1_ramp")
+surface = SubResource("Mat_ramp")
+metal = SubResource("Mat_metal")
+width = 6.0
+height = 1.2
+lip_degrees = 56.0
+
+[node name="Kicker" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, 2)
+script = ExtResource("1_ramp")
+surface = SubResource("Mat_ramp")
+metal = SubResource("Mat_metal")
+curved = false
+width = 2.2
+height = 0.42
+lip_degrees = 20.0
+deck = 0.0
+
+[node name="Rail" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0, 0)
+
+[node name="Bar" type="MeshInstance3D" parent="Rail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+mesh = SubResource("Mesh_bar")
+
+[node name="Collision" type="CollisionShape3D" parent="Rail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+shape = SubResource("Shape_bar")
+
+[node name="Post1" type="MeshInstance3D" parent="Rail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, -1.8)
+mesh = SubResource("Mesh_post")
+
+[node name="Post2" type="MeshInstance3D" parent="Rail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, 0)
+mesh = SubResource("Mesh_post")
+
+[node name="Post3" type="MeshInstance3D" parent="Rail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, 1.8)
+mesh = SubResource("Mesh_post")
+
+[node name="Ledge" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 0)
+
+[node name="Block" type="MeshInstance3D" parent="Ledge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("Mesh_ledge")
+
+[node name="Edge" type="MeshInstance3D" parent="Ledge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4375, 0)
+mesh = SubResource("Mesh_edge")
+
+[node name="Collision" type="CollisionShape3D" parent="Ledge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("Shape_ledge")
+
+[node name="ManualPad" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 0)
+
+[node name="Block" type="MeshInstance3D" parent="ManualPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+mesh = SubResource("Mesh_pad")
+
+[node name="Collision" type="CollisionShape3D" parent="ManualPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+shape = SubResource("Shape_pad")
+
+[node name="Bench" parent="." instance=ExtResource("2_bench")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.2, 0, -6)

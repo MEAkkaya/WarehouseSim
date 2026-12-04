@@ -5,11 +5,13 @@ extends RefCounted
 ## No animation clips needed, so it works for any vehicle and any model on this skeleton.
 
 
-## `to_skeleton` turns a point in the pose's space (the vehicle's visual node) into skeleton space.
+## `to_skeleton` turns a point in the pose's space (the vehicle's visual node) into skeleton space. The skeleton itself
+## must already stand turned by `pose.facing` (see HumanModel.seat_on).
 static func apply(skeleton: Skeleton3D, to_skeleton: Transform3D, pose: RiderPose) -> void:
-	var forward := (to_skeleton.basis * Vector3.FORWARD).normalized()
+	var turned := to_skeleton.basis * Basis(Vector3.UP, pose.facing)
+	var forward := (turned * Vector3.FORWARD).normalized()
 	var up := (to_skeleton.basis * Vector3.UP).normalized()
-	var right := (to_skeleton.basis * Vector3.RIGHT).normalized()
+	var right := (turned * Vector3.RIGHT).normalized()
 	var tip := up.cross(forward).normalized()   # turning about this tips "up" towards "forward"
 	skeleton.reset_bone_poses()
 	var hips := skeleton.find_bone("Hips")
@@ -23,22 +25,27 @@ static func apply(skeleton: Skeleton3D, to_skeleton: Transform3D, pose: RiderPos
 	_tip(skeleton, "Hips", tip, pose.pelvis_lean)
 	_tip(skeleton, "Spine", tip, pose.spine_lean)
 	_tip(skeleton, "Head", tip, pose.head_lean)
+	if pose.head_turn != 0.0:
+		var head := skeleton.find_bone("Head")
+		if head >= 0:
+			_set_global_basis(skeleton, head, Basis(up, pose.head_turn) * skeleton.get_bone_global_pose(head).basis.orthonormalized())
 	if pose.torso_roll != 0.0:   # (turning about "backwards" tips towards the left)
 		var back := -forward
 		var spine := skeleton.find_bone("Spine")
 		if spine >= 0:
 			_set_global_basis(skeleton, spine, Basis(back, pose.torso_roll) * skeleton.get_bone_global_pose(spine).basis.orthonormalized())
 	if pose.shoulder_shift != Vector3.ZERO:
-		_shift(skeleton, "LeftShoulder", to_skeleton.basis * (pose.shoulder_shift * Vector3(-1.0, 1.0, 1.0)))
-		_shift(skeleton, "RightShoulder", to_skeleton.basis * pose.shoulder_shift)
+		_shift(skeleton, "LeftShoulder", turned * (pose.shoulder_shift * Vector3(-1.0, 1.0, 1.0)))
+		_shift(skeleton, "RightShoulder", turned * pose.shoulder_shift)
 	# Elbows bend down, out and a little back; knees forward.
 	_limb(skeleton, "LeftUpperArm", "LeftLowerArm", "LeftHand", to_skeleton * pose.left_hand, -right * 0.6 - up - forward * 0.2, -forward)
 	_limb(skeleton, "RightUpperArm", "RightLowerArm", "RightHand", to_skeleton * pose.right_hand, right * 0.6 - up - forward * 0.2, -forward)
 	_limb(skeleton, "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", to_skeleton * pose.left_foot, forward + up * 0.3 - right * 0.08, forward)
 	_limb(skeleton, "RightUpperLeg", "RightLowerLeg", "RightFoot", to_skeleton * pose.right_foot, forward + up * 0.3 + right * 0.08, forward)
 	# Hands point ahead and a little down, palms down: round the grips.
-	_point(skeleton, "LeftLowerArm", "LeftHand", forward - up * 0.35 + right * 0.1, up)
-	_point(skeleton, "RightLowerArm", "RightHand", forward - up * 0.35 - right * 0.1, up)
+	if not pose.loose_hands:
+		_point(skeleton, "LeftLowerArm", "LeftHand", forward - up * 0.35 + right * 0.1, up)
+		_point(skeleton, "RightLowerArm", "RightHand", forward - up * 0.35 - right * 0.1, up)
 	_tip(skeleton, "LeftFoot", tip, pose.left_foot_pitch)
 	_tip(skeleton, "RightFoot", tip, pose.right_foot_pitch)
 

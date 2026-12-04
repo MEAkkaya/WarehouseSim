@@ -72,7 +72,7 @@ development. Ordered by when the game needs it. Make them when you have time.
 | **Corporation supermarket + other buildings** | A few distinct low-poly buildings; branded supermarket is the most important. |
 | **Your home** | Small interior shell. |
 | **Furniture** | Bed (starter and upgrades), sofa, TV, fridge, desk, lamp, rug. Upgrades should look clearly better. |
-| **Bike, scooter, car** | Starting bike DONE (`bicycle.glb`; wanted: a `steer` bone for the handlebar, fork and front tyre). Vehicles you can buy later. |
+| **Bike, scooter, car** | Starting bike DONE (`bicycle.glb`; wanted: a `steer` bone for the handlebar, fork and front tyre). Skateboard: placeholder boxes in `scenes/props/skateboard_model.tscn`, used both for riding and in the hotbar (wanted: a board about 0.82 m long, 0.21 wide, deck top at 0.115, nose towards -z, wheels as separate nodes named `Wheel*`; replace the meshes in that scene). Vehicles you can buy later. |
 | **Street props** | Trees, street lamps, benches, fences, mailboxes, road pieces. |
 | **Sun and moon** | Simple discs or small models for the sky. |
 
