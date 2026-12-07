@@ -30,8 +30,9 @@ const LIBRARY := preload("res://assets/animations/human_animations.res")
 const DEFAULT_MODEL := preload("res://assets/models/human_male.glb")
 ## Physics layer of the ragdoll bones (they only collide with the world, layer 1).
 const RAGDOLL_LAYER := 16
-## Name of the mesh object with the head and torso, when the model is split in two (see `first_person`).
+## Names of the mesh objects of a model split into parts: head and torso, and the arms (see `first_person`).
 const UPPER_BODY_MESH := "upperbody"
+const ARMS_MESH := "arms"
 ## Seconds the arms take to rise into the guard and to come down again, and the names of those two generated clips.
 const UPPER_FADE := 0.14
 const FADE_IN := &"fade/fade_in"
@@ -86,7 +87,8 @@ var _upper_state: UpperState = UpperState.NONE
 var _fades: AnimationLibrary = null   # (this model's own generated fade clips)
 var _upper_bones: Dictionary = {}   # the bones the upper-body clips have moved
 var _meshes: Array[MeshInstance3D] = []
-var _upper_body: MeshInstance3D = null   # the head + torso mesh, if the model is split in two
+var _upper_body: MeshInstance3D = null   # the head + torso mesh, if the model is split into parts
+var _arm_mesh: MeshInstance3D = null     # the arms mesh, likewise
 var _ignored: Array[RID] = []             # bodies the ragdoll passes through (the vehicle it was thrown off)
 ## Getting up from a ragdoll: the bone poses glide from `_up_from` to `_up_to` over `_up_length` seconds.
 var _up_from: Array[Transform3D] = []
@@ -122,8 +124,11 @@ func _ready() -> void:
 		_meshes.append(piece)
 		if piece.name == UPPER_BODY_MESH:
 			_upper_body = piece
+		elif piece.name == ARMS_MESH:
+			_arm_mesh = piece
 		if piece.mesh.surface_get_material(0) == null and piece.material_override == null:
 			piece.material_override = _skin_material()
+	_update_view_meshes()
 	var low := INF
 	var high := -INF
 	for piece in _meshes:
@@ -275,14 +280,31 @@ func eye_height() -> float:
 	return head_y + (top - head_y) * 0.5
 
 
-## First-person view of this body (the player): the head and torso mesh stays out of the camera's view, so the camera
-## never sits inside the head, but it still casts the shadow. Needs the model's mesh named "upperbody" (head + torso;
-## the other mesh, "rest", holds the arms, pelvis and legs); a model with a single mesh is not affected.
+## First-person view of this body (the player). The model is split into the meshes "upperbody" (head + torso), "arms"
+## and "lowerbody". Seen through its own eyes the upper body is never drawn (the camera never sits inside the head), and
+## the arms are not drawn either while something is held (`holding_item`). What is not drawn still casts its shadow.
+## A model with a single mesh is not affected.
 var first_person: bool = false:
 	set(value):
 		first_person = value
-		if _upper_body != null:
-			_upper_body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if value else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		_update_view_meshes()
+
+## Something is held up in front of the camera: the box, a hotbar item, the fishing rod.
+var holding_item: bool = false:
+	set(value):
+		if holding_item != value:
+			holding_item = value
+			_update_view_meshes()
+
+
+func _update_view_meshes() -> void:
+	_draw_or_shadow_only(_upper_body, first_person)
+	_draw_or_shadow_only(_arm_mesh, first_person and holding_item)
+
+
+func _draw_or_shadow_only(piece: MeshInstance3D, shadow_only: bool) -> void:
+	if piece != null:
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func _skin_material() -> StandardMaterial3D:

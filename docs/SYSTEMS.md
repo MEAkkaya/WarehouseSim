@@ -267,7 +267,8 @@ New event = a script + a .tres, no other changes.
 at speed skids.
 
 **How it handles** (`Bicycle`, all numbers are exports on the node): cruise 9.5 m/s (6 m/s in 1.4 s), standing on the pedals
-15 m/s, 8.5 m/s² brakes, long coasting, hills count, and you feel each pedal stroke push. Rain: 30% less grip. It rolls up curbs to 16 cm. The warehouse door barrier (layer 4
+15 m/s, 8.5 m/s² brakes; let go and it comes to a stop in about 4 s from cruise, 6 s flat out (`coast_deceleration` 2, less
+downhill), hills count, and you feel each pedal stroke push. Rain: 30% less grip. It rolls up curbs to 16 cm. The warehouse door barrier (layer 4
 `no_bikes`) stops it, and the lobby takes you off. Where you leave it is saved.
 
 **Steering is like a real bicycle, tuned nimble** (export group "Steering"). A/D turn the handlebar; the bike follows its front
@@ -277,8 +278,9 @@ sideways: `turn_grip` 11). A U-turn from a crawl is about 3-4 m across (pedallin
 16 m at cruise and 40 m flat out, so brake or skid before corners. S while turning gives `brake_grip` more. Holding a turn takes off up to 20% of the top speed (`turn_scrub`). Below
 1 m/s a wall does not swing the bike along itself.
 
-**Skid** (group "Skid"): S with A or D above `skid_min_speed` (3.8 m/s) locks the back wheel: it swings out, throws up dust and
-the bike comes round `skid_turning` times as fast, braking gentler than straight. Let go of S with W held after a proper skid
+**Skid** (group "Skid"): S with A or D above `skid_min_speed` (6.5 m/s) locks the back wheel: it swings out, throws up dust and
+the bike comes round `skid_turning` times as fast, braking gentler than straight. Below `skid_end_speed` (4.5 m/s) it grips
+again, so at low speed it never slides. Let go of S with W held after a proper skid
 and you get `skid_exit_boost` (1.6 m/s) back.
 
 **Feel of speed:** the view widens from 4 m/s up, streaks of air go past above 9 m/s, landings dip the view and raise dust
@@ -303,6 +305,17 @@ barrier simply stops you.
 **The camera in turns** stays calm: in first person only 30% of the lean is shown (`first_person_lean`) and the view rolls
 with a tenth of that (`camera_roll_factor`). The view follows the nose with a short delay (`Vehicle.view_follow` 18, higher =
 stiffer); behind the bike (**V**) it swings round a little more lazily (`chase_follow` 8.5).
+
+**The outside camera** (`ChaseCamera`, scripts/player/chase_camera.gd; third person on a vehicle and while thrown):
+- **It has weight.** It hangs on a spring: pedalling, braking, steering and jumping move it only a few centimetres, but when
+  you hit something it carries on the way it was going (up to 1.4 m, about 0.2 s) and swings back in under a second.
+  Being thrown off gives it your riding speed, and your body hitting things jolts it again, less. Tuning at the top of the
+  script: `STIFFNESS` (lower = longer, bigger jolt), `DAMPING`, `GENTLE_SHARE`, `LONGEST`.
+- **It finds its way back** (third person on a vehicle). Leave the mouse alone and it swings behind you again, after 1.2 s
+  while rolling or 2.5 s standing. Back up (faster than 0.8 m/s for half a second) and it swings in front, looking the way
+  you are going; pedal forwards, or stand still, and it returns. The `CENTRE_*` and `REAR_VIEW_*` numbers are in `Player`.
+- **It is solid.** It stays `RADIUS` 0.24 m clear of everything on the "world" layer, coming in at once and easing back out.
+  Things without collision (leaves, bushes, flat signs) do not stop it.
 
 **Front wheel and bumps** (export group "Wheelie and bumps"): Ctrl brings the front up (about 1 s to 33 degrees at
 speed; slower and lower when slow, not at all below 1.5 m/s) and leaves less steering. The front tyre can get onto anything no
@@ -628,8 +641,11 @@ collision box.
   The impact time of each jab (0.21 s in) is the `impact` field of `ATTACKS`.
 - The guard and the jabs are arm-only clips played on `HumanModel`'s second AnimationPlayer (the upper-body layer: `set_guard()`,
   `play_upper_action()`, `upper_finished`), on top of idle/walk, so the legs keep walking with the guard up. While guarding the player's body
-  The player's body is at the camera (no offset): its head + torso mesh (`upperbody`) is not drawn for the player (`HumanModel.first_person`, shadow-only), so
-  only the arms and legs can be seen.
+  The player's body is at the camera (no offset). What of it you see (`HumanModel.first_person` and `holding_item`; hidden
+  parts still cast their shadow): in first person the lower body and arms, only the lower body while something is held (a box,
+  the selected hotbar item, the fishing rod); in third person and while thrown all three parts (`upperbody`, `arms`,
+  `lowerbody`). What you hold is drawn only once the view is really back in your eyes (`Player.hands_in_view()`: not while
+  riding, thrown, getting up or flying back from an outside view), and the body stays whole during that flight back.
 - The target is the nearest `Fighter` (group "fighters") within 1.8 m and 55 degrees in front of you. `Fighter` (scenes/npc/fighter.tscn,
   60 health): a jab shoves it, a knock-down (no attack knocks down right now, the old hook is gone) plays `knocked_down`, it lies 0.6 s, then `HumanModel.align_for_stand_up()` moves it so
   `standing_up` starts where the body lies and it gets up. Health 0 = ragdoll; it gets up again at its start spot after 25 s (`revive_seconds`).

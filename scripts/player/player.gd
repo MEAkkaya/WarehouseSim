@@ -197,15 +197,30 @@ var third_person: bool = false
 var _look_yaw: float = 0.0
 var _view_heading: float = 0.0    # the way the riding view faces: follows the vehicle's nose smoothly
 var _look_idle: float = 0.0       # seconds since the mouse last moved
+var _rear_view: bool = false      # backing up: the camera behind swings round to show where you are going
+var _backing_time: float = 0.0    # seconds of rolling backwards...
+var _stopped_time: float = 0.0    # ...and of standing still since
+## The weight and solidity of the outside camera, and the speed it last felt.
+var chase := ChaseCamera.new()
+var _felt_velocity: Vector3 = Vector3.ZERO
 var _exit_wanted: bool = false    # Q at speed: brake, then get off
 ## Smooth camera change (getting on and off, switching views): from `_view_from`, `_view_blend` 1 -> 0.
 var _view_blend: float = 0.0
 var _view_from: Transform3D
+var _blend_from_outside: bool = false   # that change started with the camera away from the head
 var _base_fov: float = 75.0
 const VIEW_BLEND_SECONDS := 0.45
 ## Where you look when you get on (radians, down a little: the handlebar is in sight).
 const RIDE_PITCH := -0.38
 const THIRD_PERSON_PITCH := -0.18
+## The camera behind finds its own way back (third person): this long after you let go of the mouse, while rolling and
+## while standing; how fast it comes; and how fast / how long you must roll backwards before it turns to look back.
+const CENTRE_AFTER_ROLLING := 1.2
+const CENTRE_AFTER_STILL := 2.5
+const CENTRE_RATE := 3.0
+const REAR_VIEW_SPEED := 0.8
+const REAR_VIEW_AFTER := 0.5
+const REAR_VIEW_ENDS_STOPPED := 1.5
 const LOOK_BACK_LIMIT := 2.6
 const STUMBLE_RATE := 7.0   ## m/s², how fast that momentum goes
 const FIRST_PERSON_SHOULDERS := Vector3(0.08, -0.18, 0.2)
@@ -321,16 +336,25 @@ func _process(delta: float) -> void:
 		_update_riding_frame(delta)
 	var fov_wanted := _base_fov + (vehicle.get_view_fov_boost() if vehicle != null else 0.0)
 	camera.fov = lerpf(camera.fov, fov_wanted, 1.0 - exp(-4.0 * delta))
+	chase.update(delta)
 	_update_camera()
 	_update_carry_sway(delta)
-	# Nothing is held up in front of the face while lying down (or with your hands on the handlebar).
-	_hand_anchor.visible = sleep_blend < 0.05 and vehicle == null
+	_hand_anchor.visible = hands_in_view()
 	var underwater := camera.global_position.y < Water.level() and Water.is_water(Vector2(camera.global_position.x, camera.global_position.z))
 	hud.set_underwater(underwater)
 	# The body: crouches with the crouch clip, hidden in bed or flat on the floor.
 	body.crouching = _crouching
 	body.visible = sleep_blend < 0.05 and faint_blend < 0.2
-	hold_point.visible = sleep_blend < 0.05
+	if throw_state == Throw.NONE:   # (flying back in from outside: whole until the camera is nearly in the head)
+		body.first_person = not (vehicle != null and third_person) and (not _blend_from_outside or _view_blend < 0.25)
+	body.holding_item = held != null or (vehicle == null and inventory.get_selected() != null)   # (no arms through it)
+	hold_point.visible = hands_in_view()
+
+
+## May what you hold be drawn in front of the camera? Only once you are looking out of your own eyes again: not while
+## riding (hands on the handlebar), watching yourself fly or get up, on the way back from an outside view, or in bed.
+func hands_in_view() -> bool:
+	return vehicle == null and throw_state == Throw.NONE and _view_blend <= 0.0 and sleep_blend < 0.05
 
 
 ## Makes the carried box bob and lag a little while the player moves, so it feels
@@ -391,13 +415,18 @@ func _update_step_bob(delta: float) -> void:
 func _update_camera() -> void:
 	if throw_state == Throw.FLYING or (throw_state == Throw.GETTING_UP and not _returning):
 		head.global_transform = _watch_view
-		_apply_view_blend()
-		_apply_shake()
+		var watched := body.get_ragdoll_position() if throw_state == Throw.FLYING else global_position + Vector3.UP
+		_settle_outside_camera(watched, _throw_focus + Vector3.UP * 0.45, _throw_ignore)
 		return
 	if vehicle != null:
 		head.global_transform = _riding_view()
-		_apply_view_blend()
-		_apply_shake()
+		if third_person:
+			var skip: Array[RID] = [get_rid(), vehicle.get_rid()]
+			var base := vehicle.get_global_transform_interpolated().origin
+			_settle_outside_camera(base + Vector3.UP * 0.9, _chase_pivot(), skip)
+		else:
+			_apply_view_blend()
+			_apply_shake()
 		return
 	# The body's position smoothed between physics ticks, for this exact frame.
 	var body_pos := get_global_transform_interpolated().origin
@@ -418,8 +447,32 @@ func _update_camera() -> void:
 		var f := faint_blend
 		head.global_position = body_pos + Vector3.UP * lerpf(_eye, 0.2, f) - head.global_basis.x * (faint_side * 0.45 * f)
 		head.global_basis = head.global_basis * Basis(Vector3.BACK, faint_side * deg_to_rad(84.0) * f)
-	_apply_view_blend()
+	if _view_blend > 0.0:   # (coming back from outside: not through whatever is in between)
+		var eyes := head.global_position
+		_apply_view_blend()
+		var mine: Array[RID] = [get_rid()]
+		head.global_position = ChaseCamera.clear_point(get_world_3d().direct_space_state, eyes, head.global_position, mine)
 	_apply_shake()
+
+
+## The last steps of the outside camera: the change-over blend, its own weight, the shake, and never inside anything.
+func _settle_outside_camera(watched: Vector3, pivot: Vector3, skip: Array[RID]) -> void:
+	_apply_view_blend()
+	head.global_position += chase.offset
+	_apply_shake()
+	head.global_position = chase.keep_out(get_world_3d().direct_space_state, watched, pivot, head.global_position,
+			skip, get_process_delta_time())
+
+
+## The point the camera behind a vehicle swings round.
+func _chase_pivot() -> Vector3:
+	return vehicle.get_global_transform_interpolated().origin + Vector3.UP * (vehicle.chase_height + vehicle.get_view_lift())
+
+
+## What the camera follows moves at `now` this physics tick: it feels the change.
+func _feel_motion(now: Vector3, share: float = 1.0) -> void:
+	chase.feel((now - _felt_velocity) * share)
+	_felt_velocity = now
 
 
 func _apply_shake() -> void:
@@ -434,6 +487,7 @@ func _apply_view_blend() -> void:
 
 func _start_view_blend(seconds: float = VIEW_BLEND_SECONDS) -> void:
 	_view_from = head.global_transform
+	_blend_from_outside = head.global_position.distance_to(global_position + Vector3.UP * _eye) > 1.0
 	_view_blend = 1.0
 	_view_blend_seconds = seconds
 
@@ -443,14 +497,8 @@ func _riding_view() -> Transform3D:
 	var seat := vehicle.visual.get_global_transform_interpolated()
 	var yaw := _view_heading + _look_yaw
 	if third_person:
-		var pivot := vehicle.get_global_transform_interpolated().origin + Vector3.UP * (vehicle.chase_height + vehicle.get_view_lift())
 		var look := Basis.from_euler(Vector3(clampf(_pitch, -1.2, 0.5), yaw, 0.0))
-		var wanted := pivot + look * Vector3(0.0, 0.2, vehicle.chase_distance)
-		var query := PhysicsRayQueryParameters3D.create(pivot, wanted, 1, [get_rid(), vehicle.get_rid()])
-		var hit := get_world_3d().direct_space_state.intersect_ray(query)
-		if not hit.is_empty():   # (a wall behind: come closer)
-			wanted = pivot.lerp(hit.position, 0.9)
-		return Transform3D(look, wanted)
+		return Transform3D(look, _chase_pivot() + look * Vector3(0.0, 0.2, vehicle.chase_distance))
 	var tilt := vehicle.get_view_pitch() * cos(_look_yaw)
 	var basis := Basis.from_euler(Vector3(_pitch + tilt, yaw, 0.0)) * Basis(Vector3.BACK, -vehicle.get_view_roll() * cos(_look_yaw))
 	return Transform3D(basis, seat * vehicle.get_eye_position())
@@ -1197,8 +1245,12 @@ func enter_vehicle(target: Vehicle) -> void:
 		_set_body_height(stand_height)
 	_look_yaw = 0.0   # (the view swings round to where the vehicle points)
 	_look_idle = 0.0
+	_rear_view = false
+	_backing_time = 0.0
 	third_person = vehicle.chase_view
 	_pitch = THIRD_PERSON_PITCH if third_person else RIDE_PITCH
+	chase.reset()
+	_felt_velocity = Vector3.ZERO
 	vehicle.mount(self)
 	_view_heading = vehicle.rotation.y
 	interactor.add_exception(vehicle)
@@ -1313,6 +1365,8 @@ func throw_body(launch: Vector3, spin: Vector3 = Vector3.ZERO) -> void:
 	if throw_state == Throw.FLYING:
 		return
 	_start_view_blend(0.35)
+	chase.feel(-velocity)   # (you stop being where it was heading: the camera carries on that way for a moment)
+	_felt_velocity = launch
 	_throw_ignore = [get_rid()]
 	if vehicle != null:
 		var pose := vehicle.get_rider_pose()
@@ -1381,6 +1435,7 @@ func _physics_thrown(delta: float) -> void:
 	_throw_time += delta
 	var hips := body.get_ragdoll_position()
 	velocity = body.get_ragdoll_velocity()
+	_feel_motion(velocity, 0.5)   # (landing and bouncing off things jolt the camera too, less)
 	global_position = hips + Vector3.DOWN * 0.9
 	_still_time = _still_time + delta if _throw_time > 0.8 and velocity.length() < 0.7 else 0.0
 	if _still_time > 0.5 or _throw_time > THROW_LONGEST or hips.y < -20.0:
@@ -1396,7 +1451,7 @@ func _aim_watch_camera(yaw: float, pitch: float, ease: float) -> void:
 	for turn: Vector2 in THROW_CAMERA_ANGLES:
 		var angle := Basis.from_euler(Vector3(clampf(pitch + turn.y, -1.35, 0.3), yaw + turn.x, 0.0))
 		var arm := angle * Vector3(0.0, 0.0, THROW_CAMERA_DISTANCE)
-		var room := _camera_room(pivot, arm)
+		var room := ChaseCamera.room(get_world_3d().direct_space_state, pivot, arm, _throw_ignore)
 		if room > best_room:
 			best_room = room
 			best = arm
@@ -1406,29 +1461,10 @@ func _aim_watch_camera(yaw: float, pitch: float, ease: float) -> void:
 		_watch_arm = best
 	else:
 		_watch_arm = _watch_arm.normalized().slerp(best.normalized(), ease) * THROW_CAMERA_DISTANCE
-	var room_now := _camera_room(pivot, _watch_arm)   # (comes closer quickly, but not in one jump)
+	var room_now := ChaseCamera.room(get_world_3d().direct_space_state, pivot, _watch_arm, _throw_ignore)
 	_watch_distance = room_now if ease >= 1.0 else lerpf(_watch_distance, room_now, minf(ease * 2.0, 1.0))
 	var at := pivot + _watch_arm.normalized() * _watch_distance
 	_watch_view = Transform3D(Basis.looking_at(-_watch_arm.normalized()), at)
-
-
-## How far a camera can go from `from` along `arm` before it bumps into the world (metres).
-func _camera_room(from: Vector3, arm: Vector3) -> float:
-	var ball := SphereShape3D.new()
-	ball.radius = 0.22
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = ball
-	query.transform = Transform3D(Basis(), from)
-	query.motion = arm
-	query.collision_mask = 1
-	query.exclude = _throw_ignore
-	var space := get_world_3d().direct_space_state
-	var room: float = arm.length() * space.cast_motion(query)[0]
-	# (the sweep ignores what it already touches at the start, such as the wall you lie against: a ray does not)
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + arm, 1, _throw_ignore))
-	if not hit.is_empty():
-		room = minf(room, maxf(0.0, from.distance_to(hit.position) - 0.25))
-	return room
 
 
 func _get_up_from_throw() -> void:
@@ -1557,7 +1593,10 @@ func toggle_view() -> void:
 	_start_view_blend()
 	third_person = not third_person
 	vehicle.chase_view = third_person
+	chase.reset()
 	_look_yaw = 0.0
+	_rear_view = false
+	_backing_time = 0.0
 	_pitch = THIRD_PERSON_PITCH if third_person else RIDE_PITCH
 	_apply_view_mode()
 	_update_camera()
@@ -1601,6 +1640,7 @@ func _ride(delta: float) -> void:
 		bail_off_vehicle()
 		return
 	_follow_vehicle()
+	_feel_motion(vehicle.velocity)
 	GameState.tick_energy(delta, IDLE_ACTIVITY)
 	_push_items(velocity)
 
@@ -1625,8 +1665,30 @@ func _update_riding_frame(delta: float) -> void:
 		pose.shoulder_shift = Vector3.ZERO if third_person else FIRST_PERSON_SHOULDERS
 	body.seat_on(seat, pose)
 	_look_idle += delta
-	if not third_person and _look_idle > 1.5 and absf(vehicle.speed) > 3.0:
+	if third_person:
+		_centre_chase_view(delta)
+	elif _look_idle > 1.5 and absf(vehicle.speed) > 3.0:
 		_look_yaw = move_toward(_look_yaw, 0.0, 1.2 * delta)
+
+
+## Leave the mouse alone and the camera behind settles back where it belongs: behind you, or, while you are backing up,
+## in front of you looking the way you go (as in GTA).
+func _centre_chase_view(delta: float) -> void:
+	if vehicle.speed < -REAR_VIEW_SPEED:
+		_backing_time += delta
+		_stopped_time = 0.0
+		if _backing_time > REAR_VIEW_AFTER:
+			_rear_view = true
+	else:
+		_backing_time = 0.0
+		_stopped_time = _stopped_time + delta if absf(vehicle.speed) < 0.3 else 0.0
+		if vehicle.speed > 0.5 or _stopped_time > REAR_VIEW_ENDS_STOPPED:
+			_rear_view = false
+	if _look_idle < (CENTRE_AFTER_ROLLING if absf(vehicle.speed) > 0.8 else CENTRE_AFTER_STILL):
+		return
+	var ease := 1.0 - exp(-CENTRE_RATE * delta)
+	_look_yaw = wrapf(lerp_angle(_look_yaw, PI if _rear_view else 0.0, ease), -PI, PI)
+	_pitch = lerpf(_pitch, THIRD_PERSON_PITCH, ease)
 
 
 ## Fans and conveyors call this every physics frame while the player is in them.
@@ -1723,6 +1785,7 @@ func teleport_to(position: Vector3, yaw: float) -> void:
 	_cancel_throw()
 	exit_vehicle(true)
 	_view_blend = 0.0
+	chase.reset()
 	global_position = position
 	velocity = Vector3.ZERO
 	_yaw = yaw

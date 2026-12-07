@@ -235,8 +235,8 @@ func _process(delta: float) -> void:
 func _may_hold() -> bool:
 	var entry := player.inventory.get_selected()
 	return entry != null and entry.kind == InventoryEntry.Kind.ITEM and entry.item.id == ROD_ID \
-			and player.carried == null and player.vehicle == null and player.throw_state == Player.Throw.NONE \
-			and player.sleep_blend < 0.05 and player.faint_blend < 0.05 and not player.swimming and not player.busy
+			and player.carried == null and player.hands_in_view() and player.faint_blend < 0.05 \
+			and not player.swimming and not player.busy
 
 
 func _enter(next: State) -> void:

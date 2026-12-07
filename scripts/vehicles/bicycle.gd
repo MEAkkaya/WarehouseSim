@@ -5,7 +5,7 @@ extends Vehicle
 ## first if you are fast).
 ##
 ## It steers like a real bicycle, tuned to be nimble:
-## - speed builds up with pedalling and fades slowly when you coast; hills help or hold you back,
+## - speed builds up with pedalling and comes off again quickly when you let go; hills help or hold you back,
 ## - A/D turn the handlebar; the bike only turns while it ROLLS, round its back wheel. At walking pace the bar goes to
 ##   full lock (a U-turn in under 3 metres); the faster you go the less the tyres let it turn, so brake before corners,
 ## - hard turns cost a little speed; braking while turning at speed locks the back wheel: it skids out sideways, throwing
@@ -31,6 +31,7 @@ extends Vehicle
 @export var brake_deceleration: float = 8.5
 @export var reverse_speed: float = 1.1       ## walking it backwards
 @export var rolling_drag: float = 0.12        ## m/s², always
+@export var coast_deceleration: float = 2.0   ## m/s² more when you let go (not pedalling, not braking); less downhill
 @export var air_drag: float = 0.0035         ## x speed²
 @export_group("Steering")
 @export var max_steer_degrees: float = 38.0      ## full lock, at walking pace
@@ -41,7 +42,8 @@ extends Vehicle
 @export var turn_scrub: float = 0.2              ## share of the top speed given up in a long full turn
 @export var turn_slowing: float = 4.0            ## m/s², how fast that speed comes off
 @export_group("Skid (S + A/D)")
-@export var skid_min_speed: float = 3.8          ## m/s needed to break the back wheel loose
+@export var skid_min_speed: float = 6.5          ## m/s needed to break the back wheel loose...
+@export var skid_end_speed: float = 4.5          ## ...and slower than this it grips again: at low speed it never slides
 @export var skid_deceleration: float = 5.0       ## m/s², slower than braking straight: it slides on
 @export var skid_turning: float = 1.7            ## x the turning while the back is sliding
 @export var skid_angle_degrees: float = 32.0     ## how far the back swings out (looks)
@@ -267,7 +269,7 @@ func _drive(delta: float) -> void:
 
 ## S with A or D at speed: the back wheel locks and swings out. Letting go of S out of a good one gives a kick of speed.
 func _drive_skid(delta: float) -> void:
-	var may := throttle < -0.2 and absf(steer_input) > 0.4 and speed > (skid_min_speed if _skid < 0.1 else 1.5) \
+	var may := throttle < -0.2 and absf(steer_input) > 0.4 and speed > (skid_min_speed if _skid < 0.1 else skid_end_speed) \
 			and _air_time <= 0.1 and _wheelie < 0.05
 	if may:
 		if _skid < 0.1:
@@ -347,6 +349,10 @@ func _drive_speed(delta: float, grip: float) -> void:
 		else:
 			speed = move_toward(speed, -reverse_speed, 1.8 * delta)
 	speed = move_toward(speed, 0.0, drag * delta)
+	if throttle == 0.0 and is_on_floor():   # (let go and it does not roll on for ever; down a slope it still does)
+		var normal := get_floor_normal()
+		var downhill := (normal.x * get_forward().x + normal.z * get_forward().z) * signf(speed)
+		speed = move_toward(speed, 0.0, coast_deceleration * (1.0 - clampf(downhill / 0.1, 0.0, 1.0)) * delta)
 	if throttle == 0.0 and speed < 0.35:
 		speed = move_toward(speed, 0.0, (3.0 if speed < 0.0 else 1.5) * delta)   # a foot goes down
 	# Hills: downhill speeds you up, uphill holds you back (standing still, your foot holds it).

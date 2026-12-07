@@ -110,9 +110,9 @@ Fewer than ~50 of something (a building, a road): just put them in the scene.
   Mixamo's rest pose is a T-pose (arms horizontal); a model in a different rest pose (the placeholder mannequin is A-pose, arms 28 degrees
   down) gets its arms pulled into the body. `set_bone_maps.gd` therefore switches on the importer's "Fix Silhouette" for the mannequin
   (EXTRA_OPTIONS); a model built in a true T-pose does not need it.
-  **Two meshes:** human_male.glb is split in two mesh objects on the same armature/skin: `upperbody` (head + torso: Spine, Head, jaw weights) and `rest` (arms, pelvis,
-  legs). Two draw calls per person. `HumanModel.first_person` (the player) hides `upperbody` from the camera but keeps its shadow; any other name is not touched, and a
-  model with a single mesh works as before. The model height/eye height use both meshes.
+  **Three meshes:** human_male.glb is split into three mesh objects on the same armature/skin: `upperbody` (head + torso), `arms` and `lowerbody`.
+  `HumanModel.first_person` (the player) hides `upperbody` from the camera, `holding_item` also hides `arms`; both keep their shadow. The names matter: a
+  model without them (a single mesh) is simply always drawn. The model height/eye height use all meshes.
   **Model rules for the Mixamo clips:** the rig needs shoulder (clavicle) bones: without them the arms swing up and back (~110 degrees from hanging; tested by removing them from basichuman). The model must face -Y in Blender (+Z in the glb): rotate the bones AND the mesh 180 degrees around Z in Edit Mode (3D cursor at the origin) if it faces +Y.
   Add a model: add `path: [skeleton node path, bone map]` to `MODELS` in `set_bone_maps.gd` (assets/models/basichuman.glb has its own `BASIC` map; its leg bones must be children of the `hips` bone, or the legs stay behind when the hips move) and run both scripts (with `--import` in between). Add a clip: drop
   the FBX in `assets/animations/` and run both again. Tracks use `%GeneralSkeleton:<Humanoid bone>`, so a model needs only a skeleton with that name.
