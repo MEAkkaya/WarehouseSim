@@ -1,0 +1,169 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/skate_hud.gd" id="1_hud"]
+
+[sub_resource type="FontVariation" id="Font_slant"]
+variation_embolden = 1.1
+variation_transform = Transform2D(1, 0.22, 0, 1, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="Style_bar_back"]
+bg_color = Color(0, 0, 0, 0.45)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="Style_bar_fill"]
+bg_color = Color(1, 0.84, 0.25, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="SkateHud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="PopTemplate" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.24
+anchor_right = 0.5
+anchor_bottom = 0.24
+offset_left = -260.0
+offset_top = -40.0
+offset_right = 260.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="PopTemplate"]
+layout_mode = 0
+offset_right = 520.0
+offset_bottom = 48.0
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = SubResource("Font_slant")
+theme_override_font_sizes/font_size = 36
+text = "KICKFLIP"
+horizontal_alignment = 1
+
+[node name="Points" type="Label" parent="PopTemplate"]
+layout_mode = 0
+offset_top = 46.0
+offset_right = 520.0
+offset_bottom = 76.0
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = SubResource("Font_slant")
+theme_override_font_sizes/font_size = 22
+text = "+150"
+horizontal_alignment = 1
+
+[node name="Combo" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -138.0
+offset_right = 420.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Tricks" type="Label" parent="Combo"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 7
+theme_override_fonts/font = SubResource("Font_slant")
+theme_override_font_sizes/font_size = 19
+text = "Kickflip + 50-50"
+horizontal_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="Combo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Base" type="Label" parent="Combo/Row"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 11
+theme_override_fonts/font = SubResource("Font_slant")
+theme_override_font_sizes/font_size = 46
+text = "1,250"
+
+[node name="Mult" type="Label" parent="Combo/Row"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 11
+theme_override_fonts/font = SubResource("Font_slant")
+theme_override_font_sizes/font_size = 46
+text = "x3"
+
+[node name="Link" type="ProgressBar" parent="Combo"]
+custom_minimum_size = Vector2(240, 7)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_bar_back")
+theme_override_styles/fill = SubResource("Style_bar_fill")
+value = 60.0
+show_percentage = false
+
+[node name="Rating" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -220.0
+offset_right = 300.0
+offset_bottom = -152.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 13
+theme_override_fonts/font = SubResource("Font_slant")
+theme_override_font_sizes/font_size = 54
+text = "SWEET!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Best" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -250.0
+offset_right = 300.0
+offset_bottom = -222.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = SubResource("Font_slant")
+theme_override_font_sizes/font_size = 22
+text = "NEW BEST"
+horizontal_alignment = 1

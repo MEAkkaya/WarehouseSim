@@ -1,8 +1,10 @@
 [gd_scene format=4 uid="uid://df8ohnsqi3hv3"]
 
 [ext_resource type="PackedScene" path="res://scenes/props/skateboard.tscn" id="sk_board"]
-[ext_resource type="PackedScene" path="res://scenes/props/skate_spot.tscn" id="sk_spot"]
 [ext_resource type="PackedScene" path="res://scenes/props/makeshift_park.tscn" id="sk_farm"]
+[ext_resource type="PackedScene" path="res://scenes/animals/wilson.tscn" id="an_wilson"]
+[ext_resource type="PackedScene" path="res://scenes/animals/juan.tscn" id="an_juan"]
+[ext_resource type="PackedScene" path="res://scenes/animals/jimothy.tscn" id="an_jimothy"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" uid="uid://dls8asonwmwfj" path="res://scripts/world/town_road.gd" id="2_px3xn"]
 [ext_resource type="Script" uid="uid://cgsqnwk5mptde" path="res://scripts/world/town_lake.gd" id="3_8cjxf"]
@@ -1202,8 +1204,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.09, 96.5)
 [node name="Skateboard" parent="Town/Props" instance=ExtResource("sk_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0.14, 95.9)
 
-[node name="SkateSpot" parent="Town/Props" instance=ExtResource("sk_spot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0.095, 4)
+[node name="Wilson" parent="Town/Props" instance=ExtResource("an_wilson")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 262.2, 0.09, 93.2)
+
+[node name="Juan" parent="Town/Props" instance=ExtResource("an_juan")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 275, 0.09, 102)
+
+[node name="Jimothy" parent="Town/Props" instance=ExtResource("an_jimothy")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 266.9, 0.09, 90.6)
 
 [node name="FarmSkatePark" parent="Town/Props" instance=ExtResource("sk_farm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 276, 0.09, 63)

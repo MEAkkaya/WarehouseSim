@@ -7,48 +7,50 @@ extends Vehicle
 ## - hills and ramps give and take speed; crouching tucks you in (less drag) and PUMPS: staying low through the curve of a
 ##   ramp adds speed. Too little to reach the top and you roll back down the other way round ("switch"),
 ## - Space: hold to load, let go to jump (ollie). With enough air a flip or a grab is picked by itself; crouch in the air
-##   to grab. A/D in the air spin you; the spin is always finished on a half turn before the ground,
+##   to grab. Tap Space again in the air for another flip (or just before landing to jump again as you touch down).
+##   A/D in the air spin you; the spin is always finished on a half turn before the ground,
 ## - jumping near anything with an edge (a rail, a ledge, a bench, a ramp's coping: see GrindFinder) steers you onto it
 ##   and you grind it; Space jumps off, holding A or D steps off that side,
 ## - riding hard up a steep ramp takes you straight up, turns you round in the air and sets you back down on it,
 ## - landing on top of a low block rolls it as a manual,
 ## - bails: coming down from too high, or riding into something fast. You fly. Curbs and cracks it just rolls over.
-## Nothing is written on the screen about any of it: you see it, hear it, and feel it.
+## - every move is worth points and strings into a combo (SkateCombo), shown on the screen by SkateHud. Only for show.
 
 @export_group("Rolling")
-@export var push_top_speed: float = 7.6       ## m/s you can reach by pushing
-@export var push_gain: float = 2.3            ## m/s one push adds from a standstill
-@export var push_seconds: float = 0.62
-@export var rolling_drag: float = 0.2         ## m/s², always
-@export var air_drag: float = 0.01            ## x speed²
+@export var push_top_speed: float = 9.4       ## m/s you can reach by pushing
+@export var push_gain: float = 3.2            ## m/s one push adds from a standstill
+@export var push_seconds: float = 0.54
+@export var rolling_drag: float = 0.14         ## m/s², always
+@export var air_drag: float = 0.007            ## x speed²
 @export var tuck_drag: float = 0.4            ## share of the air drag left when crouched
 @export var brake_deceleration: float = 3.8   ## the foot dragging
 @export var back_speed: float = 0.9           ## stepping it backwards
 @export var max_speed: float = 17.0
 @export var pump_gain: float = 1.2            ## m/s per radian of ramp curve ridden crouched
 @export_group("Turning")
-@export var turn_rate: float = 2.3            ## rad/s at walking pace
-@export var turn_grip: float = 8.0            ## m/s² sideways the wheels hold: higher = tighter at speed
+@export var turn_rate: float = 3.0            ## rad/s at walking pace
+@export var turn_grip: float = 13.0            ## m/s² sideways the wheels hold: higher = tighter at speed
 @export var kick_turn_rate: float = 2.2       ## rad/s pivoting on the spot
 @export var slide_min_speed: float = 3.5      ## S + A/D faster than this: powerslide
 @export var slide_deceleration: float = 6.0
 @export_group("Jumping")
-@export var ollie_speed_min: float = 2.9      ## a tap, m/s upwards...
-@export var ollie_speed_max: float = 4.0      ## ...loaded first
-@export var ollie_charge_seconds: float = 0.45
-@export var spin_rate: float = 6.4            ## rad/s in the air
+@export var ollie_speed_min: float = 3.35      ## a tap, m/s upwards...
+@export var ollie_speed_max: float = 4.7      ## ...loaded first
+@export var ollie_charge_seconds: float = 0.36
+@export var spin_rate: float = 7.6            ## rad/s in the air
 @export_range(30.0, 85.0) var vert_angle_degrees: float = 44.0   ## leaving a ramp steeper than this: straight up and back
 @export_group("Landing and crashing")
 @export var hard_landing_speed: float = 9.4   ## m/s into the ground you can take (a drop of 4.5 m, one roof)...
 @export var crouch_absorb: float = 2.6        ## ...plus this when crouched (7 m)
-@export var wall_bail_speed: float = 4.2      ## into something faster than this throws you
+@export var wall_bail_speed: float = 5.5      ## into something faster than this throws you
 @export var step_height: float = 0.2          ## cracks and curbs it rolls up (anything higher you must jump)
+@export var hang_gravity: float = 0.78        ## share of gravity round the top of a jump (a moment's float)
 @export_group("Grinding")
-@export var grind_reach: float = 0.65         ## metres sideways an edge catches you in the air
-@export var assist_reach: float = 1.1         ## ...and when you jump beside it
-@export var assist_max_rise: float = 1.05     ## the highest edge a jump takes you up to
-@export var ledge_drag: float = 1.0           ## m/s² while grinding stone and wood...
-@export var rail_drag: float = 0.6            ## ...and a rail
+@export var grind_reach: float = 0.8         ## metres sideways an edge catches you in the air
+@export var assist_reach: float = 1.35         ## ...and when you jump beside it
+@export var assist_max_rise: float = 1.15     ## the highest edge a jump takes you up to
+@export var ledge_drag: float = 0.65           ## m/s² while grinding stone and wood...
+@export var rail_drag: float = 0.35            ## ...and a rail
 @export_group("")
 
 const GRAVITY := 9.81
@@ -70,6 +72,20 @@ const FLIPS := {
 }
 const GRABS: Array[StringName] = [&"indy", &"melon", &"nose", &"tail"]
 const GRINDS: Array[StringName] = [&"fifty", &"fifty", &"five_o", &"nosegrind", &"boardslide", &"boardslide", &"crooked"]
+## What the screen calls each move, and what it is worth.
+const NAMES := {
+	&"ollie": "Ollie", &"kickflip": "Kickflip", &"heelflip": "Heelflip", &"shove_it": "Pop Shove-it",
+	&"front_shove": "Front Shove-it", &"varial_flip": "Varial Flip", &"tre_flip": "360 Flip", &"double_flip": "Double Kickflip",
+	&"indy": "Indy Grab", &"melon": "Melon Grab", &"nose": "Nose Grab", &"tail": "Tail Grab",
+	&"fifty": "50-50 Grind", &"five_o": "5-0 Grind", &"nosegrind": "Nosegrind", &"boardslide": "Boardslide", &"crooked": "Crooked Grind",
+}
+const POINTS := {
+	&"ollie": 60, &"kickflip": 180, &"heelflip": 180, &"shove_it": 130, &"front_shove": 140, &"varial_flip": 280,
+	&"tre_flip": 420, &"double_flip": 380,
+	&"fifty": 150, &"five_o": 200, &"nosegrind": 220, &"boardslide": 210, &"crooked": 240,
+}
+const SPIN_POINTS: Array[int] = [150, 420, 750, 1200]
+const HUD_SCENE := preload("res://scenes/ui/skate_hud.tscn")
 
 enum State { ROLL, AIR, GRIND }
 
@@ -84,6 +100,19 @@ var switch_stance: bool = false
 var manual: bool = false
 ## Why you last came off (&"wall", &"hard"): for tests and effects.
 var last_bail: StringName = &""
+## The tricks strung together just now (for the show on the screen).
+var combo := SkateCombo.new()
+
+var _fx: RideFx = null
+var _jump_down: bool = false   # the jump key, last frame
+var _queued: bool = false      # another flip asked for while one is still turning
+var _late: float = 0.0         # rolled off a lip with the jump loaded: letting go now still pops
+var _buffer: float = 0.0       # tapped just before landing: jump again as the wheels touch
+var _kick: float = 0.0         # a punch of speed to the view (pop, grind, landing)
+var _takeoff_y: float = 0.0
+var _air_scored: bool = false  # something was done in this air
+var _grab_scored: bool = false
+var _slide_time: float = 0.0
 
 var _pose := RiderPose.new()
 var _board: Node3D = null
@@ -141,6 +170,8 @@ func _ready() -> void:
 	floor_stop_on_slope = false
 	_roll_voice = _make_voice(&"deck_roll")
 	_grind_voice = _make_voice(&"deck_grind")
+	_fx = RideFx.new()
+	add_child(_fx)
 
 
 func _make_voice(sound: StringName) -> AudioStreamPlayer3D:
@@ -155,9 +186,22 @@ func _on_mounted() -> void:
 	_reset_ride()
 	_air_time = -0.4   # (a moment to find the ground)
 	switch_stance = false
+	var root := rider.get_node("HUD/Root")
+	var hud := root.get_node_or_null("SkateHud") as SkateHud
+	if hud == null:
+		hud = HUD_SCENE.instantiate() as SkateHud
+		hud.name = "SkateHud"
+		root.add_child(hud)
+	hud.player_hud = rider.hud
+	hud.watch(combo)
 
 
 func _on_dismounted() -> void:
+	if get_no_ride_place() != &"":
+		combo.fail()   # (into the water)
+	else:
+		combo.bank()
+	_fx.stop()
 	_reset_ride()
 	_grind_voice.stop()
 
@@ -192,12 +236,22 @@ func _reset_ride() -> void:
 	_grind = null
 	_grind_wait = 0.0
 	_manual_blend = 0.0
+	_jump_down = false
+	_queued = false
+	_late = 0.0
+	_buffer = 0.0
+	_kick = 0.0
+	_air_scored = false
+	_grab_scored = false
+	_slide_time = 0.0
 
 
 # ------------------------------------------------------------------------------------------ riding
 func _drive(delta: float) -> void:
 	_grind_wait = maxf(0.0, _grind_wait - delta)
 	_slow_view = maxf(0.0, _slow_view - delta)
+	_buffer = maxf(0.0, _buffer - delta)
+	_kick = move_toward(_kick, 0.0, 3.0 * delta)
 	match state:
 		State.ROLL:
 			_drive_roll(delta)
@@ -207,9 +261,65 @@ func _drive(delta: float) -> void:
 			_drive_grind(delta)
 	if rider == null:
 		return   # (thrown off)
+	_jump_down = jump_held
+	_update_score(delta)
+	_update_fx()
 	_update_looks(delta)
 	_apply_visual()
 	_update_sounds()
+
+
+## Grabs, grinds, manuals and slides are worth more the longer they last; and the combo's clock runs while you only roll.
+func _update_score(delta: float) -> void:
+	if state == State.AIR and grab != &"" and _grab_blend > 0.55:
+		if not _grab_scored:
+			_grab_scored = true
+			_air_scored = true
+			_score(NAMES[grab], 120)
+		combo.extend(260.0 * delta)
+	if state == State.GRIND:
+		combo.extend(220.0 * delta)
+	if manual:
+		combo.extend(160.0 * delta)
+	if _sliding and state == State.ROLL:
+		var before := _slide_time
+		_slide_time += delta
+		if before < 0.25 and _slide_time >= 0.25:
+			_score("Powerslide", 80)
+		elif _slide_time > 0.25:
+			combo.extend(120.0 * delta)
+	else:
+		_slide_time = 0.0
+	if state != State.ROLL or manual or _sliding:
+		combo.hold()
+	else:
+		combo.run_down(delta * (1.0 if absf(speed) > 0.6 else 2.5))
+
+
+func _score(text: String, points: int) -> void:
+	if switch_stance:
+		text = "Switch " + text
+		points = int(points * 1.2)
+	combo.add(text, points)
+
+
+func _score_spin(half_turns: float) -> void:
+	var count := absi(int(half_turns))
+	if count > 0:
+		_air_scored = true
+		_score("%d Spin" % (180 * count), SPIN_POINTS[mini(count, SPIN_POINTS.size()) - 1])
+
+
+func _update_fx() -> void:
+	if _sliding and state == State.ROLL and is_on_floor():
+		_fx.set_dust(true, global_position)
+	else:
+		_fx.set_dust(false)
+	_fx.set_wind(smoothstep(8.5, 13.5, absf(speed)))
+	if state == State.GRIND and _grind != null:
+		_fx.set_sparks(true, global_position + Vector3.UP * 0.02, -_grind.direction() * _grind_way)
+	else:
+		_fx.set_sparks(false)
 
 
 ## The direction along the ground under you, in the way you are going.
@@ -325,15 +435,16 @@ func _drive_brake_and_push(delta: float, along: Vector3) -> void:
 	_push += delta / push_seconds
 	if before < 0.22 and _push >= 0.22:
 		Cues.at(self, &"deck_push", -8.0, randf_range(0.9, 1.1))
+		_fx.puff(global_position + global_basis.x * 0.2 * _stance(), 0.12)
 	if _push > 0.22 and _push < 0.64:   # (the foot is on the ground, sweeping back)
-		var gain := push_gain * clampf(1.0 - speed / (push_top_speed + 0.6), 0.15, 1.0)
+		var gain := push_gain * clampf(1.0 - speed / (push_top_speed + 0.6), 0.28, 1.0)
 		speed = move_toward(speed, 0.0, 8.0 * delta) if speed < -0.05 else speed + gain * delta / (0.42 * push_seconds)
 	if _push >= 1.0:
 		_push = -1.0
 
 
 func _drive_turn(delta: float) -> void:
-	_steer = move_toward(_steer, steer_input, 5.5 * delta)
+	_steer = move_toward(_steer, steer_input, 9.0 * delta)
 	var rate := kick_turn_rate
 	if absf(speed) > 0.8:
 		rate = minf(turn_rate, turn_grip / absf(speed)) * (1.2 if crouch_held else 1.0)
@@ -366,6 +477,8 @@ func _ollie(along: Vector3) -> void:
 	_charge = 0.0
 	Cues.at(self, &"deck_pop", 0.0, randf_range(0.95, 1.08))
 	_pop = 1.0
+	_kick = 0.6
+	_fx.puff(global_position - get_forward() * 0.25, 0.2)
 	var steep := maxf(_slope, _recent_slope) > deg_to_rad(vert_angle_degrees) and speed > 1.0
 	var take_off := along * speed
 	if steep:
@@ -382,11 +495,16 @@ func _ollie(along: Vector3) -> void:
 ## Rolled off an edge, a kicker or the top of a ramp without jumping.
 func _leave_ground(with: Vector3) -> void:
 	var steep := _recent_slope > deg_to_rad(vert_angle_degrees) and with.y > 1.0
+	var loaded := _jump_armed
+	var charge := _charge
 	_start_air(with)
+	if loaded:
+		_late = 0.22
+		_charge = charge
 	if steep:
 		_go_vert()
 	var air := _predict_air(velocity)
-	if air > 0.75:
+	if air > 0.75 and not loaded:
 		grab = GRABS.pick_random()
 
 
@@ -408,6 +526,11 @@ func _start_air(with: Vector3) -> void:
 	_charge = 0.0
 	_vert = false
 	manual = false
+	_queued = false
+	_late = 0.0
+	_takeoff_y = global_position.y
+	_air_scored = false
+	_grab_scored = false
 
 
 ## Off the top of a steep ramp: straight up, a half turn, and back down onto it.
@@ -488,8 +611,41 @@ func start_trick(key: StringName) -> void:
 	if FLIPS.has(key):
 		trick = key
 		_trick_at = 0.0 if key != &"ollie" else 1.0
+		if key == &"ollie":
+			_air_scored = true
+			_score(NAMES[key], POINTS[key])
 	else:
 		grab = key
+
+
+## A flip asked for in mid air, if there is time left to finish one. False when there is not.
+func _throw_flip() -> bool:
+	var names: Array[StringName] = []
+	var weights: Array[float] = []
+	var total := 0.0
+	for key: StringName in FLIPS:
+		var data: Array = FLIPS[key]
+		if key != &"ollie" and key != _last_trick and float(data[2]) + 0.05 <= _air_left:
+			names.append(key)
+			weights.append(float(data[4]))
+			total += float(data[4])
+	if names.is_empty():
+		return false
+	var roll := randf() * total
+	var pick := names[0]
+	for i in names.size():
+		roll -= weights[i]
+		if roll <= 0.0:
+			pick = names[i]
+			break
+	grab = &""
+	_grab_by_hand = false
+	_grab_scored = false
+	_grab_blend = 0.0
+	_kick = maxf(_kick, 0.35)
+	Cues.at(self, &"deck_pop", -6.0, 1.3)
+	start_trick(pick)
+	return true
 
 
 ## Jumping beside an edge: lift enough to get on it and remember it, to steer for it.
@@ -521,8 +677,24 @@ func _skip() -> Array[RID]:
 
 func _drive_air(delta: float) -> void:
 	_air_time += delta
-	velocity.y -= GRAVITY * delta
+	var floating := absf(velocity.y) < 1.5 and not _vert
+	velocity.y -= GRAVITY * (hang_gravity if floating else 1.0) * delta
 	_air_left = _time_to_ground()
+	if _late > 0.0:   # (rolled off a lip with the jump loaded: letting go pops off it)
+		_late -= delta
+		if not jump_held:
+			_late = 0.0
+			velocity.y += lerpf(ollie_speed_min, ollie_speed_max, _charge) * 0.75
+			_charge = 0.0
+			_pop = 1.0
+			_kick = 0.6
+			Cues.at(self, &"deck_pop", 0.0, 1.05)
+			_choose_trick(_predict_air(velocity))
+	elif jump_held and not _jump_down and _air_time > 0.1:   # (tapped again: another flip)
+		if _trick_at < 1.0:
+			_queued = true
+		elif not _throw_flip():
+			_buffer = 0.3
 	# spinning: A/D turn you; whatever you do, it comes to rest on a half turn before the ground
 	_steer = move_toward(_steer, steer_input, 5.5 * delta)
 	if _vert_turn != 0.0:
@@ -536,6 +708,12 @@ func _drive_air(delta: float) -> void:
 		var data: Array = FLIPS.get(trick, FLIPS[&"ollie"])
 		var pace := maxf(1.0 / float(data[2]), (1.0 - _trick_at) / maxf(_air_left - 0.08, 0.02))
 		_trick_at = minf(1.0, _trick_at + pace * delta)
+		if _trick_at >= 1.0 and FLIPS.has(trick):
+			_finish_flip()
+	elif _queued:
+		_queued = false
+		if not _throw_flip():
+			_buffer = 0.3
 	elif crouch_held and grab == &"" and _air_left > 0.28 and _air_time > 0.15:
 		grab = GRABS.pick_random()
 		_grab_by_hand = true
@@ -568,6 +746,13 @@ func _drive_air(delta: float) -> void:
 		_land(before)
 
 
+## The board is back under your feet: it counts.
+func _finish_flip() -> void:
+	_trick_at = 1.0
+	_air_scored = true
+	_score(NAMES[trick], POINTS[trick])
+
+
 func _drive_spin(delta: float) -> void:
 	var time_left := maxf(_air_left - 0.09, 0.0)
 	var target := roundf(_spin / PI) * PI
@@ -594,6 +779,18 @@ func _land(coming: Vector3) -> void:
 		last_bail = &"hard"
 		_bail(into, coming)
 		return
+	# what the air was worth
+	_score_spin(half_turns)
+	if _vert:
+		_air_scored = true
+		_score("Vert Air", 250)
+	elif _air_time > 1.15:
+		_air_scored = true
+		_score("Big Air", 300)
+	var drop := _takeoff_y - global_position.y
+	if drop > 1.7:
+		_air_scored = true
+		_score("%d m Drop" % roundi(drop), roundi(drop) * 160)
 	if posmod(int(half_turns), 2) == 1:
 		switch_stance = not switch_stance
 	_spin = 0.0
@@ -609,6 +806,8 @@ func _land(coming: Vector3) -> void:
 	if _vert:   # (set back down into the ramp it came from: the ramp turns the fall into speed)
 		speed = maxf(speed, coming.length() * 0.9)
 	speed *= 1.0 - 0.12 * off
+	if _air_scored and off < 0.1 and speed > 1.0:   # (put down clean: a little push for it)
+		speed = minf(speed + 0.5, maxf(speed, push_top_speed + 2.5))
 	var along := _along_ground(normal)
 	_slope = asin(clampf(along.y, -1.0, 1.0))
 	_recent_slope = _slope
@@ -622,9 +821,15 @@ func _land(coming: Vector3) -> void:
 	_aim = null
 	_dip = clampf(0.25 + into / limit, 0.0, 1.0)
 	Cues.at(self, &"deck_land", -8.0 + into * 1.4, randf_range(0.92, 1.06))
-	if into > 4.5:
-		rider.add_shake(into * 0.06, 0.25)
+	if into > 2.5:
+		rider.add_shake(clampf(into * 0.05, 0.1, 0.55), 0.22)
+		_kick = maxf(_kick, 0.45)
+		_fx.puff(global_position, clampf(into / 8.0, 0.2, 1.0))
 	_check_manual()
+	if _buffer > 0.0 and not jump_held:   # (tapped just before touching down: up again at once)
+		_buffer = 0.0
+		_charge = 0.55
+		_ollie(along)
 
 
 ## Landing on top of a low block (clear air to both sides of you): roll it out on two wheels.
@@ -641,6 +846,7 @@ func _check_manual() -> void:
 		manual = true
 		_manual_end = 1.0 if randf() < 0.6 else -1.0
 		_manual_body = _floor_body()
+		_score("Manual" if _manual_end > 0.0 else "Nose Manual", 120)
 
 
 func _floor_body() -> Object:
@@ -677,14 +883,22 @@ func start_grind(hit: GrindFinder.Hit) -> bool:
 	global_position = hit.point
 	velocity = along * speed
 	rotation.y = atan2(-along.x, -along.z)
+	if _trick_at < 1.0 and FLIPS.has(trick):
+		_finish_flip()
 	grind_style = &"boardslide" if crossways > 0.7 else GRINDS.pick_random()
 	_grind_side = 1.0 if randf() < 0.5 else -1.0
 	var half_turns := roundf(_spin / PI)
+	_score_spin(half_turns)
 	if posmod(int(half_turns), 2) == 1:
 		switch_stance = not switch_stance
 	_spin = 0.0
 	_vert = false
 	_vert_turn = 0.0
+	_score(NAMES[grind_style], POINTS[grind_style])
+	_queued = false
+	_late = 0.0
+	_kick = 1.0
+	_shake_rider(0.2)
 	trick = &""
 	grab = &""
 	_trick_at = 1.0
@@ -696,6 +910,11 @@ func start_grind(hit: GrindFinder.Hit) -> bool:
 	Cues.at(self, &"deck_land", -6.0, 1.3)
 	reset_physics_interpolation()
 	return true
+
+
+func _shake_rider(amount: float) -> void:
+	if rider != null:
+		rider.add_shake(amount, 0.15)
 
 
 func _drive_grind(delta: float) -> void:
@@ -837,6 +1056,8 @@ func _hit_things(before: Vector3, grounded: bool) -> void:
 
 ## Off you come, flying; the board goes its own way.
 func _bail(impact: float, with: Vector3) -> void:
+	combo.fail()
+	_fx.stop()
 	var who := rider
 	var flat := Vector3(with.x, 0.0, with.z)
 	var forward := flat.normalized() if flat.length() > 0.5 else get_forward()
@@ -1118,11 +1339,11 @@ func get_view_pitch() -> float:
 
 
 func get_view_lift() -> float:
-	return _popped
+	return _popped - _dip * 0.1
 
 
 func get_view_fov_boost() -> float:
-	return 12.0 * smoothstep(5.0, 13.0, absf(speed))
+	return 15.0 * smoothstep(3.5, 12.5, absf(speed)) + 5.0 * _kick
 
 
 ## Up a ramp and back the camera takes its time coming round.
@@ -1138,6 +1359,7 @@ func get_hints() -> PackedStringArray:
 		"[S] + [A] [D] Powerslide",
 		"[Ctrl] Crouch (in the air: grab)",
 		"[Space] Jump - hold, then let go: higher",
+		"[Space] again in the air: another flip",
 		"[V] Change view",
 		"[E] / [Q] Get off",
 	])

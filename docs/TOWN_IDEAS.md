@@ -40,7 +40,7 @@ Status: DONE / PARTLY / LATER (needs models, or needs a design decision).
 - **Central park** in the middle of town, surrounded by apartments: DONE (fountain, paths, benches, bins; docs/MAP.md). The old west park stays.
 - **Green park with benches**: DONE (first version: lawn, paths, benches, trees, lamps), see `Town/Park` in the scene.
 - **Dog park**: PARTLY (a fenced pen inside the park, empty: no dogs yet).
-- **Skatepark**: LATER (ramps: a curved quarter-pipe needs a model or a generated mesh).
+- **Skatepark**: DONE (a home-made park in the field north of the barn; the second one in the industrial area was removed; docs/SYSTEMS.md "The skateboard").
 - **Autopark** (a car park lot, with painted bays) and **small parking spots at the side of the road**:
   PARTLY (painted roadside bays via `TownRoad.parking`; no cars: they need vehicle models).
 - **Traffic lights** at junctions (with a light cycle) and **street lamps**: lamps DONE (`StreetFurniture`),
@@ -60,8 +60,8 @@ Status: DONE / PARTLY / LATER (needs models, or needs a design decision).
 
 ## Gameplay ideas (added 2026-12-03)
 The user gave these as titles. Anything marked "reading" is a guess to confirm before building.
-- **Fishing**: PARTLY. Done: casting, bite, reel minigame, trash catches and the trash collection bin (docs/SYSTEMS.md
-  "Fishing"). Still open: real fish, better float model, recorded sounds, and the "state property" egg above.
+- **Fishing**: PARTLY. Done: casting, waiting for the float to be pulled under (Minecraft style), trash catches and the trash
+  collection bin (docs/SYSTEMS.md "Fishing"). Still open: real fish, better float model, recorded sounds, and the "state property" egg above.
 - **Sledgehammer and breaking store windows**: LATER. Needs a sledgehammer (item, model, swing) and shop glass that
   shatters. Reading: breaking a window should get the police involved (see "Cops and stealth").
 - **The grass plant from Resident Evil**: LATER. Reading: our own version of the green healing herb, a plant you find
@@ -74,6 +74,23 @@ The user gave these as titles. Anything marked "reading" is a guess to confirm b
   Reading: police who notice crimes, and ways to avoid being seen (crouching exists already).
 - **X-ray scanner at the warehouse exit**: LATER. Reading: a scanner you walk through when leaving that detects
   goods you are taking with you, so smuggling has to get around it.
+
+## Places and venues (added 2026-12-04)
+The user gave these as titles. Anything marked "reading" is a guess to confirm before building.
+- **Pizzeria and delivery**: LATER. Reading: a pizza place you can eat at, and delivering its pizzas around town as a job
+  (the bike and the skateboard are already there to do it with).
+- **Skate shop**: LATER. Reading: sells skateboards (the board is already a hotbar item, so a shop can sell it) and things
+  for it.
+- **Tobacco shop**: LATER. Reading: where cigarettes are bought.
+- **Gas tank**: LATER. The user to say what it is (a fuel can you carry, a big tank standing in town, or part of the "Gas
+  station" under Systems).
+- **Vehicle gallery**: LATER. The same idea as "Car gallery" under Systems: a shop that sells vehicles.
+- **Haunted house on a hill**: LATER. Reading: could be the "hill you can visit" under Gameplay ideas.
+- **The haunted house becomes a night club after restoration**: LATER. Needs a way to restore it (money? work?) and the
+  club itself (there is no night club at the moment).
+- **Cannibal lair**: LATER. Title only; the user to describe it.
+- **Pub with 8-ball, bowling and karaoke nights**: LATER. Extends "Pub" under Systems: three things to do there (two games
+  to build, and karaoke on certain nights; which nights is for the user to say).
 
 ## Ground and terrain (design notes from the user; the layout is not final)
 - DONE as a first example: `TerraceBlock` (scripts/world/terrace_block.gd), used by the suburb block (see docs/BUILDING_SIZES.md). The rest of the town is still one flat slab (the slab's mesh was tilted in the editor, which made the generated ground sit at 1.4 m: it is flat again).
@@ -89,7 +106,7 @@ The user gave these as titles. Anything marked "reading" is a guess to confirm b
 - Well into the sewers
 - Blood moon
 - Warehouse ventilation into the backrooms
-- Friend raccoon Jimothy
+- Friend raccoon Jimothy (a still placeholder of him stands by the barn; the friendship is yours to add)
 
 ## Your city models, placed to look at them (first pass)
 Models in `assets/models/`: bench, trash bin, dumpster (`trashbin2`), CCTV camera, air conditioner, door, police station.

@@ -12,7 +12,8 @@ recording comes out too loud or quiet.
 |---|---|---|
 | `coin` | money changes hands: buying, pay, bonus, winnings, trash collection | yours (from the slot machine on a win) |
 | `deny` | "that does not work": hands full, no money, box shut, no room | yours |
-| `good` | something went right: belt check passed (lamp), slot win, clinic treatment, a clean catch | both |
+| `good` | something went right: belt check passed (lamp), slot win, clinic treatment | both |
+| `ready` | the ATM | from the ATM |
 | `bad` | belt check failed (lamp), slot or card loss | both |
 | `munch` | eating | yours |
 | `gulp` | drinking, the farm well | yours |
@@ -26,18 +27,11 @@ recording comes out too loud or quiet.
 ## Fishing and water
 | Name | When |
 |---|---|
-| `cast` | the line goes out (higher pitch on a perfect cast) |
-| `plop` | the float or a vehicle hits the water, dragging a vehicle out, a line slipping off |
-| `ready` | a charge is full (perfect cast, yank); also the float settling and the ATM |
-| `nibble` | a nibble |
-| `bite` | the bite: strike now |
-| `warn` | struck too early; the catch is about to bolt |
-| `surge` | the catch pulls hard |
-| `reel` | one click of the reel (repeats while winding, pitch follows the tension) |
-| `yank` | the final heave |
-| `snap` | the line breaks |
-| `lost` | it got away |
-| `catch` | landed |
+| `cast` | the line goes out |
+| `plop` | the float lands (higher and quieter on dry ground), a vehicle hits the water or is dragged out |
+| `bite` | the float is pulled under: click now |
+| `reel` | the line comes back in |
+| `catch` | the catch reaches you |
 
 ## Skateboard
 | Name | When |
@@ -45,7 +39,7 @@ recording comes out too loud or quiet.
 | `deck_roll` | rolling (restarts when it ends, so set Loop on import; volume and pitch follow the speed) |
 | `deck_grind` | grinding (same) |
 | `deck_push` | a push of the foot |
-| `deck_pop` | the jump off the tail |
+| `deck_pop` | the jump off the tail (quieter and higher for an extra flip in the air) |
 | `deck_land` | landing, locking onto a grind, coming off |
 
 Not asked for anywhere yet: weather, footsteps, punches, vehicle engines, music, ambience.

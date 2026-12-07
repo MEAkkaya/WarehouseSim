@@ -319,7 +319,7 @@ func _process(delta: float) -> void:
 	_update_thrown_frame(delta)
 	if vehicle != null:
 		_update_riding_frame(delta)
-	var fov_wanted := _base_fov + (vehicle.get_view_fov_boost() if vehicle != null else fishing.get_fov_offset())
+	var fov_wanted := _base_fov + (vehicle.get_view_fov_boost() if vehicle != null else 0.0)
 	camera.fov = lerpf(camera.fov, fov_wanted, 1.0 - exp(-4.0 * delta))
 	_update_camera()
 	_update_carry_sway(delta)
@@ -481,7 +481,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if vehicle != null and not event is InputEventMouseMotion:
 		_riding_input(event)
 		return
-	if fishing.handle_input(event):  # the rod in your hands: casting, hooking, reeling
+	if fishing.handle_input(event):  # the rod in your hands: casting and reeling
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if vehicle != null:
@@ -833,11 +833,6 @@ func use_selected_item() -> void:
 ## Which way you look (radians about the up axis).
 func get_look_yaw() -> float:
 	return _yaw
-
-
-## Turns the view a share of the way (0..1) towards `yaw`.
-func nudge_look_yaw(yaw: float, share: float) -> void:
-	_yaw = lerp_angle(_yaw, yaw, share)
 
 
 ## Turns the camera towards `point` over `seconds` (the caught scene). `await` it.
@@ -1810,7 +1805,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = move_toward(velocity.y, clampf((water_depth - float_depth) * 3.0, -1.2, 1.5) + bob, 30.0 * delta)
 	elif not is_on_floor():
 		velocity.y -= _gravity * gravity_factor * delta
-	elif Input.is_action_just_pressed("jump") and not _crouching and not frozen and water_depth < 0.6 and not fishing.locks_movement():
+	elif Input.is_action_just_pressed("jump") and not _crouching and not frozen and water_depth < 0.6:
 		# v = sqrt(2 * g * h) launches us exactly `jump_height` metres up.
 		velocity.y = sqrt(2.0 * _gravity * jump_height)
 
@@ -1818,7 +1813,7 @@ func _physics_process(delta: float) -> void:
 	# "move_forward" is the negative-Y end, matching Godot's -Z = forward.
 	_update_timers(delta)
 	var input_dir := Vector2.ZERO
-	if not frozen and not busy and not fishing.locks_movement():
+	if not frozen and not busy:
 		input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	# `transform.basis` rotates the local direction into world space, so
 	# "forward" follows where the body is facing.

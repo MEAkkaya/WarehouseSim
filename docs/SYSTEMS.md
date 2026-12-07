@@ -70,7 +70,8 @@ by name and play once a file of that name is in `assets/sounds/` (docs/SOUNDS.md
 | locked door | rattle (swing door shakes, a timed door's sign wobbles) |
 | clock in / out, pay | the time clock's stamp, a coin, the shift line, "Wages" in the pickup feed |
 | alarm, aftershock, rat | siren and flashing red light, rumble and shaking, a squeak and the stolen thing in its jaws |
-| fishing | water, rod, sounds; the catch is held up with its paper tag |
+| fishing | the float, the shadow in the water, the rod, sounds; the catch flies out to you and turns up in the pickup feed |
+| skating tricks | **the exception (asked for):** trick names, points and the combo pop up on screen, only while skating |
 
 ## The week
 The game shows WEEKDAYS only (Monday to Sunday; the first day is a Monday). `GameState.weekday` (0 = Monday),
@@ -262,25 +263,33 @@ New event = a script + a .tres, no other changes.
 **Riding** (the bicycle, `scenes/props/bike.tscn`): **E** to get on (you move to its saddle; empty arms, no box). **W** pedal,
 **Shift** stand on the pedals, **S** brake, and walk it backwards when stopped, **A/D** steer, **Space** hop, mouse looks around
 (it does NOT steer; the view drifts back to the front while moving), **Ctrl** (hold) lift the front wheel, **V** view from behind,
-**E** or **Q** get off (above 2.5 m/s it brakes first; E uses what you aim at instead, if there is something).
+**E** or **Q** get off (above 2.5 m/s it brakes first; E uses what you aim at instead, if there is something). **S + A/D**
+at speed skids.
 
-**How it handles** (`Bicycle`, all numbers are exports on the node): cruise 8 m/s, standing on the pedals 12.5 m/s, 7.5 m/s²
-brakes, slow coasting, hills count. Rain: 30% less grip. It rolls up curbs to 16 cm. The warehouse door barrier (layer 4
+**How it handles** (`Bicycle`, all numbers are exports on the node): cruise 9.5 m/s (6 m/s in 1.4 s), standing on the pedals
+15 m/s, 8.5 m/s² brakes, long coasting, hills count, and you feel each pedal stroke push. Rain: 30% less grip. It rolls up curbs to 16 cm. The warehouse door barrier (layer 4
 `no_bikes`) stops it, and the lobby takes you off. Where you leave it is saved.
 
 **Steering is like a real bicycle, tuned nimble** (export group "Steering"). A/D turn the handlebar; the bike follows its front
 wheel and turns round the back one, so **standing still it does not turn** (walk it back with S + A/D to get round). At walking
 pace the bar goes to full lock (`max_steer_degrees` 38); faster, it only turns as far as the tyres hold (`turn_grip` 9 m/s²
-sideways). Measured U-turns: 2.8 m wide up to 3 m/s (1.6 s at 3 m/s), 14 m at cruise (2.8 s), 32 m at 12 m/s: brake before
-corners. S while turning gives `brake_grip` more. Holding a turn takes off up to 20% of the top speed (`turn_scrub`). Below
+sideways: `turn_grip` 11). A U-turn from a crawl is about 3-4 m across (pedalling is held back while you turn hard); about
+16 m at cruise and 40 m flat out, so brake or skid before corners. S while turning gives `brake_grip` more. Holding a turn takes off up to 20% of the top speed (`turn_scrub`). Below
 1 m/s a wall does not swing the bike along itself.
 
+**Skid** (group "Skid"): S with A or D above `skid_min_speed` (3.8 m/s) locks the back wheel: it swings out, throws up dust and
+the bike comes round `skid_turning` times as fast, braking gentler than straight. Let go of S with W held after a proper skid
+and you get `skid_exit_boost` (1.6 m/s) back.
+
+**Feel of speed:** the view widens from 4 m/s up, streaks of air go past above 9 m/s, landings dip the view and raise dust
+(`RideFx`, scripts/vehicles/ride_fx.gd, shared with the skateboard).
+
 **Hop** (export group "Hop"): hold Space to crouch over the bars, let go to jump; a tap is a small hop. Measured heights: 0.2 m
-(tap, standing) to 0.8 m (held `hop_charge_seconds`, at speed), enough for a half metre wall. In the air there is no pedalling,
+(tap, standing) to 1 m (held `hop_charge_seconds`, at speed), enough for a half metre wall. In the air there is no pedalling,
 braking or turning. Landing faster than 6 m/s downwards hurts (`hard_landing_speed`), faster than 9.5 m/s throws you
 (`crash_landing_speed`).
 
-**Lean** (group "Lean", looks only): `lean_amount` of the physically right lean, at most 17 degrees, and the rider's upper body
+**Lean** (group "Lean", looks only): `lean_amount` of the physically right lean, at most 21 degrees, and the rider's upper body
 takes `rider_upright` of it back.
 
 **Places you cannot ride** (`Vehicle.get_no_ride_place`; today: water deeper than `ride_water_depth` 0.3 m): you ride in, are put
@@ -295,7 +304,7 @@ barrier simply stops you.
 with a tenth of that (`camera_roll_factor`). The view follows the nose with a short delay (`Vehicle.view_follow` 18, higher =
 stiffer); behind the bike (**V**) it swings round a little more lazily (`chase_follow` 8.5).
 
-**Front wheel and bumps** (export group "Wheelie and bumps"): Ctrl brings the front up slowly (about 1.2 s to 30 degrees at
+**Front wheel and bumps** (export group "Wheelie and bumps"): Ctrl brings the front up (about 1 s to 33 degrees at
 speed; slower and lower when slow, not at all below 1.5 m/s) and leaves less steering. The front tyre can get onto anything no
 higher than its axle, i.e. half the tyre above where its bottom is: 36 cm with the wheel down, up to about 90 cm with it up.
 Such a thing pops the bike up onto it with a bounce, like a ramp (more with speed), costing a little speed and no health. Up to
@@ -338,19 +347,18 @@ hiding the body or a seated pose, passenger doors/seats if wanted, and its own c
 
 ### The skateboard
 `scenes/props/skateboard.tscn` (class `Skateboard`, a `Vehicle`). One lies on the pavement beside the bike near spawn.
-Two places are built for it: the **skate spot** on the paving east of the warehouse (`Town/Props/SkateSpot` at x 100,
-z 4) and the **home-made park** in the field north of the barn (`Town/Props/FarmSkatePark` at x 276, z 63).
+One place is built for it: the **home-made park** in the field north of the barn (`Town/Props/FarmSkatePark` at x 276, z 63).
 It is built to play like the "Skate" games as far as momentum, ramps and grinds go, with far simpler controls (user request):
-**you only steer, crouch and jump** (plus push and brake) and the move is picked from the situation. Nothing names the moves
-on screen.
+**you only steer, crouch and jump** (plus push and brake) and the move is picked from the situation. Every move is named on
+screen and scored (see "Score" below).
 
 | Key | On the ground | In the air |
 |---|---|---|
-| **W** | push with the back foot (to about 7.6 m/s) | |
+| **W** | push with the back foot (to about 9.5 m/s) | |
 | **S** | drag a foot; at a standstill, step backwards. With **A/D** above 3.5 m/s: powerslide | |
 | **A / D** | carve (the faster, the wider); standing still, pivot | spin (always comes to rest on a half turn before the ground) |
 | **Ctrl / C** | tuck (less drag); through a ramp's curve it **pumps** speed | grab |
-| **Space** | hold to load, let go to jump (tap 0.45 m, held about 0.9 m) | |
+| **Space** | hold to load, let go to jump (tap 0.6 m, held about 1.1 m) | tap again: **another flip**; tap just before landing: jump again at once |
 | **V** / **E, Q** | view (starts behind you) / get off (brakes first) | |
 
 **It goes in your pocket** (user request: take it anywhere, put it down, skate there). Aim at a lying board: **E** rides it,
@@ -369,7 +377,7 @@ goes in no box; clocking out keeps it (the job's things are dropped); saves keep
   always finished before the ground: flips never make you fall.
 - **Grinds:** in the air near the top edge of **any box-shaped static thing** (`GrindFinder`: StaticBody3D + BoxShape3D, 0.16
   to 1.4 m above the ground beside it, at least 0.7 m long, roughly the way you are going) you lock on and grind: rail, ledge,
-  bench, low wall, a ramp's coping. Nothing needs marking. Jumping beside an edge up to 1.05 m high also lifts you enough
+  bench, low wall, a ramp's coping. Nothing needs marking. Jumping beside an edge up to 1.15 m high also lifts you enough
   and steers you onto it (touch A/D and it leaves you alone). Landing well in on top of a wide block is not a grind. Styles
   (picked): 50-50, 5-0, nosegrind, boardslide, crooked. It follows edges that continue. Space jumps off; hold A/D to step off.
 - **Ramps:** speed trades with height. Too slow for the top: you roll back down **switch** (other foot first). Leaving a ramp
@@ -377,18 +385,28 @@ goes in no box; clocking out keeps it (the job's things are dropped); saves keep
 - **Manual:** landing on a low block with a drop on both sides rolls it on two wheels.
 - **Curbs:** anything up to 20 cm (`step_height`: every sidewalk) is rolled up. The slope of the ground is read from the
   face straight below, never from the contact with an edge.
-- **Bails** (ragdoll, the board flies off on its own): riding or flying into something faster than 4.2 m/s into it (a rail,
+- **Bails** (ragdoll, the board flies off on its own): riding or flying into something faster than 5.5 m/s into it (a rail,
   ledge, bench or post too, if you do not jump), or coming down faster than 9.4 m/s: a one-storey roof (4.5 m) can be
   landed, about 7 m with Ctrl held, and dropping back into a ramp is kinder still. Spinning never throws you; something in
   the way of a grind makes you hop off.
 
-**Feedback:** the pose (`get_rider_pose`: sideways stance, pushing, crouch, grabs, feet clear of a flipping board), and
-the `deck_*` sounds (docs/SOUNDS.md).
+**Feedback:** the pose (`get_rider_pose`: sideways stance, pushing, crouch, grabs, feet clear of a flipping board), dust off
+pushes, pops, landings and powerslides, sparks and a glow off grinds, streaks of air at speed, the view widening and dipping
+(`RideFx`), and the `deck_*` sounds (docs/SOUNDS.md). A jump floats a little at the top (`hang_gravity`), and a trick put
+down cleanly gives a small push of speed.
+
+**Score** (only for show; nothing reads it): each flip, grab, spin, grind, manual, powerslide, big air, vert air and drop is
+named in a popup and added to the **combo** at the bottom of the screen; the multiplier is the number of tricks in it. Grabs,
+grinds, manuals and slides keep adding while they last. The combo stays open in the air, on a rail or on two wheels, and for
+2.4 s of rolling (the little bar): another trick in time carries it on. Then it is banked: the total counts up with a word for
+it (NICE, SWEET, SICK, INSANE, LEGENDARY) and the best of the session is announced. Getting off banks it; a bail or the water
+loses it. Code: `SkateCombo` (the rules), `scenes/ui/skate_hud.tscn` + `SkateHud` (the looks: move or restyle the nodes),
+points and names in `Skateboard.POINTS` / `NAMES`.
 
 **Skate ramps** (`scripts/props/skate_ramp.gd`, @tool): quarter pipe or kicker from `width`, `height`, `lip_degrees` (up to 62)
 and `deck`; ride up towards its local -z. `open_frame` makes one look knocked together (separate sheets on a timber frame
 you can see under; `surface`, `patch`, `timber`); what you ride is the same. Add more by copying the nodes in
-`scenes/props/skate_spot.tscn` or `makeshift_park.tscn`.
+`scenes/props/makeshift_park.tscn`.
 
 **The home-made park** (`scenes/props/makeshift_park.tscn`, plain nodes): patches of old concrete and trodden earth, a big
 and a small plywood quarter pipe facing each other (run along x), a door on a cinder block as a kicker, a scaffold pipe
@@ -574,39 +592,32 @@ off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for othe
 - Loose items float on the surface (`WorldItem._float_in_water`), so nothing dropped in a lake is out of reach.
 
 ## Fishing
-- Select the fishing rod (fishing shop, $45) in the hotbar. `Fishing` (scripts/fishing/fishing.gd, a child node of the player) draws the
-  rod, line, float and bubbles and poses the arms; the screen part is `scenes/ui/fishing_hud.tscn` (`FishingHud`): one round **reel
-  dial** used for the cast, the bite and the fight (gauges and buttons only). A new catch is held up for `show_catch_seconds`
-  with its paper tag hanging in the world (`scenes/props/salvage_tag.tscn`, `SalvageTag`: name, price, a star per clean catch
-  in a row; the paper is `assets/ui/fishing/tag.png`).
-- **Cast:** hold the left button, the power swings up and down and a ring shows the landing spot (red = dry, green = water, gold = in
-  the bubbles); let go to throw (`min_cast` 3.5 to `max_cast` 15 m). Power from `perfect_from` up is a perfect cast.
-- **Bite:** the float may be nibbled (a click then = too early). When it goes under ("!") click within `bite_window` (1 s). Bubbles, a
-  perfect cast and rain shorten the wait.
-- **Fight (the reel dial):** the catch (**?**) swims along a curved track; **A / D** move your **claw** along it (the rod in your hands
-  and the float in the water follow). **Hold the left button to reel.** Claw on the catch = line comes in, tension stays safe and the
-  **YANK** button charges; claw off it = hardly any line and the tension climbs. After a warning (chevrons and a dashed ring show where)
-  the catch **bolts**: chase it, or let go of the button. **Space** with a full charge yanks in `yank_share` of the line and leaves the
-  catch dazed for `daze_seconds`. The rim is the line tension: it snaps after `snap_grace` at the top, the catch slips off after
-  `slack_seconds` of slack, or runs out when it drags `spare_line` metres more. Heavier junk wanders and bolts faster and reels slower.
-  Tuning: the `Fishing` node's groups "Reeling" and "The reel dial".
-- **The dial's looks:** the pictures are placeholder PNGs in `assets/ui/fishing/`; overwrite one with the same size and name, or open
-  `fishing_hud.tscn` and give the node another texture. Size and place on screen: `fight_scale`, `fight_lift`, `charge_scale`,
-  `charge_offset` on the scene's root.
-- **Clean catch** (tension mostly in the green, never near the top): a luck streak (up to 5) that makes the better junk bite more.
-- Walking is held while the line is out; looking is free. Right click cancels (the rod is never thrown), Q reels in first, another hotbar
-  slot or the phone puts the line away. A full hotbar blocks casting. Swimming puts the rod away.
+Works like Minecraft's: cast, wait, and click when the float is pulled under. There is no screen part and no minigame.
+- Select the fishing rod (fishing shop, $45) in the hotbar. **Left click** (or right click) throws the float where you are
+  looking: look up for further. It floats on water; on anything else it just lies there.
+- After `wait_min`..`wait_max` seconds (4-13, sooner in the rain) a **shadow swims up to the float**, throwing up drops, and
+  then **pulls it under** with a splash; the rod bends. **Click within `bite_window` (1.1 s)** and the catch flies out of the
+  water into your hotbar. Too late: it lets go and the wait starts again. A click at any other time reels in an empty line.
+- You can walk about with the line out; it comes in by itself beyond `line_length` (24 m) from the float. Q reels in first,
+  another hotbar slot puts the rod away, swimming too. A full hotbar blocks casting. The rod is never thrown away.
+- Code: `Fishing` (scripts/fishing/fishing.gd, a child node of the player) draws the rod, line, float, shadow and spray and
+  poses the arms. Tuning: its inspector groups "Casting", "Biting" and "Holding" (where the rod and shoulders sit in front of
+  the eyes; the arms are IK on top of the clips, `ArmIK` + `RiderIK.hold`).
 - **Catches:** only trash for now. `FishingCatches.TABLE` (odds and heaviness per item) + `data/items/trash_*.tres` (`ItemData.trash`,
   `price` = what the bin pays): cans, bottle, newspaper $1; boot $2; trash bag $3; tyre $4; duck $5; battery $6; phone $8; watch $25.
   A new catch = a new item plus a line in the table.
 - **Trash collection** (`scenes/props/trash_collector.tscn`, `Town/Props/TrashCollector`, left of the fishing shop door): click it to hand
   in all the trash in your hotbar, or throw / drop a piece into the bin.
-- **Posing numbers** (inspector of the player's `Fishing` node, group "Holding"): where the rod and shoulders sit in front of the eyes.
-  The arms are IK on top of the clips (`ArmIK` + `RiderIK.hold`). The rod in your hands is `scenes/props/fishing_rod_view.tscn` (the
-  model plus a `Grip` marker; `FishingRodView` bends it from the `Bend` clip and turns the reel from the `reel` clip); the rod lying in
-  the world or on the shop stand is `scenes/props/fishing_rod_item.tscn`.
-- The float is `scenes/props/bobber.tscn` (placeholder box); sounds: docs/SOUNDS.md.
+- The rod in your hands is `scenes/props/fishing_rod_view.tscn` (the model plus a `Grip` marker; `FishingRodView` bends it from the
+  `Bend` clip and turns the reel from the `reel` clip); the rod lying in the world or on the shop stand is
+  `scenes/props/fishing_rod_item.tscn`. The float is `scenes/props/bobber.tscn` (placeholder box); sounds: docs/SOUNDS.md.
 - Stats app: pieces pulled out, handed in and the money (`trash_fished`, `trash_handed_in`, `trash_money`).
+
+## Farm animals
+Three placeholder animals stand still by the barn, built from boxes and balls: **Wilson** the chicken, **Juan** the horse and
+**Jimothy** the raccoon (`scenes/animals/*.tscn`, placed as `Town/Props/Wilson`, `Juan`, `Jimothy`; group `animals`). No
+interaction or animation yet. To give one a real model, replace what is under its `Model` node (it faces -z); `Body` is its
+collision box.
 
 ## Fighting (bare hands)
 - Combat mode: HOLD the right mouse button with empty hands (nothing selected in the hotbar, no box carried, not on the bike, not busy):

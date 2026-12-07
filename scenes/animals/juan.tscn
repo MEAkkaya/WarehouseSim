@@ -1,0 +1,264 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="M_coat"]
+albedo_color = Color(0.66, 0.38, 0.17, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="M_hair"]
+albedo_color = Color(0.1, 0.06, 0.04, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="M_muzzle"]
+albedo_color = Color(0.24, 0.17, 0.14, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="M_white"]
+albedo_color = Color(0.92, 0.89, 0.83, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="M_black"]
+albedo_color = Color(0.05, 0.04, 0.04, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="box_0"]
+material = SubResource("M_coat")
+size = Vector3(0.54, 0.6, 1.2)
+
+[sub_resource type="SphereMesh" id="ball_1"]
+material = SubResource("M_coat")
+radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="ball_2"]
+material = SubResource("M_coat")
+radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 7
+
+[sub_resource type="BoxMesh" id="box_3"]
+material = SubResource("M_coat")
+size = Vector3(0.26, 0.8, 0.36)
+
+[sub_resource type="BoxMesh" id="box_4"]
+material = SubResource("M_hair")
+size = Vector3(0.08, 0.82, 0.14)
+
+[sub_resource type="BoxMesh" id="box_5"]
+material = SubResource("M_coat")
+size = Vector3(0.27, 0.29, 0.34)
+
+[sub_resource type="BoxMesh" id="box_6"]
+material = SubResource("M_coat")
+size = Vector3(0.21, 0.2, 0.32)
+
+[sub_resource type="BoxMesh" id="box_7"]
+material = SubResource("M_muzzle")
+size = Vector3(0.22, 0.17, 0.11)
+
+[sub_resource type="BoxMesh" id="box_8"]
+material = SubResource("M_white")
+size = Vector3(0.07, 0.03, 0.34)
+
+[sub_resource type="BoxMesh" id="box_9"]
+material = SubResource("M_hair")
+size = Vector3(0.12, 0.06, 0.2)
+
+[sub_resource type="BoxMesh" id="box_10"]
+material = SubResource("M_hair")
+size = Vector3(0.13, 0.4, 0.14)
+
+[sub_resource type="BoxMesh" id="box_11"]
+material = SubResource("M_hair")
+size = Vector3(0.17, 0.66, 0.16)
+
+[sub_resource type="BoxMesh" id="box_12"]
+material = SubResource("M_coat")
+size = Vector3(0.07, 0.17, 0.06)
+
+[sub_resource type="BoxMesh" id="box_13"]
+material = SubResource("M_black")
+size = Vector3(0.02, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="box_14"]
+material = SubResource("M_coat")
+size = Vector3(0.15, 0.52, 0.18)
+
+[sub_resource type="BoxMesh" id="box_15"]
+material = SubResource("M_hair")
+size = Vector3(0.11, 0.38, 0.12)
+
+[sub_resource type="BoxMesh" id="box_16"]
+material = SubResource("M_black")
+size = Vector3(0.14, 0.09, 0.16)
+
+[sub_resource type="BoxMesh" id="box_17"]
+material = SubResource("M_coat")
+size = Vector3(0.15, 0.52, 0.18)
+
+[sub_resource type="BoxMesh" id="box_18"]
+material = SubResource("M_white")
+size = Vector3(0.11, 0.38, 0.12)
+
+[sub_resource type="BoxMesh" id="box_19"]
+material = SubResource("M_black")
+size = Vector3(0.14, 0.09, 0.16)
+
+[sub_resource type="BoxMesh" id="box_20"]
+material = SubResource("M_coat")
+size = Vector3(0.07, 0.17, 0.06)
+
+[sub_resource type="BoxMesh" id="box_21"]
+material = SubResource("M_black")
+size = Vector3(0.02, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="box_22"]
+material = SubResource("M_coat")
+size = Vector3(0.15, 0.52, 0.18)
+
+[sub_resource type="BoxMesh" id="box_23"]
+material = SubResource("M_hair")
+size = Vector3(0.11, 0.38, 0.12)
+
+[sub_resource type="BoxMesh" id="box_24"]
+material = SubResource("M_black")
+size = Vector3(0.14, 0.09, 0.16)
+
+[sub_resource type="BoxMesh" id="box_25"]
+material = SubResource("M_coat")
+size = Vector3(0.15, 0.52, 0.18)
+
+[sub_resource type="BoxMesh" id="box_26"]
+material = SubResource("M_hair")
+size = Vector3(0.11, 0.38, 0.12)
+
+[sub_resource type="BoxMesh" id="box_27"]
+material = SubResource("M_black")
+size = Vector3(0.14, 0.09, 0.16)
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.62, 1.5, 1.7)
+
+[node name="Juan" type="Node3D" groups=["animals"]]
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Barrel" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, 0.05)
+mesh = SubResource("box_0")
+
+[node name="Chest" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.58, 0, 0, 0, 0.66, 0, 0, 0, 0.5, 0, 1.14, -0.52)
+mesh = SubResource("ball_1")
+
+[node name="Rump" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.6, 0, 0, 0, 0.66, 0, 0, 0, 0.6, 0, 1.16, 0.58)
+mesh = SubResource("ball_2")
+
+[node name="Neck" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.82904, 0.55919, 0, -0.55919, 0.82904, 0, 1.6, -0.76)
+mesh = SubResource("box_3")
+
+[node name="Mane" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.82904, 0.55919, 0, -0.55919, 0.82904, 0, 1.69, -0.62)
+mesh = SubResource("box_4")
+
+[node name="Head" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.9703, 0.24192, 0, -0.24192, 0.9703, 0, 1.97, -1.03)
+mesh = SubResource("box_5")
+
+[node name="Muzzle" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.84805, 0.52992, 0, -0.52992, 0.84805, 0, 1.86, -1.28)
+mesh = SubResource("box_6")
+
+[node name="Nose" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.84805, 0.52992, 0, -0.52992, 0.84805, 0, 1.78, -1.4)
+mesh = SubResource("box_7")
+
+[node name="Blaze" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.91355, 0.40674, 0, -0.40674, 0.91355, 0, 2.1, -1.1)
+mesh = SubResource("box_8")
+
+[node name="Forelock" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.86603, 0.5, 0, -0.5, 0.86603, 0, 2.14, -1)
+mesh = SubResource("box_9")
+
+[node name="TailRoot" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.82904, 0.55919, 0, -0.55919, 0.82904, 0, 1.22, 0.92)
+mesh = SubResource("box_10")
+
+[node name="Tail" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.99452, 0.10453, 0, -0.10453, 0.99452, 0, 0.78, 1.04)
+mesh = SubResource("box_11")
+
+[node name="EarL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.97815, -0.20791, 0, 0.20589, 0.96863, -0.13917, 0.028936, 0.13613, 0.99027, -0.09, 2.17, -0.93)
+mesh = SubResource("box_12")
+
+[node name="EyeL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.137, 2, -1.08)
+mesh = SubResource("box_13")
+
+[node name="FrontLegL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.7, -0.46)
+mesh = SubResource("box_14")
+
+[node name="FrontShinL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.27, -0.46)
+mesh = SubResource("box_15")
+
+[node name="FrontHoofL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.045, -0.47)
+mesh = SubResource("box_16")
+
+[node name="HindLegL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.7, 0.55)
+mesh = SubResource("box_17")
+
+[node name="HindShinL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.27, 0.55)
+mesh = SubResource("box_18")
+
+[node name="HindHoofL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.045, 0.54)
+mesh = SubResource("box_19")
+
+[node name="EarR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.97815, 0.20791, 0, -0.20589, 0.96863, -0.13917, -0.028936, 0.13613, 0.99027, 0.09, 2.17, -0.93)
+mesh = SubResource("box_20")
+
+[node name="EyeR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.137, 2, -1.08)
+mesh = SubResource("box_21")
+
+[node name="FrontLegR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.7, -0.46)
+mesh = SubResource("box_22")
+
+[node name="FrontShinR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.27, -0.46)
+mesh = SubResource("box_23")
+
+[node name="FrontHoofR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.045, -0.47)
+mesh = SubResource("box_24")
+
+[node name="HindLegR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.7, 0.55)
+mesh = SubResource("box_25")
+
+[node name="HindShinR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.27, 0.55)
+mesh = SubResource("box_26")
+
+[node name="HindHoofR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.045, 0.54)
+mesh = SubResource("box_27")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("Shape")

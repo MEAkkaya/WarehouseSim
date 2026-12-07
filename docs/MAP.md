@@ -130,10 +130,10 @@ Map coordinates are metres, x east, z south, origin = warehouse centre.
   Far chunks of houses/trees are also not drawn beyond `view_distance` (330 m).
 - You spawn on the entrance street in the neighbourhood (about 85 m from the door); the bike and the skateboard lie just
   ahead.
-- **Skate spot** on the paving east of the warehouse, around (100, 4) (`Town/Props/SkateSpot`): two facing quarter pipes, a
-  flat rail, a ledge, a kicker, a manual pad and a bench (see "The skateboard" in docs/SYSTEMS.md).
 - **Home-made skate park** in the field north of the barn, beside the farm track, around (276, 63)
   (`Town/Props/FarmSkatePark`): plywood ramps, a pipe rail, a beam, pallets and a "SKATE HERE" sign.
+- **Farm animals** by the barn (still placeholders): Wilson the chicken (262, 93) and Jimothy the raccoon (267, 91) on its
+  north side, Juan the horse (275, 102) east of it.
 
 ## Lobby (built)
 Behind the outer door is a small lobby (16 x 5 m) that belongs to the building shell

@@ -1,8 +1,8 @@
 class_name FishingCatches
 extends RefCounted
 ## What the lakes give up. For now only trash: each line is an item in data/items (trash = true, its price is what the
-## collection bin pays), how often it bites (`odds`, relative) and how hard it is to land (`heavy`, 0..1: heavier things
-## reel in slower and drag harder). To add a catch: make the item and add a line here.
+## collection bin pays), how often it bites (`odds`, relative) and how heavy it is (`heavy`, 0..1: heavier things come
+## up slower and bend the rod more). To add a catch: make the item and add a line here.
 
 const TABLE: Array[Dictionary] = [
 	{"id": "trash_tin_can", "odds": 22.0, "heavy": 0.1},
@@ -37,13 +37,3 @@ static func roll(luck: float = 0.0) -> Dictionary:
 			return TABLE[i]
 	return TABLE[0]
 
-
-## The colour a catch is announced in: grey junk, green, blue, gold.
-static func colour(item: ItemData) -> Color:
-	if item.price >= 15:
-		return Color(1.0, 0.8, 0.25)
-	if item.price >= 5:
-		return Color(0.45, 0.75, 1.0)
-	if item.price >= 2:
-		return Color(0.55, 0.92, 0.55)
-	return Color(0.85, 0.85, 0.85)

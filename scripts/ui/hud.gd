@@ -260,6 +260,10 @@ func set_hotbar_locked(locked: bool) -> void:
 
 
 ## Hidden altogether while you ride (your hands are on the handlebar).
+func is_hotbar_visible() -> bool:
+	return _hotbar_row != null and _hotbar_row.visible
+
+
 func set_hotbar_visible(shown: bool) -> void:
 	if _hotbar_row != null:
 		_hotbar_row.visible = shown
