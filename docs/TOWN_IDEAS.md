@@ -79,6 +79,8 @@ The user gave these as titles. Anything marked "reading" is a guess to confirm b
 The user gave these as titles. Anything marked "reading" is a guess to confirm before building.
 - **Pizzeria and delivery**: LATER. Reading: a pizza place you can eat at, and delivering its pizzas around town as a job
   (the bike and the skateboard are already there to do it with).
+- **Sports shop**: DONE (2026-12-08, north side of High Street; docs/MAP.md). It sells skateboards and bicycles too.
+- **Odd glasses easter egg / quest**: LATER. The glasses and what they do exist; nothing hands them out yet.
 - **Skate shop**: LATER. Reading: sells skateboards (the board is already a hotbar item, so a shop can sell it) and things
   for it.
 - **Tobacco shop**: LATER. Reading: where cigarettes are bought.

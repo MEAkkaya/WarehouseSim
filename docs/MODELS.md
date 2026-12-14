@@ -73,6 +73,7 @@ development. Ordered by when the game needs it. Make them when you have time.
 | **Your home** | Small interior shell. |
 | **Furniture** | Bed (starter and upgrades), sofa, TV, fridge, desk, lamp, rug. Upgrades should look clearly better. |
 | **Bike, scooter, car** | Starting bike DONE (`bicycle.glb`; wanted: a `steer` bone for the handlebar, fork and front tyre). Skateboard: placeholder boxes in `scenes/props/skateboard_model.tscn`, used both for riding and in the hotbar (wanted: a board about 0.82 m long, 0.21 wide, deck top at 0.115, nose towards -z, wheels as separate nodes named `Wheel*`; replace the meshes in that scene). Vehicles you can buy later. |
+| **Glasses and sports goods** | Placeholders built from primitives: `scenes/props/glasses_model.tscn`, `basketball_model.tscn`, `golf_ball_model.tscn`, `tennis_racket_model.tscn`, `baseball_bat_model.tscn`. Replace the meshes in those scenes, or point the item's `model` at a glb. Real size; racket and bat stand upright on the handle end. |
 | **Street props** | Trees, street lamps, benches, fences, mailboxes, road pieces. |
 | **Sun and moon** | Simple discs or small models for the sky. |
 

@@ -35,6 +35,9 @@ func setup(p_item: ItemData, p_shelf: Shelf = null, frozen_in_place: bool = true
 	var visual := item.create_visual()  # origin at the bottom centre
 	add_child(visual)
 	var size := _collision_size(item)
+	if item.ball_bounce > 0.0:
+		_setup_ball(size)
+		return
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	# (A flat bar is only 3 cm thick: the collider is never thinner than MIN_THICKNESS.)
@@ -43,6 +46,25 @@ func setup(p_item: ItemData, p_shelf: Shelf = null, frozen_in_place: bool = true
 	shape.shape = box
 	shape.position = Vector3(0.0, size.y / 2.0, 0.0)
 	add_child(shape)
+	add_to_group("world_items")
+
+
+## A ball: a round collider, so it rolls, and a springy one, so it bounces.
+func _setup_ball(size: Vector3) -> void:
+	var radius := maxf(size.y, MIN_THICKNESS) / 2.0
+	var shape := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = radius
+	shape.shape = sphere
+	shape.position = Vector3(0.0, radius, 0.0)
+	add_child(shape)
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = shape.position
+	var surface := PhysicsMaterial.new()
+	surface.bounce = item.ball_bounce
+	surface.friction = 0.7
+	physics_material_override = surface
+	angular_damp = 0.6
 	add_to_group("world_items")
 
 

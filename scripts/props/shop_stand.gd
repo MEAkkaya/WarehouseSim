@@ -3,6 +3,11 @@ extends Interactable
 ## A product on display in a shop: a small stand with a few of the product on top and a price tag. Click to
 ## buy ONE (it goes into your hotbar). Builds its own box, items and tag from `item`, so a shop is just a
 ## row of these. The stand's front is +z. Only off shift (the shops are for after work).
+## Something too big for a pocket (ItemData.delivered, the bicycle) is stood outside instead, at `delivery`.
+
+## Places in a row for what is delivered, and the metres between them.
+const DELIVERY_PLACES := 4
+const DELIVERY_GAP := 0.8
 
 @export var item: ItemData
 ## Price in dollars (0 = the item's own `price`).
@@ -11,6 +16,10 @@ extends Interactable
 @export var display_count: int = 4
 @export var size: Vector3 = Vector3(0.9, 0.8, 0.5)
 @export var color: Color = Color(0.62, 0.5, 0.36)
+## How the goods are turned on the stand (zero = as they are; tall ones then lean back by themselves).
+@export var display_turn_degrees: Vector3 = Vector3.ZERO
+## Where a `delivered` item is put down: a node outside the shop (its nose is the node's -z, the row goes along +x).
+@export var delivery: NodePath
 
 var _price_tag: Label3D
 
@@ -36,9 +45,28 @@ func _label_at() -> Vector3:
 ## A few of the product, standing on the stand (the item visuals have their feet at their own origin).
 func _place_items() -> void:
 	var step := minf(size.x / maxf(display_count, 1.0), 0.3)
+	var turn := display_turn_degrees
+	if item.delivered:
+		turn = Vector3(0.0, 90.0, 0.0)   # a bicycle is shown from the side
 	for i in display_count:
 		var visual := item.create_visual()
 		var bounds := item.measure_visual(visual)
+		if turn != Vector3.ZERO:
+			var basis := Basis.from_euler(turn * (PI / 180.0))
+			var turned := Transform3D(basis) * bounds
+			visual.basis = basis
+			visual.position = Vector3((i - (display_count - 1) * 0.5) * step - turned.get_center().x,
+					size.y - turned.position.y, -turned.get_center().z)
+			add_child(visual)
+			if item.delivered:
+				# (the bicycle itself is what you aim at and click, not only the low stand under it)
+				var shape := CollisionShape3D.new()
+				var box := BoxShape3D.new()
+				box.size = turned.size
+				shape.shape = box
+				shape.position = Vector3(0.0, size.y + turned.size.y / 2.0, 0.0)
+				add_child(shape)
+			continue
 		var tall := bounds.size.y > 1.0
 		visual.position = Vector3((i - (display_count - 1) * 0.5) * step, size.y, 0.0)
 		if tall:
@@ -69,6 +97,8 @@ func get_prompt(_who: Node) -> String:
 		extra.append("+%d health" % roundi(item.health_restore))
 	if item.energy_restore > 0.0:
 		extra.append("+%d energy" % roundi(item.energy_restore))
+	if item.delivered:
+		extra.append("left outside the shop")
 	if not extra.is_empty():
 		text += " (%s)" % ", ".join(extra)
 	if GameState.bank < _price():
@@ -78,14 +108,35 @@ func get_prompt(_who: Node) -> String:
 
 func interact(who: Node) -> void:
 	var player := who as Player
-	if not player.inventory.has_room():
-		player.hud.deny(true)
+	var spot: Variant = _delivery_spot() if item.delivered else null
+	# (no room: a full hotbar, or every place outside already has a vehicle standing on it)
+	if (item.delivered and spot == null) or (not item.delivered and not player.inventory.has_room()):
+		player.hud.deny(not item.delivered)
+		Cues.shake(_price_tag)
 		return
 	if not GameState.spend_money(_price()):
 		player.hud.deny()
 		Cues.shake(_price_tag)
 		return
-	player.inventory.add(InventoryEntry.make_item(item, null))
+	if item.delivered:
+		var at: Transform3D = spot
+		Vehicle.spawn_from_item(item, player.get_parent(), at.origin, at.basis.get_euler().y)
+	else:
+		player.inventory.add(InventoryEntry.make_item(item, null))
 	Stats.add(&"shop_purchases")
 	Cues.play(self, &"coin", -10.0)
 	super(who)
+
+
+## The first place outside with no vehicle on it (a Transform3D), or null.
+func _delivery_spot() -> Variant:
+	var marker := get_node_or_null(delivery) as Node3D
+	if marker == null:
+		return null
+	for i in DELIVERY_PLACES:
+		var at := marker.global_transform.translated_local(Vector3(i * DELIVERY_GAP, 0.0, 0.0))
+		var taken := get_tree().get_nodes_in_group("vehicles").any(
+				func(node: Node) -> bool: return (node as Node3D).global_position.distance_to(at.origin) < DELIVERY_GAP * 0.8)
+		if not taken:
+			return at
+	return null

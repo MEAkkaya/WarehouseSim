@@ -23,19 +23,17 @@ func _start() -> void:
 			placed += 1
 
 
-## Picks a spot in a room, looks at a wall from there and, if it is a real wall, bolts a fan to it.
+## Picks a spot in the hall, looks north, south, east or west from there and, if the first thing that way is a wall
+## (group "fan_walls": the outer walls and the reserve stock's walls), bolts a fan to it.
 func _try_fan(rng: RandomNumberGenerator) -> bool:
-	var room := WarehouseLayout.LIGHT_ROOMS[rng.randi() % WarehouseLayout.LIGHT_ROOMS.size()]
-	if room.position.x < 5.0:
-		return false   # (the hall belongs to the always-loaded shell, not to the interior)
-	var from := Vector3(rng.randf_range(room.position.x + 1.0, room.end.x - 1.0), rng.randf_range(HEIGHT_RANGE.x, HEIGHT_RANGE.y),
-			rng.randf_range(room.position.y + 1.0, room.end.y - 1.0))
-	var angle := rng.randf() * TAU
-	var direction := Vector3(cos(angle), 0.0, sin(angle))
-	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 40.0)
+	var area := WarehouseLayout.BUILDING.grow(-1.0)
+	var from := Vector3(rng.randf_range(area.position.x, area.end.x), rng.randf_range(HEIGHT_RANGE.x, HEIGHT_RANGE.y),
+			rng.randf_range(area.position.y, area.end.y))
+	var direction: Vector3 = [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT][rng.randi() % 4]
+	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 80.0)
 	query.collision_mask = 1
 	var hit := interior.get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty() or not hit.collider is CSGBox3D:
+	if hit.is_empty() or not (hit.collider as Node).is_in_group("fan_walls"):
 		return false
 	var normal: Vector3 = hit.normal
 	if absf(normal.y) > 0.3 or (hit.position as Vector3).distance_to(from) < 3.0:

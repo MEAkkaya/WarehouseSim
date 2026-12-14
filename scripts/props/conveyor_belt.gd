@@ -1,8 +1,8 @@
 class_name ConveyorBelt
 extends Interactable
 ## The conveyor belt of the loading line. You put a CLOSED, packed box with its bill on it;
-## the belt carries it along WarehouseLayout.BELT_PATH (along the corridor, then through
-## the wall into the loading yard). At the end of the belt the box is checked against its
+## the belt carries it along WarehouseLayout.BELT_PATH (through the SLAM arch to the
+## loading gap). At the end of the belt the box is checked against its
 ## bill (a box with no bill cannot be put on the belt) - correct: pay and a higher multiplier,
 ## wrong: the multiplier is lost - and the
 ## robot arm takes it onto the pallet. Once a box is on the belt you cannot take it back,
@@ -21,7 +21,7 @@ extends Interactable
 ## Boxes reaching the end of the belt: the loading yard takes them from here.
 signal box_arrived(box: Box)
 
-var path: Array[Vector3] = WarehouseLayout.BELT_PATH
+@export var path: Array[Vector3] = WarehouseLayout.BELT_PATH
 ## The boxes on the belt, in order (the first is the furthest along).
 var _riders: Array[Box] = []
 ## How far along the path each rider is (metres), same order.

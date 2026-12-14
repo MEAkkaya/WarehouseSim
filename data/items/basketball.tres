@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://scenes/props/basketball_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"basketball"
+display_name = "Basketball"
+warehouse = false
+size = 4
+weight = 0.62
+price = 25
+model = ExtResource("2_model")
+ball_bounce = 0.8
+placeholder_size = Vector3(0.24, 0.24, 0.24)
+placeholder_color = Color(0.86, 0.4, 0.08, 1)

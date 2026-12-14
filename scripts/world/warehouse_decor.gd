@@ -1,41 +1,34 @@
 class_name WarehouseDecor
 extends Node3D
 ## The cliche factory / warehouse dressing: steel roof trusses and purlins, pipes along the walls, steel pilasters with hazard
-## guards, giant wall fans, an overhead gantry crane, skylights with shafts of light, hazard bollards, painted floor markings,
+## guards, giant wall fans, skylights with shafts of light, hazard bollards, painted floor markings,
 ## signs, extinguishers, oil stains and a reflection probe per room (so the polished floor reflects the lamps).
 ##
 ## Everything is built from primitives with a few shared materials; the repeated things (beams, pipes, pilasters, bollards, floor
 ## lines) are MultiMeshes, so a room costs a handful of draw calls. `rooms` are indexes into WarehouseLayout.LIGHT_ROOMS (the
-## number is the same as for the ceiling lights): the interior (scenes/levels/warehouse.tscn) uses 1-6, the always-loaded hall
-## (world.tscn) uses 0. The switches below turn a feature off.
+## number is the same as for the ceiling lights): the interior (scenes/levels/warehouse.tscn) uses 1-3, the always-loaded staff lobby
+## (world.tscn) uses 0. Things that stand in one particular place (racks, docks, markings, signs) are placed by number below. The switches below turn a feature off.
 ##
-## Heights: floor top 0.1, roof underside WarehouseLayout.ceiling_for_room() (13 in the warehouse, 8.5 in the hall). The lamps hang from the trusses on chains (see CeilingLights).
+## Heights: floor top 0.1, roof underside WarehouseLayout.ceiling_for_room() (13 in the warehouse, 3.7 in the lobby). The lamps hang from the trusses on chains (see CeilingLights).
 
-@export var rooms: Array[int] = [1, 2, 3, 4, 5, 6]
+@export var rooms: Array[int] = [1, 2, 3]
 @export var trusses: bool = true
 @export var pipes: bool = true
 @export var pilasters: bool = true
 @export var fans: bool = true
-@export var crane: bool = true
 @export var skylights: bool = true
 @export var markings: bool = true
 @export var signs: bool = true
 @export var stains: bool = true
-## Tall pallet racking full of cardboard boxes along the walls of the extra stock room (decoration: you cannot take these boxes).
+## Tall pallet racking full of cardboard boxes in the reserve stock area (decoration: you cannot take these boxes).
 @export var stock_racks: bool = true
 ## Rust streaks, stains and litter on the walls and floor (the decals in assets/textures/decals).
 @export var wall_decals: bool = true
 @export var reflections: bool = true
-## The furniture of the entrance hall (room 0): lockers, vending machines, benches, plants, notice board, banner, welcome mat.
+## The furniture of the staff lobby (room 0): lockers, security gate, time clock, vending machines, bench, plants, signs.
 @export var hall_props: bool = true
 
 const FLOOR_Y := 0.1
-
-## Walls' door gaps that pilasters and fans must keep clear of, per room index: [axis ("x" = a wall along x), fixed coordinate,
-## from, to]. (Measured from scenes/levels/warehouse.tscn and world.tscn.)
-const CLEAR: Dictionary = {
-	1: [["x", -4.6, 14.2, 19.3], ["x", -4.6, 43.2, 48.3], ["x", 9.8, 22.0, 30.5]],
-}
 
 static var _materials: Dictionary = {}
 static var _unit_box: BoxMesh = null
@@ -51,9 +44,6 @@ var _pipes_blue: Array[Transform3D] = []
 var _pipes_yellow: Array[Transform3D] = []
 var _pipes_grey: Array[Transform3D] = []
 var _spinners: Array = []                    # [node, radians per second]
-var _crane_bridge: Node3D = null
-var _crane_trolley: Node3D = null
-var _crane_range: Rect2 = Rect2()
 var _shaft_material: ShaderMaterial = null
 var _skylight_material: StandardMaterial3D = null
 var _beacons: Array = []                     # [OmniLight3D, phase]
@@ -73,43 +63,42 @@ func _ready() -> void:
 	for index in rooms:
 		var room: Rect2 = WarehouseLayout.LIGHT_ROOMS[index]
 		_begin_room(index)
+		if index == 0:
+			continue   # (the lobby has a low ceiling: only its furniture)
 		if trusses:
 			_add_trusses(room)
-		if pipes and room.size.x > 20.0 and room.size.y > 10.0:
-			_add_pipes(room, index)
-		if pilasters and index in [1, 6]:
-			_add_pilasters(room, index)
-		if fans and index in [1, 6]:
-			_add_fans(room, index)
-		if skylights and index in [1, 4, 6]:
+		if skylights:
 			_add_skylights(room, index)
 		if reflections:
 			_add_reflection_probe(room)
-		if stains and room.size.x > 14.0 and room.size.y > 10.0:
+		if stains and room.size.y > 14.0:
 			_add_stains(room, index)
 	if 0 in rooms and hall_props:
+		_begin_room(0)
 		_add_hall_props()
-	if stock_racks and 6 in rooms:
-		_add_stock_racks()
-	if wall_decals:
-		if 1 in rooms:
-			_add_corridor_decals()
-		if 6 in rooms:
-			_add_stock_decals()
 	if 1 in rooms:
+		_begin_room(1)
+		if pipes:
+			_add_pipes()
+		if pilasters:
+			_add_pilasters()
+		if fans:
+			_add_fans()
+		if stock_racks:
+			_add_stock_racks()
+		if wall_decals:
+			_add_wear_decals()
 		_add_dock_plates()
-		if crane:
-			_add_crane(WarehouseLayout.LIGHT_ROOMS[1])
 		if markings:
-			_add_corridor_markings()
+			_add_floor_markings()
 		if signs:
-			_add_corridor_signs()
+			_add_signs()
 			_add_wall_lettering()
 		_add_dock_doors()
 		_add_beacons()
 		_add_cones_and_wet_floor_signs()
 	_flush()
-	set_process(not _spinners.is_empty() or _crane_bridge != null or _shaft_material != null or not _beacons.is_empty())
+	set_process(not _spinners.is_empty() or _shaft_material != null or not _beacons.is_empty())
 
 
 func _begin_room(index: int) -> void:
@@ -123,12 +112,6 @@ func _process(delta: float) -> void:
 	for entry in _spinners:
 		if is_instance_valid(entry[0]):   # (while the interior unloads, parts go before this node does)
 			(entry[0] as Node3D).rotation.z += float(entry[1]) * delta
-	if is_instance_valid(_crane_bridge) and is_instance_valid(_crane_trolley):
-		# The bridge rolls slowly along the runway, the trolley across it; both stop for a moment at each end (smoothstep).
-		var u := _ease(fmod(_time / 40.0, 2.0))
-		var v := _ease(fmod(_time / 13.0, 2.0))
-		_crane_bridge.position.x = lerpf(_crane_range.position.x, _crane_range.end.x, u)
-		_crane_trolley.position.z = lerpf(_crane_range.position.y, _crane_range.end.y, v)
 	for entry in _beacons:
 		if not is_instance_valid(entry[0]):
 			continue
@@ -430,81 +413,42 @@ func _add_truss(a: Vector3, b: Vector3) -> void:
 				_beams.append(_beam(Vector3(p.x, _truss_top, p.z), Vector3(q.x, _truss_bottom, q.z), 0.08))
 
 
-# ---------------------------------------------------------------------------------------------------------- pipes
-## Three coloured pipes (fire sprinkler red, water blue, gas yellow) and a grey cable tray along the long walls, high up, with
-## a bracket every 3 m.
-func _add_pipes(room: Rect2, index: int) -> void:
-	var rise := maxf(0.0, _ceiling - 10.0) * 0.8   # (in the tall rooms the pipes run higher up the wall, above the lamps)
-	var along_x := room.size.x >= room.size.y
-	var x0 := room.position.x
-	var z0 := room.position.y
-	var x1 := x0 + room.size.x
-	var z1 := z0 + room.size.y
-	var inset := 0.42
-	if along_x:
-		var zn := z0 + inset
-		var zs := z1 - inset
-		_pipes_red.append(_pipe(Vector3(x0 + 0.3, 7.55 + rise, zn), Vector3(x1 - 0.3, 7.55 + rise, zn), 0.2))
-		_pipes_blue.append(_pipe(Vector3(x0 + 0.3, 7.15 + rise, zn), Vector3(x1 - 0.3, 7.15 + rise, zn), 0.15))
-		_pipes_yellow.append(_pipe(Vector3(x0 + 0.3, 6.8 + rise, zn), Vector3(x1 - 0.3, 6.8 + rise, zn), 0.12))
-		_pipes_grey.append(_pipe(Vector3(x0 + 0.3, 7.4 + rise, zs), Vector3(x1 - 0.3, 7.4 + rise, zs), 0.18))
-		_pipes_red.append(_pipe(Vector3(x0 + 0.3, 7.0 + rise, zs), Vector3(x1 - 0.3, 7.0 + rise, zs), 0.1))
-		var n := int((x1 - x0) / 3.0)
-		for i in n:
-			var x := x0 + 1.5 + i * 3.0
-			_dark_beams.append(_beam(Vector3(x, 6.65 + rise, zn - 0.05), Vector3(x, 7.75 + rise, zn - 0.05), 0.06))
-			_dark_beams.append(_beam(Vector3(x, 6.9 + rise, zs + 0.05), Vector3(x, 7.55 + rise, zs + 0.05), 0.06))
-	else:
-		var xw := x0 + inset
-		var xe := x1 - inset
-		_pipes_red.append(_pipe(Vector3(xw, 7.55 + rise, z0 + 0.3), Vector3(xw, 7.55 + rise, z1 - 0.3), 0.2))
-		_pipes_blue.append(_pipe(Vector3(xw, 7.15 + rise, z0 + 0.3), Vector3(xw, 7.15 + rise, z1 - 0.3), 0.15))
-		_pipes_grey.append(_pipe(Vector3(xe, 7.4 + rise, z0 + 0.3), Vector3(xe, 7.4 + rise, z1 - 0.3), 0.18))
-		var n := int((z1 - z0) / 3.0)
-		for i in n:
-			var z := z0 + 1.5 + i * 3.0
-			_dark_beams.append(_beam(Vector3(xw - 0.05, 6.9 + rise, z), Vector3(xw - 0.05, 7.75 + rise, z), 0.06))
-			_dark_beams.append(_beam(Vector3(xe + 0.05, 6.9 + rise, z), Vector3(xe + 0.05, 7.55 + rise, z), 0.06))
+# --------------------------------------------------------------------------------------------------------------- pipes
+## Three coloured pipes (fire sprinkler red, water blue, gas yellow) and a grey cable tray high up along the outer walls.
+func _add_pipes() -> void:
+	var inner := WarehouseLayout.BUILDING.grow(-0.42)
+	var x0 := inner.position.x
+	var x1 := inner.end.x
+	var z0 := inner.position.y
+	var z1 := inner.end.y
+	for run: Array in [[_pipes_red, 9.95, 0.2], [_pipes_blue, 9.55, 0.15], [_pipes_yellow, 9.2, 0.12]]:
+		var y: float = run[1]
+		for z: float in [z0, z1]:
+			(run[0] as Array).append(_pipe(Vector3(x0, y, z), Vector3(x1, y, z), run[2]))
+	for x: float in [x0, x1]:
+		_pipes_grey.append(_pipe(Vector3(x, 9.8, z0), Vector3(x, 9.8, z1), 0.18))
+		_pipes_red.append(_pipe(Vector3(x, 9.4, z0), Vector3(x, 9.4, z1), 0.1))
 
 
 # ------------------------------------------------------------------------------------------------------- pilasters
-## Steel columns against the long walls every ~7 m, each with a yellow/black guard at the foot and a bracket at the top. They
-## keep clear of the door gaps (CLEAR).
-func _add_pilasters(room: Rect2, index: int) -> void:
-	var x0 := room.position.x
-	var z0 := room.position.y
-	var x1 := x0 + room.size.x
-	var z1 := z0 + room.size.y
-	var along_x := room.size.x >= room.size.y
-	var count := maxi(2, roundi((x1 - x0 if along_x else z1 - z0) / 7.2))
-	var clear: Array = CLEAR.get(index, [])
-	for side in 2:
-		for i in count:
-			var t := (i + 0.5) / count
-			var p: Vector3
-			var gap_axis := "x" if along_x else "z"
-			var fixed := 0.0
-			if along_x:
-				fixed = (z0 + 0.62) if side == 0 else (z1 - 0.62)
-				p = Vector3(lerpf(x0, x1, t), 0.0, fixed)
-			else:
-				fixed = (x0 + 0.62) if side == 0 else (x1 - 0.62)
-				p = Vector3(fixed, 0.0, lerpf(z0, z1, t))
-			var blocked := false
-			for gap in clear:
-				var coordinate := p.x if gap[0] == "x" else p.z
-				var wall := p.z if gap[0] == "x" else p.x
-				if absf(wall - float(gap[1])) < 1.6 and coordinate > float(gap[2]) and coordinate < float(gap[3]):
-					blocked = true
-			if blocked:
-				continue
-			# the column (an I-beam: web + two flanges), the guard, a base plate and a top bracket
-			_beams.append(_beam(Vector3(p.x, FLOOR_Y, p.z), Vector3(p.x, _truss_bottom, p.z), 0.22 + (_ceiling - 8.5) * 0.02))
-			_beams.append(_beam(Vector3(p.x, FLOOR_Y + 0.02, p.z), Vector3(p.x, FLOOR_Y + 0.06, p.z), 0.55))
-			_hazard.append(_beam(Vector3(p.x, FLOOR_Y, p.z), Vector3(p.x, FLOOR_Y + 1.3, p.z), 0.4))
-			_beams.append(_beam(Vector3(p.x, _truss_bottom - 0.15, p.z), Vector3(p.x, _truss_bottom + 0.05, p.z), 0.45))
-			if signs and (i + side) % 2 == 0:
-				_add_extinguisher(p, along_x, side == 0)
+
+## Steel columns against the outer walls, each with a yellow/black guard at the foot and a bracket at the top; every
+## other one carries a fire extinguisher. They keep clear of the docks, the doors and the reserve racking.
+func _add_pilasters() -> void:
+	var spots: Array = []   # [position, along_x, first_side]
+	for z: float in [-35.0, -27.0, -19.0, -11.0, -3.0, 4.5]:
+		spots.append([Vector3(-23.55, 0.0, z), false, true])
+		spots.append([Vector3(51.55, 0.0, z), false, false])
+	for x: float in [-6.5, 9.0, 17.0, 25.0, 50.5]:
+		spots.append([Vector3(x, 0.0, 9.55), true, false])
+	for i in spots.size():
+		var p: Vector3 = spots[i][0]
+		_beams.append(_beam(Vector3(p.x, FLOOR_Y, p.z), Vector3(p.x, _truss_bottom, p.z), 0.3))
+		_beams.append(_beam(Vector3(p.x, FLOOR_Y + 0.02, p.z), Vector3(p.x, FLOOR_Y + 0.06, p.z), 0.55))
+		_hazard.append(_beam(Vector3(p.x, FLOOR_Y, p.z), Vector3(p.x, FLOOR_Y + 1.3, p.z), 0.4))
+		_beams.append(_beam(Vector3(p.x, _truss_bottom - 0.15, p.z), Vector3(p.x, _truss_bottom + 0.05, p.z), 0.45))
+		if signs and i % 3 == 0:
+			_add_extinguisher(p, spots[i][1], spots[i][2])
 
 
 ## A red extinguisher on a white panel at chest height, on the face of a column that looks into the room.
@@ -547,45 +491,13 @@ func _add_extinguisher(column: Vector3, along_x: bool, first_side: bool) -> void
 
 
 # ----------------------------------------------------------------------------------------------------------- fans
-## Big louvred exhaust fans high on the long walls, the blades turning slowly.
-func _add_fans(room: Rect2, index: int) -> void:
-	var x0 := room.position.x
-	var z0 := room.position.y
-	var x1 := x0 + room.size.x
-	var z1 := z0 + room.size.y
-	var along_x := room.size.x >= room.size.y
-	if index == 6:
-		for x in [30.2, 38.4]:
-			_add_fan(Vector3(x, 10.6, z0 + 0.12), 0.0)
-		return
-	if index == 1:
-		# the corridor: on the south wall, between the dock windows (the north wall carries the big slogan)
-		for x in [18.0, 35.2, 49.8]:
-			_add_fan(Vector3(x, 5.4, z1 - 0.12), PI)
-		return
-	var count := 2 if room.size.x < 30.0 else 3
-	for i in count:
-		var t := (i + 0.5) / count
-		var side := (i + index) % 2
-		var at: Vector3
-		var yaw := 0.0
-		if along_x:
-			var x := lerpf(x0, x1, t) + (3.2 if index == 1 else 0.0)
-			if side == 0:
-				at = Vector3(x, 5.4, z0 + 0.12)
-				yaw = 0.0
-			else:
-				at = Vector3(x, 5.4, z1 - 0.12)
-				yaw = PI
-		else:
-			var z := lerpf(z0, z1, t)
-			if side == 0:
-				at = Vector3(x0 + 0.12, 5.4, z)
-				yaw = PI * 0.5
-			else:
-				at = Vector3(x1 - 0.12, 5.4, z)
-				yaw = -PI * 0.5
-		_add_fan(at, yaw)
+## Big louvred exhaust fans high on the outer walls, the blades turning slowly.
+func _add_fans() -> void:
+	for z: float in [-31.0, -8.0]:
+		_add_fan(Vector3(-23.73, 5.6, z), PI * 0.5)
+		_add_fan(Vector3(51.73, 5.6, z), -PI * 0.5)
+	for x: float in [13.0, 21.0]:
+		_add_fan(Vector3(x, 5.4, 9.73), PI)
 
 
 func _add_fan(at: Vector3, yaw: float) -> void:
@@ -649,54 +561,6 @@ func _add_fan(at: Vector3, yaw: float) -> void:
 	_spinners.append([hub, 1.4 if randf() < 0.5 else -1.1])
 
 
-# ---------------------------------------------------------------------------------------------------------- crane
-## An overhead gantry crane: two runway beams along the long walls on top of the pilasters, a yellow bridge that rolls along them,
-## a trolley that crosses the bridge and a hook block on a chain.
-func _add_crane(room: Rect2) -> void:
-	var x0 := room.position.x + 1.0
-	var x1 := room.position.x + room.size.x - 1.0
-	var z_a := room.position.y + 0.5
-	var z_b := room.position.y + room.size.y - 0.5
-	var y := 6.35
-	_dark_beams.append(_beam(Vector3(x0, y, z_a), Vector3(x1, y, z_a), 0.38))
-	_dark_beams.append(_beam(Vector3(x0, y, z_b), Vector3(x1, y, z_b), 0.38))
-	# yellow edge stripes on the runway beams
-	_yellow.append(_beam(Vector3(x0, y - 0.2, z_a), Vector3(x1, y - 0.2, z_a), 0.06))
-	_yellow.append(_beam(Vector3(x0, y - 0.2, z_b), Vector3(x1, y - 0.2, z_b), 0.06))
-	_crane_bridge = Node3D.new()
-	_crane_bridge.position = Vector3(x0 + 3.0, y - 0.42, 0.0)
-	add_child(_crane_bridge)
-	# girder (two), end trucks, trolley, chain, hook block
-	for dx in [-0.5, 0.5]:
-		_add_part(_crane_bridge, Vector3(dx, 0.0, (z_a + z_b) * 0.5), Vector3(0.18, 0.5, z_b - z_a), "yellow")
-	for z in [z_a, z_b]:
-		_add_part(_crane_bridge, Vector3(0.0, 0.18, z), Vector3(1.4, 0.45, 0.8), "yellow")
-		_add_part(_crane_bridge, Vector3(0.0, 0.5, z), Vector3(0.9, 0.2, 0.5), "dark_steel")
-	_crane_trolley = Node3D.new()
-	_crane_trolley.position = Vector3(0.0, -0.1, (z_a + z_b) * 0.5)
-	_crane_bridge.add_child(_crane_trolley)
-	_add_part(_crane_trolley, Vector3(0, -0.34, 0), Vector3(1.5, 0.45, 0.9), "dark_steel")
-	_add_part(_crane_trolley, Vector3(0, -0.6, 0), Vector3(0.5, 0.25, 0.5), "yellow")
-	var chain := MeshInstance3D.new()
-	chain.mesh = _cylinder_mesh()
-	chain.material_override = _mat("dark_steel")
-	chain.scale = Vector3(0.05, 2.0, 0.05)
-	chain.position = Vector3(0, -1.65, 0)
-	_crane_trolley.add_child(chain)
-	_add_part(_crane_trolley, Vector3(0, -2.8, 0), Vector3(0.38, 0.5, 0.3), "yellow")
-	var hook := MeshInstance3D.new()
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.1
-	ring.outer_radius = 0.17
-	hook.mesh = ring
-	hook.material_override = _mat("dark_steel")
-	hook.position = Vector3(0, -3.15, 0)
-	hook.rotation.x = PI * 0.5
-	_crane_trolley.add_child(hook)
-	_crane_range = Rect2(Vector2(x0 + 3.0, z_a + 1.2), Vector2(x1 - x0 - 6.0, z_b - z_a - 2.4))
-	_crane_bridge.position.z = 0.0
-
-
 func _add_part(parent: Node3D, at: Vector3, size: Vector3, material: String) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
 	part.mesh = _box_mesh()
@@ -712,14 +576,12 @@ func _add_part(parent: Node3D, at: Vector3, size: Vector3, material: String) -> 
 ## the sun.
 func _add_skylights(room: Rect2, index: int) -> void:
 	_ensure_daylight_materials()
-	var count := maxi(1, roundi(room.size.x / 11.0))
-	var rows := 1 if room.size.y < 16.0 else 2
+	var count := maxi(1, roundi(room.size.x / 19.0))
+	var rows := 1
 	for i in count:
 		for j in rows:
 			var cx := room.position.x + (i + 0.5) * room.size.x / count + 1.4
 			var cz := room.position.y + (j + 0.5) * room.size.y / rows
-			if index == 1:
-				cz = room.position.y + room.size.y * 0.5 + 3.4
 			var panel := MeshInstance3D.new()
 			var quad := BoxMesh.new()
 			quad.size = Vector3(5.0, 0.04, 1.5)
@@ -846,40 +708,38 @@ func _litter(at_wall: Vector3, wall_normal: Vector3, length: float) -> void:
 
 
 # ---------------------------------------------------------------------------------------------------------- wear
-## Rust streaks under the pipes, the fans and the windows, grease splatters near the robot and the forklift, a little litter at the
-## walls. (No cracks: the concrete-crack decal does not belong on marble or corrugated iron; and nothing gory.) (Wall faces: north z = -4.73 (normal +z), south z = 9.85 (normal -z), east x = 53.35.)
-func _add_corridor_decals() -> void:
-	var north := Vector3(0, 0, 1)
+## Rust streaks on the walls, grease splatters near the robot and the forklifts, a little litter at the walls. (No cracks:
+## the concrete-crack decal does not belong on marble or corrugated iron; and nothing gory.)
+func _add_wear_decals() -> void:
 	var south := Vector3(0, 0, -1)
 	var east := Vector3(-1, 0, 0)
-	for x in [22.5, 31.0, 40.0]:
-		_wall_decal("leakage_soft.png", Vector3(x, 5.0, -4.73), north, Vector2(2.2, 3.4), 0.55)
-	_wall_decal("leakage_soft.png", Vector3(18.0, 3.3, 9.85), south, Vector2(2.4, 3.6), 0.6)     # under the first fan
-	_wall_decal("leakage_soft.png", Vector3(49.8, 3.3, 9.85), south, Vector2(2.4, 3.6), 0.6)     # under the last fan
-	_wall_decal("leakage_soft.png", Vector3(53.35, 4.6, 1.0), east, Vector2(2.2, 3.4), 0.5)
-	# grease around the robot, the forklift and the belt's end
-	_floor_decal("splatter.png", Vector3(24.8, 0, 8.2), Vector2(2.4, 1.8), 0.3, 0.32)
-	_floor_decal("splatter.png", Vector3(49.0, 0, 7.4), Vector2(2.0, 1.5), 1.4, 0.3)
-	_floor_decal("industrial_leak_soft.png", Vector3(36.0, 0, 8.4), Vector2(2.8, 2.8), 0.6, 0.5)
-	_floor_decal("industrial_leak_soft.png", Vector3(16.0, 0, 8.0), Vector2(2.4, 2.4), 2.2, 0.45)
-	# litter behind the barrels and in the corners
-	_litter(Vector3(53.35, 0, 5.8), east, 3.2)
-	_litter(Vector3(30.0, 0, 9.85), south, 3.6)
-	_litter(Vector3(12.0, 0, -4.73), north, 3.0)
+	var west := Vector3(1, 0, 0)
+	for z: float in [-33.0, -13.0]:
+		_wall_decal("leakage_soft.png", Vector3(-23.85, 4.8, z), west, Vector2(2.2, 3.4), 0.55)
+		_wall_decal("leakage_soft.png", Vector3(51.85, 4.6, z + 6.0), east, Vector2(2.2, 3.4), 0.5)
+	for x: float in [13.0, 21.0]:
+		_wall_decal("leakage_soft.png", Vector3(x, 3.3, 9.85), south, Vector2(2.4, 3.6), 0.6)   # under the fans
+	# grease around the robot, the forklifts and the inbound docks
+	_floor_decal("splatter.png", Vector3(31.8, 0, 8.3), Vector2(2.4, 1.8), 0.3, 0.32)
+	_floor_decal("splatter.png", Vector3(48.6, 0, 7.4), Vector2(2.0, 1.5), 1.4, 0.3)
+	_floor_decal("industrial_leak_soft.png", Vector3(43.0, 0, 7.6), Vector2(2.8, 2.8), 0.6, 0.5)
+	_floor_decal("industrial_leak_soft.png", Vector3(-17.0, 0, 7.0), Vector2(2.4, 2.4), 2.2, 0.45)
+	_floor_decal("splatter.png", Vector3(16.0, 0, -47.0), Vector2(2.0, 1.6), 0.9, 0.3)
+	# litter in the corners and behind the barrels
+	_litter(Vector3(51.85, 0, 5.8), east, 3.2)
+	_litter(Vector3(20.0, 0, 9.85), south, 3.6)
+	_litter(Vector3(-23.85, 0, -3.0), west, 3.0)
+	_litter(Vector3(10.0, 0, -51.85), Vector3(0, 0, 1), 5.0)
 
 
-func _add_stock_decals() -> void:
-	var north := Vector3(0, 0, 1)
-	_wall_decal("leakage_soft.png", Vector3(28.0, 4.6, -80.55), north, Vector2(2.2, 3.4), 0.6)
-	_wall_decal("leakage_soft.png", Vector3(41.0, 4.6, -80.55), north, Vector2(2.2, 3.4), 0.55)
-	_litter(Vector3(34.0, 0, -80.55), north, 5.0)
-	_litter(Vector3(24.0, 0, -80.55), north, 3.0)
-	_litter(Vector3(44.5, 0, -80.55), north, 3.0)
+## The dock doors along the front wall (x of each middle): inbound west, shipping east. (The open one is at GAP_X.)
+const DOCK_X: Array[float] = [-21.0, -16.0, -11.0, 40.5, 46.5]
+const DOCK_NUMBERS: Array[int] = [1, 2, 3, 5, 6]
 
 
 ## Steel diamond plates (the dock levelers) in front of the dock doors.
 func _add_dock_plates() -> void:
-	for x in [32.0, 38.9, 46.2]:
+	for x in DOCK_X:
 		var plate := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(3.3, 0.03, 1.3)
@@ -891,29 +751,26 @@ func _add_dock_plates() -> void:
 
 
 # ------------------------------------------------------------------------------------------------------- markings
-## Yellow lane lines, hazard hatches in front of the doors and the loading gap, an outline around the robot and pallet, floor text.
-func _add_corridor_markings() -> void:
-	# lane line along the north wall (a pedestrian lane in front of the doors and the desk)
-	_lines.append(_flat(Vector3(32.0, 0, -3.35), Vector2(41.5, 0.12)))
-	# outline of the robot / pallet / loading gap area (WORK_FLOOR_BLOCKED: Rect2(22.6, 5.8, 6.0, 4.2))
-	var outline := Rect2(22.2, 5.3, 6.9, 4.5)
+## Yellow walkway lines, hazard hatches in front of the lobby door and the loading gap, an outline around the robot and
+## pallet, floor text. (Lines only, no painted slabs: the floor heating event must show the whole floor as hot.)
+func _add_floor_markings() -> void:
+	for z: float in [-39.8, -35.6, -21.0, -17.0]:
+		_lines.append(_flat(Vector3(14.0, 0, z), Vector2(74.0, 0.12)))
+	for x: float in [-23.1, 1.5, 27.0]:
+		_lines.append(_flat(Vector3(x, 0, -28.6), Vector2(0.12, 13.0)))   # between the pick towers
+	# outline of the robot / pallet / loading gap area
+	var outline := Rect2(29.2, 5.3, 6.9, 4.5)
 	_lines.append(_flat(Vector3(outline.position.x + outline.size.x * 0.5, 0, outline.position.y), Vector2(outline.size.x, 0.12)))
-	_lines.append(_flat(Vector3(outline.position.x, 0, outline.position.y + outline.size.y * 0.5), Vector2(0.12, outline.size.y)))
 	_lines.append(_flat(Vector3(outline.end.x, 0, outline.position.y + outline.size.y * 0.5), Vector2(0.12, outline.size.y)))
-	# the belt: a lane line along its north side
-	_lines.append(_flat(Vector3(18.3, 0, 7.4), Vector2(9.0, 0.1)))
-	# a long forklift lane down the east end
-	_lines.append(_flat(Vector3(46.5, 0, 4.2), Vector2(0.12, 11.0)))
-	_lines.append(_flat(Vector3(41.0, 0, 4.2), Vector2(0.12, 11.0)))
-	# hazard hatches in front of the two doors in the north wall, the loading gap and the warehouse door
-	_hatch(Vector3(16.8, 0, -3.3), Vector2(3.4, 1.0))
-	_hatch(Vector3(45.8, 0, -3.3), Vector2(3.4, 1.0))
-	_hatch(Vector3(26.25, 0, 9.4), Vector2(6.5, 0.9))
-	_hatch(Vector3(11.1, 0, 7.0), Vector2(1.0, 3.2))
-	# text on the floor
-	_floor_text("LOADING", Vector3(26.25, 0, 3.6), PI, 1.0)
-	_floor_text("MIND THE FORKLIFT", Vector3(44.0, 0, 7.0), PI * 0.5, 0.6)
-	_floor_text("DOCK 1", Vector3(26.25, 0, 8.3), PI, 0.5)
+	# the belt: a lane line along its north side; a forklift lane down the east end
+	_lines.append(_flat(Vector3(15.5, 0, -5.2), Vector2(23.0, 0.1)))
+	_lines.append(_flat(Vector3(44.0, 0, 4.4), Vector2(0.12, 9.0)))
+	_hatch(Vector3(33.25, 0, 9.4), Vector2(6.5, 0.9))
+	_hatch(Vector3(0.0, 0, -0.7), Vector2(3.4, 1.0))
+	_floor_text("LOADING", Vector3(33.25, 0, 3.0), PI, 1.0)
+	_floor_text("DOCK 4", Vector3(33.25, 0, 8.3), PI, 0.5)
+	_floor_text("MIND THE FORKLIFT", Vector3(47.5, 0, 4.0), PI * 0.5, 0.6)
+	_floor_text("KEEP CLEAR", Vector3(-16.0, 0, 3.6), PI, 0.8)
 
 
 func _hatch(center: Vector3, size: Vector2) -> void:
@@ -940,15 +797,12 @@ func _floor_text(text: String, at: Vector3, yaw: float, size: float) -> void:
 
 
 # ---------------------------------------------------------------------------------------------------------- signs
-func _add_corridor_signs() -> void:
-	# a big company banner at the west end and a safety board
-	_board("THE COMPANY\nYOU ARE THE COMPANY", Vector3(11.0, 6.0, 7.4), Vector2(6.0, 1.6), PI * 0.5, "blue_sign", Color(1, 1, 1), 72)
-	_board("SAFETY FIRST\n(PRODUCTIVITY SECOND)", Vector3(52.9, 5.0, 3.2), Vector2(5.2, 1.4), -PI * 0.5, "red_sign", Color(1, 1, 1), 64)
-	_board("DAYS WITHOUT AN ACCIDENT:  0", Vector3(52.9, 3.2, -0.2), Vector2(4.2, 0.9), -PI * 0.5, "white_panel", Color(0.1, 0.1, 0.1), 56)
-	_board("HARD HATS ARE NOT\nREQUIRED. NEITHER IS REST.", Vector3(26.25, 5.6, 9.78), Vector2(5.0, 1.0), PI, "yellow", Color(0.05, 0.05, 0.05), 56)
-	# green EXIT signs above the doors in the north wall
-	_exit_sign(Vector3(16.8, 3.55, -4.64), 0.0)
-	_exit_sign(Vector3(45.8, 3.55, -4.64), 0.0)
+func _add_signs() -> void:
+	_board("THE COMPANY\nYOU ARE THE COMPANY", Vector3(-23.75, 6.6, -24.0), Vector2(6.0, 1.6), PI * 0.5, "blue_sign", Color(1, 1, 1), 72)
+	_board("SAFETY FIRST\n(PRODUCTIVITY SECOND)", Vector3(51.75, 5.0, -22.0), Vector2(5.2, 1.4), -PI * 0.5, "red_sign", Color(1, 1, 1), 64)
+	_board("DAYS WITHOUT AN ACCIDENT:  0", Vector3(51.75, 3.2, -2.0), Vector2(4.2, 0.9), -PI * 0.5, "white_panel", Color(0.1, 0.1, 0.1), 56)
+	_board("HARD HATS ARE NOT\nREQUIRED. NEITHER IS REST.", Vector3(33.25, 5.6, 9.78), Vector2(5.0, 1.0), PI, "yellow", Color(0.05, 0.05, 0.05), 56)
+	_exit_sign(Vector3(0.0, 3.4, -0.16), PI)   # over the lobby door, seen from the hall
 
 
 func _exit_sign(at: Vector3, yaw: float) -> void:
@@ -956,13 +810,14 @@ func _exit_sign(at: Vector3, yaw: float) -> void:
 
 
 # --------------------------------------------------------------------------------------------------- dock doors etc.
-## Three roll-up dock doors in the south wall (decoration: the real gap is the loading line at x 23..29.5): ribbed steel
+## Roll-up dock doors in the south wall (decoration: the real gap is the loading line at x 30..36.5): ribbed steel
 ## shutter, yellow frame, rubber bumpers, a traffic light and a number plate; above each a window that shows daylight.
 func _add_dock_doors() -> void:
 	_ensure_daylight_materials()
 	var z := 9.84
-	var number := 2
-	for x in [32.0, 38.9, 46.2]:
+	for i in DOCK_X.size():
+		var x := DOCK_X[i]
+		var number := DOCK_NUMBERS[i]
 		_add_part(self, Vector3(x, 1.95, z - 0.03), Vector3(3.3, 3.7, 0.1), "steel")
 		for k in 9:
 			_dark_beams.append(_beam(Vector3(x - 1.62, 0.5 + k * 0.4, z - 0.09), Vector3(x + 1.62, 0.5 + k * 0.4, z - 0.09), 0.035))
@@ -976,7 +831,6 @@ func _add_dock_doors() -> void:
 		_add_part(self, Vector3(x + 2.15, 3.12, z - 0.16), Vector3(0.13, 0.13, 0.05), "lamp_red")
 		_add_part(self, Vector3(x + 2.15, 2.88, z - 0.16), Vector3(0.13, 0.13, 0.05), "lamp_green")
 		_board("DOCK %d" % number, Vector3(x, 4.25, z - 0.06), Vector2(1.6, 0.45), PI, "yellow", Color(0.05, 0.05, 0.05), 64)
-		number += 1
 		# the window above
 		_add_part(self, Vector3(x, 5.9, z - 0.05), Vector3(3.1, 1.5, 0.12), "dark_steel")
 		var pane := MeshInstance3D.new()
@@ -990,9 +844,9 @@ func _add_dock_doors() -> void:
 			_add_part(self, Vector3(x + mullion, 5.9, z - 0.14), Vector3(0.06, 1.3, 0.05), "dark_steel")
 
 
-## Orange warning beacons at both sides of the loading gap and over the robot; they pulse.
+## Orange warning beacons at both sides of the loading gap; they pulse.
 func _add_beacons() -> void:
-	var spots := [Vector3(22.55, 4.3, 9.78), Vector3(29.95, 4.3, 9.78), Vector3(24.0, 6.0, 6.2)]
+	var spots := [Vector3(29.55, 4.3, 9.78), Vector3(36.95, 4.3, 9.78)]
 	var phase := 0.0
 	for at in spots:
 		_add_part(self, at, Vector3(0.3, 0.12, 0.3), "dark_steel")
@@ -1019,7 +873,7 @@ func _add_beacons() -> void:
 
 ## Traffic cones around the robot area and the hatches, and yellow "wet floor" A-frames.
 func _add_cones_and_wet_floor_signs() -> void:
-	for at in [Vector3(22.0, 0, 5.1), Vector3(29.4, 0, 5.1), Vector3(22.0, 0, 9.6), Vector3(29.4, 0, 9.6), Vector3(14.6, 0, -3.0), Vector3(19.2, 0, -3.0), Vector3(43.6, 0, -3.0), Vector3(48.0, 0, -3.0)]:
+	for at in [Vector3(29.0, 0, 5.1), Vector3(36.4, 0, 5.1), Vector3(36.4, 0, 9.5), Vector3(-2.6, 0, -0.9), Vector3(2.6, 0, -0.9)]:
 		_cones.append(Transform3D(Basis(), Vector3(at.x, FLOOR_Y + 0.35, at.z)))
 	var cone := CylinderMesh.new()
 	cone.top_radius = 0.025
@@ -1028,7 +882,7 @@ func _add_cones_and_wet_floor_signs() -> void:
 	cone.radial_segments = 12
 	cone.rings = 1
 	_multi(cone, _mat("cone"), _cones)
-	for at in [Vector3(37.5, 0, 2.2), Vector3(15.5, 0, 6.2)]:
+	for at in [Vector3(-8.5, 0, -3.0), Vector3(30.5, 0, -14.0)]:
 		for side in [-1.0, 1.0]:
 			var leg := MeshInstance3D.new()
 			leg.mesh = _box_mesh()
@@ -1061,7 +915,8 @@ func _add_wall_lettering() -> void:
 	north.modulate = Color(0.22, 0.27, 0.33)
 	north.outline_size = 0
 	north.double_sided = false
-	north.position = Vector3(31.25, 5.8, -4.7)
+	north.position = Vector3(12.0, 8.4, 9.8)
+	north.rotation.y = PI
 	add_child(north)
 
 
@@ -1078,40 +933,60 @@ func _solid(center: Vector3, size: Vector3) -> void:
 	add_child(body)
 
 
-## Lockers along the north wall, two vending machines, benches along the west wall, sad plants, a notice board, a welcome mat
-## and the company's banners. (Hall: x -10..10, z -14..10; the main door is the gap x -2..2 in the south wall, the way on to the
-## warehouse floor the gap at x = 10, z 5.5..8.5.)
+## The staff lobby (x -7..7, z 0..10, 3.7 m high; the main door is the gap x -2..2 in the south wall, the way on to the
+## warehouse floor the same gap in the north wall): lockers on the west wall, the security gate and turnstiles in front
+## of the inner door, the time clock, vending machines and a bench on the east wall.
 func _add_hall_props() -> void:
-	var wall_z := -13.82
-	# lockers x -9.4 .. -3.4, 12 of them
+	var west := -6.6
+	# lockers z 1.6 .. 7.6, 12 of them
 	for i in 12:
-		var x := -9.4 + i * 0.5
-		_add_part(self, Vector3(x, 0.1 + 0.95, wall_z + 0.25), Vector3(0.48, 1.9, 0.46), "locker")
-		_dark_beams.append(_beam(Vector3(x, 1.5, wall_z + 0.49), Vector3(x, 1.7, wall_z + 0.49), 0.22))
-		_dark_beams.append(_beam(Vector3(x, 1.18, wall_z + 0.49), Vector3(x, 1.38, wall_z + 0.49), 0.22))
-		_dark_beams.append(_beam(Vector3(x + 0.15, 0.95, wall_z + 0.5), Vector3(x + 0.15, 1.05, wall_z + 0.5), 0.04))
-	_add_part(self, Vector3(-6.4, 2.08, wall_z + 0.25), Vector3(6.0, 0.06, 0.48), "dark_steel")
-	_solid(Vector3(-6.4, 1.05, wall_z + 0.25), Vector3(6.0, 1.9, 0.5))
-	_board("STAFF LOCKERS   (CONTENTS ARE COMPANY PROPERTY)", Vector3(-6.4, 2.55, wall_z + 0.04), Vector2(5.8, 0.4), 0.0, "yellow", Color(0.05, 0.05, 0.05), 48)
+		var z := 1.6 + i * 0.5
+		_add_part(self, Vector3(west, 0.1 + 0.95, z), Vector3(0.46, 1.9, 0.48), "locker")
+		_dark_beams.append(_beam(Vector3(west + 0.24, 1.5, z), Vector3(west + 0.24, 1.7, z), 0.22))
+		_dark_beams.append(_beam(Vector3(west + 0.24, 1.18, z), Vector3(west + 0.24, 1.38, z), 0.22))
+		_dark_beams.append(_beam(Vector3(west + 0.25, 0.95, z + 0.15), Vector3(west + 0.25, 1.05, z + 0.15), 0.04))
+	_solid(Vector3(west, 1.05, 4.35), Vector3(0.5, 1.9, 6.0))
+	_board("STAFF LOCKERS", Vector3(-6.86, 2.55, 4.35), Vector2(3.0, 0.4), PI * 0.5, "yellow", Color(0.05, 0.05, 0.05), 48)
+	# the security gate (walk through it) and a turnstile post on each side
+	for x: float in [-0.95, 0.95]:
+		_add_part(self, Vector3(x, 1.25, 1.3), Vector3(0.18, 2.3, 0.5), "dark_steel")
+		_solid(Vector3(x, 1.25, 1.3), Vector3(0.18, 2.3, 0.5))
+	_add_part(self, Vector3(0.0, 2.45, 1.3), Vector3(2.08, 0.16, 0.5), "dark_steel")
+	_add_part(self, Vector3(0.0, 2.45, 1.57), Vector3(0.3, 0.08, 0.03), "lamp_green")
+	for x: float in [-1.75, 1.75]:
+		_add_part(self, Vector3(x, 0.6, 3.0), Vector3(0.22, 1.0, 1.1), "steel")
+		_add_part(self, Vector3(x, 1.12, 3.0), Vector3(0.26, 0.05, 1.14), "yellow")
+		_solid(Vector3(x, 0.6, 3.0), Vector3(0.22, 1.0, 1.1))
+	# the time clock beside the way in
+	_add_part(self, Vector3(6.82, 1.45, 1.4), Vector3(0.14, 0.55, 0.45), "dark_steel")
+	_add_part(self, Vector3(6.73, 1.62, 1.4), Vector3(0.03, 0.1, 0.3), "lamp_green")
+	_board("TIME CLOCK", Vector3(6.86, 2.2, 1.4), Vector2(1.0, 0.28), -PI * 0.5, "white_panel", Color(0.05, 0.05, 0.05), 48)
 	# vending machines
-	var machines := [[1.8, "vend_red", "SODA"], [3.1, "vend_blue", "SNACKS"]]
+	var machines := [[3.0, "vend_red", "SODA"], [4.3, "vend_blue", "SNACKS"]]
 	for entry in machines:
-		var x: float = entry[0]
-		_add_part(self, Vector3(x, 1.05, wall_z + 0.5), Vector3(1.05, 1.9, 0.9), entry[1])
-		_add_part(self, Vector3(x, 1.25, wall_z + 0.96), Vector3(0.75, 1.1, 0.03), "vend_glow")
-		_add_part(self, Vector3(x, 0.4, wall_z + 0.96), Vector3(0.75, 0.2, 0.03), "black")
+		var z: float = entry[0]
+		_add_part(self, Vector3(6.4, 1.05, z), Vector3(0.9, 1.9, 1.05), entry[1])
+		_add_part(self, Vector3(5.94, 1.25, z), Vector3(0.03, 1.1, 0.75), "vend_glow")
+		_add_part(self, Vector3(5.94, 0.4, z), Vector3(0.03, 0.2, 0.75), "black")
 		var label := Label3D.new()
 		label.text = entry[2]
 		label.font_size = 48
 		label.pixel_size = 0.004
 		label.modulate = Color(1, 1, 1)
 		label.outline_size = 0
-		label.position = Vector3(x, 1.88, wall_z + 0.97)
+		label.position = Vector3(5.93, 1.88, z)
+		label.rotation.y = -PI * 0.5
 		add_child(label)
-		_solid(Vector3(x, 1.05, wall_z + 0.5), Vector3(1.05, 1.9, 0.9))
-	# notice board
-	_add_part(self, Vector3(6.6, 1.9, wall_z + 0.08), Vector3(3.0, 1.4, 0.06), "dark_steel")
-	_add_part(self, Vector3(6.6, 1.9, wall_z + 0.12), Vector3(2.88, 1.28, 0.04), "cork")
+		_solid(Vector3(6.4, 1.05, z), Vector3(0.9, 1.9, 1.05))
+	# a bench
+	_add_part(self, Vector3(6.35, 0.5, 6.8), Vector3(0.5, 0.08, 2.2), "wood")
+	_add_part(self, Vector3(6.62, 0.8, 6.8), Vector3(0.08, 0.55, 2.2), "wood")
+	for dz: float in [-0.9, 0.9]:
+		_add_part(self, Vector3(6.35, 0.3, 6.8 + dz), Vector3(0.4, 0.4, 0.08), "dark_steel")
+	_solid(Vector3(6.4, 0.5, 6.8), Vector3(0.6, 1.0, 2.2))
+	# notice board on the north wall, east of the door
+	_add_part(self, Vector3(4.5, 1.9, 0.14), Vector3(3.0, 1.4, 0.06), "dark_steel")
+	_add_part(self, Vector3(4.5, 1.9, 0.18), Vector3(2.88, 1.28, 0.04), "cork")
 	var notes := [[-1.0, 0.3, "ALL\nMEMOS ARE\nMANDATORY"], [0.0, -0.2, "LOST:\nONE (1)\nSPIRIT"], [0.95, 0.25, "BREAKS\nARE A\nMYTH"]]
 	for note in notes:
 		var sheet := MeshInstance3D.new()
@@ -1119,7 +994,7 @@ func _add_hall_props() -> void:
 		sheet_mesh.size = Vector3(0.7, 0.55, 0.01)
 		sheet.mesh = sheet_mesh
 		sheet.material_override = _mat("white_panel")
-		sheet.position = Vector3(6.6 + float(note[0]), 1.9 + float(note[1]) * 0.8, wall_z + 0.16)
+		sheet.position = Vector3(4.5 + float(note[0]), 1.9 + float(note[1]) * 0.8, 0.22)
 		sheet.rotation.z = float(note[0]) * 0.05
 		add_child(sheet)
 		var text := Label3D.new()
@@ -1130,18 +1005,10 @@ func _add_hall_props() -> void:
 		text.outline_size = 0
 		text.position = Vector3(0, 0, 0.008)
 		sheet.add_child(text)
-	# big banners
-	_board("THE COMPANY LOVES YOU.   YOU OWE THE COMPANY.", Vector3(0.0, 5.7, wall_z + 0.04), Vector2(15.0, 1.5), 0.0, "blue_sign", Color(1, 1, 1), 80)
-	_board("WELCOME TO WORK.   PLEASE ENJOY YOUR OBLIGATIONS.", Vector3(0.0, 5.7, 9.79), Vector2(12.0, 1.3), PI, "red_sign", Color(1, 1, 1), 72)
-	# benches along the west wall
-	for z in [-9.0, -5.0]:
-		_add_part(self, Vector3(-9.35, 0.5, z), Vector3(0.5, 0.08, 2.2), "wood")
-		_add_part(self, Vector3(-9.62, 0.8, z), Vector3(0.08, 0.55, 2.2), "wood")
-		for dz in [-0.9, 0.9]:
-			_add_part(self, Vector3(-9.35, 0.3, z + dz), Vector3(0.4, 0.4, 0.08), "dark_steel")
-		_solid(Vector3(-9.4, 0.5, z), Vector3(0.6, 1.0, 2.2))
-	# sad potted plants
-	for at in [Vector3(-9.2, 0, 8.6), Vector3(9.2, 0, -12.8), Vector3(9.2, 0, 1.0), Vector3(-1.0, 0, -12.9), Vector3(4.6, 0, -12.9)]:
+	_board("THE COMPANY LOVES YOU.\nYOU OWE THE COMPANY.", Vector3(-4.5, 2.4, 0.14), Vector2(3.8, 0.9), 0.0, "blue_sign", Color(1, 1, 1), 64)
+	_board("PLEASE ENJOY YOUR OBLIGATIONS.", Vector3(4.5, 2.8, 9.8), Vector2(4.2, 0.5), PI, "red_sign", Color(1, 1, 1), 64)
+	# sad potted plants in the south corners
+	for at: Vector3 in [Vector3(-6.3, 0, 9.2), Vector3(6.3, 0, 9.2)]:
 		var pot := MeshInstance3D.new()
 		pot.mesh = _cylinder_mesh()
 		pot.material_override = _mat("pot")
@@ -1162,9 +1029,8 @@ func _add_hall_props() -> void:
 		_solid(Vector3(at.x, 0.5, at.z), Vector3(0.5, 0.8, 0.5))
 	# mats and floor lines
 	_flat_mat(Vector3(0.0, 0, 8.7), Vector2(3.4, 1.8))
-	_flat_mat(Vector3(8.6, 0, 7.0), Vector2(1.6, 3.2))
 	_floor_text("WELCOME", Vector3(0.0, 0, 8.7), PI, 0.7)
-	_hatch(Vector3(9.6, 0, 7.0), Vector2(0.9, 3.4))
+	_hatch(Vector3(0.0, 0, 0.55), Vector2(3.6, 0.7))
 
 
 func _flat_mat(center: Vector3, size: Vector2) -> void:
@@ -1176,36 +1042,23 @@ func _flat_mat(center: Vector3, size: Vector2) -> void:
 	add_child(mat)
 
 
-# ------------------------------------------------------------------------------------------------------ extra stock room
+# ------------------------------------------------------------------------------------------------------ reserve stock
 const RACK_BEAMS: Array[float] = [0.25, 1.95, 3.65, 5.35, 7.05]
 const RACK_HEIGHT := 8.75
 const RACK_DEPTH := 1.1
-## The x of the middle of each double-row rack island in the extra stock room.
-const ISLAND_X: Array[float] = [29.25, 34.4, 39.55]
-
-
-## Tall pallet racking (blue uprights, orange beams) along both long walls and the back wall of the extra stock room, every
-## pallet position loaded with cardboard boxes (a few left empty), a forklift to serve it, a pallet jack and some pallets on the floor.
+## Tall pallet racking (blue uprights, orange beams) in the reserve stock area: along the back wall, and a second row
+## behind the walkway wall with gaps at the two ways in. Every pallet position is loaded with cardboard boxes (a few left
+## empty), with some pallets and a pallet jack on the floor.
 func _add_stock_racks() -> void:
-	# along the long walls (the north parts, then a shorter piece at the south end) and the back wall
-	_add_rack(Vector3(24.65, 0.0, -77.6), true, 17.4, 6, 11)
-	_add_rack(Vector3(44.15, 0.0, -77.6), true, 17.4, 6, 12)
-	_add_rack(Vector3(24.65, 0.0, -58.8), true, 6.0, 2, 14)
-	_add_rack(Vector3(44.15, 0.0, -58.8), true, 6.0, 2, 15)
-	_add_rack(Vector3(27.4, 0.0, -79.7), false, 14.2, 5, 13)
-	# three double-row islands in the middle (aisles of about 3 m for the forklift), cut by a cross aisle at z -69 .. -62
-	var rack_seed := 20
-	for x in ISLAND_X:
-		for row in [-0.55, 0.55]:
-			_add_rack(Vector3(x + row, 0.0, -78.8), true, 9.6, 4, rack_seed)
-			_add_rack(Vector3(x + row, 0.0, -61.8), true, 7.6, 3, rack_seed + 50)
-			rack_seed += 1
+	_add_rack(Vector3(-22.0, 0.0, -51.2), false, 50.0, 18, 11)
+	_add_rack(Vector3(-22.0, 0.0, -43.4), false, 17.0, 6, 12)
+	_add_rack(Vector3(5.0, 0.0, -43.4), false, 17.0, 6, 14)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
-	for at in [Vector2(34.4, -67.6), Vector2(39.6, -62.6), Vector2(42.4, -68.0), Vector2(30.4, -62.8)]:
-		_add_pallet_load(at, FLOOR_Y, true, rng, 3)
-		_solid(Vector3(at.x, 0.75, at.y), Vector3(1.0, 1.3, 1.2))
-	_add_pallet_jack(Vector3(29.4, FLOOR_Y, -66.2), 1.2)
+	for at: Vector2 in [Vector2(-13.0, -47.8), Vector2(2.0, -48.8), Vector2(21.0, -46.6), Vector2(27.0, -49.0)]:
+		_add_pallet_load(at, FLOOR_Y, false, rng, 3)
+		_solid(Vector3(at.x, 0.75, at.y), Vector3(1.2, 1.3, 1.0))
+	_add_pallet_jack(Vector3(17.5, FLOOR_Y, -46.4), 1.2)
 
 
 func _rack_point(start: Vector3, along_z: bool, a: float, d: float, y: float) -> Vector3:

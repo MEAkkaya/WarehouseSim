@@ -96,9 +96,11 @@ func _warm_up() -> void:
 	# Look at all of it, so everything gets drawn once.
 	var poses := [
 		[Vector3(0, 1.7, 6.0), Vector3(0, 1.2, -10.0)],
-		[Vector3(0, 2.0, 2.0), Vector3(-20, 1.0, -3.0)],
-		[Vector3(0, 2.0, 2.0), Vector3(20, 1.0, -3.0)],
-		[Vector3(-6, 4.5, 4.0), Vector3(6, 3.0, -8.0)],
+		[Vector3(0, 4.5, -2.0), Vector3(-20, 1.0, -8.0)],
+		[Vector3(0, 4.5, -2.0), Vector3(30, 1.0, -8.0)],
+		[Vector3(0, 5.0, -19.0), Vector3(-18, 1.0, -35.0)],
+		[Vector3(0, 5.0, -19.0), Vector3(30, 1.0, -35.0)],
+		[Vector3(10, 8.0, 8.0), Vector3(20, 1.0, -46.0)],
 	]
 	for pose in poses:
 		camera.global_position = pose[0]
@@ -172,19 +174,17 @@ func _update_shift() -> void:
 ## The interior is put together over several frames, never in one go. The scene is
 ## instantiated (that is cheap), then its children are taken out and added one by one
 ## through the interior's LoadQueue - in the order they are seen: walls and floor
-## first, then the furniture, the second-floor slabs, the storage regions (whose
-## shelves fill up afterwards) and last the "logic" nodes (stocking, events).
-const STAGE_LOGIC: Array[String] = ["SupervisorManager", "VisitGenerator", "EventRunner"]
+## first, then the furniture, the storage regions (whose shelves fill up afterwards)
+## and last the "logic" nodes (stocking, events).
+const STAGE_LOGIC: Array[String] = ["VisitGenerator", "EventRunner"]
 
 
 func _stage_of(node: Node) -> int:
 	if node is StorageRegion:
-		return 3
+		return 2
 	if node.name in STAGE_LOGIC:
-		return 4
-	if node is CSGShape3D:
-		return 2 if node.is_in_group("mezzanine") else 0
-	if node is Label3D:
+		return 3
+	if node is CSGShape3D or node is Label3D:
 		return 0
 	return 1
 
@@ -196,7 +196,7 @@ func _load_interior() -> void:
 		root.set_meta(&"warmup", true)  # no event, nobody to see it
 	interior = root
 	var queue := root.get_node("LoadQueue") as LoadQueue
-	var stages: Array = [[], [], [], [], []]
+	var stages: Array = [[], [], [], []]
 	for child in root.get_children():
 		root.remove_child(child)
 		# A node that remembers its scene owner is slow to re-add (~15 ms each); the
@@ -208,7 +208,7 @@ func _load_interior() -> void:
 		_staged.append(child)
 	root.add_child(queue)  # the queue must exist before anything else is added
 	interior_parent.add_child(root)
-	for stage in 5:
+	for stage in 4:
 		for node: Node in stages[stage]:
 			queue.enqueue(_add_staged.bind(root, node))
 		if stage == 1:
@@ -260,7 +260,7 @@ func _destroy_sliced(root: Node) -> void:
 	_staged.clear()
 	root.set_meta(&"unloading", true)  # events skip their (pointless) clean-up of the room
 	# Stop the builder and the event first, while everything still exists.
-	for node_name in ["LoadQueue", "EventRunner", "VisitGenerator", "SupervisorManager"]:
+	for node_name in ["LoadQueue", "EventRunner", "VisitGenerator"]:
 		var node := root.get_node_or_null(node_name)
 		if node != null:
 			node.free()

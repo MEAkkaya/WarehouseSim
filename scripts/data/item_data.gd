@@ -42,6 +42,17 @@ extends Resource
 ## A vehicle you can pocket (the skateboard): put down or thrown, it is this scene (a Vehicle whose `item_id` is this
 ## item's id) and not a loose item. A path, not a PackedScene: the scene and the item may not load each other.
 @export_file("*.tscn") var vehicle_scene: String = ""
+## Too big for a pocket: a shop does not hand it to you, it puts it down outside (the bicycle).
+@export var delivered: bool = false
+## A ball: it rolls and bounces when dropped or thrown (see WorldItem). 0 = not a ball, else how bouncy, up to 1.
+@export_range(0.0, 1.0) var ball_bounce: float = 0.0
+
+@export_group("Wearing it")
+## Something you wear: used from the hotbar it goes to its equipment slot (Z shows those) instead of being placed.
+@export var equippable: bool = false
+@export var equip_slot: StringName = &"glasses"
+## What the world looks like while it is worn: a canvas_item material that reads the screen. The HUD is not touched.
+@export var view_effect: Material
 
 @export_group("Placeholder (used when no model is set)")
 @export var placeholder_size: Vector3 = Vector3(0.25, 0.25, 0.25)

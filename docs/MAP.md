@@ -21,49 +21,26 @@ left flat is the shady **Back Room** (Mon-Fri); it is marked on the phone map an
 benches and wanted posters; behind a locked door three holding cells with bars; an open office area (3 desks), the chief's office (locked) and
 two patrol cars and a flag pole outside. The front door and the office door open; the cells and the chief's room are locked.
 
-## Warehouse layout (the big version, as the walls stand after the last editor changes)
-```
- z=-80.7  +---------------- EXTRA STOCK ROOM (x 23.2..45.5) --------------+
-          |  tall racks, 3 rack islands, forklift, crate stacks              |
- z=-51.4  +-----------------------[ opening ]----------------------------+
-          z -51.4..-39.5          | passage x 33.6..42.1 (floor in warehouse.tscn, walls + roof in the shell)
- z=-39.5  +-------------------------[ opening ]-----------------------------+
-          |  Y room (8 corridors), 2nd floor over both ends                |   x 9.85..53.65
- z=-27.7  +-----------+---------+------------------+-------+---------------+
-          |  Z room   | utility |      X room                                |
- z=-4.8   +--[door]---+---------+--------------------[door]----------------+
-          | HALL |      CORRIDOR (desk, dispensers, belt, robot, pallet)    |
- z=10     +--[door]-+----+----+--[LOADING GAP x 23..29.5, garage door]----+
-          x=10  (hall + office are west of x=10)                            x=53.5
-```
-All walls and the roof: the warehouse proper is 13 m high (`WarehouseLayout.CEILING` = 13); the hall and office are 8.5 m (`HALL_CEILING`). The second floor's top is 3.8 m; the extra stock room has 8.75 m racking, a forklift and a pallet jack; the ladder-ramp (second-floor backup, walk up it) lives in the cross aisle at the south end of the gap between the two halves of the second floor.
-The OUTER shell (outer walls, roofs, the walls around the stock room and the passage, the garage door) is in `world.tscn`
-(`WarehouseShell`, always loaded); the rooms' floors and inner walls are in `warehouse.tscn` (loaded while you are inside).
-When you move one of them, move the other (the shell follows the floors).
-Aisles between the shelf rows are 2.6 m wide (`StorageRegion.aisle_width`), the rooms have 2-3 m of free floor around the shelves.
-Outside: plaza + parking (west), the loading yard (the trucks) south of the corridor, in front of the loading gap.
+## Warehouse layout (fulfilment centre)
+See [WAREHOUSE_BLUEPRINT.md](WAREHOUSE_BLUEPRINT.md) for the floor plan and what each area is.
+
+The OUTER shell (outer walls, roof, the staff lobby, the loading-gap garage door) is in `world.tscn`
+(`WarehouseShell`, always loaded); floors, inner walls, shelves and equipment are in `warehouse.tscn` (loaded while you
+are inside). Shared coordinates are in `scripts/world/warehouse_layout.gd`. The warehouse is 13 m high
+(`WarehouseLayout.CEILING`), the lobby 3.7 m (`HALL_CEILING`). Aisles between shelf rows are 2.6 m
+(`StorageRegion.aisle_width`). Outside: the loading yard and trucks south of the front wall.
 Older layouts are kept for reference in docs/old_layout/.
 
 ## Warehouse look
-The floor is polished concrete, the walls have a dark-teal dado with a yellow stripe, the roof is ribbed steel on trusses with hanging dome lamps; pipes,
-pilasters with hazard guards, wall fans, a moving gantry crane, dock doors with daylight windows, skylight shafts, floor markings, signs, and a furnished
-entrance hall/office. See [WAREHOUSE_DECOR.md](WAREHOUSE_DECOR.md) (what exists, how to change it) and [WAREHOUSE_ASSET_WISHLIST.md](WAREHOUSE_ASSET_WISHLIST.md) (models and
-textures that would replace the generated placeholders).
+Polished stone floor, walls with a dark-teal dado and yellow stripe, ribbed steel roof on trusses with hanging dome
+lamps, pipes and columns along the outer walls, wall fans, dock doors with daylight windows, skylight shafts, floor
+markings, signs and a furnished staff lobby. See [WAREHOUSE_DECOR.md](WAREHOUSE_DECOR.md) and
+[WAREHOUSE_ASSET_WISHLIST.md](WAREHOUSE_ASSET_WISHLIST.md).
 
-## Storeroom regions (built: `scripts/world/storage_region.gd`)
-Regions X, Y and Z are blocks of parallel corridors made of free-standing boltless
-shelves (`boltlessshelf.glb`, one layer per shelf, stacked). Shelves stand back
-to back between corridors; there are no walls inside the regions.
-
-| Region | Corridors | Notes |
-|---|---|---|
-| X | 5 (A-E) | east, below Y |
-| Z | 5 (A-E) | west, below Y |
-| Y | 8 (A-H) | north, across the top |
-
-Each corridor has 10 columns (5 per side) and 4 shelf levels = 40 shelves, so X/Z
-have 200 shelves each and Y has 320. Counts are exports on the region node
-(`corridor_count`, `columns_per_side`, `levels`, `aisle_width`).
+## Pick towers (built: `scripts/world/storage_region.gd`)
+Regions X (west), Y (middle) and Z (east) are blocks of parallel corridors of free-standing boltless shelves
+(`boltlessshelf.glb`, one layer per shelf, stacked), side by side in the north half of the hall. Each has 5 corridors
+(A-E) of 9 columns per side, 2 to 4 shelves high (random every visit). There are no walls between them.
 
 ## Shelf IDs
 `<region><corridor letter> <column> <level>` - e.g. **XC 04 03**:
@@ -77,26 +54,11 @@ region X, corridor C (3rd), column 04, level 03 (3rd board, counted from the bot
 - Shelves are created empty. Items will be assigned per ID later
   (`StorageRegion.get_shelf("XC 04 03")`).
 
-## Test level placement
-`scenes/levels/warehouse.tscn`: the old work area (desk, box piles, pallet, the 9
-test shelves on the back wall) stays around the origin; the regions sit north of
-the work area (Z at x -22.8, X at x 4.8, both starting z -8; Y at x -14.4, z -19.7).
-The test back wall was removed; the 9 test shelves stand free as 3 stacks of 3.
-
-## Route through the storeroom (built)
-The storeroom is a one-way loop: **entrance door (reception wall, above region X) ->
-X -> up to the cross aisle -> Y (up one corridor, along the north aisle, down
-another) -> Z -> exit door (reception wall, below Z)**. A divider wall between X
-and Z, closed corners at the cross aisle and the outer walls force this order.
-Verified with a flood fill over the physics world: with Y blocked off, Z and the
-exit are unreachable from the entrance. (The doors are open gaps, so walking
-backwards is possible; real one-way doors/turnstiles come later.)
-
 ## Scenes
 - `scenes/levels/world.tscn` - MAIN SCENE: sky/sun/moon, player, town, warehouse
-  shell (outer walls + door) and the `WarehouseSite` entrance logic.
-- `scenes/levels/warehouse.tscn` - the INTERIOR only: floor, work area, storeroom
-  regions, inner walls. Created when you walk in, deleted when you walk out.
+  shell (outer walls, lobby) and the `WarehouseSite` entrance logic.
+- `scenes/levels/warehouse.tscn` - the INTERIOR only: floor, pick towers, reserve and returns walls, equipment.
+  Created when you walk in, deleted when you walk out.
 - The town is part of `world.tscn` (node `Town`); see "Town" below.
 
 ## Town (built: blockout from an aerial reference photo)
@@ -135,14 +97,12 @@ Map coordinates are metres, x east, z south, origin = warehouse centre.
 - **Farm animals** by the barn (still placeholders): Wilson the chicken (262, 93) and Jimothy the raccoon (267, 91) on its
   north side, Juan the horse (275, 102) east of it.
 
-## Lobby (built)
-Behind the outer door is a small lobby (16 x 5 m) that belongs to the building shell
-and is ALWAYS loaded, so entering never shows an unloaded room. A second wall with
-the "WAREHOUSE FLOOR - CLOCK IN" door separates it from the warehouse floor. Standing
-in the lobby loads the interior; the inner door stays shut until it is ready, then
-slides down into the floor. Stepping onto the floor clocks you in; stepping back into
-the lobby clocks you out (what you carry stays behind); leaving to town deletes the
-interior. Logic: `scripts/world/warehouse_site.gd` (LobbyZone and WorkZone).
+## Staff lobby (built)
+Behind the main door is the staff lobby (14 x 10 m) that belongs to the building shell and is ALWAYS loaded, so
+entering never shows an unloaded room. Standing in it loads the interior; the inner door ("WAREHOUSE FLOOR - CLOCK
+IN") stays shut until it is ready, then slides down into the floor. Stepping onto the floor clocks you in; stepping
+back into the lobby clocks you out (what you carry stays behind); leaving to town deletes the interior. Logic:
+`scripts/world/warehouse_site.gd` (LobbyZone and WorkZone).
 
 ## The town now (small-town layout, hand-editable)
 The neighbourhood was redone as an organic small town (the old grid of straight streets and ~55 block houses is gone). Everything below is a node under `Town` in
@@ -160,7 +120,7 @@ The neighbourhood was redone as an organic small town (the old grid of straight 
 - Not changed: the warehouse and industrial area, the shops column along the entrance street, the furniture shop, the west park, the diner, the station, lakes, fields, tunnels.
 
 ## Town buildings (the main street and the lake)
-The six single-rectangle shops (Town/Buildings/Shops) and House03 are gone. In their place, `Town/Buildings/TownCentre` holds 12 buildings made by
+The six single-rectangle shops (Town/Buildings/Shops) and House03 are gone. In their place, `Town/Buildings/TownCentre` holds 13 buildings made by
 a generator (scenes/buildings/town/*.tscn, plain nodes: boxes, your furniture models, SwingDoors). Front = +z in each scene; sizes in metres (width x depth).
 | Building | Size | Where | Inside |
 |---|---|---|---|
@@ -170,12 +130,13 @@ a generator (scenes/buildings/town/*.tscn, plain nodes: boxes, your furniture mo
 | Bakery, Barber, Pub, Post office, Church | 8x8, 7x8, 10x12, 9x10, 9x17 (the church at x 70-80, z 63-80) | east side z 107-124 and z 127-148, the church east of the hardware store | LOCKED (nothing inside to do): dark shutters instead of windows, a CLOSED sign |
 | Market | 14 x 11 | north side of High Street, x 43-57 | 8 vegetable and 3 fruit stands (apple, orange, banana: also stocked in the warehouse) (small health + energy), produce tables, fridges, checkout |
 | Hardware store | 11 x 11 | north side of High Street, x 59-70 | 8 stands: screwdriver, hammer, duct tape, padlock, paint, rope, crowbar, ladder; tool shelves |
+| Sports shop | 9 x 9 | north side of High Street, x 10.5-19.5, z 73-82 | basketball $25, golf ball $3, tennis racket $35, baseball bat $30, skateboard $45, bicycle $180 (stood outside, right of the door) |
 | Town Clinic | 18 x 13 | east side of the entrance street, south of the post office, z 150-168 | waiting room, reception (pay $25 for full health), 2 exam rooms, a ward with 2 beds: the `WakeSpot` marker is where you wake up after fainting or a knock-out |
 | Fishing shop | 9 x 9 | north shore of the beach lake | rod, bait tin, tackle box; aquarium, rod rack |
 Outside the lake: the **fishing pier** (`scenes/props/fishing_pier.tscn`, 20 m into the lake; fish from it, from the shore or wading, see "Fishing" in docs/SYSTEMS.md), the **trash
 collection** bin left of the shop door (pays for the junk you fish out),
 a dirt track from the main road to the shop, and the farm's **well** (`water_well.tscn`, +8 energy, a minute to refill) by the middle barn.
 The shop products are `ShopStand` nodes (scripts/props/shop_stand.gd): click to buy one for the item's price (off shift only). The market's produce is on `ShopBasket` nodes instead (scripts/props/shop_basket.gd, a ShopStand drawn as the grocery_basket model at scale 0.27 with the produce heaped inside). Items for the shops are in
-data/items with `warehouse = false` (never stocked on the warehouse shelves): 4 medicines, 8 vegetables, fishing gear, 2 fish (nothing gives them yet), 8 tools (the `trash_*` items are lake catches). `ItemData.health_restore`
+data/items with `warehouse = false` (never stocked on the warehouse shelves): 4 medicines, 8 vegetables, fishing gear, 2 fish (nothing gives them yet), 8 tools, 6 sports goods (`SportsShop.tscn`, made from the fishing shop's walls) (the `trash_*` items are lake catches). `ItemData.health_restore`
 makes any item heal.
 (House01 and House04 were removed to make room for the clinic and the church.)

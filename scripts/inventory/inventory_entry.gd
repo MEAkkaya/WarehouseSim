@@ -33,6 +33,16 @@ func is_vehicle() -> bool:
 	return kind == Kind.ITEM and item.vehicle_scene != ""
 
 
+## Something to wear (see ItemData.equippable).
+func is_equippable() -> bool:
+	return kind == Kind.ITEM and item.equippable
+
+
+## Yours rather than the job's: kept when you clock out, and it goes in no box.
+func is_personal() -> bool:
+	return is_vehicle() or is_equippable()
+
+
 ## Short text for the hotbar slot.
 func get_label() -> String:
 	if kind == Kind.BILL:

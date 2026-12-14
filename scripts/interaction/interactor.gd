@@ -13,7 +13,7 @@ extends RayCast3D
 ## while you can interact with it.
 ##
 ## Which button: E (action `activate`) for things you USE (doors, vehicles, people, counters, machines, the bed...).
-## Left click (action `interact`) for what you HANDLE over and over (items, boxes, bills, pallets, the belt, the ladder,
+## Left click (action `interact`) for what you HANDLE over and over (items, boxes, bills, pallets, the belt,
 ## shop products): those say so with `get_use_action()`.
 
 ## Fired when the aimed-at thing changes (null = looking at nothing).

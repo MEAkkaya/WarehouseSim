@@ -5,7 +5,7 @@ extends Node3D
 ## are DayNightCycle's work.
 ##
 ## The drops are GPU particles in a box above the camera. A height field (a picture of every roof and floor seen from above)
-## stops them where they hit something, so it does not rain inside buildings, tunnels or under the second floor.
+## stops them where they hit something, so it does not rain inside buildings or tunnels.
 
 ## The visual layer the rain is drawn on (so cameras like the map's can leave it out).
 const LAYER := 11

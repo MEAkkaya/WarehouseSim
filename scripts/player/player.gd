@@ -114,6 +114,7 @@ var carried: Box:
 		return held as Box
 ## The hotbar: small items and bills.
 var inventory: Inventory
+var _vision: VisionEffect = null   # how the world looks through what you wear
 
 # What the selected-item model in the hand currently shows.
 var _hand_entry: InventoryEntry = null
@@ -159,6 +160,10 @@ var _idle_time: float = 0.0
 ## strongly gravity pulls the player (the low-gravity event lowers it).
 var friction_factor: float = 1.0
 var _stumble: float = 0.0        # seconds left of running off your own momentum (put off a vehicle that was moving)
+## The level velocity your OWN legs give you, from the keys alone: belts, fans, knocks and a slippery floor move you
+## without making you walk. The walk animation, the camera bob and the carried box's bob follow its length.
+var _own_velocity: Vector2 = Vector2.ZERO
+var _stride_speed: float = 0.0
 var gravity_factor: float = 1.0
 ## Wind this frame (horizontal = extra walking speed, vertical = acceleration).
 var _wind: Vector3 = Vector3.ZERO
@@ -282,6 +287,9 @@ func _ready() -> void:
 	inventory = Inventory.new(hotbar_size)
 	hud.bind_inventory(inventory)
 	inventory.changed.connect(_refresh_carry_hud)
+	_vision = VisionEffect.new()
+	add_child(_vision)
+	inventory.changed.connect(_apply_vision)
 	interactor.user = self
 	interactor.prompt_changed.connect(hud.set_prompt)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -360,7 +368,7 @@ func hands_in_view() -> bool:
 ## Makes the carried box bob and lag a little while the player moves, so it feels
 ## held rather than glued to the screen.
 func _update_carry_sway(delta: float) -> void:
-	var speed := Vector2(velocity.x, velocity.z).length()
+	var speed := _stride_speed
 	var target_strength := clampf(speed / sprint_speed, 0.0, 1.0)
 	_bob_strength = lerpf(_bob_strength, target_strength, 1.0 - exp(-8.0 * delta))
 	_bob_phase += speed * carry_bob_frequency * delta
@@ -402,7 +410,7 @@ func _update_carry_sway(delta: float) -> void:
 ## The walking bob of the camera: a small bounce with every step and a slower sway side to side, stronger when
 ## sprinting, gentle when crouched, gone in the air, on a bike or lying down.
 func _update_step_bob(delta: float) -> void:
-	var ground_speed := Vector2(velocity.x, velocity.z).length()
+	var ground_speed := _stride_speed
 	var walking := is_on_floor() and ground_speed > 0.4 and not frozen and vehicle == null and sleep_blend < 0.05
 	var target := clampf(ground_speed / sprint_speed, 0.0, 1.0) if walking else 0.0
 	if _crouching:
@@ -547,7 +555,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			punch.request()   # the guard is up (right button held): the click is a jab, not an interaction
 		# With something selected in the hotbar a click puts it in a box or places it;
 		# otherwise it takes / handles what you aim at (things you USE want E instead).
-		elif not _pick_up_vehicle() and not _click_with_item():
+		elif not _pick_up_vehicle() and not _use_equipment(true) and not _click_with_item():
 			if interactor.wants(event):
 				interactor.try_interact()
 	elif event.is_action_pressed("attach_bill"):  # B
@@ -559,8 +567,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("eat"):  # E, when there is nothing to use
 		if carried != null:
 			_hotbar_locked_notice()
-		else:
+		elif not _use_equipment(false):
 			eat_selected()
+	elif event.is_action_pressed("equipment"):  # Z
+		toggle_equipment()
 	elif event.is_action_pressed("box_take_item"):  # R
 		take_item_from_box()
 	elif event.is_action_pressed("box_detach_bill"):  # T
@@ -583,6 +593,43 @@ func _unhandled_input(event: InputEvent) -> void:
 			inventory.select(event.physical_keycode - KEY_1)  # number keys 1..n
 		else:
 			_hotbar_locked_notice()
+
+
+## Z: the equipment slots take the hotbar's place, and back.
+func toggle_equipment() -> void:
+	if carried != null:
+		_hotbar_locked_notice()
+		return
+	_charging_throw = false
+	hud.set_throw_power(-1.0)
+	inventory.show_equipment(not inventory.showing_equipment)
+
+
+## Left click or E with something to wear in your hand puts it on; with the equipment shown, takes the chosen one off.
+## What you aim at comes first for a click. Returns true if the press was used up.
+func _use_equipment(click: bool) -> bool:
+	if carried != null:
+		return false
+	var focus := interactor.focused
+	if click and is_instance_valid(focus) and not focus is Box and focus.can_interact(self):
+		return false
+	if inventory.showing_equipment:
+		if inventory.equipment[inventory.equipment_selected] == null:
+			return false
+		if inventory.unequip(inventory.equipment_selected):
+			Cues.play(self, &"equip", -10.0, 0.9)
+		else:
+			hud.deny(true)
+		return true
+	if not inventory.equip_selected():
+		return false
+	Cues.play(self, &"equip", -10.0)
+	return true
+
+
+func _apply_vision() -> void:
+	var glasses := inventory.get_worn(&"glasses")
+	_vision.show_effect(glasses.view_effect if glasses != null else null)
 
 
 ## True when no box is in the hands.
@@ -707,7 +754,7 @@ func _click_with_item() -> bool:
 	var entry := inventory.get_selected()
 	if entry == null:
 		return false
-	if is_instance_valid(focus) and focus is Box and not entry.is_vehicle():
+	if is_instance_valid(focus) and focus is Box and not entry.is_personal():
 		use_selected_item()
 		return true
 	if is_instance_valid(focus) and focus.can_interact(self):
@@ -913,6 +960,10 @@ func apply_save_data(data: Dictionary) -> void:
 		if item != null:
 			inventory.slots[i] = InventoryEntry.make_item(item, null)
 	inventory.select(clampi(int(data.get("selected", 0)), 0, inventory.size() - 1))
+	for id: Variant in data.get("equipment", []):
+		var worn := SaveGame.find_item(str(id))
+		if worn != null and worn.equippable:
+			inventory.wear(worn)
 	inventory.changed.emit()
 	hud.take_stock()   # (it was yours already: nothing "new" to list)
 	_update_camera()
@@ -1058,9 +1109,18 @@ func _update_use_prompt() -> void:
 			lines.append("[Left click] Put the box down")
 		if carried.attached_order == null and _bill_slot() != -1:
 			lines.append("[B] Attach the bill")
+	elif inventory.showing_equipment:
+		var worn := inventory.equipment[inventory.equipment_selected]
+		if worn != null and not focus_usable:
+			lines.append("[Left click] Take off %s" % worn.item.display_name)
+		lines.append("[Z] Back to the hotbar")
 	elif entry != null:
 		# Left click: into a box, or placed (unless you aim at something else to use).
-		if is_instance_valid(focus) and focus is Box:
+		if entry.is_equippable():
+			if not focus_usable or focus is Box:
+				lines.append("[Left click] Wear")
+			lines.append("[Z] Equipment")
+		elif is_instance_valid(focus) and focus is Box:
 			lines.append("[Left click] " + (focus as Box).get_use_hint(entry))
 		elif not focus_usable:
 			lines.append("[Left click] Place")
@@ -1240,6 +1300,7 @@ func enter_vehicle(target: Vehicle) -> void:
 	_charging_throw = false
 	hud.set_throw_power(-1.0)
 	punch.set_guard(false)
+	inventory.show_equipment(false)
 	if _crouching:
 		_crouching = false
 		_set_body_height(stand_height)
@@ -1850,11 +1911,14 @@ func _set_body_height(height: float) -> void:
 # `_physics_process` runs at a fixed rate (60 Hz default) - use it for anything
 # involving physics bodies. `delta` is the time step in seconds.
 func _physics_process(delta: float) -> void:
-	if throw_state != Throw.NONE:
-		_physics_thrown(delta)
-		return
-	if vehicle != null:
-		_ride(delta)
+	if throw_state != Throw.NONE or vehicle != null:
+		_own_velocity = Vector2.ZERO
+		_stride_speed = 0.0
+		body.stride_speed = 0.0
+		if throw_state != Throw.NONE:
+			_physics_thrown(delta)
+		else:
+			_ride(delta)
 		return
 	# Turn the body to match where we look, so "forward" below follows the camera.
 	rotation.y = _yaw
@@ -1904,6 +1968,8 @@ func _physics_process(delta: float) -> void:
 	if friction_factor < 1.0:
 		# A waxed floor: little grip, and a heavy box makes it even worse.
 		rate *= friction_factor / (1.0 + 0.08 * (carried.get_weight() if carried != null else 0.0))
+	_own_velocity = _own_velocity.move_toward(Vector2(target.x, target.z),
+			(acceleration if input_dir != Vector2.ZERO else deceleration) * delta)
 	# Wind (fans) and conveyors add to where we want to go; updrafts push upwards.
 	_wind = _wind_next
 	_wind_next = Vector3.ZERO
@@ -1922,4 +1988,17 @@ func _physics_process(delta: float) -> void:
 		# Walking into a low item must push it, not lift us over it: undo the climb.
 		global_position.y = height_before
 		velocity.y = minf(velocity.y, 0.0)
+	_update_stride()
 	_check_hot_floor(delta)
+
+
+## How fast the legs are going this tick (see `_own_velocity`). Walking into a wall they stop; just put off a moving
+## vehicle they run off your momentum.
+func _update_stride() -> void:
+	_stride_speed = _own_velocity.length()
+	var actual := Vector2(velocity.x, velocity.z).length()
+	if _stumble > 0.0:
+		_stride_speed = actual
+	elif is_on_wall():
+		_stride_speed = minf(_stride_speed, actual)
+	body.stride_speed = _stride_speed

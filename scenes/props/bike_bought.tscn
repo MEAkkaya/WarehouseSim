@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/bike.tscn" id="1_bike"]
+
+[node name="BoughtBike" instance=ExtResource("1_bike")]
+; A bicycle bought at the sports shop. `item_id` makes the save list it (it is not part of the world scene);
+; it is not `pocketable`, so it stays a bicycle.
+item_id = &"bicycle"
+pocketable = false

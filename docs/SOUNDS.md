@@ -12,6 +12,7 @@ recording comes out too loud or quiet.
 |---|---|---|
 | `coin` | money changes hands: buying, pay, bonus, winnings, trash collection | yours (from the slot machine on a win) |
 | `deny` | "that does not work": hands full, no money, box shut, no room | yours |
+| `equip` | putting something on, and (a little lower) taking it off | yours |
 | `good` | something went right: belt check passed (lamp), slot win, clinic treatment | both |
 | `ready` | the ATM | from the ATM |
 | `bad` | belt check failed (lamp), slot or card loss | both |

@@ -37,7 +37,8 @@ const BASE_MAX_ENERGY: float = 100.0
 ## Co-workers get this many orders per in-game hour at skill 1.0.
 const NPC_ORDERS_PER_HOUR: float = 0.45
 
-## The rules that never change. A supervisor who SEES you break one throws you out.
+## The rules that never change. A supervisor who SEES you break one throws you out. (None works in the warehouse at
+## the moment, so nothing enforces them until characters are added.)
 const FIXED_RULES: Array[String] = [
 	"No phones at work",
 	"No smoking",

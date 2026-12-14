@@ -3,15 +3,33 @@
 ## Controls
 WASD move, Shift sprint, Space jump, Ctrl/C crouch, mouse look. **E** USES what you aim at (doors, vehicles, people, counters,
 machines, desks, the bed). **Left click** HANDLES what you do over and over (take items, boxes and bills, buy shop products, pallet,
-belt, drag the ladder). Which is which: a class returning `&"interact"` from `get_use_action()` is click, everything else is E
+belt). Which is which: a class returning `&"interact"` from `get_use_action()` is click, everything else is E
 (`Interactor`). With an item selected in the hotbar,
 **Left click** puts it into the box you aim at, or - if you aim at nothing usable - places it where you aim;
 **Right click (hold)** throws it - the longer you hold, the harder (a bar fills under the crosshair and the item in your
 hand shakes more), **E** (aiming at nothing you can use with E) eat the selected edible item (takes 3 s, you cannot move meanwhile, and a supervisor who sees it catches you), **B** stick a bill from the hotbar
 on the box you aim at or carry (the selected bill, else the first one), **F** close/open the carried box, **R** take the last item out of the box you look at or carry (it must be open), **T** take the bill off
-that box (it goes to your hotbar, so you can stick it on another box), **Q** put down (also gets off the bike), **V** first / third person while riding (riding controls: "Vehicles and the bicycle"), 1-5 / wheel select hotbar, **Esc** phone.
+that box (it goes to your hotbar, so you can stick it on another box), **Q** put down (also gets off the bike), **V** first / third person while riding (riding controls: "Vehicles and the bicycle"), 1-5 / wheel select hotbar, **Z** hotbar <-> equipment ("Equipment" below), **Esc** phone.
 While you carry a box the hotbar is locked (greyed out; no selecting, eating or throwing - boxes are never thrown): **Left click** puts the
 box down (unless you aim at something usable, e.g. the belt), **Q** does too.
+
+## Equipment
+Some items are worn instead of placed (`ItemData.equippable`). With one selected, **Left click** or **E** moves it to its
+equipment slot (what was in that slot comes back to the hotbar); a click on something you aim at and can use comes first.
+**Z** swaps the hotbar for the equipment slots and back (not while carrying a box; getting on a vehicle goes back to the
+hotbar). There, **Left click** or **E** takes the chosen thing off, into the first free hotbar slot (full: denied).
+- Slots: `Inventory.EQUIPMENT_SLOTS` (one so far, `glasses`). A new kind of slot is a new name there and the same name in
+  the item's `equip_slot`.
+- What you wear is yours, not the job's: it stays through clock-in / clock-out and is saved (`equipment`). Equippable and
+  pocketed-vehicle items go in no box.
+- **Odd Glasses** (`data/items/glasses.tres`): not sold anywhere; meant to be found through an easter egg or a quest,
+  which does not exist yet (give them with `inventory.add(InventoryEntry.make_item(ItemCatalog.find("glasses"), null))`;
+  for testing, the phone's Dev app has "Give odd glasses"). Dropped in the world they are a loose item, and loose items
+  are not saved. They are not shown on the character's face.
+- **What you see through them:** `ItemData.view_effect`, a canvas material that reads the screen, drawn by `VisionEffect`
+  (scripts/player/vision_effect.gd) on a layer under the HUD, so only the world changes. The glasses use
+  `assets/shaders/vision_comic.tres` (flat bands of light and ink outlines). `vision_pixel.tres` (big dithered pixels) is
+  there too: put it in the item's `view_effect` to use it instead. Strength and colours are uniforms in the shaders.
 
 ## Autoloads (global singletons)
 - `GameState` (scripts/core/game_state.gd): bank, health, energy, the clock, shift pay + multiplier,
@@ -21,7 +39,7 @@ box down (unless you aim at something usable, e.g. the belt), **Q** does too.
 
 - `SaveGame` (scripts/core/save_game.gd): ONE save slot (user://savegame.json) + a backup of the last good save
   (savegame.bak; written via a temp file, loading falls back to the backup). Saves bank, health, energy, date, furniture,
-  ban, stats, the player's position/look direction, hotbar and where vehicles are. The warehouse is never saved: inside
+  ban, stats, the player's position/look direction, hotbar, equipment and where vehicles are. The warehouse is never saved: inside
   it you are saved as clocked out, in front of the door, hotbar empty (but for a pocketed skateboard); closing the window
   inside asks first ("Clock out and quit").
   Autosave: Saves a second after money changes, at shift end, at midnight, every
@@ -95,7 +113,7 @@ for example in an autoload's `_ready`; note `GameState.reset()` (new game) clear
 
 **Looks** (no textures): `DayNightCycle` greys the sky (`overcast` in sky_clouds.gdshader), weakens sun and moon and thickens the distance
 fog; `WeatherView` (node in world.tscn, `scripts/world/weather_view.gd`) rains GPU particles around the camera with ring splashes, stopped by a
-particle height field (so no rain indoors, under tunnels or the second floor), and fades the weather fog away while there is a roof over the
+particle height field (so no rain indoors, under tunnels), and fades the weather fog away while there is a roof over the
 camera. The rain is on visual layer 11 (the phone map leaves it out). No sound yet.
 
 ## Core loop
@@ -112,34 +130,36 @@ get off the bike...) is listed small and half transparent on the left side (`Pla
 `PlayerHUD.set_hints`).
 
 ## The warehouse layout and the loading line
-Numbers: `scripts/world/warehouse_layout.gd` (rooms, belt path, supervisor route, work loops, lights). The building
-is roofed (ceiling 13 m in the warehouse proper, 8.5 m in the hall and office, `WarehouseLayout.CEILING` / `HALL_CEILING`; the second floor's top is 3.8 m). From the main
-door (x = 0, z = 10, south): the hall and the office (x -10..10), the warehouse door (x = 10) into the corridor (x 10..53.5,
-z 2..10: reception, box dispensers, the order desk, the belt), then the Z room (west), a utility block, the X room
-(east), the Y room (north, 5 columns so the staircase rows climb 5 layers to the second floor) and, through a short
-passage from the Y room, the extra stock room (x 59.5..75.5, restocking crates and the blind spots).
-- Persistent walls (outer shell, hall, office, roof) are in scenes/levels/world.tscn under `WarehouseShell`; the walls between
-  the rooms are CSG boxes in scenes/levels/warehouse.tscn - move them in the editor. If you do, check `WarehouseLayout`:
-  supervisors/workers walk fixed paths and some events use the work-floor rectangles.
-- `CeilingLights`: lamps in every room (they go out in a power outage). `WarehouseOutside`: plaza, parking lot with cars,
-  loading-yard pavement.
-- `LoadingYard` (world scene): the loading line is INSIDE the corridor, at the south wall, next to the LOADING GAP (x 23..29.5):
-  `ConveyorBelt` (scripts/props/conveyor_belt.gd) runs along the wall from x 14.5 east to x 22.2; you put a CLOSED box on it where
-  you aim; at the end the box is checked (pay / multiplier) and `RobotArm` (inside, at (23.9, 6.9)) stacks it on the pallet (8
-  boxes) that waits in front of the gap. A full pallet is pushed out through the gap into the truck at the bay: the truck stands
-  OUTSIDE with its rear to the gap (rear door opens with the truck model's "Open" animation), the `GarageDoor` rolls up for it and
-  closes again, the truck drives off south, round a rounded turn onto the street (z 40) and east (`_route`, `_drive`), and the next one
-  backs in along the same way. If the player is outside (the interior is not loaded) the door stays shut and the pallet just goes
-  (nobody can see the inside). The truck is assets/models/truck.glb (scaled 0.7 in loading_yard.gd); the belt, robot and pallet are
-  placeholders. All the positions are in `WarehouseLayout` (BELT_PATH, ROBOT_BASE, PALLET_SPOT, TRUCK_BAY, TRUCK_ROUTE_*).
+The building is a single-order fulfilment centre on one floor: see [WAREHOUSE_BLUEPRINT.md](WAREHOUSE_BLUEPRINT.md).
+Shared numbers: `scripts/world/warehouse_layout.gd` (building, work floor, belt path, robot, pallet, truck, lamp rooms).
+- Persistent walls (outer shell, staff lobby, roof) are in scenes/levels/world.tscn under `WarehouseShell`; inner walls,
+  columns, shelves and equipment are in scenes/levels/warehouse.tscn.
+- `CeilingLights`: lamps everywhere (they go out in a power outage). `WarehouseOutside`: loading-yard pavement.
+- `LoadingYard` (world scene): the loading line is inside, next to the LOADING GAP (dock 4, x 30..36.5 in the front wall):
+  `ConveyorBelt` (scripts/props/conveyor_belt.gd; `path` is an export) runs past the pack stations from x 4 east to x 27,
+  turns towards the front wall and ends at the robot. You put a CLOSED box on it where you aim; at the end the box is
+  checked (pay / multiplier) and `RobotArm` (at (30.9, 6.9)) stacks it on the pallet (8 boxes) that waits in front of
+  the gap. A full pallet is pushed out through the gap into the truck at the bay: the truck stands OUTSIDE with its rear
+  to the gap (rear door opens with the truck model's "Open" animation), the `GarageDoor` rolls up for it and closes
+  again, the truck drives off and the next one backs in along the same way. If the player is outside (the interior is
+  not loaded) the door stays shut and the pallet just goes. The truck is assets/models/truck.glb (scaled 0.7 in
+  loading_yard.gd); the belt, robot and pallet are placeholders.
+- A save made outdoors on ground the building now covers is moved to the main door (`SaveGame.take_pending_player`,
+  and parked vehicles go back to their place in the scene).
 - `GarageDoor` (scripts/props/garage_door.gd, scenes/props/garage_door.tscn): a roller shutter (6.5 x 4.5 m) for a wall gap. `open()` /
   `close()` are coroutines (the shutter shrinks up into the wall above the gap, no collision while open). Group "garage_doors".
-- New models (scenes/props, each a wrapper with collision): `electric_unit` (1 in the warehouse corridor), `forklift` (1 in the corridor),
+- New models (scenes/props, each a wrapper with collision): `electric_unit` (1 in the warehouse), `forklift` (1 in shipping, 1 in reserve stock),
   `water_tower` (2, by the farms), `crate` and `barrel` (scale the root for other sizes; 26 + 13 placed in `Town/Props/Clutter`),
   `chimney` (4, on the factory roofs: `Town/Buildings/Industrial/Chimneys`), `brick_patch` (43 on outside walls: `Town/Props/BrickPatches`,
   origin on the wall surface, faces +z: turn it to the way the wall faces).
 - Thrown/dropped items use continuous collision detection (fast items no longer slip through walls) and a safety net
   puts back items that fall out of the world.
+
+## Walk animation follows the keys
+The player's walk/run clip, camera bob and carried-box bob follow the speed your OWN legs give you (`Player._stride_speed`,
+passed to `HumanModel.stride_speed`), not the speed of the body: conveyor belts, fans, knocks and sliding on a waxed floor move
+you without making you walk. Walking into a wall stops the legs; being put off a moving vehicle still makes them run off the
+momentum. NPC models keep animating from their movement.
 
 ## Pushing items
 The player is far heavier than any item: walking into a LOOSE item (dropped, knocked off a shelf) pushes it along
@@ -149,17 +169,17 @@ can be climbed without knocking the stock off.
 
 ## Dangers and mischief
 - Energy drains on shift; at zero you pass out (half pay, wake outside, 2 h lost).
-- Getting caught (`WarehouseSite._on_caught`): the camera turns to the supervisor who caught you
-  (`Player.look_at_point`), he says why, the screen fades, you wake up in front of the warehouse and a quest-style
-  entry (`Hud.show_quest`) tells you how long you are banned for (also the top line of the phone's Notices).
-- Supervisors (scripts/npc): see you in a cone, blocked by shelves. Core violations (phone, smoking,
-  gambling) in sight = caught (multiplier halved, thrown out, 3 h ban). Daily rule violations = strikes.
-  High multiplier = more supervisors and lectures that freeze you.
-- Blind spots: the dead-end pockets east/west of region Y (smoke break, poker; the dedicated black market dealer was removed from the warehouse).
+- **No supervisors or co-workers are in the warehouse at the moment** (persistent characters are to come), so nothing
+  catches you: phone, smoking or eating at work have no consequence. The code for it is still there:
+- Getting caught (`WarehouseSite._on_caught`): the camera turns to whoever caught you (`Player.look_at_point`), they say
+  why, the screen fades, you wake up in front of the warehouse and a quest-style entry (`Hud.show_quest`) tells you how
+  long you are banned for (also the top line of the phone's Notices).
+- Supervisors (scripts/npc, unused): see you in a cone, blocked by shelves. Core violations (phone, smoking, gambling)
+  in sight = caught (multiplier halved, thrown out, 3 h ban). Daily rule violations = strikes.
 
 ## Where things live
 - Interior (created on entry, deleted on exit): scenes/levels/warehouse.tscn. It contains the
-  VisitGenerator (random stock) and SupervisorManager.
+  VisitGenerator (random stock), the EventRunner and the LoadQueue.
 - Sidewalks and vegetation: `TownScenery` (scripts/world/town_scenery.gd, created by TownBuilder after the buildings;
   sidewalks follow every `TownRoad` of the scene).
   Curb pieces (`sidewalk.glb`) along both sides of every street, left open at crossings. The corner model
@@ -235,24 +255,14 @@ Supervisor sight and lecture timing: Supervisor exports. Heat thresholds: Superv
   medium 8, big 16 spaces. `ItemData.weight` (kg) + box weight slow you down (Player.get_carry_speed_factor).
 - Orders ask for a space budget (4-12), so they fit a box. Stock is finite per visit.
 
-## Second floor
-Two slabs (west and east of a 9 m gap, both reaching the walls of the Y room: x 10.1..25.9 and 34.9..53.4, z -39.4..-27.8) over region Y with shelf regions U and V on top; the top is 3.8 m (`WarehouseLayout.SECOND_FLOOR_TOP`,
-underside 3.6 m). No stairs: region Y has 6 columns and up to 6 layers (random every visit), and the two rows next to the gap
-always form a randomized staircase (1 -> 6 layers = 3.1 m) to the edge, where a jump (0.9 m) lands on the slab. Fans, trampolines and
-low gravity are other ways up.
-
-**The ladder** (`scripts/props/ladder.gd`, `scenes/props/ladder.tscn`, node `Ladder` in warehouse.tscn) is the backup, and it is a RAMP: leaning
-on the edge of a slab it rises 3.7 m over 4.2 m (41 degrees, 5.6 m long) and you just walk up it (the player's floor angle is 45 degrees; at the top you
-walk onto the slab). It is not an inventory item and lives in the cross aisle at the south end of the gap (z -29.2, foot x between
-`WarehouseLayout.LADDER_X_MIN` and `LADDER_X_MAX`). HOLD the click on it (0.22 s or longer) and it follows you along the aisle. Within 0.9 m of one of the two lean spots
-(`Ladder.SPOTS`: foot x 30.1 for the west slab, 30.7 for the east slab) it snaps and leans; anywhere else it lies flat on the floor, its top end
-pointing at the nearer slab (you can walk over it). You cannot grab it while standing on it. It starts leaning on the west slab on every visit. The
-collision is a plank plus two low side rails (the rails are off while it lies flat).
-
 ## Daily events (scripts/events, data/events)
 One at most per day (about 50% of days have none). `EventRunner` (in the interior) creates the effect
 node from `EventData.effect_script`; each effect extends `WarehouseEvent` and implements `_start/_stop`.
 New event = a script + a .tres, no other changes.
+
+Where they play in the current building: earthquake and dementia work on every shelf; floor heating on the three floor
+slabs; rats on `WarehouseLayout.WORK_FLOOR` (the pack hall); fans on outer and `fan_walls` walls; six wrecking balls over
+the walkways and towers; security beams, trampolines, overflow boxes and low gravity are placed from the work floor.
 
 ## Loading the warehouse
 - `LoadQueue` (scripts/world/load_queue.gd) is a node in warehouse.tscn. Shelf creation, stocking and heavy events add small tasks with `enqueue()`; it runs ~4 ms of them per frame, so entering never freezes. Shelves fill in about a second while the player walks in. The order desk and the daily event wait for `finished`.
@@ -379,7 +389,7 @@ screen and scored (see "Score" below).
 up to 3.4 m; else on the ground just in front of you), nose the way you look; **Q** puts it at your feet; **hold right
 click** throws it (it lands and rolls off). So: walk or climb anywhere, put it down, E, push off. Not while on shift; it
 goes in no box; clocking out keeps it (the job's things are dropped); saves keep it wherever it is.
-- Any vehicle can do this: give it an `item_id` and an item in data/items with `vehicle_scene` set to its scene (see
+- Any vehicle can do this: give it an `item_id` (leave `pocketable` on) and an item in data/items with `vehicle_scene` set to its scene (see
   `data/items/skateboard.tres`). In the world it is always the vehicle, never a loose item. The save lists such vehicles
   separately (`item_vehicles`: where each one lies); the one in the world scene steps aside when that list is loaded.
 - The board you ride and the one in your hand are the same model, `scenes/props/skateboard_model.tscn`.
@@ -447,7 +457,7 @@ corrugated iron with spray paint, a hand-painted sign and some salvaged seats.
 - Entering: WarehouseSite instantiates warehouse.tscn, takes the children out of it (clearing their `owner`, which
   makes re-adding ~15 ms faster each) and adds them through the LoadQueue in view order: walls and signs, furniture,
   second-floor slabs, storage regions (shelves, then stock), and last stocking + events. The door opens once walls and
-  furniture are in. Stocking is cut into the smallest pieces: one task per shelf-grid, one per item, one per co-worker.
+  furniture are in. Stocking is cut into the smallest pieces: one task per shelf-grid and one per item.
   `ItemCatalog` keeps every item and its model in memory for the whole game (they used to be re-read from disk on every
   entry: a 30 ms hitch). At the start of every game the warehouse is built once behind a black screen and looked at
   from a few angles (`WarehouseSite._warm_up`), so the first real entry does not pay the one-time costs of drawing it
@@ -463,7 +473,7 @@ corrugated iron with spray paint, a hand-painted sign and some salvaged seats.
 - **Carried box**: its details (size, space, weight, contents, bill) are listed on the right side, half transparent
   (`Box.get_detail_lines` -> `PlayerHUD.set_carry_lines`).
 - Bike speeds are exports on the bike (see "Vehicles and the bicycle"). Food energy is `energy_restore` in data/items/*.tres (2.5 x the old values).
-- Letters: X and Y are lettered from where you enter (`StorageRegion.reverse_letters`): XA is the corridor next to the entrance. Bills go X, Y, Z, each A upwards.
+- Letters: each tower is lettered A to E from its west side. Bills go X, Y, Z, each A upwards.
 
 ## Text is paper
 There is no floating text that turns to face you. Every sign, name tag and shelf label is a `PaperLabel` (scripts/world/paper_label.gd):
@@ -526,10 +536,7 @@ placeholder box (there is no toothpaste model in assets/models yet).
 ## Shelf labels and where the regions stand
 - A shelf label shows only the shelf's position ("ZD 03 03"), never the product: checking that it is the right item is the player's job
   (`Shelf._refresh_label`). Orders still say what to pick and where.
-- The shelf regions (StorageZ/X/Y/U/V in warehouse.tscn) were moved 6.83 m north to follow the moved walls (Z and X now stand in the rooms
-  z -27.7..-4.8, Y in z -39.5..-27.7). With them the supervisor route, the third work loop and the ventilation event's fans moved the same
-  way (they use fixed coordinates: if you move regions again, change `WarehouseLayout.SUPERVISOR_ROUTE`, `WORK_LOOPS` and
-  `ventilation_event.gd` too).
+- The shelf regions are `StorageX`, `StorageY` and `StorageZ` in warehouse.tscn, west to east in the north half of the hall.
 
 ## Ground normal maps (bumps without colour)
 All are world-space (triplanar: no UVs, no stretching) and set by `TerrainDetail` (scripts/world/terrain_detail.gd: the tile size in metres
@@ -590,6 +597,14 @@ off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for othe
 - `ShopBasket` (extends `ShopStand`): the market's produce basket (grocery_basket model, `basket_scale` 0.27).
 - `ShopStand`, `Atm`, `ClinicDesk`, `WaterWell` (scripts/props): all `Interactable`s that build their own box. Buying needs a free hotbar slot and money
   (`GameState.spend_money`); eating (E) now also heals (`ItemData.health_restore`).
+- **Goods too big for a pocket** (`ItemData.delivered`, the bicycle): the stand shows it from the side and, when you
+  buy it, stands it outside at the stand's `delivery` node (a row of `DELIVERY_PLACES` 4, `DELIVERY_GAP` 0.8 m apart).
+  Every place taken: not sold, nothing is paid. A bought bicycle is `scenes/props/bike_bought.tscn`: it has an `item_id`,
+  so the save lists it, and `pocketable = false`, so it cannot go in the hotbar. The free bike near spawn is still there.
+- `ShopStand.display_turn_degrees` turns the goods on the stand (rackets and bats lean back, skateboards stand up).
+- **Balls** (`ItemData.ball_bounce` above 0: basketball 0.8, golf ball 0.65): dropped or thrown they have a round
+  collider, roll and bounce (`WorldItem._setup_ball`). Racket and bat are ordinary items: hold, drop, throw; no
+  swinging or sports yet.
 - Fainting (energy) and knock-outs (wrecking ball, burning floor) wake you up in the clinic ward: `WarehouseSite._wake_in_clinic` finds the node in the group
   "wake_spot" (without one it uses `wake_position`). Being caught by a supervisor still throws you out at the warehouse door.
 - The shore is open: people walk in; a vehicle ridden in loses its rider and sinks ("Vehicles and the bicycle").

@@ -1,6 +1,6 @@
 extends WarehouseEvent
 ## Low Gravity: you jump about three times as high, and dropped items float down
-## slowly. (The parkour to the second floor becomes easy; the shelves too.)
+## slowly. (The shelves become easy to climb.)
 
 
 func _start() -> void:

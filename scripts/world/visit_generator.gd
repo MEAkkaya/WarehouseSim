@@ -16,7 +16,7 @@ extends Node
 @export var low_chance: float = 0.2
 ## Co-workers walking about the work floor.
 @export var worker_scene: PackedScene = preload("res://scenes/npc/walking_npc.tscn")
-@export var worker_count: int = 3
+@export var worker_count: int = 0   # (none for now: persistent characters are to come)
 
 # Loops the co-workers walk (see WarehouseLayout.WORK_LOOPS).
 const WORK_LOOPS: Array = WarehouseLayout.WORK_LOOPS

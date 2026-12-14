@@ -1,0 +1,59 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.78, 0.58, 0.33, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_grip"]
+albedo_color = Color(0.1, 0.09, 0.09, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="Mesh_bat"]
+material = SubResource("Mat_wood")
+top_radius = 0.033
+bottom_radius = 0.0125
+height = 0.83
+radial_segments = 16
+rings = 1
+
+[sub_resource type="SphereMesh" id="Mesh_cap"]
+material = SubResource("Mat_wood")
+radius = 0.033
+height = 0.03
+radial_segments = 16
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Mesh_grip"]
+material = SubResource("Mat_grip")
+top_radius = 0.0185
+bottom_radius = 0.0143
+height = 0.23
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_knob"]
+material = SubResource("Mat_wood")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.018
+radial_segments = 12
+rings = 1
+
+[node name="BaseballBat" type="Node3D"]
+; Placeholder bat, standing on its knob: replace with your model.
+
+[node name="Knob" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, 0)
+mesh = SubResource("Mesh_knob")
+
+[node name="Bat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.433, 0)
+mesh = SubResource("Mesh_bat")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.848, 0)
+mesh = SubResource("Mesh_cap")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("Mesh_grip")

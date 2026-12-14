@@ -1,6 +1,6 @@
 class_name LoadingYard
 extends Node3D
-## The loading line: the conveyor belt (along the corridor's south wall, inside the warehouse), a
+## The loading line: the conveyor belt (from the pack hall to the loading gap, inside the warehouse), a
 ## robot arm that lifts each box from the end of the belt onto a pallet, and the trucks. All of it
 ## stands next to the LOADING GAP in the south wall (WarehouseLayout.GAP_X, closed by the
 ## GarageDoor). When the pallet is full the garage door rolls up, the pallet slides out through the

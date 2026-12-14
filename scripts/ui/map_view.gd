@@ -305,8 +305,7 @@ func _draw_schematic(s: float) -> void:
 		draw_polyline(_polyline_to_map(road.points), ROAD_COLOR, maxf(road.width * s, 1.6), true)
 	draw_polyline(_polyline_to_map(TownLayout.RAIL), Color(0.12, 0.12, 0.14), 2.2, true)
 	draw_polyline(_polyline_to_map(TownLayout.RAIL), Color(0.9, 0.9, 0.9), 0.8, true)
-	draw_rect(_rect_to_map(Rect2(-10, -31.7, 63.5, 41.7)), Color(0.15, 0.3, 0.75))
-	draw_rect(_rect_to_map(Rect2(53.5, -29, 22, 29)), Color(0.15, 0.3, 0.75))
+	draw_rect(_rect_to_map(Rect2(-24, -52, 76, 62)), Color(0.15, 0.3, 0.75))
 
 
 func _draw_player() -> void:

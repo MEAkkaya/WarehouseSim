@@ -1,5 +1,5 @@
 extends WarehouseEvent
-## Demolition Inspection: several giant wrecking balls swing in the corridor to test the building's
+## Demolition Inspection: several giant wrecking balls swing over the walkways and the pack hall to test the building's
 ## structure. They hang from the roof on chains long enough to sweep just above the floor (the ball's
 ## bottom is about 30 cm up), so you cannot slip under them: time your movements between swings, or you are
 ## smashed - the ball hits your real hitbox, throws you across the floor, leaves you with a few hit points
@@ -7,8 +7,8 @@ extends WarehouseEvent
 
 ## Where the balls hang (x, z) and the way they swing: true = along X, false = along Z.
 const BALLS: Array = [
-	[16.0, 7.2, true], [30.0, 2.0, false], [44.0, 7.0, true],
-	[23.0, -1.5, true], [37.0, -1.2, false], [50.0, 4.5, false],
+	[-12.0, -20.0, true], [18.0, -20.0, true], [40.0, -20.0, true],   # the main walkway (clear of the tote conveyor)
+	[12.0, -10.5, true], [38.0, 2.0, false], [20.0, -37.6, true],     # the pack lane, shipping, the back walkway
 ]
 ## Height of the middle of a ball at the bottom of its swing, in metres.
 const BALL_HEIGHT := 1.3

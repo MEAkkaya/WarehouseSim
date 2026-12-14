@@ -162,6 +162,9 @@ func load_game() -> bool:
 func take_pending_player() -> Dictionary:
 	var data := pending_player
 	pending_player = {}
+	var at: Array = data.get("position", [])
+	if at.size() == 3 and _in_the_warehouse_walls(float(at[0]), float(at[2])):
+		data["position"] = [0.0, 0.1, 17.0]   # (saved before the building grew over that spot: stand at the door)
 	return data
 
 
@@ -169,7 +172,13 @@ func take_pending_player() -> Dictionary:
 func take_pending_vehicle(id: StringName) -> Array:
 	var data: Variant = pending_vehicles.get(String(id), [])
 	pending_vehicles.erase(String(id))
+	if data is Array and data.size() >= 3 and _in_the_warehouse_walls(float(data[0]), float(data[2])):
+		return []   # (it would be inside the building: back to its place in the scene)
 	return data if data is Array else []
+
+
+func _in_the_warehouse_walls(x: float, z: float) -> bool:
+	return WarehouseLayout.BUILDING.grow(0.5).has_point(Vector2(x, z))
 
 
 ## The Player asks for this once the world is ready: makes the pocketable vehicles the save lists. (The ones in the
@@ -277,6 +286,7 @@ func _get_player_data() -> Dictionary:
 		data["pitch"] = 0.0
 		data["inventory"] = _hotbar_ids(player, true)
 		data["selected"] = 0
+		data["equipment"] = _equipment_ids(player)
 		return data
 	var stand := player.global_position
 	if player.vehicle != null:   # (riding: you load standing beside it)
@@ -287,15 +297,25 @@ func _get_player_data() -> Dictionary:
 	data["pitch"] = player._pitch
 	data["inventory"] = _hotbar_ids(player, false)
 	data["selected"] = player.inventory.selected
+	data["equipment"] = _equipment_ids(player)
 	return data
 
 
+## What you wear, as item ids.
+func _equipment_ids(player: Player) -> Array:
+	var ids: Array = []
+	for entry in player.inventory.equipment:
+		if entry != null:
+			ids.append(String(entry.item.id))
+	return ids
+
+
 ## The hotbar as item ids; empty slots stay empty so the layout is kept. (Bills only exist at work.) `own_only`: just
-## what is yours and not the job's, a vehicle in your pocket.
+## what is yours and not the job's (a vehicle in your pocket, something to wear).
 func _hotbar_ids(player: Player, own_only: bool) -> Array:
 	var ids: Array = []
 	for entry in player.inventory.slots:
-		var keep := entry != null and entry.kind == InventoryEntry.Kind.ITEM and (entry.is_vehicle() or not own_only)
+		var keep := entry != null and entry.kind == InventoryEntry.Kind.ITEM and (entry.is_personal() or not own_only)
 		ids.append(String(entry.item.id) if keep else "")
 	return ids
 

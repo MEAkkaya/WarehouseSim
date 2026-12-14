@@ -110,6 +110,9 @@ var _crouch_phase: CrouchPhase = CrouchPhase.NONE
 var crouching: bool = false
 ## False: the locomotion leaves the animation alone (a fighter lying on the floor).
 var locomotion_enabled: bool = true
+## Set by an owner that knows how fast its own LEGS are going (the player: from the keys, so a conveyor belt or a fan
+## does not make it walk). Below 0 = take it from how fast the body moves.
+var stride_speed: float = -1.0
 ## Floating in water: not on a floor, but not jumping either (until there is a swim clip, it idles or walks).
 var floating: bool = false
 
@@ -164,7 +167,7 @@ func _process(delta: float) -> void:
 	var parent_body := get_parent() as CharacterBody3D
 	var on_floor := true
 	if parent_body != null:
-		_speed = Vector2(parent_body.velocity.x, parent_body.velocity.z).length()
+		_speed = stride_speed if stride_speed >= 0.0 else Vector2(parent_body.velocity.x, parent_body.velocity.z).length()
 		on_floor = parent_body.is_on_floor() or floating
 	else:
 		_speed = (global_position - _last_position).length() / delta

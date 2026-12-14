@@ -1,7 +1,7 @@
 class_name WarehouseOutside
 extends Node3D
 ## The area outside the warehouse: the plaza in front of the main door, the parking lot
-## beside it (with a few parked cars) and the loading yard south of the corridor (the
+## beside it (with a few parked cars) and the loading yards along the front wall (the
 ## trucks and the robot are in LoadingYard). All flat grey-box pieces, built in code from the
 ## numbers below - replace them with models whenever you have them.
 
@@ -10,7 +10,9 @@ const G := TownLayout.GROUND_TOP
 ## Rectangles (x, z) of the paved areas.
 const PLAZA := Rect2(-3.5, 10.0, 13.5, 18.0)
 const PARKING := Rect2(-15.0, 10.0, 11.5, 18.0)
-const YARD := Rect2(11.0, 10.0, 43.0, 14.0)
+const YARD := Rect2(10.0, 10.0, 42.0, 14.0)
+## Outside the inbound docks, west of the parking lot.
+const INBOUND_YARD := Rect2(-24.0, 10.0, 9.0, 14.0)
 
 const CAR_COLORS: Array[Color] = [Color(0.8, 0.15, 0.15), Color(0.2, 0.35, 0.75), Color(0.9, 0.85, 0.3), Color(0.25, 0.25, 0.28), Color(0.85, 0.85, 0.88)]
 
@@ -19,6 +21,7 @@ func _ready() -> void:
 	_pave(PLAZA, Color(0.5, 0.5, 0.53))
 	_pave(PARKING, Color(0.7, 0.7, 0.72))
 	_pave(YARD, Color(0.4, 0.4, 0.43))
+	_pave(INBOUND_YARD, Color(0.4, 0.4, 0.43))
 	_parking_lines()
 	_cars()
 	# Markings in the loading yard: a yellow line in front of the loading gap, and the bay's side lines.
@@ -28,7 +31,7 @@ func _ready() -> void:
 	for side: float in [-1.7, 1.7]:
 		ApartmentKit.box(self, Vector3(bay.x + side, G + 0.03, bay.z + 1.0), Vector3(0.15, 0.02, 12.0), Color(0.95, 0.95, 0.95), false)
 	ApartmentKit.label(self, "PARKING", Vector3(-9.0, 2.4, 27.5), 0.015, Color.WHITE)
-	ApartmentKit.label(self, "LOADING YARD - DELIVERIES", Vector3(27.0, 5.4, 23.9), 0.014, Color(1.0, 0.85, 0.3))
+	ApartmentKit.label(self, "LOADING YARD - DELIVERIES", Vector3(34.0, 5.4, 23.9), 0.014, Color(1.0, 0.85, 0.3))
 
 
 ## A flat visual slab on the ground (no collision: you walk on the town's ground).

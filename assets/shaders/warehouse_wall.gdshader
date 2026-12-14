@@ -19,7 +19,6 @@ uniform vec3 upper_color : source_color = vec3(0.80, 0.81, 0.79);
 uniform vec3 band_color : source_color = vec3(0.28, 0.31, 0.35);
 uniform vec3 ceiling_color : source_color = vec3(0.56, 0.58, 0.61);
 uniform float dado_height = 1.8;
-uniform float low_ceiling = 8.5;             // the entrance hall and office (x < 10.05)
 uniform float high_ceiling = 13.0;           // the warehouse
 uniform float panel_width = 2.4;
 
@@ -79,7 +78,7 @@ void fragment() {
 		} else if (y < dado_height + 0.14) {
 			col = stripe_color;
 			rough = 0.4;
-		} else if (y > (world_pos.x < 10.05 ? low_ceiling : high_ceiling) - 1.2) {
+		} else if (y > high_ceiling - 1.2) {
 			col = band_color;
 			rough = 0.55;
 		} else {

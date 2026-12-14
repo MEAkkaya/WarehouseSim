@@ -44,7 +44,7 @@ static var INDUSTRIAL := Rect2(-58, -92, 135, 150)
 ## Places nothing else may be built on: the warehouse building with its apron, the
 ## truck yard, the station, the shopping street.
 const KEEP_OUT: Array[Rect2] = [
-	Rect2(-30, -40, 112, 76),   # the warehouse complex, its plaza, parking and loading yard
+	Rect2(-30, -56, 112, 92),   # the warehouse complex, its plaza, parking and loading yard
 	Rect2(76, -40, 6, 60),      # a buffer east of the extra stock room
 	Rect2(86, 86, 44, 44),
 	Rect2(-17, 88, 34, 46),

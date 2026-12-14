@@ -26,8 +26,9 @@ const FONT := 13
 const PLACES := [
 	{"name": "Start (neighbourhood)", "at": Vector2(4, 100), "look": Vector2(30, 100)},
 	{"name": "Warehouse entrance", "at": Vector2(0, 17), "look": Vector2(0, 0)},
-	{"name": "Inside: corridor", "at": Vector2(20, 6), "look": Vector2(30, -3)},
-	{"name": "Inside: Y room", "at": Vector2(30, -28.6), "look": Vector2(30, -38)},
+	{"name": "Inside: pack hall", "at": Vector2(-3, -2.5), "look": Vector2(12, -12)},
+	{"name": "Inside: pick towers", "at": Vector2(14, -19.5), "look": Vector2(14, -35)},
+	{"name": "Inside: shipping", "at": Vector2(30, -10), "look": Vector2(38, 6)},
 	{"name": "Home (apartment)", "at": Vector2(39.0, 110.8), "look": Vector2(32.0, 110.8)},
 	{"name": "Bank", "at": Vector2(-4.5, 102), "look": Vector2(-14, 102)},
 	{"name": "Clinic", "at": Vector2(0.5, 159), "look": Vector2(10.5, 159)},
@@ -107,6 +108,11 @@ func _ready() -> void:
 	infinite.toggled.connect(func(on: bool) -> void: _infinite_energy = on)
 	column.add_child(infinite)
 
+	_section(column, "Items")
+	var things := _grid(column)
+	# (no quest or easter egg gives the glasses yet, so this is the only way to try them)
+	_button(things, "Give odd glasses", func() -> void: _give(&"glasses"))
+
 	_section(column, "Warehouse event")
 	_event_label = _label(column, "")
 	_event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -160,6 +166,12 @@ func _skip_to(hour: float) -> void:
 	if wait < 0.01:
 		wait = 24.0
 	GameState.advance_hours(wait)
+
+
+## Into your hotbar (nothing happens when it is full).
+func _give(id: StringName) -> void:
+	if player != null and player.inventory.has_room():
+		player.inventory.add(InventoryEntry.make_item(ItemCatalog.find(String(id)), null))
 
 
 func _set_speed(minutes_per_second: float) -> void:

@@ -28,8 +28,11 @@ signal rider_changed(rider: Player)
 @export var display_name: String = "vehicle"
 ## Key in the save file (empty = the node's name). Give two vehicles with the same node name different ids.
 @export var vehicle_id: StringName = &""
-## Not empty: left click pockets it as this item (data/items, whose `vehicle_scene` is this scene).
+## Not empty: it is this item (data/items, whose `vehicle_scene` is this scene): the save lists it among the things
+## that are not part of the world scene, and if `pocketable`, left click puts it in your hotbar.
 @export var item_id: StringName = &""
+## False: it has an item (you bought it) but is too big for a pocket.
+@export var pocketable: bool = true
 ## False: the warehouse lobby makes you get off.
 @export var allowed_at_work: bool = false
 ## What the vehicle hits while ridden: 1 = the world, 8 = the "no bikes" barrier at the warehouse door.
@@ -134,7 +137,7 @@ func get_click_prompt(who: Node) -> String:
 
 # ------------------------------------------------------------------------------------------ as an item
 func can_pick_up(who: Player) -> bool:
-	return item_id != &"" and rider == null and not is_queued_for_deletion() and who.vehicle == null \
+	return item_id != &"" and pocketable and rider == null and not is_queued_for_deletion() and who.vehicle == null \
 			and who.carried == null and not who.frozen and who.inventory.has_room()
 
 

@@ -3,8 +3,7 @@ extends WarehouseEvent
 ## surface on the other side, however far that is: west-east, north-south, and some standing upright from
 ## the floor to the roof. Low beams must be jumped, high beams crawled under (crouch), the upright ones
 ## walked round (they cross aisles and corridors), or climb over the shelves instead. Touching a beam -
-## with your body or with the box you carry - sets off the alarm: your multiplier is lost and the
-## supervisors come running.
+## with your body or with the box you carry - sets off the alarm: your multiplier is lost.
 
 const BEAM_HEIGHTS: Array[float] = [0.35, 0.8, 1.55, 1.7]
 const COOLDOWN := 4.0
@@ -160,7 +159,7 @@ static func _point_distance(point: Vector3, from: Vector3, to: Vector3) -> float
 	return point.distance_to(from + ab * t)
 
 
-## A beam was touched: the siren, red light flashing where it happened, the beams flaring - and the supervisors come.
+## A beam was touched: the siren, red light flashing where it happened, the beams flaring.
 func _alarm(at: Vector3) -> void:
 	_cooldown = COOLDOWN
 	GameState.multiplier = 1.0
@@ -178,6 +177,3 @@ func _alarm(at: Vector3) -> void:
 	flash.tween_property(lamp, "light_energy", 0.0, 0.36)
 	flash.parallel().tween_property(_material, "emission_energy_multiplier", 3.0, 0.36)
 	get_tree().create_timer(2.5).timeout.connect(lamp.queue_free)
-	var manager := interior.get_node_or_null("SupervisorManager") as SupervisorManager
-	if manager != null:
-		manager.alert_all()

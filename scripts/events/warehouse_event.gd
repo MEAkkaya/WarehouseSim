@@ -52,7 +52,7 @@ func run_later(task: Callable) -> void:
 		task.call()
 
 
-## Regions of the ground floor (X, Y, Z - not the upstairs ones).
+## The shelf regions (the pick towers X, Y and Z).
 func ground_regions() -> Array[StorageRegion]:
 	var result: Array[StorageRegion] = []
 	for node in get_tree().get_nodes_in_group("storage_regions"):
@@ -61,7 +61,7 @@ func ground_regions() -> Array[StorageRegion]:
 	return result
 
 
-## A random free spot on the work floor (the corridor, see WarehouseLayout).
+## A random free spot on the work floor (the pack hall, see WarehouseLayout).
 func random_work_floor_point(rng: RandomNumberGenerator) -> Vector3:
 	var floor_rect := WarehouseLayout.WORK_FLOOR
 	for attempt in 40:
@@ -73,7 +73,7 @@ func random_work_floor_point(rng: RandomNumberGenerator) -> Vector3:
 				blocked = true
 		if not blocked:
 			return Vector3(point.x, 0.1, point.y)
-	return Vector3(40.0, 0.1, 7.0)
+	return Vector3(10.0, 0.1, -19.5)
 
 
 ## A random spot in the aisle of a random corridor of a random ground region.

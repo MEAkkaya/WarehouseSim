@@ -251,6 +251,8 @@ func _money(amount: int) -> String:
 
 
 var _hotbar_row: Control = null
+var _equipment_row: Control = null   # takes the hotbar's place (Z)
+var _hotbar_shown: bool = true
 
 
 ## The hotbar is greyed out while a box is in the hands (you cannot use it then).
@@ -261,13 +263,20 @@ func set_hotbar_locked(locked: bool) -> void:
 
 ## Hidden altogether while you ride (your hands are on the handlebar).
 func is_hotbar_visible() -> bool:
-	return _hotbar_row != null and _hotbar_row.visible
+	return _hotbar_row != null and _hotbar_shown
 
 
 func set_hotbar_visible(shown: bool) -> void:
+	_hotbar_shown = shown
 	if _hotbar_row != null:
-		_hotbar_row.visible = shown
+		_show_rows()
 		_held_name.modulate.a = 1.0 if shown else 0.0   # (the name of the held thing goes with it)
+
+
+## One of the two rows: the hotbar, or the equipment while that is shown.
+func _show_rows() -> void:
+	_hotbar_row.visible = _hotbar_shown and not _inventory.showing_equipment
+	_equipment_row.visible = _hotbar_shown and _inventory.showing_equipment
 
 
 ## Builds the hotbar (bottom centre) for `inventory` and keeps it redrawn.
@@ -277,72 +286,13 @@ func set_hotbar_visible(shown: bool) -> void:
 ## holding (the selected slot) is shown above the hotbar.
 func bind_inventory(inventory: Inventory) -> void:
 	_inventory = inventory
-	var count := inventory.size()
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", SLOT_GAP)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hotbar_row = row
-	$Root.add_child(row)
-	row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	var width := count * SLOT_SIZE.x + (count - 1) * SLOT_GAP
-	row.offset_left = -width / 2.0
-	row.offset_right = width / 2.0
-	row.offset_top = -SLOT_SIZE.y - 20.0
-	row.offset_bottom = -20.0
-	for i in count:
-		var panel := PanelContainer.new()
-		panel.custom_minimum_size = SLOT_SIZE
-		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var content := Control.new()
-		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.clip_contents = true
-		panel.add_child(content)
-		# 1. the picture of the item
-		var thumb := TextureRect.new()
-		thumb.set_anchors_preset(Control.PRESET_FULL_RECT)
-		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		thumb.visible = false
-		content.add_child(thumb)
-		var viewport := _new_picture_viewport(Vector2i(184, 128))
-		thumb.add_child(viewport)
-		var stage := _build_thumbnail_stage(viewport)
-		thumb.texture = viewport.get_texture()
-		# 2. what bills show (they have no model)
-		var bill_label := Label.new()
-		bill_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-		bill_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		bill_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		bill_label.add_theme_font_size_override("font_size", 14)
-		bill_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bill_label.visible = false
-		content.add_child(bill_label)
-		# 3. the slot number, last = on top of everything, bottom right
-		var number := Label.new()
-		number.text = str(i + 1)
-		number.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		number.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		number.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		number.offset_left = -26.0
-		number.offset_top = -24.0
-		number.offset_right = -5.0
-		number.offset_bottom = -1.0
-		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		number.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		number.add_theme_font_size_override("font_size", 17)
-		number.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-		number.add_theme_constant_override("outline_size", 6)
-		number.z_index = 10
-		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(number)
-		row.add_child(panel)
-		_slot_panels.append(panel)
-		_slot_thumbs.append(thumb)
-		_slot_viewports.append(viewport)
-		_slot_stages.append(stage)
-		_slot_bill_labels.append(bill_label)
-		_slot_items.append(null)
+	_hotbar_row = _new_slot_row(inventory.size())
+	for i in inventory.size():
+		_add_slot(_hotbar_row, str(i + 1))
+	_equipment_row = _new_slot_row(inventory.equipment.size())
+	for i in inventory.equipment.size():
+		_add_slot(_equipment_row, str(i + 1))
+	_equipment_row.visible = false
 	# The name of the item in your hand, just above the hotbar.
 	_held_name = Label.new()
 	_held_name.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -365,6 +315,77 @@ func bind_inventory(inventory: Inventory) -> void:
 	take_stock()
 
 
+## A row of `count` slots at the bottom centre.
+func _new_slot_row(count: int) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", SLOT_GAP)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Root.add_child(row)
+	row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	var width := count * SLOT_SIZE.x + (count - 1) * SLOT_GAP
+	row.offset_left = -width / 2.0
+	row.offset_right = width / 2.0
+	row.offset_top = -SLOT_SIZE.y - 20.0
+	row.offset_bottom = -20.0
+	return row
+
+
+func _add_slot(row: HBoxContainer, number_text: String) -> void:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = SLOT_SIZE
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var content := Control.new()
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.clip_contents = true
+	panel.add_child(content)
+	# 1. the picture of the item
+	var thumb := TextureRect.new()
+	thumb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	thumb.visible = false
+	content.add_child(thumb)
+	var viewport := _new_picture_viewport(Vector2i(184, 128))
+	thumb.add_child(viewport)
+	var stage := _build_thumbnail_stage(viewport)
+	thumb.texture = viewport.get_texture()
+	# 2. what bills show (they have no model)
+	var bill_label := Label.new()
+	bill_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bill_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bill_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bill_label.add_theme_font_size_override("font_size", 14)
+	bill_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bill_label.visible = false
+	content.add_child(bill_label)
+	# 3. the slot number, last = on top of everything, bottom right
+	var number := Label.new()
+	number.text = number_text
+	number.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	number.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	number.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	number.offset_left = -26.0
+	number.offset_top = -24.0
+	number.offset_right = -5.0
+	number.offset_bottom = -1.0
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	number.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	number.add_theme_font_size_override("font_size", 17)
+	number.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	number.add_theme_constant_override("outline_size", 6)
+	number.z_index = 10
+	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(number)
+	row.add_child(panel)
+	_slot_panels.append(panel)
+	_slot_thumbs.append(thumb)
+	_slot_viewports.append(viewport)
+	_slot_stages.append(stage)
+	_slot_bill_labels.append(bill_label)
+	_slot_items.append(null)
+
+
 ## Takes the hotbar as it is now for granted: nothing in it is listed as new (a loaded game).
 func take_stock() -> void:
 	_stock = _count_stock()
@@ -372,7 +393,7 @@ func take_stock() -> void:
 
 func _count_stock() -> Dictionary:
 	var counted := {}
-	for entry in _inventory.slots:
+	for entry in _inventory.slots + _inventory.equipment:   # (putting something on is not losing it)
 		if entry == null:
 			continue
 		var thing: Object = entry.order if entry.kind == InventoryEntry.Kind.BILL else entry.item
@@ -483,25 +504,40 @@ func _stand_on_stage(stage: Node3D, item: ItemData) -> void:
 
 
 func _redraw_hotbar() -> void:
-	for i in _slot_panels.size():
-		var entry := _inventory.slots[i]
-		var chosen := i == _inventory.selected
-		_set_slot_model(i, entry.item if entry != null and entry.kind == InventoryEntry.Kind.ITEM else null)
-		var is_bill := entry != null and entry.kind == InventoryEntry.Kind.BILL
-		_slot_bill_labels[i].visible = is_bill
-		if is_bill:
-			_slot_bill_labels[i].text = "BILL\n#%d" % entry.order.number
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.1, 0.1, 0.12, 0.75)
-		style.set_border_width_all(4 if chosen else 1)
-		style.border_color = Color(1.0, 0.85, 0.2) if chosen else Color(0.6, 0.6, 0.65)
-		style.set_corner_radius_all(6)
-		_slot_panels[i].add_theme_stylebox_override("panel", style)
-	# The name of what you hold.
+	var count := _inventory.size()
+	for i in count:
+		_draw_slot(i, _inventory.slots[i], i == _inventory.selected, Color(0.6, 0.6, 0.65), "")
+	for i in _inventory.equipment.size():   # (the equipment slots come after the hotbar's in the arrays)
+		_draw_slot(count + i, _inventory.equipment[i], i == _inventory.equipment_selected, Color(0.4, 0.65, 0.9),
+				String(Inventory.EQUIPMENT_SLOTS[i]).to_upper())
+	_show_rows()
+	# The name of what you hold, or of the equipment slot being looked at.
+	if _inventory.showing_equipment:
+		var worn := _inventory.equipment[_inventory.equipment_selected]
+		_held_name.visible = true
+		_held_name.text = "Equipment - " + (worn.get_label() if worn != null else "nothing worn")
+		return
 	var held := _inventory.get_selected()
 	_held_name.visible = held != null
 	if held != null:
 		_held_name.text = held.get_label()
+
+
+## `empty_text` is written in a slot that holds nothing (what goes there).
+func _draw_slot(i: int, entry: InventoryEntry, chosen: bool, border: Color, empty_text: String) -> void:
+	_set_slot_model(i, entry.item if entry != null and entry.kind == InventoryEntry.Kind.ITEM else null)
+	var is_bill := entry != null and entry.kind == InventoryEntry.Kind.BILL
+	_slot_bill_labels[i].visible = is_bill or (entry == null and empty_text != "")
+	if is_bill:
+		_slot_bill_labels[i].text = "BILL\n#%d" % entry.order.number
+	elif entry == null:
+		_slot_bill_labels[i].text = empty_text
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.1, 0.1, 0.12, 0.75)
+	style.set_border_width_all(4 if chosen else 1)
+	style.border_color = Color(1.0, 0.85, 0.2) if chosen else border
+	style.set_corner_radius_all(6)
+	_slot_panels[i].add_theme_stylebox_override("panel", style)
 
 
 var _hint_box: VBoxContainer

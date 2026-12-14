@@ -46,11 +46,11 @@ func _ready() -> void:
 	var room_index := -1
 	for room in WarehouseLayout.LIGHT_ROOMS:
 		room_index += 1
-		# the lamp (middle of the shade): in the hall just under the trusses, in the high rooms on long chains 8 m above the floor
-		var hang_y := WarehouseLayout.CEILING - 1.35 if room_index == 0 else 8.0
-		hang_y = minf(hang_y, WarehouseLayout.ceiling_for_room(room_index) - 1.35)
+		# the lamp (middle of the shade): under the low ceiling in the lobby, in the hall on long chains 8 m above the floor
+		var low := room_index == 0
+		var hang_y := WarehouseLayout.ceiling_for_room(room_index) - 0.25 if low else 8.0
 		var chain_top := WarehouseLayout.truss_bottom_for_room(room_index)
-		var reach := light_range if room_index == 0 else light_range * 1.15
+		var reach := 7.0 if low else light_range * 1.15
 		var columns := maxi(1, roundi(room.size.x / spacing))
 		var rows := maxi(1, roundi(room.size.y / spacing))
 		for i in columns:
@@ -59,14 +59,16 @@ func _ready() -> void:
 						room.position.y + (j + 0.5) * room.size.y / rows)
 				var lamp := OmniLight3D.new()
 				lamp.position = at + Vector3(0, -0.3, 0)
-				lamp.light_energy = energy if room_index == 0 else energy * 1.15
+				lamp.light_energy = energy * 0.6 if low else energy * 1.15
 				lamp.light_color = Color(1.0, 0.96, 0.88)
 				lamp.omni_range = reach
 				lamp.shadow_enabled = false
 				add_child(lamp)
 				_lamps.append(lamp)
-				shades.append(Transform3D(Basis(), at))
-				discs.append(Transform3D(Basis(), at + Vector3(0, -0.17, 0)))
+				shades.append(Transform3D(Basis.from_scale(Vector3.ONE * (0.6 if low else 1.0)), at))
+				discs.append(Transform3D(Basis.from_scale(Vector3.ONE * (0.6 if low else 1.0)), at + Vector3(0, -0.1 if low else -0.17, 0)))
+				if low:
+					continue   # (fixed to the lobby's ceiling: no chains)
 				# two chains up to the truss
 				for dx in [-0.3, 0.3]:
 					var top := Vector3(at.x + dx, chain_top, at.z)

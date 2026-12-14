@@ -1,26 +1,24 @@
 [gd_scene format=4 uid="uid://df8ohnsqi3hv3"]
 
-[ext_resource type="PackedScene" path="res://scenes/props/skateboard.tscn" id="sk_board"]
-[ext_resource type="PackedScene" path="res://scenes/props/makeshift_park.tscn" id="sk_farm"]
-[ext_resource type="PackedScene" path="res://scenes/animals/wilson.tscn" id="an_wilson"]
-[ext_resource type="PackedScene" path="res://scenes/animals/juan.tscn" id="an_juan"]
-[ext_resource type="PackedScene" path="res://scenes/animals/jimothy.tscn" id="an_jimothy"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" uid="uid://dls8asonwmwfj" path="res://scripts/world/town_road.gd" id="2_px3xn"]
 [ext_resource type="Script" uid="uid://cgsqnwk5mptde" path="res://scripts/world/town_lake.gd" id="3_8cjxf"]
 [ext_resource type="PackedScene" uid="uid://cbpykabpkunyn" path="res://scenes/levels/warehouse.tscn" id="3_warehouse"]
 [ext_resource type="Script" uid="uid://ry53vu7mr68n" path="res://scripts/world/day_night_cycle.gd" id="4_cycle"]
-[ext_resource type="Script" path="res://scripts/world/weather_view.gd" id="4_weather"]
+[ext_resource type="Script" uid="uid://863j8h0sm6kw" path="res://scripts/world/weather_view.gd" id="4_weather"]
 [ext_resource type="Script" uid="uid://dxb6shjpoc42" path="res://scripts/world/warehouse_site.gd" id="5_site"]
 [ext_resource type="Script" uid="uid://cqpwwwj04d8d2" path="res://scripts/world/loading_yard.gd" id="6_yard"]
-[ext_resource type="PackedScene" path="res://scenes/props/verdict_lamp.tscn" id="90_verdict"]
 [ext_resource type="Script" uid="uid://do0avfekex8nb" path="res://scripts/world/warehouse_outside.gd" id="7_outside"]
 [ext_resource type="Script" uid="uid://1pkxvx1esf70" path="res://scripts/world/ceiling_lights.gd" id="8_lights"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture_shop.tscn" id="8_rny25"]
 [ext_resource type="PackedScene" path="res://scenes/props/bike.tscn" id="10_yxm4g"]
 [ext_resource type="PackedScene" path="res://scenes/props/tree.tscn" id="12_0e0f6"]
 [ext_resource type="Script" uid="uid://dh1alxi1qsp3d" path="res://scripts/world/town_builder.gd" id="13_68ntl"]
+[ext_resource type="PackedScene" path="res://scenes/props/verdict_lamp.tscn" id="90_verdict"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/american_suburb.tscn" id="american_suburb"]
+[ext_resource type="PackedScene" path="res://scenes/animals/jimothy.tscn" id="an_jimothy"]
+[ext_resource type="PackedScene" path="res://scenes/animals/juan.tscn" id="an_juan"]
+[ext_resource type="PackedScene" path="res://scenes/animals/wilson.tscn" id="an_wilson"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/apartment_block.tscn" id="apartment_block"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/apartment_block_gamble.tscn" id="apartment_gamble"]
 [ext_resource type="PackedScene" path="res://scenes/props/central_park.tscn" id="central_park"]
@@ -32,11 +30,14 @@
 [ext_resource type="PackedScene" path="res://scenes/props/decals/asphalt_damage.tscn" id="decal_damage"]
 [ext_resource type="PackedScene" path="res://scenes/props/decals/manhole_cover.tscn" id="decal_manhole"]
 [ext_resource type="PackedScene" path="res://scenes/props/decals/tire_tracks.tscn" id="decal_tracks"]
-[ext_resource type="PackedScene" path="res://scenes/props/garage_door.tscn" id="garage_door"]
+[ext_resource type="Script" uid="uid://c1jkmymj1oqsa" path="res://scripts/world/warehouse_decor.gd" id="decor_script"]
 [ext_resource type="PackedScene" path="res://scenes/npc/fighter.tscn" id="fighter"]
+[ext_resource type="PackedScene" path="res://scenes/props/garage_door.tscn" id="garage_door"]
 [ext_resource type="Texture2D" uid="uid://cmnri1aughmwm" path="res://assets/textures/grass_albedo.png" id="grass_albedo"]
 [ext_resource type="Texture2D" uid="uid://d4e85vpomd1bv" path="res://assets/textures/sparse_grass_nor_gl_1k.png" id="grass_normal"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/american_lot_flat.tscn" id="lot_flat"]
+[ext_resource type="Material" path="res://assets/materials/warehouse_floor.tres" id="mat_floor_shared"]
+[ext_resource type="Material" path="res://assets/materials/warehouse_wall.tres" id="mat_wall_shared"]
 [ext_resource type="PackedScene" path="res://scenes/props/barrel.tscn" id="new_barrel"]
 [ext_resource type="PackedScene" path="res://scenes/props/brick_patch.tscn" id="new_brick_patch"]
 [ext_resource type="PackedScene" path="res://scenes/props/chimney.tscn" id="new_chimney"]
@@ -49,6 +50,9 @@
 [ext_resource type="PackedScene" path="res://scenes/props/sidewalk_tile_ramp.tscn" id="sidewalk_ramp"]
 [ext_resource type="PackedScene" path="res://scenes/props/sidewalk_tile.tscn" id="sidewalk_tile"]
 [ext_resource type="Shader" uid="uid://dvd1td4kifnlu" path="res://assets/shaders/sky_clouds.gdshader" id="sky_shader"]
+[ext_resource type="PackedScene" path="res://scenes/props/skateboard.tscn" id="sk_board"]
+[ext_resource type="PackedScene" path="res://scenes/props/makeshift_park.tscn" id="sk_farm"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/town/SportsShop.tscn" id="sports_shop"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/Bakery.tscn" id="tb_Bakery"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/Bank.tscn" id="tb_Bank"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/Barber.tscn" id="tb_Barber"]
@@ -60,14 +64,11 @@
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/Market.tscn" id="tb_Market"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/Pharmacy.tscn" id="tb_Pharmacy"]
 [ext_resource type="PackedScene" path="res://scenes/props/fishing_pier.tscn" id="tb_pier"]
-[ext_resource type="PackedScene" path="res://scenes/props/trash_collector.tscn" id="tb_trash"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/PostOffice.tscn" id="tb_PostOffice"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/town/Pub.tscn" id="tb_Pub"]
+[ext_resource type="PackedScene" path="res://scenes/props/trash_collector.tscn" id="tb_trash"]
 [ext_resource type="PackedScene" path="res://scenes/props/water_well.tscn" id="tb_well"]
 [ext_resource type="PackedScene" uid="uid://dti4of3kmwc26" path="res://scenes/buildings/waffle_diner.tscn" id="waffle_diner"]
-[ext_resource type="Script" path="res://scripts/world/warehouse_decor.gd" id="decor_script"]
-[ext_resource type="Material" path="res://assets/materials/warehouse_floor.tres" id="mat_floor_shared"]
-[ext_resource type="Material" path="res://assets/materials/warehouse_wall.tres" id="mat_wall_shared"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("sky_shader")
@@ -85,6 +86,8 @@ shader_parameter/cloud_cover = 0.5
 shader_parameter/cloud_softness = 0.22
 shader_parameter/cloud_scale = 1.1
 shader_parameter/cloud_speed = 0.006
+shader_parameter/overcast = 0.0
+shader_parameter/overcast_color = Color(0.6, 0.63, 0.67, 1)
 
 [sub_resource type="Sky" id="Sky_main"]
 sky_material = SubResource("ShaderMaterial_sky")
@@ -532,25 +535,25 @@ size = Vector3(21, 0.04, 2.2)
 material = SubResource("StandardMaterial3D_park_path")
 size = Vector3(6, 0.045, 6)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5x8su"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hgk6l"]
 albedo_color = Color(0.2, 0.21, 0.23, 1)
 metallic = 0.3
 roughness = 0.6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i4m5r"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g2reo"]
 albedo_color = Color(0.9, 0.9, 0.85, 1)
 emission_enabled = true
 emission = Color(1, 0.82, 0.5, 1)
 emission_energy_multiplier = 0.0
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_gjfgj"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_3aeem"]
 _surfaces = [{
 "aabb": AABB(-0.15, 0, -0.16, 2.025, 6, 0.32),
 "attribute_data": PackedByteArray("AAAAAAAAAAAAAAA+AAAAAAAAgD4AAAAAAADAPgAAAAAAAAA/AAAAAAAAID8AAAAAAABAPwAAAAAAAGA/AAAAAAAAgD8AAAAAAAAAAAAAgD4AAAA+AACAPgAAgD4AAIA+AADAPgAAgD4AAAA/AACAPgAAID8AAIA+AABAPwAAgD4AAGA/AACAPgAAgD8AAIA+AAAAAAAAAD8AAAA+AAAAPwAAgD4AAAA/AADAPgAAAD8AAAA/AAAAPwAAID8AAAA/AABAPwAAAD8AAGA/AAAAPwAAgD8AAAA/AACAPgAAQD8AAIA+AACAP3qC2j49QW0/AAAAPwAAQD96gto+w74SPwAAgD4AAAA/GvaVPcO+Ej8AAAAAAABAPxr2lT09QW0/AACAPgAAgD8AAEA/AABAPwAAQD8AAAA/PUFtP8O+Ej8AAIA/AABAPz1BbT89QW0/AABAPwAAgD/DvhI/PUFtPwAAAD8AAEA/w74SP8O+Ej8AAEA/AAAAPwAAAAAAAAAAAAAAPgAAAAAAAIA+AAAAAAAAwD4AAAAAAAAAPwAAAAAAACA/AAAAAAAAQD8AAAAAAABgPwAAAAAAAIA/AAAAAAAAAAAAAIA+AAAAPgAAgD4AAIA+AACAPgAAwD4AAIA+AAAAPwAAgD4AACA/AACAPgAAQD8AAIA+AABgPwAAgD4AAIA/AACAPgAAAAAAAAA/AAAAPgAAAD8AAIA+AAAAPwAAwD4AAAA/AAAAPwAAAD8AACA/AAAAPwAAQD8AAAA/AABgPwAAAD8AAIA/AAAAPwAAgD4AAEA/AACAPgAAgD96gto+PUFtPwAAAD8AAEA/eoLaPsO+Ej8AAIA+AAAAPxr2lT3DvhI/AAAAAAAAQD8a9pU9PUFtPwAAgD4AAIA/AABAPwAAQD8AAEA/AAAAPz1BbT/DvhI/AACAPwAAQD89QW0/PUFtPwAAQD8AAIA/w74SPz1BbT8AAAA/AABAP8O+Ej/DvhI/AABAPwAAAD8AAAAAAAAAAKuqKj8AAAAAq6qqPgAAAAAAAIA/AAAAAAAAAAAAAAA/q6oqPwAAAD+rqqo+AAAAPwAAgD8AAAA/q6qqPgAAAAAAAAAAAAAAP6uqKj8AAAAAq6qqPgAAAD+rqqo+AAAAPwAAAAAAAIA/q6oqPwAAAD+rqqo+AACAP6uqqj4AAAA/q6oqPwAAAD+rqio/AAAAPwAAgD8AAAA/q6qqPgAAgD+rqio/AACAP6uqKj8AAIA/AACAPwAAgD8AAAAAAAAAAKuqKj8AAAAAq6qqPgAAAAAAAIA/AAAAAAAAAAAAAAA/q6oqPwAAAD+rqqo+AAAAPwAAgD8AAAA/q6qqPgAAAAAAAAAAAAAAP6uqKj8AAAAAq6qqPgAAAD+rqqo+AAAAPwAAAAAAAIA/q6oqPwAAAD+rqqo+AACAP6uqqj4AAAA/q6oqPwAAAD+rqio/AAAAPwAAgD8AAAA/q6qqPgAAgD+rqio/AACAP6uqKj8AAIA/AACAPwAAgD8="),
 "format": 34359742487,
 "index_count": 360,
 "index_data": PackedByteArray("AAABAAkAAQAKAAkAAQACAAoAAgALAAoAAgADAAsAAwAMAAsAAwAEAAwABAANAAwABAAFAA0ABQAOAA0ABQAGAA4ABgAPAA4ABgAHAA8ABwAQAA8ABwAIABAACAARABAACQAKABIACgATABIACgALABMACwAUABMACwAMABQADAAVABQADAANABUADQAWABUADQAOABYADgAXABYADgAPABcADwAYABcADwAQABgAEAAZABgAEAARABkAEQAaABkAGwAdABwAGwAeAB0AGwAfAB4AGwAgAB8AGwAhACAAGwAiACEAGwAjACIAGwAkACMAJQAmACcAJQAnACgAJQAoACkAJQApACoAJQAqACsAJQArACwAJQAsAC0AJQAtAC4ALwAwADgAMAA5ADgAMAAxADkAMQA6ADkAMQAyADoAMgA7ADoAMgAzADsAMwA8ADsAMwA0ADwANAA9ADwANAA1AD0ANQA+AD0ANQA2AD4ANgA/AD4ANgA3AD8ANwBAAD8AOAA5AEEAOQBCAEEAOQA6AEIAOgBDAEIAOgA7AEMAOwBEAEMAOwA8AEQAPABFAEQAPAA9AEUAPQBGAEUAPQA+AEYAPgBHAEYAPgA/AEcAPwBIAEcAPwBAAEgAQABJAEgASgBMAEsASgBNAEwASgBOAE0ASgBPAE4ASgBQAE8ASgBRAFAASgBSAFEASgBTAFIAVABVAFYAVABWAFcAVABXAFgAVABYAFkAVABZAFoAVABaAFsAVABbAFwAVABcAF0AXgBgAGIAYABkAGIAXwBhAGMAYQBlAGMAZgBoAGoAaABsAGoAZwBpAGsAaQBtAGsAbgBwAHIAcAB0AHIAbwBxAHMAcQB1AHMAdgB4AHoAeAB8AHoAdwB5AHsAeQB9AHsAfgCAAIIAgACEAIIAfwCBAIMAgQCFAIMAhgCIAIoAiACMAIoAhwCJAIsAiQCNAIsA"),
-"material": SubResource("StandardMaterial3D_5x8su"),
+"material": SubResource("StandardMaterial3D_hgk6l"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 142,
@@ -561,7 +564,7 @@ _surfaces = [{
 "format": 34359742487,
 "index_count": 36,
 "index_data": PackedByteArray("AAACAAQAAgAGAAQAAQADAAUAAwAHAAUACAAKAAwACgAOAAwACQALAA0ACwAPAA0AEAASABQAEgAWABQAEQATABUAEwAXABUA"),
-"material": SubResource("StandardMaterial3D_i4m5r"),
+"material": SubResource("StandardMaterial3D_g2reo"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 24,
@@ -601,16 +604,16 @@ size = Vector3(4, 1.1, 0.1)
 size = Vector3(4.4, 3, 0.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lobby"]
-size = Vector3(19.6, 14, 23.6)
+size = Vector3(13.8, 14, 9.85)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_work"]
-size = Vector3(43.9, 14, 49.9)
+size = Vector3(75.7, 14, 51.85)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_work_stock"]
-size = Vector3(22.7, 14, 29.6)
+[sub_resource type="BoxShape3D" id="BoxShape3D_work_southwest"]
+size = Vector3(16.75, 14, 9.85)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_work_passage"]
-size = Vector3(9.2, 14, 12.2)
+[sub_resource type="BoxShape3D" id="BoxShape3D_work_southeast"]
+size = Vector3(44.75, 14, 9.85)
 
 [node name="World" type="Node3D" unique_id=413120644]
 
@@ -631,7 +634,7 @@ sun = NodePath("../Sun")
 moon = NodePath("../Moon")
 world_environment = NodePath("../WorldEnvironment")
 
-[node name="WeatherView" type="Node3D" parent="."]
+[node name="WeatherView" type="Node3D" parent="." unique_id=127587487]
 script = ExtResource("4_weather")
 
 [node name="Town" type="Node3D" parent="." unique_id=665613601]
@@ -1106,12 +1109,15 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0.09, 159)
 [node name="FishingShop" parent="Town/Buildings/TownCentre" unique_id=557585359 instance=ExtResource("tb_FishingShop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, 0.09, 84)
 
+[node name="SportsShop" parent="Town/Buildings/TownCentre" unique_id=421579381 instance=ExtResource("sports_shop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.09, 77.5)
+
 [node name="Pier" parent="Town/Buildings/TownCentre" unique_id=795997380 instance=ExtResource("tb_pier")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, 0.09, 95)
 
 [node name="Props" type="Node3D" parent="Town" unique_id=1440935504]
 
-[node name="TrashCollector" parent="Town/Props" instance=ExtResource("tb_trash")]
+[node name="TrashCollector" parent="Town/Props" unique_id=362682809 instance=ExtResource("tb_trash")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 172.5, 0.09, 89.4)
 
 [node name="StreetStuff" type="Node3D" parent="Town/Props" unique_id=1077211748]
@@ -1201,19 +1207,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.09, 95)
 [node name="Bike" parent="Town/Props" unique_id=823471679 instance=ExtResource("10_yxm4g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.09, 96.5)
 
-[node name="Skateboard" parent="Town/Props" instance=ExtResource("sk_board")]
+[node name="Skateboard" parent="Town/Props" unique_id=1962036148 instance=ExtResource("sk_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0.14, 95.9)
 
-[node name="Wilson" parent="Town/Props" instance=ExtResource("an_wilson")]
+[node name="Wilson" parent="Town/Props" unique_id=1269777486 instance=ExtResource("an_wilson")]
 transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 262.2, 0.09, 93.2)
 
-[node name="Juan" parent="Town/Props" instance=ExtResource("an_juan")]
+[node name="Juan" parent="Town/Props" unique_id=893687402 instance=ExtResource("an_juan")]
 transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 275, 0.09, 102)
 
-[node name="Jimothy" parent="Town/Props" instance=ExtResource("an_jimothy")]
+[node name="Jimothy" parent="Town/Props" unique_id=1728238136 instance=ExtResource("an_jimothy")]
 transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 266.9, 0.09, 90.6)
 
-[node name="FarmSkatePark" parent="Town/Props" instance=ExtResource("sk_farm")]
+[node name="FarmSkatePark" parent="Town/Props" unique_id=87755494 instance=ExtResource("sk_farm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 276, 0.09, 63)
 
 [node name="Park" type="Node3D" parent="Town/Props" unique_id=1612218846]
@@ -1297,19 +1303,19 @@ transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 5, 0, 1.5)
 
 [node name="Lamp1" parent="Town/Props/Park/Lamps" unique_id=568874915 instance=ExtResource("park_lamp")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -1.8, 0.03, -12)
-mesh = SubResource("ArrayMesh_gjfgj")
+mesh = SubResource("ArrayMesh_3aeem")
 
 [node name="Lamp2" parent="Town/Props/Park/Lamps" unique_id=1739431191 instance=ExtResource("park_lamp")]
 transform = Transform3D(-0.8, 0, 0, 0, 0.8, 0, 0, 0, -0.8, 1.8, 0.03, -12)
-mesh = SubResource("ArrayMesh_gjfgj")
+mesh = SubResource("ArrayMesh_3aeem")
 
 [node name="Lamp3" parent="Town/Props/Park/Lamps" unique_id=1769115344 instance=ExtResource("park_lamp")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -1.8, 0.03, 12)
-mesh = SubResource("ArrayMesh_gjfgj")
+mesh = SubResource("ArrayMesh_3aeem")
 
 [node name="Lamp4" parent="Town/Props/Park/Lamps" unique_id=1906077244 instance=ExtResource("park_lamp")]
 transform = Transform3D(-0.8, 0, 0, 0, 0.8, 0, 0, 0, -0.8, 1.8, 0.03, 12)
-mesh = SubResource("ArrayMesh_gjfgj")
+mesh = SubResource("ArrayMesh_3aeem")
 
 [node name="DogPark" type="Node3D" parent="Town/Props/Park" unique_id=242925774]
 
@@ -1725,49 +1731,49 @@ transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 13.5, 0.3, 10.15)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 2.6, 10.15)
 
 [node name="Brick05" parent="Town/Props/BrickPatches" unique_id=1455292774 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 33, 0.4, 10.15)
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 27, 0.4, 10.15)
 
 [node name="Brick06" parent="Town/Props/BrickPatches" unique_id=679291593 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 40, 3, 10.15)
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 37.6, 3, 10.15)
 
 [node name="Brick07" parent="Town/Props/BrickPatches" unique_id=1622401904 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 46, 0.3, 10.15)
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 43.5, 0.3, 10.15)
 
 [node name="Brick08" parent="Town/Props/BrickPatches" unique_id=218265216 instance=ExtResource("new_brick_patch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 1.6, 10.15)
 
 [node name="Brick09" parent="Town/Props/BrickPatches" unique_id=1558629938 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(0, 0, 1.4, 0, 1.4, 0, -1.4, 0, 0, 53.65, 0.3, -33)
+transform = Transform3D(0, 0, 1.4, 0, 1.4, 0, -1.4, 0, 0, 52.15, 0.3, -33)
 
 [node name="Brick10" parent="Town/Props/BrickPatches" unique_id=936597123 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(0, 0, 1.1, 0, 1.1, 0, -1.1, 0, 0, 53.65, 2.2, -20)
+transform = Transform3D(0, 0, 1.1, 0, 1.1, 0, -1.1, 0, 0, 52.15, 2.2, -20)
 
 [node name="Brick11" parent="Town/Props/BrickPatches" unique_id=971424177 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(0, 0, 1.5, 0, 1.5, 0, -1.5, 0, 0, 53.65, 0.4, -9)
+transform = Transform3D(0, 0, 1.5, 0, 1.5, 0, -1.5, 0, 0, 52.15, 0.4, -9)
 
 [node name="Brick12" parent="Town/Props/BrickPatches" unique_id=1093088320 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(0, 0, 1.1, 0, 1.1, 0, -1.1, 0, 0, 53.65, 1.4, 2)
+transform = Transform3D(0, 0, 1.1, 0, 1.1, 0, -1.1, 0, 0, 52.15, 1.4, 2)
 
 [node name="Brick13" parent="Town/Props/BrickPatches" unique_id=2057950047 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(0, 0, -1.3, 0, 1.3, 0, 1.3, 0, 0, -10.15, 0.4, -9)
+transform = Transform3D(0, 0, -1.3, 0, 1.3, 0, 1.3, 0, 0, -24.15, 0.4, -9)
 
 [node name="Brick14" parent="Town/Props/BrickPatches" unique_id=1901053702 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.15, 1.8, 2)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -24.15, 1.8, 2)
 
 [node name="Brick15" parent="Town/Props/BrickPatches" unique_id=980415941 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(-1.3, 0, 0, 0, 1.3, 0, 0, 0, -1.3, 16, 0.4, -39.65)
+transform = Transform3D(-1.3, 0, 0, 0, 1.3, 0, 0, 0, -1.3, 16, 0.4, -52.15)
 
 [node name="Brick16" parent="Town/Props/BrickPatches" unique_id=1692715353 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(-1.2, 0, 0, 0, 1.2, 0, 0, 0, -1.2, 30, 2, -39.65)
+transform = Transform3D(-1.2, 0, 0, 0, 1.2, 0, 0, 0, -1.2, 30, 2, -52.15)
 
 [node name="Brick17" parent="Town/Props/BrickPatches" unique_id=1298587505 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, 46, 0.3, -39.65)
+transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, 46, 0.3, -52.15)
 
 [node name="Brick18" parent="Town/Props/BrickPatches" unique_id=1426775850 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, 23.05, 0.4, -70)
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, -24.15, 0.4, -40)
 
 [node name="Brick19" parent="Town/Props/BrickPatches" unique_id=1493071363 instance=ExtResource("new_brick_patch")]
-transform = Transform3D(0, 0, -1.1, 0, 1.1, 0, 1.1, 0, 0, 23.05, 2.2, -58)
+transform = Transform3D(0, 0, -1.1, 0, 1.1, 0, 1.1, 0, 0, -24.15, 2.2, -28)
 
 [node name="Brick20" parent="Town/Props/BrickPatches" unique_id=1607954395 instance=ExtResource("new_brick_patch")]
 transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 101, 0.5, -28.07)
@@ -4264,199 +4270,109 @@ script = ExtResource("13_68ntl")
 
 [node name="WarehouseShell" type="Node3D" parent="." unique_id=990239899]
 
-[node name="WestWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1327099510]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 4.25, -2)
+[node name="WestWall" type="CSGBox3D" parent="WarehouseShell" groups=["fan_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 6.5, -21)
 use_collision = true
-size = Vector3(0.3, 8.5, 24)
+size = Vector3(0.3, 13, 62)
 material = ExtResource("mat_wall_shared")
 
-[node name="NorthWallOffice" type="CSGBox3D" parent="WarehouseShell" unique_id=1188127572]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, -14)
+[node name="EastWall" type="CSGBox3D" parent="WarehouseShell" groups=["fan_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 6.5, -21)
 use_collision = true
-size = Vector3(20, 8.5, 0.3)
+size = Vector3(0.3, 13, 62)
 material = ExtResource("mat_wall_shared")
 
-[node name="WestWallNorth" type="CSGBox3D" parent="WarehouseShell" unique_id=268448583]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.5, -26.75)
+[node name="NorthWall" type="CSGBox3D" parent="WarehouseShell" groups=["fan_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 6.5, -52)
 use_collision = true
-size = Vector3(0.3, 13, 25.5)
+size = Vector3(76.3, 13, 0.3)
 material = ExtResource("mat_wall_shared")
 
-[node name="YRoomNorthWall" type="CSGBox3D" parent="WarehouseShell" unique_id=20700316]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.85, 6.5, -39.5)
+[node name="SouthWallWest" type="CSGBox3D" parent="WarehouseShell" groups=["fan_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6.5, 10)
 use_collision = true
-size = Vector3(11.3, 13, 0.3)
+size = Vector3(22, 13, 0.3)
 material = ExtResource("mat_wall_shared")
 
-[node name="YRoomEastWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1971949230]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.7273, 6.5, -39.5)
+[node name="SouthWallDoorHeader" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.1, 10)
 use_collision = true
-size = Vector3(0.3, 13, 23.8)
+size = Vector3(4, 9.8, 0.3)
 material = ExtResource("mat_wall_shared")
 
-[node name="YRoomEastWallHeader" type="CSGBox3D" parent="WarehouseShell" unique_id=804677674]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.8773, 7.8, -39.5)
+[node name="SouthWallMiddle" type="CSGBox3D" parent="WarehouseShell" groups=["fan_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 6.5, 10)
 use_collision = true
-size = Vector3(0.3, 10.4, 8.5)
+size = Vector3(28, 13, 0.3)
 material = ExtResource("mat_wall_shared")
 
-[node name="StockNorthWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1596405266]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.35, 6.5, -80.58)
-use_collision = true
-size = Vector3(22.6, 13, 0.3)
-material = ExtResource("mat_wall_shared")
-
-[node name="StockWestWall" type="CSGBox3D" parent="WarehouseShell" unique_id=724049864]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.35, 6.5, -66.08)
-use_collision = true
-size = Vector3(0.3, 13, 29.6)
-material = ExtResource("mat_wall_shared")
-
-[node name="StockEastWall" type="CSGBox3D" parent="WarehouseShell" unique_id=556012573]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.35, 6.5, -66.08)
-use_collision = true
-size = Vector3(0.3, 13, 29.6)
-material = ExtResource("mat_wall_shared")
-
-[node name="StockSouthWall" type="CSGBox3D" parent="WarehouseShell" unique_id=202822819]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.265, 6.5, -51.58)
-use_collision = true
-size = Vector3(10.13, 13, 0.3)
-material = ExtResource("mat_wall_shared")
-
-[node name="StockSouthWall2" type="CSGBox3D" parent="WarehouseShell" unique_id=1008544121]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.965, 6.5, -51.58)
-use_collision = true
-size = Vector3(3.07, 13, 0.3)
-material = ExtResource("mat_wall_shared")
-
-[node name="PassageWestWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1481684835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.48, 6.5, -45.54)
-use_collision = true
-size = Vector3(0.3, 13, 12.08)
-material = ExtResource("mat_wall_shared")
-
-[node name="PassageEastWall" type="CSGBox3D" parent="WarehouseShell" unique_id=658146068]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.28, 6.5, -45.54)
-use_collision = true
-size = Vector3(0.3, 13, 12.08)
-material = ExtResource("mat_wall_shared")
-
-[node name="EastWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1011024758]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 6.5, -14.75)
-use_collision = true
-size = Vector3(0.3, 13, 49.5)
-material = ExtResource("mat_wall_shared")
-
-[node name="SouthWallHall" type="CSGBox3D" parent="WarehouseShell" unique_id=2074763248]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4.25, 10)
-use_collision = true
-size = Vector3(8, 8.5, 0.3)
-material = ExtResource("mat_wall_shared")
-
-[node name="SouthWallHallHeader" type="CSGBox3D" parent="WarehouseShell" unique_id=1625729929]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.85, 10)
-use_collision = true
-size = Vector3(4, 5.3, 0.3)
-material = ExtResource("mat_wall_shared")
-
-[node name="SouthWallHall2" type="CSGBox3D" parent="WarehouseShell" unique_id=1318117705]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.25, 10)
-use_collision = true
-size = Vector3(8, 8.5, 0.3)
-material = ExtResource("mat_wall_shared")
-
-[node name="SouthWallCorridor" type="CSGBox3D" parent="WarehouseShell" unique_id=313277942]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 6.5, 10)
-use_collision = true
-size = Vector3(13, 13, 0.3)
-material = ExtResource("mat_wall_shared")
-
-[node name="SouthWallCorridorHeader" type="CSGBox3D" parent="WarehouseShell" unique_id=1506004350]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 8.75, 10)
+[node name="SouthWallBayHeader" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.25, 8.75, 10)
 use_collision = true
 size = Vector3(6.5, 8.5, 0.3)
 material = ExtResource("mat_wall_shared")
 
-[node name="SouthWallCorridor2" type="CSGBox3D" parent="WarehouseShell" unique_id=82489326]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 6.5, 10)
+[node name="SouthWallEast" type="CSGBox3D" parent="WarehouseShell" groups=["fan_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.25, 6.5, 10)
 use_collision = true
-size = Vector3(24, 13, 0.3)
+size = Vector3(15.5, 13, 0.3)
 material = ExtResource("mat_wall_shared")
 
-[node name="HallOfficeWall" type="CSGBox3D" parent="WarehouseShell" unique_id=719360587]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.25, 4)
+[node name="Roof" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 13.15, -21)
 use_collision = true
-size = Vector3(2, 8.5, 0.2)
+size = Vector3(76.3, 0.3, 62.3)
 material = ExtResource("mat_wall_shared")
 
-[node name="HallOfficeWallHeader" type="CSGBox3D" parent="WarehouseShell" unique_id=1908109467]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 5.55, 4)
+[node name="LobbyFloor" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
 use_collision = true
-size = Vector3(2, 5.9, 0.2)
-material = ExtResource("mat_wall_shared")
-
-[node name="HallOfficeWall2" type="CSGBox3D" parent="WarehouseShell" unique_id=1164907144]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.25, 4)
-use_collision = true
-size = Vector3(16, 8.5, 0.2)
-material = ExtResource("mat_wall_shared")
-
-[node name="WarehouseWall" type="CSGBox3D" parent="WarehouseShell" unique_id=1459392245]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.5, -4.25)
-use_collision = true
-size = Vector3(0.2, 13, 19.5)
-material = ExtResource("mat_wall_shared")
-
-[node name="WarehouseWallHeader" type="CSGBox3D" parent="WarehouseShell" unique_id=155851252]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 8, 7)
-use_collision = true
-size = Vector3(0.2, 10, 3)
-material = ExtResource("mat_wall_shared")
-
-[node name="WarehouseWall2" type="CSGBox3D" parent="WarehouseShell" unique_id=1505490033]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.5, 9.25)
-use_collision = true
-size = Vector3(0.2, 13, 1.5)
-material = ExtResource("mat_wall_shared")
-
-[node name="Roof" type="CSGBox3D" parent="WarehouseShell" unique_id=1782580736]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.75, 13.15, -14.75)
-use_collision = true
-size = Vector3(43.8, 0.3, 49.8)
-material = ExtResource("mat_wall_shared")
-
-[node name="RoofStock" type="CSGBox3D" parent="WarehouseShell" unique_id=1125883160]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.35, 13.15, -66.155)
-use_collision = true
-size = Vector3(22.6, 0.3, 29.45)
-material = ExtResource("mat_wall_shared")
-
-[node name="RoofLobby" type="CSGBox3D" parent="WarehouseShell" unique_id=162440078]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 8.65, -1.95)
-use_collision = true
-size = Vector3(20, 0.3, 24.3)
-material = ExtResource("mat_wall_shared")
-
-[node name="RoofPassage" type="CSGBox3D" parent="WarehouseShell" unique_id=1302184402]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.88, 13.15, -45.59)
-use_collision = true
-size = Vector3(9.1, 0.3, 11.88)
-material = ExtResource("mat_wall_shared")
-
-[node name="LobbyFloor" type="CSGBox3D" parent="WarehouseShell" unique_id=1971911137]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
-use_collision = true
-size = Vector3(20, 0.2, 24)
+size = Vector3(14, 0.2, 10)
 material = ExtResource("mat_floor_shared")
 
-[node name="InnerDoor" type="CSGBox3D" parent="WarehouseShell" unique_id=848704201]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.6, 7)
+[node name="LobbyWestWall" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.85, 5)
 use_collision = true
-size = Vector3(0.2, 3, 3)
+size = Vector3(0.2, 3.7, 10)
 material = ExtResource("mat_wall_shared")
 
-[node name="SignWarehouse" type="Label3D" parent="WarehouseShell" unique_id=335046240]
+[node name="LobbyEastWall" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.85, 5)
+use_collision = true
+size = Vector3(0.2, 3.7, 10)
+material = ExtResource("mat_wall_shared")
+
+[node name="LobbyNorthWallWest" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.85, 0)
+use_collision = true
+size = Vector3(5, 3.7, 0.2)
+material = ExtResource("mat_wall_shared")
+
+[node name="LobbyNorthWallEast" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.85, 0)
+use_collision = true
+size = Vector3(5, 3.7, 0.2)
+material = ExtResource("mat_wall_shared")
+
+[node name="LobbyNorthWallHeader" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+use_collision = true
+size = Vector3(4, 0.6, 0.2)
+material = ExtResource("mat_wall_shared")
+
+[node name="LobbyRoof" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 5)
+use_collision = true
+size = Vector3(14.2, 0.2, 10.2)
+material = ExtResource("mat_wall_shared")
+
+[node name="InnerDoor" type="CSGBox3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+use_collision = true
+size = Vector3(4, 3, 0.2)
+material = ExtResource("mat_wall_shared")
+
+[node name="SignWarehouse" type="Label3D" parent="WarehouseShell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10.25)
 pixel_size = 0.03
 text = "WAREHOUSE"
@@ -4464,7 +4380,7 @@ font_size = 64
 script = ExtResource("paperlbl")
 post_to_y = nan
 
-[node name="SignDoor" type="Label3D" parent="WarehouseShell" unique_id=5752355]
+[node name="SignDoor" type="Label3D" parent="WarehouseShell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 10.25)
 pixel_size = 0.012
 text = "EMPLOYEES ENTRANCE"
@@ -4472,70 +4388,49 @@ font_size = 64
 script = ExtResource("paperlbl")
 post_to_y = nan
 
-[node name="SignOffice" type="Label3D" parent="WarehouseShell" unique_id=1361139372]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 3, 4.15)
-pixel_size = 0.008
-text = "OFFICE"
-font_size = 64
-script = ExtResource("paperlbl")
-post_to_y = nan
-
-[node name="SignLobby" type="Label3D" parent="WarehouseShell" unique_id=54350205]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.8, 3.6, 7)
+[node name="SignLobby" type="Label3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.38, 0.14)
 pixel_size = 0.004
 text = "WAREHOUSE FLOOR - CLOCK IN"
 font_size = 64
 script = ExtResource("paperlbl")
 post_to_y = nan
 
-[node name="SignLoading" type="Label3D" parent="WarehouseShell" unique_id=1719853499]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 5.6, 10.25)
+[node name="SignLoading" type="Label3D" parent="WarehouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.25, 5.6, 10.25)
 pixel_size = 0.01
 text = "LOADING"
 font_size = 64
 script = ExtResource("paperlbl")
 post_to_y = nan
 
-[node name="GarageDoor" parent="WarehouseShell" unique_id=100053128 instance=ExtResource("garage_door")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 0, 10)
-
-[node name="SignStock" type="Label3D" parent="WarehouseShell" unique_id=2138199051]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.88, 6, -39.3)
-pixel_size = 0.02
-text = "EXTRA STOCK"
-font_size = 64
-script = ExtResource("paperlbl")
-post_to_y = nan
+[node name="GarageDoor" parent="WarehouseShell" instance=ExtResource("garage_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.25, 0, 10)
 
 [node name="BikeBarrier" type="StaticBody3D" parent="WarehouseShell" unique_id=706100328]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 10.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 9.980572)
 collision_layer = 8
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WarehouseShell/BikeBarrier" unique_id=1397038222]
 shape = SubResource("BoxShape3D_nobike")
 
-[node name="NoBikeSign" type="Label3D" parent="WarehouseShell/BikeBarrier" unique_id=588191616]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.3)
-pixel_size = 0.006
-text = "NO BIKES INSIDE"
-font_size = 64
-script = ExtResource("paperlbl")
-post_to_y = nan
-
 [node name="LoadingYard" type="Node3D" parent="." unique_id=1350133972]
 script = ExtResource("6_yard")
 
-[node name="VerdictLamp" parent="LoadingYard" instance=ExtResource("90_verdict")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.9, 0, 7.9)
+[node name="VerdictLamp" parent="LoadingYard" unique_id=462600305 instance=ExtResource("90_verdict")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.8, 0, 7.9)
 
 [node name="WarehouseOutside" type="Node3D" parent="." unique_id=83188466]
 script = ExtResource("7_outside")
 
 [node name="CeilingLights" type="Node3D" parent="." unique_id=2088553643]
 script = ExtResource("8_lights")
+spacing = 10.0
+light_range = 15.0
+energy = 1.2
 
-[node name="HallDecor" type="Node3D" parent="."]
+[node name="HallDecor" type="Node3D" parent="." unique_id=871411860]
 script = ExtResource("decor_script")
 rooms = Array[int]([0])
 crane = false
@@ -4554,7 +4449,7 @@ collision_layer = 0
 collision_mask = 2
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WarehouseSite/LobbyZone" unique_id=1985878596]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, 4.925)
 shape = SubResource("BoxShape3D_lobby")
 
 [node name="WorkZone" type="Area3D" parent="WarehouseSite" unique_id=498278391]
@@ -4562,40 +4457,38 @@ collision_layer = 0
 collision_mask = 2
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WarehouseSite/WorkZone" unique_id=844434322]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.75, 6.1, -14.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 6.1, -25.925)
 shape = SubResource("BoxShape3D_work")
 
-[node name="StockShape" type="CollisionShape3D" parent="WarehouseSite/WorkZone" unique_id=1721512723]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.35, 6.1, -66.08)
-shape = SubResource("BoxShape3D_work_stock")
+[node name="SouthWestShape" type="CollisionShape3D" parent="WarehouseSite/WorkZone" unique_id=1721512723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.475, 6.1, 4.925)
+shape = SubResource("BoxShape3D_work_southwest")
 
-[node name="PassageShape" type="CollisionShape3D" parent="WarehouseSite/WorkZone" unique_id=696691192]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.88, 6.1, -45.5)
-shape = SubResource("BoxShape3D_work_passage")
+[node name="SouthEastShape" type="CollisionShape3D" parent="WarehouseSite/WorkZone" unique_id=696691192]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.475, 6.1, 4.925)
+shape = SubResource("BoxShape3D_work_southeast")
 
 [node name="Interior" type="Node3D" parent="WarehouseSite" unique_id=592544419]
 
 [node name="Player" parent="." unique_id=1020110485 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.1, 100)
 
-[node name="Fighters" type="Node3D" parent="."]
+[node name="Fighters" type="Node3D" parent="." unique_id=642303554]
 
-[node name="DummyA" parent="Fighters" instance=ExtResource("fighter")]
+[node name="DummyA" parent="Fighters" unique_id=874152971 instance=ExtResource("fighter")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, 92)
 fighter_name = "Dummy A"
-wander_radius = 0
 
-[node name="DummyB" parent="Fighters" instance=ExtResource("fighter")]
+[node name="DummyB" parent="Fighters" unique_id=1315413798 instance=ExtResource("fighter")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0.1, 95)
 fighter_name = "Dummy B"
 wander_radius = 3.0
 
-[node name="DummyC" parent="Fighters" instance=ExtResource("fighter")]
+[node name="DummyC" parent="Fighters" unique_id=354508092 instance=ExtResource("fighter")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0.1, 96)
 fighter_name = "Dummy C"
-wander_radius = 0
 
-[node name="DummyD" parent="Fighters" instance=ExtResource("fighter")]
+[node name="DummyD" parent="Fighters" unique_id=1499028642 instance=ExtResource("fighter")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, 88)
 fighter_name = "Dummy D"
 wander_radius = 2.0
