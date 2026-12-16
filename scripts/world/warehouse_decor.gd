@@ -329,11 +329,16 @@ func _flush() -> void:
 	_multi(box, _mat("line"), _lines)
 	_multi(box, _mat("rack_blue"), _rack_blue)
 	_multi(box, _mat("rack_orange"), _rack_orange)
-	_multi(box, _mat("pallet_wood"), _pallet_wood)
+	_multi(PropModel.mesh("rack_pallet"), _mat("pallet_wood"), _pallet_wood)
 	for k in 3:
 		var list: Array[Transform3D] = []
 		list.assign(_cardboard[k])
-		_multi(box, _mat("cardboard%d" % k), list)
+		# one carton model in three shades of card
+		var carton := PropModel.mesh("cardboard_box").duplicate() as Mesh
+		for surface in carton.get_surface_count():
+			if carton.surface_get_material(surface).resource_name.begins_with("card"):
+				carton.surface_set_material(surface, _mat("cardboard%d" % k))
+		_multi(carton, null, list)
 	var cylinder := _cylinder_mesh()
 	_multi(cylinder, _mat("red"), _pipes_red)
 	_multi(cylinder, _mat("blue"), _pipes_blue)
@@ -341,29 +346,30 @@ func _flush() -> void:
 	_multi(cylinder, _mat("grey_pipe"), _pipes_grey)
 
 
-func _board(text: String, center: Vector3, size: Vector2, yaw: float, back: String, text_color: Color, font_size: int = 64, thick: float = 0.05) -> void:
-	var panel := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(size.x, size.y, thick)
-	panel.mesh = mesh
-	panel.material_override = _mat(back)
-	panel.position = center
-	panel.rotation.y = yaw
-	add_child(panel)
-	var lines := text.split("
-")
-	var longest := 1
-	for line in lines:
-		longest = maxi(longest, line.length())
-	var label := Label3D.new()
-	label.text = text
-	label.font_size = font_size
-	label.pixel_size = minf(size.x * 0.92 / (longest * font_size * 0.62), size.y * 0.8 / (lines.size() * font_size * 1.2))
-	label.modulate = text_color
-	label.outline_size = 0
-	label.double_sided = false
-	label.position = Vector3(0, 0, thick * 0.5 + 0.004)
-	panel.add_child(label)
+## A Blender model standing at `at`, turned `yaw` about the vertical (models face +z).
+func _model(slug: String, at: Vector3, yaw: float = 0.0, parent: Node3D = self) -> Node3D:
+	var node := PropModel.add(parent, slug, at)
+	node.rotation.y = yaw
+	return node
+
+
+## A bench you can sit on (see Seat): `size` is its solid box, standing on `at`.
+func _add_seat(at: Vector3, yaw: float, size: Vector3) -> void:
+	var seat := Seat.new()
+	seat.position = at
+	seat.rotation.y = yaw
+	var box := BoxShape3D.new()
+	box.size = size
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	shape.position.y = size.y / 2.0
+	seat.add_child(shape)
+	add_child(seat)
+
+
+## One of the company's posters (see signs.py), with `center` in the middle of its face.
+func _sign(slug: String, center: Vector3, yaw: float) -> void:
+	SignModel.add(self, slug, center - Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, 0.025), yaw)
 
 
 # ------------------------------------------------------------------------------------------------------------ roof
@@ -460,34 +466,8 @@ func _add_extinguisher(column: Vector3, along_x: bool, first_side: bool) -> void
 		toward = Vector3(1, 0, 0) if first_side else Vector3(-1, 0, 0)
 	var at := column + toward * 0.15
 	var yaw := atan2(toward.x, toward.z)
-	var panel := MeshInstance3D.new()
-	panel.mesh = _box_mesh()
-	panel.material_override = _mat("white_panel")
-	panel.scale = Vector3(0.4, 0.6, 0.04)
-	panel.position = Vector3(at.x, 1.45, at.z)
-	panel.rotation.y = yaw
-	add_child(panel)
-	var body := MeshInstance3D.new()
-	body.mesh = _cylinder_mesh()
-	body.material_override = _mat("red")
-	body.scale = Vector3(0.16, 0.5, 0.16)
-	body.position = Vector3(at.x, 1.4, at.z) + toward * 0.1
-	add_child(body)
-	var cap := MeshInstance3D.new()
-	cap.mesh = _box_mesh()
-	cap.material_override = _mat("black")
-	cap.scale = Vector3(0.07, 0.1, 0.07)
-	cap.position = Vector3(at.x, 1.7, at.z) + toward * 0.1
-	add_child(cap)
-	var arrow := Label3D.new()
-	arrow.text = "FIRE"
-	arrow.font_size = 48
-	arrow.pixel_size = 0.0035
-	arrow.modulate = Color(0.75, 0.06, 0.05)
-	arrow.outline_size = 0
-	arrow.position = Vector3(at.x, 1.82, at.z) + toward * 0.03
-	arrow.rotation.y = yaw
-	add_child(arrow)
+	_model("extinguisher", Vector3(at.x, 1.45, at.z), yaw)
+	SignModel.add(self, "wh_fire", Vector3(at.x, 1.84, at.z) - toward * 0.02, yaw)
 
 
 # ----------------------------------------------------------------------------------------------------------- fans
@@ -505,59 +485,11 @@ func _add_fan(at: Vector3, yaw: float) -> void:
 	root.position = at
 	root.rotation.y = yaw
 	add_child(root)
-	var frame := MeshInstance3D.new()
-	frame.mesh = _box_mesh()
-	frame.material_override = _mat("dark_steel")
-	frame.scale = Vector3(3.0, 3.0, 0.34)
-	frame.position = Vector3(0, 0, 0.17)
-	root.add_child(frame)
-	var hole := MeshInstance3D.new()
-	hole.mesh = _cylinder_mesh()
-	hole.material_override = _mat("black")
-	hole.scale = Vector3(2.7, 0.06, 2.7)
-	hole.rotation.x = PI * 0.5
-	hole.position = Vector3(0, 0, 0.36)
-	root.add_child(hole)
+	_model("wall_fan", Vector3.ZERO, 0.0, root)
 	var hub := Node3D.new()
 	hub.position = Vector3(0, 0, 0.42)
 	root.add_child(hub)
-	for k in 5:
-		var blade := MeshInstance3D.new()
-		blade.mesh = _box_mesh()
-		blade.material_override = _mat("steel")
-		blade.scale = Vector3(1.15, 0.3, 0.035)
-		blade.position = Vector3(0.62, 0, 0).rotated(Vector3(0, 0, 1), TAU * k / 5.0)
-		blade.rotation = Vector3(0.0, 0.0, TAU * k / 5.0 + 0.18)
-		blade.rotate_object_local(Vector3(1, 0, 0), 0.35)
-		hub.add_child(blade)
-	var cap := MeshInstance3D.new()
-	cap.mesh = _cylinder_mesh()
-	cap.material_override = _mat("yellow")
-	cap.scale = Vector3(0.38, 0.14, 0.38)
-	cap.rotation.x = PI * 0.5
-	cap.position = Vector3(0, 0, 0.0)
-	hub.add_child(cap)
-	# a protective grille: a few concentric / radial bars in front
-	for r in 3:
-		var ring := MeshInstance3D.new()
-		var torus := TorusMesh.new()
-		torus.outer_radius = 0.5 + r * 0.42
-		torus.inner_radius = torus.outer_radius - 0.035
-		torus.rings = 24
-		torus.ring_segments = 4
-		ring.mesh = torus
-		ring.material_override = _mat("steel")
-		ring.rotation.x = PI * 0.5
-		ring.position = Vector3(0, 0, 0.5)
-		root.add_child(ring)
-	for k in 6:
-		var spoke := MeshInstance3D.new()
-		spoke.mesh = _box_mesh()
-		spoke.material_override = _mat("steel")
-		spoke.scale = Vector3(1.4, 0.03, 0.03)
-		spoke.rotation.z = TAU * k / 6.0
-		spoke.position = Vector3(0, 0, 0.5)
-		root.add_child(spoke)
+	_model("wall_fan_blades", Vector3.ZERO, 0.0, hub)
 	_spinners.append([hub, 1.4 if randf() < 0.5 else -1.1])
 
 
@@ -798,15 +730,11 @@ func _floor_text(text: String, at: Vector3, yaw: float, size: float) -> void:
 
 # ---------------------------------------------------------------------------------------------------------- signs
 func _add_signs() -> void:
-	_board("THE COMPANY\nYOU ARE THE COMPANY", Vector3(-23.75, 6.6, -24.0), Vector2(6.0, 1.6), PI * 0.5, "blue_sign", Color(1, 1, 1), 72)
-	_board("SAFETY FIRST\n(PRODUCTIVITY SECOND)", Vector3(51.75, 5.0, -22.0), Vector2(5.2, 1.4), -PI * 0.5, "red_sign", Color(1, 1, 1), 64)
-	_board("DAYS WITHOUT AN ACCIDENT:  0", Vector3(51.75, 3.2, -2.0), Vector2(4.2, 0.9), -PI * 0.5, "white_panel", Color(0.1, 0.1, 0.1), 56)
-	_board("HARD HATS ARE NOT\nREQUIRED. NEITHER IS REST.", Vector3(33.25, 5.6, 9.78), Vector2(5.0, 1.0), PI, "yellow", Color(0.05, 0.05, 0.05), 56)
-	_exit_sign(Vector3(0.0, 3.4, -0.16), PI)   # over the lobby door, seen from the hall
-
-
-func _exit_sign(at: Vector3, yaw: float) -> void:
-	_board("EXIT", at, Vector2(0.9, 0.35), yaw, "green_sign", Color(1, 1, 1), 64)
+	_sign("wh_company", Vector3(-23.75, 6.6, -24.0), PI * 0.5)
+	_sign("wh_safety", Vector3(51.75, 5.0, -22.0), -PI * 0.5)
+	_sign("wh_days", Vector3(51.75, 3.2, -2.0), -PI * 0.5)
+	_sign("wh_hats", Vector3(33.25, 5.6, 9.78), PI)
+	_sign("wh_exit", Vector3(0.0, 3.4, -0.16), PI)   # over the lobby door, seen from the hall
 
 
 # --------------------------------------------------------------------------------------------------- dock doors etc.
@@ -818,30 +746,13 @@ func _add_dock_doors() -> void:
 	for i in DOCK_X.size():
 		var x := DOCK_X[i]
 		var number := DOCK_NUMBERS[i]
-		_add_part(self, Vector3(x, 1.95, z - 0.03), Vector3(3.3, 3.7, 0.1), "steel")
-		for k in 9:
-			_dark_beams.append(_beam(Vector3(x - 1.62, 0.5 + k * 0.4, z - 0.09), Vector3(x + 1.62, 0.5 + k * 0.4, z - 0.09), 0.035))
-		_yellow.append(_beam(Vector3(x - 1.72, FLOOR_Y, z - 0.07), Vector3(x - 1.72, 3.85, z - 0.07), 0.14))
-		_yellow.append(_beam(Vector3(x + 1.72, FLOOR_Y, z - 0.07), Vector3(x + 1.72, 3.85, z - 0.07), 0.14))
-		_yellow.append(_beam(Vector3(x - 1.72, 3.85, z - 0.07), Vector3(x + 1.72, 3.85, z - 0.07), 0.14))
-		_add_part(self, Vector3(x - 1.95, 0.45, z - 0.2), Vector3(0.3, 0.7, 0.3), "rubber")
-		_add_part(self, Vector3(x + 1.95, 0.45, z - 0.2), Vector3(0.3, 0.7, 0.3), "rubber")
-		# the traffic light and the number plate
-		_add_part(self, Vector3(x + 2.15, 3.0, z - 0.08), Vector3(0.22, 0.6, 0.12), "black")
-		_add_part(self, Vector3(x + 2.15, 3.12, z - 0.16), Vector3(0.13, 0.13, 0.05), "lamp_red")
-		_add_part(self, Vector3(x + 2.15, 2.88, z - 0.16), Vector3(0.13, 0.13, 0.05), "lamp_green")
-		_board("DOCK %d" % number, Vector3(x, 4.25, z - 0.06), Vector2(1.6, 0.45), PI, "yellow", Color(0.05, 0.05, 0.05), 64)
-		# the window above
-		_add_part(self, Vector3(x, 5.9, z - 0.05), Vector3(3.1, 1.5, 0.12), "dark_steel")
-		var pane := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(2.9, 1.3, 0.05)
-		pane.mesh = mesh
-		pane.material_override = _skylight_material
-		pane.position = Vector3(x, 5.9, z - 0.11)
-		add_child(pane)
-		for mullion in [-0.72, 0.0, 0.72]:
-			_add_part(self, Vector3(x + mullion, 5.9, z - 0.14), Vector3(0.06, 1.3, 0.05), "dark_steel")
+		var door := _model("dock_door", Vector3(x, 0.0, z), PI)
+		# the window above shows the daylight of the skylights
+		for part: MeshInstance3D in door.find_children("*", "MeshInstance3D", true, false):
+			for surface in part.mesh.get_surface_count():
+				if part.mesh.surface_get_material(surface).resource_name.begins_with("sky"):
+					part.set_surface_override_material(surface, _skylight_material)
+		_sign("wh_dock_%d" % number, Vector3(x, 4.25, z - 0.06), PI)
 
 
 ## Orange warning beacons at both sides of the loading gap; they pulse.
@@ -849,17 +760,7 @@ func _add_beacons() -> void:
 	var spots := [Vector3(29.55, 4.3, 9.78), Vector3(36.95, 4.3, 9.78)]
 	var phase := 0.0
 	for at in spots:
-		_add_part(self, at, Vector3(0.3, 0.12, 0.3), "dark_steel")
-		var dome := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.15
-		sphere.height = 0.26
-		sphere.radial_segments = 12
-		sphere.rings = 6
-		dome.mesh = sphere
-		dome.material_override = _mat("lamp_orange")
-		dome.position = at + Vector3(0, 0.15, 0)
-		add_child(dome)
+		_model("beacon", at)
 		var light := OmniLight3D.new()
 		light.light_color = Color(1.0, 0.5, 0.1)
 		light.omni_range = 5.5
@@ -875,35 +776,11 @@ func _add_beacons() -> void:
 func _add_cones_and_wet_floor_signs() -> void:
 	for at in [Vector3(29.0, 0, 5.1), Vector3(36.4, 0, 5.1), Vector3(36.4, 0, 9.5), Vector3(-2.6, 0, -0.9), Vector3(2.6, 0, -0.9)]:
 		_cones.append(Transform3D(Basis(), Vector3(at.x, FLOOR_Y + 0.35, at.z)))
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.025
-	cone.bottom_radius = 0.17
-	cone.height = 0.7
-	cone.radial_segments = 12
-	cone.rings = 1
-	_multi(cone, _mat("cone"), _cones)
+	_multi(PropModel.mesh("traffic_cone"), null, _cones)
 	for at in [Vector3(-8.5, 0, -3.0), Vector3(30.5, 0, -14.0)]:
-		for side in [-1.0, 1.0]:
-			var leg := MeshInstance3D.new()
-			leg.mesh = _box_mesh()
-			leg.material_override = _mat("yellow")
-			leg.scale = Vector3(0.42, 0.62, 0.02)
-			leg.position = Vector3(at.x, FLOOR_Y + 0.31, at.z + side * 0.13)
-			leg.rotation.x = -side * 0.22
-			add_child(leg)
-		var text := Label3D.new()
-		text.text = "CAUTION\nWET FLOOR"
-		text.font_size = 40
-		text.pixel_size = 0.0019
-		text.modulate = Color(0.05, 0.05, 0.05)
-		text.outline_size = 0
-		text.position = Vector3(at.x, FLOOR_Y + 0.33, at.z + 0.16)
-		text.rotation.x = -0.22
-		add_child(text)
-		var text2 := text.duplicate() as Label3D
-		text2.position = Vector3(at.x, FLOOR_Y + 0.33, at.z - 0.16)
-		text2.rotation = Vector3(0.22, PI, 0)
-		add_child(text2)
+		for side: float in [-1.0, 1.0]:
+			var leaf := SignModel.add(self, "wet_floor", Vector3(at.x, FLOOR_Y + 0.31, at.z + side * 0.13), 0.0 if side > 0.0 else PI)
+			leaf.rotation.x = -0.22
 
 
 ## Huge stencilled company slogans high on the long walls.
@@ -940,92 +817,35 @@ func _add_hall_props() -> void:
 	var west := -6.6
 	# lockers z 1.6 .. 7.6, 12 of them
 	for i in 12:
-		var z := 1.6 + i * 0.5
-		_add_part(self, Vector3(west, 0.1 + 0.95, z), Vector3(0.46, 1.9, 0.48), "locker")
-		_dark_beams.append(_beam(Vector3(west + 0.24, 1.5, z), Vector3(west + 0.24, 1.7, z), 0.22))
-		_dark_beams.append(_beam(Vector3(west + 0.24, 1.18, z), Vector3(west + 0.24, 1.38, z), 0.22))
-		_dark_beams.append(_beam(Vector3(west + 0.25, 0.95, z + 0.15), Vector3(west + 0.25, 1.05, z + 0.15), 0.04))
+		_model("locker", Vector3(west, 0.1, 1.6 + i * 0.5), PI * 0.5)
 	_solid(Vector3(west, 1.05, 4.35), Vector3(0.5, 1.9, 6.0))
-	_board("STAFF LOCKERS", Vector3(-6.86, 2.55, 4.35), Vector2(3.0, 0.4), PI * 0.5, "yellow", Color(0.05, 0.05, 0.05), 48)
 	# the security gate (walk through it) and a turnstile post on each side
+	_model("security_gate", Vector3(0.0, 0.1, 1.3))
 	for x: float in [-0.95, 0.95]:
-		_add_part(self, Vector3(x, 1.25, 1.3), Vector3(0.18, 2.3, 0.5), "dark_steel")
 		_solid(Vector3(x, 1.25, 1.3), Vector3(0.18, 2.3, 0.5))
-	_add_part(self, Vector3(0.0, 2.45, 1.3), Vector3(2.08, 0.16, 0.5), "dark_steel")
-	_add_part(self, Vector3(0.0, 2.45, 1.57), Vector3(0.3, 0.08, 0.03), "lamp_green")
 	for x: float in [-1.75, 1.75]:
-		_add_part(self, Vector3(x, 0.6, 3.0), Vector3(0.22, 1.0, 1.1), "steel")
-		_add_part(self, Vector3(x, 1.12, 3.0), Vector3(0.26, 0.05, 1.14), "yellow")
+		_model("turnstile", Vector3(x, 0.1, 3.0))
 		_solid(Vector3(x, 0.6, 3.0), Vector3(0.22, 1.0, 1.1))
 	# the time clock beside the way in
-	_add_part(self, Vector3(6.82, 1.45, 1.4), Vector3(0.14, 0.55, 0.45), "dark_steel")
-	_add_part(self, Vector3(6.73, 1.62, 1.4), Vector3(0.03, 0.1, 0.3), "lamp_green")
-	_board("TIME CLOCK", Vector3(6.86, 2.2, 1.4), Vector2(1.0, 0.28), -PI * 0.5, "white_panel", Color(0.05, 0.05, 0.05), 48)
+	_model("time_clock", Vector3(6.82, 1.45, 1.4), -PI * 0.5)
 	# vending machines
-	var machines := [[3.0, "vend_red", "SODA"], [4.3, "vend_blue", "SNACKS"]]
+	var machines := [[3.0, "vend_red", "vend_soda"], [4.3, "vend_blue", "vend_snacks"]]
 	for entry in machines:
 		var z: float = entry[0]
-		_add_part(self, Vector3(6.4, 1.05, z), Vector3(0.9, 1.9, 1.05), entry[1])
-		_add_part(self, Vector3(5.94, 1.25, z), Vector3(0.03, 1.1, 0.75), "vend_glow")
-		_add_part(self, Vector3(5.94, 0.4, z), Vector3(0.03, 0.2, 0.75), "black")
-		var label := Label3D.new()
-		label.text = entry[2]
-		label.font_size = 48
-		label.pixel_size = 0.004
-		label.modulate = Color(1, 1, 1)
-		label.outline_size = 0
-		label.position = Vector3(5.93, 1.88, z)
-		label.rotation.y = -PI * 0.5
-		add_child(label)
+		var machine := _model("vending", Vector3(6.4, 0.1, z), -PI * 0.5)
+		PropModel.tint(machine, (_mat(entry[1]) as StandardMaterial3D).albedo_color)
+		SignModel.add(self, entry[2], Vector3(5.975, 1.82, z - 0.08), -PI * 0.5)
 		_solid(Vector3(6.4, 1.05, z), Vector3(0.9, 1.9, 1.05))
 	# a bench
-	_add_part(self, Vector3(6.35, 0.5, 6.8), Vector3(0.5, 0.08, 2.2), "wood")
-	_add_part(self, Vector3(6.62, 0.8, 6.8), Vector3(0.08, 0.55, 2.2), "wood")
-	for dz: float in [-0.9, 0.9]:
-		_add_part(self, Vector3(6.35, 0.3, 6.8 + dz), Vector3(0.4, 0.4, 0.08), "dark_steel")
-	_solid(Vector3(6.4, 0.5, 6.8), Vector3(0.6, 1.0, 2.2))
+	_model("lobby_bench", Vector3(6.4, 0.1, 6.8), -PI * 0.5)
+	_add_seat(Vector3(6.4, 0.1, 6.8), -PI * 0.5, Vector3(2.2, 0.9, 0.55))
 	# notice board on the north wall, east of the door
-	_add_part(self, Vector3(4.5, 1.9, 0.14), Vector3(3.0, 1.4, 0.06), "dark_steel")
-	_add_part(self, Vector3(4.5, 1.9, 0.18), Vector3(2.88, 1.28, 0.04), "cork")
-	var notes := [[-1.0, 0.3, "ALL\nMEMOS ARE\nMANDATORY"], [0.0, -0.2, "LOST:\nONE (1)\nSPIRIT"], [0.95, 0.25, "BREAKS\nARE A\nMYTH"]]
-	for note in notes:
-		var sheet := MeshInstance3D.new()
-		var sheet_mesh := BoxMesh.new()
-		sheet_mesh.size = Vector3(0.7, 0.55, 0.01)
-		sheet.mesh = sheet_mesh
-		sheet.material_override = _mat("white_panel")
-		sheet.position = Vector3(4.5 + float(note[0]), 1.9 + float(note[1]) * 0.8, 0.22)
-		sheet.rotation.z = float(note[0]) * 0.05
-		add_child(sheet)
-		var text := Label3D.new()
-		text.text = note[2]
-		text.font_size = 40
-		text.pixel_size = 0.0026
-		text.modulate = Color(0.1, 0.1, 0.12)
-		text.outline_size = 0
-		text.position = Vector3(0, 0, 0.008)
-		sheet.add_child(text)
-	_board("THE COMPANY LOVES YOU.\nYOU OWE THE COMPANY.", Vector3(-4.5, 2.4, 0.14), Vector2(3.8, 0.9), 0.0, "blue_sign", Color(1, 1, 1), 64)
-	_board("PLEASE ENJOY YOUR OBLIGATIONS.", Vector3(4.5, 2.8, 9.8), Vector2(4.2, 0.5), PI, "red_sign", Color(1, 1, 1), 64)
+	SignModel.add(self, "notice_board", Vector3(4.5, 1.9, 0.11))
+	_sign("wh_loves", Vector3(-4.5, 2.4, 0.14), 0.0)
+	_sign("wh_obligations", Vector3(4.5, 2.8, 9.8), PI)
 	# sad potted plants in the south corners
 	for at: Vector3 in [Vector3(-6.3, 0, 9.2), Vector3(6.3, 0, 9.2)]:
-		var pot := MeshInstance3D.new()
-		pot.mesh = _cylinder_mesh()
-		pot.material_override = _mat("pot")
-		pot.scale = Vector3(0.5, 0.45, 0.5)
-		pot.position = Vector3(at.x, FLOOR_Y + 0.22, at.z)
-		add_child(pot)
-		for k in 3:
-			var leaf := MeshInstance3D.new()
-			var sphere := SphereMesh.new()
-			sphere.radius = 0.28 - k * 0.04
-			sphere.height = sphere.radius * 2.0
-			sphere.radial_segments = 8
-			sphere.rings = 4
-			leaf.mesh = sphere
-			leaf.material_override = _mat("leaf")
-			leaf.position = Vector3(at.x + (k - 1) * 0.1, FLOOR_Y + 0.62 + k * 0.28, at.z + (k % 2) * 0.08)
-			add_child(leaf)
+		_model("pot_plant", Vector3(at.x, FLOOR_Y, at.z))
 		_solid(Vector3(at.x, 0.5, at.z), Vector3(0.5, 0.8, 0.5))
 	# mats and floor lines
 	_flat_mat(Vector3(0.0, 0, 8.7), Vector2(3.4, 1.8))
@@ -1115,13 +935,4 @@ func _add_pallet_load(center: Vector2, base_y: float, along_z: bool, rng: Random
 
 ## A hand pallet truck: two forks, a body, a handle with a grip and a small wheel under the handle.
 func _add_pallet_jack(at: Vector3, yaw: float) -> void:
-	var root := Node3D.new()
-	root.position = at
-	root.rotation.y = yaw
-	add_child(root)
-	for side in [-0.27, 0.27]:
-		_add_part(root, Vector3(side, 0.06, 0.55), Vector3(0.16, 0.08, 1.1), "rack_orange")
-	_add_part(root, Vector3(0.0, 0.14, -0.05), Vector3(0.7, 0.16, 0.3), "rack_orange")
-	_add_part(root, Vector3(0.0, 0.5, -0.25), Vector3(0.12, 0.9, 0.12), "dark_steel").rotation.x = -0.35
-	_add_part(root, Vector3(0.0, 0.93, -0.4), Vector3(0.4, 0.06, 0.08), "black")
-	_add_part(root, Vector3(0.0, 0.05, -0.05), Vector3(0.12, 0.1, 0.12), "black")
+	_model("pallet_jack", at, yaw)

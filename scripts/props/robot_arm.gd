@@ -28,18 +28,8 @@ var gripper: Node3D:
 
 
 func _ready() -> void:
-	var paint := ApartmentKit.material(Color(0.95, 0.55, 0.1))
-	var dark := ApartmentKit.material(Color(0.2, 0.2, 0.24))
 	# The fixed base.
-	var base := MeshInstance3D.new()
-	var base_mesh := CylinderMesh.new()
-	base_mesh.top_radius = 0.45
-	base_mesh.bottom_radius = 0.55
-	base_mesh.height = 0.6
-	base_mesh.material = dark
-	base.mesh = base_mesh
-	base.position.y = 0.3
-	add_child(base)
+	PropModel.add(self, "arm_base")
 	var base_body := StaticBody3D.new()
 	var base_shape := CollisionShape3D.new()
 	var base_box := CylinderShape3D.new()
@@ -53,39 +43,21 @@ func _ready() -> void:
 	_turret = Node3D.new()
 	_turret.position.y = 0.6
 	add_child(_turret)
-	var column := _part(Vector3(0.5, SHOULDER_HEIGHT - 0.6, 0.5), paint)
-	column.position.y = (SHOULDER_HEIGHT - 0.6) / 2.0
-	_turret.add_child(column)
+	PropModel.add(_turret, "arm_column")
 	_shoulder = Node3D.new()
 	_shoulder.position.y = SHOULDER_HEIGHT - 0.6
 	_turret.add_child(_shoulder)
-	var upper := _part(Vector3(0.22, 0.22, UPPER_LENGTH), paint)
-	upper.position.z = -UPPER_LENGTH / 2.0
-	_shoulder.add_child(upper)
+	PropModel.add(_shoulder, "arm_upper")
 	_elbow = Node3D.new()
 	_elbow.position.z = -UPPER_LENGTH
 	_shoulder.add_child(_elbow)
-	var joint := _part(Vector3(0.34, 0.34, 0.34), dark)
-	_elbow.add_child(joint)
-	var forearm := _part(Vector3(0.18, 0.18, FOREARM_LENGTH), paint)
-	forearm.position.z = -FOREARM_LENGTH / 2.0
-	_elbow.add_child(forearm)
+	PropModel.add(_elbow, "arm_joint")
+	PropModel.add(_elbow, "arm_forearm")
 	_gripper = Node3D.new()
 	_gripper.position.z = -FOREARM_LENGTH
 	_elbow.add_child(_gripper)
-	var claw := _part(Vector3(0.5, 0.1, 0.5), dark)
-	claw.position.y = 0.05
-	_gripper.add_child(claw)
+	PropModel.add(_gripper, "arm_claw")
 	_apply(_pose)
-
-
-func _part(size: Vector3, material: Material) -> MeshInstance3D:
-	var instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh.material = material
-	instance.mesh = mesh
-	return instance
 
 
 ## Sets the joints: yaw of the turret, elevation of the upper arm and the bend of the elbow.

@@ -50,8 +50,7 @@ func _ready() -> void:
 	bay_truck = _make_truck(WarehouseLayout.TRUCK_BAY)
 	parked_truck = _make_truck(WarehouseLayout.TRUCK_QUEUE)
 	# A sign over the end of the belt.
-	var sign_label := ApartmentKit.label(self, "LOADING LINE", Vector3(WarehouseLayout.ROBOT_BASE.x - 1.5, 3.4, WarehouseLayout.ROBOT_BASE.z - 2.4), 0.012, Color(1.0, 0.8, 0.3), true)
-	sign_label.outline_size = 12
+	SignModel.add(self, "loading_line", Vector3(WarehouseLayout.ROBOT_BASE.x - 1.5, 3.4, WarehouseLayout.ROBOT_BASE.z - 2.4))
 
 
 # ---- The pallet --------------------------------------------------------------------------------

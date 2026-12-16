@@ -10,6 +10,7 @@ display_name = "Orange"
 edible = true
 energy_restore = 10.0
 health_restore = 5.0
+warehouse = false
 size = 1
 weight = 0.2
 price = 1

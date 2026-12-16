@@ -9,7 +9,7 @@ extends Node3D
 ##     moment, he reports it: you are caught.
 ##   - When the heat is high (big multiplier) and he sees you, he walks up and gives
 ##     you a lecture that freezes you for a few seconds.
-## The visible model is the shared employee model (CharacterModel).
+## The visible model is the shared HumanModel, in a red shirt (remembered like every person's look).
 
 enum State { PATROL, APPROACH, LECTURE }
 
@@ -35,6 +35,8 @@ const LECTURES: Array[String] = [
 	"Hydrate. Then work harder. Both are company policy.",
 ]
 
+## Which supervisor this is (the manager counts them): the person's id, so each keeps their own face.
+var index: int = 0
 var route: PackedVector3Array = PackedVector3Array()
 var player: Player = null
 ## 0 = calm, 1 = warnings, 2 = lots of attention (set by the manager).
@@ -46,6 +48,21 @@ var _seen: Dictionary = {}  # violation key -> seconds seen (negative = cooling 
 var _lecture_left: float = 0.0
 var _lecture_cooldown: float = 10.0
 var _lost_player_time: float = 0.0
+
+
+func _ready() -> void:
+	add_to_group("named")
+
+
+func get_character_name() -> String:
+	return "Supervisor"
+
+
+## (Before the model's own _ready, which dresses it.)
+func _enter_tree() -> void:
+	var id := StringName("supervisor:%d" % index)
+	CharacterRegistry.ensure_uniform(id, Color(0.55, 0.12, 0.12), Color(0.12, 0.12, 0.15))
+	($Model as HumanModel).character_id = id
 
 
 func _process(delta: float) -> void:

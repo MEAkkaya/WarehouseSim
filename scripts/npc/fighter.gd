@@ -37,6 +37,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
 	add_to_group("fighters")
+	add_to_group("named")
 	health = max_health
 	_home = global_transform
 	_wander_target = global_position
@@ -145,5 +146,11 @@ func _revive() -> void:
 	_refresh_label()
 
 
+func get_character_name() -> String:
+	return fighter_name
+
+
 func _refresh_label() -> void:
-	_label.text = "%s\n%d/%d" % [fighter_name, roundi(health), roundi(max_health)] if _label_left > 0.0 else fighter_name
+	# only the health, and only just after a hit: the name shows when you look at them (NameSpotter)
+	_label.visible = _label_left > 0.0
+	_label.text = "%d/%d" % [roundi(health), roundi(max_health)]

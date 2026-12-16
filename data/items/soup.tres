@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/soup.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_item")
@@ -11,5 +12,6 @@ energy_restore = 35.0
 size = 2
 weight = 0.42
 price = 2
+model = ExtResource("2_model")
 placeholder_size = Vector3(0.12, 0.14, 0.12)
 placeholder_color = Color(0.85, 0.2, 0.2, 1)

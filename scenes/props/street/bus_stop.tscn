@@ -1,0 +1,72 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/seat.gd" id="seat_script"]
+[ext_resource type="PackedScene" path="res://assets/models/bus_stop.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Box_Back"]
+size = Vector3(3.3, 2.45, 0.09)
+
+[sub_resource type="BoxShape3D" id="Box_Side"]
+size = Vector3(0.1, 2.45, 1.12)
+
+[sub_resource type="BoxShape3D" id="Box_PostFrontLeft"]
+size = Vector3(0.1, 2.45, 0.09)
+
+[sub_resource type="BoxShape3D" id="Box_PostFrontRight"]
+size = Vector3(0.1, 2.45, 0.09)
+
+[sub_resource type="BoxShape3D" id="Box_Roof"]
+size = Vector3(3.5, 0.18, 1.6)
+
+[sub_resource type="BoxShape3D" id="Box_SignPost"]
+size = Vector3(0.08, 2.9, 0.08)
+
+[sub_resource type="BoxShape3D" id="Box_SignPlate"]
+size = Vector3(0.56, 0.8, 0.05)
+
+[sub_resource type="BoxShape3D" id="Box_Bench"]
+size = Vector3(1.8, 0.45, 0.45)
+
+[node name="BusStop" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Back" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.225, -0.605)
+shape = SubResource("Box_Back")
+
+[node name="Side" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.225, 0)
+shape = SubResource("Box_Side")
+
+[node name="PostFrontLeft" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.225, 0.605)
+shape = SubResource("Box_PostFrontLeft")
+
+[node name="PostFrontRight" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.225, 0.605)
+shape = SubResource("Box_PostFrontRight")
+
+[node name="Roof" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.47, 0.05)
+shape = SubResource("Box_Roof")
+
+[node name="SignPost" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 1.45, 0)
+shape = SubResource("Box_SignPost")
+
+[node name="SignPlate" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 2.45, 0.02)
+shape = SubResource("Box_SignPlate")
+
+[node name="Bench" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.345)
+script = ExtResource("seat_script")
+seat_height = 0.45
+half_length = 0.6
+
+[node name="Collision" type="CollisionShape3D" parent="Bench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("Box_Bench")

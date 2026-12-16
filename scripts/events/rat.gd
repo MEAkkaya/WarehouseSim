@@ -1,6 +1,6 @@
 class_name Rat
 extends Node3D
-## A giant rat (placeholder shape). It scurries about the work floor, and when it
+## A giant rat. It scurries about the work floor, and when it
 ## finds a box lying open on the ground with something inside, it steals an item.
 ## The player must refill the box. Rats keep away from the player.
 
@@ -18,23 +18,7 @@ var _player: Player = null
 
 func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("players") as Player
-	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.28
-	mesh.height = 1.1
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.32, 0.28, 0.27)
-	mesh.material = material
-	body.mesh = mesh
-	body.rotation.x = PI / 2.0  # lying along the walking direction (-Z)
-	body.position.y = 0.3
-	add_child(body)
-	var tail := MeshInstance3D.new()
-	var tail_mesh := BoxMesh.new()
-	tail_mesh.size = Vector3(0.05, 0.05, 0.7)
-	tail.mesh = tail_mesh
-	tail.position = Vector3(0, 0.25, 0.8)
-	add_child(tail)
+	PropModel.add(self, "rat")   # looks along -Z, the way it walks
 	_pick_wander_target()
 
 

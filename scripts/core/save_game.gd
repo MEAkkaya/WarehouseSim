@@ -151,6 +151,7 @@ func load_game() -> bool:
 	Career.load_save_data(data.get("career", {}))
 	Stats.load_save_data(data.get("stats", {}))
 	Quests.load_save_data(data.get("quests", []))
+	CharacterRegistry.load_save_data(data.get("characters", {}))
 	pending_player = data.get("player", {})
 	pending_vehicles = data.get("vehicles", {})
 	var pocketable: Variant = data.get("item_vehicles")
@@ -229,6 +230,7 @@ func save() -> void:
 		"weather": Weather.get_save_data(),
 		"stats": Stats.get_save_data(),
 		"quests": Quests.get_save_data(),
+		"characters": CharacterRegistry.get_save_data(),
 	}
 	var player_data := _get_player_data()
 	if not player_data.is_empty():
@@ -288,7 +290,7 @@ func _get_player_data() -> Dictionary:
 		data["selected"] = 0
 		data["equipment"] = _equipment_ids(player)
 		return data
-	var stand := player.global_position
+	var stand := player.get_stand_spot()
 	if player.vehicle != null:   # (riding: you load standing beside it)
 		var beside: Variant = player.vehicle.find_exit_spot(player)
 		stand = beside if beside != null else stand + Vector3.UP * 0.1

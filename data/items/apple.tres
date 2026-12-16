@@ -10,6 +10,7 @@ display_name = "Apple"
 edible = true
 energy_restore = 10.0
 health_restore = 4.0
+warehouse = false
 size = 1
 weight = 0.18
 price = 1

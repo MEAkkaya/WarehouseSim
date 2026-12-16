@@ -1,5 +1,6 @@
-[gd_scene load_steps=456 format=3]
+[gd_scene load_steps=457 format=3]
 
+[ext_resource type="Script" path="res://scripts/props/seat.gd" id="seat_script"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/bed_double.tscn" id="bed_double"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/bedside_table.tscn" id="bedside_table"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/wardrobe.tscn" id="wardrobe"]
@@ -3881,6 +3882,10 @@ shape = SubResource("BS_375")
 
 [node name="FoyerBench" type="StaticBody3D" parent="Furniture"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0.225, 4.2)
+script = ExtResource("seat_script")
+floor_y = -0.225
+both_sides = true
+half_length = 0.2
 
 [node name="Mesh" type="MeshInstance3D" parent="Furniture/FoyerBench"]
 mesh = SubResource("BM_376")

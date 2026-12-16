@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/batteries.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_item")
@@ -9,5 +10,6 @@ display_name = "Batteries"
 size = 1
 weight = 0.15
 price = 5
+model = ExtResource("2_model")
 placeholder_size = Vector3(0.1, 0.14, 0.03)
 placeholder_color = Color(0.1, 0.1, 0.12, 1)

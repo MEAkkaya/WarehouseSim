@@ -37,7 +37,7 @@ const PLACES := [
 	{"name": "Market", "at": Vector2(50, 83), "look": Vector2(50, 75)},
 	{"name": "Hardware store", "at": Vector2(64.5, 83), "look": Vector2(64.5, 75)},
 	{"name": "Fishing shop and pier", "at": Vector2(176, 92.5), "look": Vector2(176, 104)},
-	{"name": "Gambling flat (apartments)", "at": Vector2(44.5, 135.5), "look": Vector2(44.5, 127.5)},
+	{"name": "Gambling flat (apartments)", "at": Vector2(40.2, 135.5), "look": Vector2(40.2, 127.5)},
 	{"name": "Park", "at": Vector2(-46, 128), "look": Vector2(-46, 110)},
 ]
 

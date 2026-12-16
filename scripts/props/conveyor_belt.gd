@@ -72,21 +72,20 @@ func _build() -> void:
 		surface.position.y = belt_top - 0.05
 		holder.add_child(surface)
 		# Side rails and legs.
-		for side in [-1.0, 1.0]:
+		for side: float in [-1.0, 1.0]:
 			var rail := MeshInstance3D.new()
-			var rail_mesh := BoxMesh.new()
-			rail_mesh.size = Vector3(0.06, 0.16, length)
-			rail_mesh.material = frame_color
-			rail.mesh = rail_mesh
+			rail.mesh = PropModel.mesh("conveyor_rail")   # 1 m long
+			rail.material_override = frame_color
 			rail.position = Vector3(side * (belt_width / 2.0 + 0.03), belt_top - 0.04, 0.0)
+			rail.rotation.y = 0.0 if side > 0.0 else PI
+			rail.scale = Vector3(1.0, 1.0, length)
 			holder.add_child(rail)
 		var legs := int(length / 2.0) + 1
 		for k in legs:
 			var leg := MeshInstance3D.new()
-			var leg_mesh := BoxMesh.new()
-			leg_mesh.size = Vector3(belt_width, belt_top - 0.1, 0.08)
-			leg_mesh.material = frame_color
-			leg.mesh = leg_mesh
+			leg.mesh = PropModel.mesh("conveyor_leg")   # 1 wide, 1 high
+			leg.material_override = frame_color
+			leg.scale = Vector3(belt_width, belt_top - 0.1, 1.0)
 			leg.position = Vector3(0.0, (belt_top - 0.1) / 2.0, -length / 2.0 + (k + 0.5) * length / legs)
 			holder.add_child(leg)
 		# Solid, so you cannot walk through it (and it can be aimed at).

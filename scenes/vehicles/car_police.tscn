@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/vehicles/car_suv.tscn" id="suv"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/car_police_chassis.glb" id="bk_car_police_chassis"]
+
+[node name="CarPolice" instance=ExtResource("suv")]
+display_name = "police SUV"
+paint = Color(0.9, 0.91, 0.93, 1)
+
+[node name="PoliceKit" parent="Visual/Chassis" instance=ExtResource("bk_car_police_chassis")]

@@ -1,19 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/npc/supervisor.gd" id="1_sup"]
-[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
-[ext_resource type="PackedScene" path="res://scenes/npc/employee_model.tscn" id="3_model"]
+[ext_resource type="Script" path="res://scripts/npc/human_model.gd" id="3_model"]
 
 [node name="Supervisor" type="Node3D"]
 script = ExtResource("1_sup")
 
-[node name="Model" parent="." instance=ExtResource("3_model")]
-shirt_color = Color(0.55, 0.12, 0.12, 1)
-pants_color = Color(0.12, 0.12, 0.15, 1)
-
-[node name="Label" type="Label3D" parent="."]
-script = ExtResource("paperlbl")
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.28, -0.11)
-pixel_size = 0.001
-text = "SUPERVISOR"
-font_size = 40
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("3_model")

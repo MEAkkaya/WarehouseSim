@@ -53,6 +53,7 @@ func _update_count() -> void:
 
 func _spawn() -> void:
 	var supervisor := supervisor_scene.instantiate() as Supervisor
+	supervisor.index = supervisors.size()
 	supervisor.route = PackedVector3Array(ROUTE)
 	supervisor.player = _player
 	supervisor.heat_tier = get_heat_tier()

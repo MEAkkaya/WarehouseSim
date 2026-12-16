@@ -336,6 +336,7 @@ func load_save_data(data: Dictionary) -> void:
 
 ## Back to the very start (the main menu's Play button calls this).
 func reset() -> void:
+	CharacterRegistry.reset()   # (a new game: nobody is remembered, the player makes a new face)
 	bank = 0
 	health = max_health
 	energy = max_energy

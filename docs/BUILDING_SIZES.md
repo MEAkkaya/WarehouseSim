@@ -79,7 +79,8 @@ Nothing else is interactive (no doors to open, no lights switches).
 The house has no ground of its own (it stands on whatever is there, floors are drawn a hair above the origin). The porch is a thin visual slab. The player cannot
 climb steps: keep floors and thresholds level, and use ramps (the terrain slope itself is the walkable surface; steps drawn on it are visual only).
 
-## The suburb block (two American houses in the town)
+## The suburb block (two American houses) - removed from the town 2026-12-16
+Replaced by the new houses (`house_a/b/c`, docs/MAP.md); the scenes stay as a size reference.
 Scenes: `american_house.tscn` = ONE house (the building only); `american_lot.tscn` = ONE house + its driveway, path with steps, mailbox and front bushes (made for a 0.9 m pad with the street 14 m ahead);
 `american_suburb.tscn` = the terrain, the stairs, rocks, trees and two lots (`Lots/LotA`, `Lots/LotB`).
 `scenes/buildings/american_suburb.tscn`, placed at `Town/Buildings/AmericanSuburb` (world 51, 0.09, 162): the block between the streets x 24 and x 78, z 138 and z 186.

@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/sign_no_parking.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(0.15, 2.50, 0.15)
+
+[node name="SignNoParking" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Collision1" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 1.25, 0.00)
+shape = SubResource("Box_0")

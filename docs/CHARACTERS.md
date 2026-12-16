@@ -1,0 +1,82 @@
+# People: one model, layered textures (added 2026-12-15)
+
+Everybody in the game (the player, co-workers, supervisors, the black market dealer, the fighting dummies) is the same
+low-poly model, `assets/models/human_male.glb`, on `HumanModel` (`scripts/npc/human_model.gd`). Skin and clothes are NOT extra
+models: they are **layers of one shared 256x256 texture atlas**, painted over each other by a shader. That keeps people eerie
+and cheap, and lets anyone wear anything.
+
+## The UV atlas
+
+`assets/models/human_male.glb` was unwrapped (source `human_male.blend`; the old file is kept as `human_male_before_uv.blend/.glb` next
+to it in `RAW/WarehouseSim`). All three meshes (`upperbody`, `arms`, `lowerbody`) share one atlas:
+
+- 256x256, no two faces share a texel (left and right limbs are separate islands, so the sides can differ), islands sit on the pixel
+  grid with at least 2 px padding, upright, unmirrored, about 111 px/m on the body and 1.5x on the head.
+- Guides for painting (in `assets/textures/character/`): `uv_template.png` (256), `uv_template_x4.png` (1024, with names),
+  `uv_regions.png` (flat colour per body part, black = unused) and `uv_regions.json` (region boxes, `zones` = which regions a shirt,
+  pants, shoes, hair, face cover, `face_rect`).
+- Layout: left half = torso row [side R | front | side L | back], hips, thighs, shins, feet; right strip = head (top/back, sides + face in
+  a row, the mouth shell right under the face) and the two arms. Right-side parts are on the left of the image.
+- Unused texels are black in the guides, so the **skin layer is opaque everywhere** (filled by dilation) and every clothing layer bleeds
+  2 px past its islands, so nearest-neighbour sampling at an edge never shows black or the skin.
+
+## The layers
+
+`CharacterLook.LAYERS`, bottom to top: **skin, face, hair, pants, shoes, shirt**. A look = per layer a texture name and a tint colour
+(`scripts/character/character_look.gd`).
+
+- Textures: `assets/textures/character/<layer>/<name>.png`, 256x256 RGBA, alpha exactly 0 or 255 (0 = the layer below shows).
+  **Put a new PNG in the folder and it appears in the creator and is handed out at random.** The name is the file name.
+- The shader (`assets/shaders/character_layers.gdshader`) multiplies every layer's rgb by its tint. So all skin, hair, shirt, pants and
+  shoes textures are drawn LIGHT (near white, details in darker grey) and the palette gives the colour; only the face layer is painted in
+  real colours (white tint). Palettes: `CharacterLibrary` (8 skin tones, 8 hair colours, 14 cloth colours, 6 shoe colours).
+- `hair` and `shoes` may also be "none" (bald, barefoot) in the creator; random people never are.
+- Shipped placeholders (28, made by `tools/make_character_textures.py`, you will paint your own): skin plain / freckled / weathered /
+  pale; face neutral / tired / smile / stern / hollow / stubble; hair short / buzz / long / parted / receding / messy; shirt tshirt /
+  tshirt_striped / polo / workshirt / longsleeve / tank / sweater; pants jeans / trousers / workpants / shorts / sweatpants; shoes
+  sneakers / boots / dress_shoes / sandals. Short sleeves, shorts, tank tops and sandals simply cover less of their zone (a long-sleeved
+  shirt also covers the forearm regions).
+- `python tools/make_character_textures.py [layer ...]` regenerates them (deterministic; one function per design). The texture import
+  settings are lossless with `detect_3d` off: do not let Godot compress them (they are blended).
+
+## In the game
+
+| What | Where |
+|---|---|
+| One material per distinct look (shader + 6 textures + 6 tints), shared by everybody who looks the same | `CharacterMaterials` |
+| Options and palettes, scanning the texture folders | `CharacterLibrary` |
+| Remembers a look per person id and saves it (`"characters"` in the save file); new game clears it | `CharacterRegistry` |
+| Dressing a body | `HumanModel.apply_look(look, unique)`; `HumanModel.character_id` |
+
+**Persistent looks:** the first time anyone asks for an id, `CharacterRegistry.look_for(id)` makes a random look that is always the
+same for that id, then REMEMBERS it and saves it, so adding textures later never changes how existing people look. Ids: `player`, `npc:<name>`
+(co-workers, from `employee_name`), `supervisor:<n>` (red shirt, dark trousers: `ensure_uniform`), `black_market` (green jacket), and for anyone
+placed in a scene without an id `node:<path in the scene>` (the dummies). Give your own persistent characters a `character_id` (set it before
+the model enters the tree, as `WalkingNPC` does in `_enter_tree`), or call `CharacterRegistry.set_look` to dress somebody by hand.
+
+## Making your own look
+
+- **Character creator** (`scenes/ui/character_creator.tscn`, `scripts/ui/character_creator.gd`): a turnable 3D preview (drag to turn,
+  wheel or the Full body / Head buttons to zoom) and a row per layer with `<` `>` for the texture and colour swatches, plus Randomize, Reset,
+  Cancel and Done. **New Game** opens it before the world starts (Cancel goes back to the menu and starts nothing).
+- **The mirror** in your flat (`scenes/props/mirror_tall.tscn` on the west wall of the main room, `mirror_small.tscn` over the bathroom sink;
+  `scripts/props/mirror.gd`): look at it and press **E** ("Look in the mirror") to open the same creator over the world; Done applies the
+  new look to your body at once and saves. `CharacterCreator.open_overlay(host)` does it from anywhere.
+- The mirror is a REAL reflection: a small SubViewport with a camera at the player's eye reflected across the glass and an off-axis
+  frustum whose near plane is the glass (`assets/shaders/mirror.gdshader` shows it flipped). It only renders while you are within 7 m, in
+  front of it, looking at it and it is not behind a wall (cost about 0.9 ms GPU when on, nothing when off). The mirror camera copies the
+  world environment (SDFGI on, so the colours match).
+- **Seeing your own body in first person** (only in mirrors): the hidden body parts (`upperbody`, and the `arms` while you hold something)
+  are not switched to shadow-only any more but moved to visual layer 4 (`HumanModel.MIRROR_LAYER`); the player's camera (and the phone map
+  camera) leave layer 4 out, the mirror camera draws it. Third person and NPCs are unchanged.
+
+## Props made along the way
+
+15 flat-colour models for the town (two mirrors, traffic light, fire hydrant, ATM, bus stop, mailbox, phone booth, gas station, pizzeria,
+pub, tobacco kiosk, theatre front, pigeon, street banner pole) are in `assets/models/`, listed in [MODELS.md](MODELS.md). They are not placed
+in the town yet and have no collision.
+
+## Removed
+
+`assets/models/employee.glb` (+ its textures), `scenes/npc/employee_model.tscn`, `scripts/npc/character_model.gd` and the old
+`character_tint` shader. The old clothes-mask approach (two tinted colours) is replaced by the layers.

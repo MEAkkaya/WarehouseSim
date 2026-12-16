@@ -8,9 +8,10 @@ extends Interactable
 
 
 func _ready() -> void:
-	ApartmentKit.body_box(self, size, Color(0.86, 0.88, 0.9))
-	ApartmentKit.box(self, Vector3(0.0, size.y + 0.02, 0.0), Vector3(size.x + 0.1, 0.04, size.z + 0.1), Color(0.35, 0.55, 0.62), false)
-	ApartmentKit.label(self, "RECEPTION", Vector3(0.0, 1.6, size.z / 2.0), 0.006, Color(0.1, 0.35, 0.45), true)
+	ApartmentKit.body_shape(self, size)
+	PropModel.add(self, "clinic_desk").scale = size / Vector3(2.4, 1.05, 0.7)
+	SignModel.add(self, "reception", Vector3(0.0, 1.6, size.z / 2.0))
+	SignModel.post(self, Vector3(0.0, 1.44, size.z / 2.0), 1.44 - size.y - 0.04)   # the post stands on the counter top
 
 
 func can_interact(who: Node) -> bool:

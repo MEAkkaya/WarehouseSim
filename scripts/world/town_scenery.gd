@@ -5,8 +5,8 @@ extends Node3D
 ## chunk, hidden when far away), from your models in assets/models:
 ##   tree2.glb, bush1.glb, grass.glb     scattered over the open ground, thick in the woods,
 ##                                       a belt of trees along the world border
-## The SIDEWALKS are no longer made here: they are real nodes under Town/Sidewalks in
-## world.tscn (tiles of sidewalk_base.glb / sidewalk_ramp.glb) that you see and move in the editor.
+## The SIDEWALKS are not made here: TownSidewalks (the Town/Sidewalks node) generates them
+## from the road lines (see scripts/world/town_sidewalks.gd).
 ## Random but seeded: the same town every run. Change the numbers in the "Density"
 ## section to make it fuller or emptier.
 
@@ -244,8 +244,13 @@ func _random_point(rect: Rect2) -> Vector2:
 	return Vector2(_rng.randf_range(rect.position.x, rect.end.x), _rng.randf_range(rect.position.y, rect.end.y))
 
 
+## True where only grass may grow (TownLayout.NO_TREES).
+func _in_clearing(p: Vector2) -> bool:
+	return TownLayout.NO_TREES.any(func(rect: Rect2) -> bool: return rect.has_point(p))
+
+
 func _try_tree(p: Vector2, trees: Array[Transform3D], tree_points: Array[Vector3]) -> bool:
-	if not _is_free(p, 1):
+	if _in_clearing(p) or not _is_free(p, 1):
 		return false
 	_take(p, 1)
 	var size_class := _rng.randi() % 3
@@ -258,7 +263,7 @@ func _try_tree(p: Vector2, trees: Array[Transform3D], tree_points: Array[Vector3
 
 
 func _try_bush(p: Vector2, bushes: Array[Transform3D]) -> bool:
-	if not _is_free(p, 0):
+	if _in_clearing(p) or not _is_free(p, 0):
 		return false
 	_take(p, 0)  # (a bush only claims its own cell: they may overlap a little, like real ones)
 	var size_scale := _rng.randf_range(0.5, 1.0)

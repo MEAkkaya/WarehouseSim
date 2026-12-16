@@ -10,6 +10,7 @@ display_name = "Banana"
 edible = true
 energy_restore = 14.0
 health_restore = 3.0
+warehouse = false
 size = 1
 weight = 0.15
 price = 1

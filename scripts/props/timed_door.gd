@@ -26,7 +26,7 @@ var _hours: OpeningHours
 var _is_open: bool = false
 var _closed_position: Vector3
 var _tween: Tween = null
-var _sign: Label3D = null
+var _sign: Node3D = null
 
 
 func get_hours() -> OpeningHours:
@@ -38,12 +38,18 @@ func get_hours() -> OpeningHours:
 func _ready() -> void:
 	add_to_group("venues")
 	_closed_position = position
-	ApartmentKit.body_box(self, door_size, Color(0.35, 0.12, 0.12))
-	_sign = ApartmentKit.label(self, venue_name, Vector3(0, door_size.y + 0.35, 0), 0.006,
-			Color(1.0, 0.45, 0.45), false)
+	ApartmentKit.body_shape(self, door_size)
+	PropModel.add(self, "venue_door").scale = door_size / Vector3(1.2, 2.5, 0.15)
 	# A sign that faces away from the inside, towards whoever stands at the door.
 	var outward := -inside_direction
-	_sign.rotation.y = atan2(outward.x, outward.z)
+	var yaw := atan2(outward.x, outward.z)
+	var slug := venue_name.to_snake_case().trim_prefix("the_")
+	var at := Vector3(0, door_size.y + 0.35, 0) + outward * (door_size.z / 2.0 + 0.005)
+	if SignModel.exists(slug):
+		_sign = SignModel.add(self, slug, at, yaw)
+	else:
+		_sign = ApartmentKit.label(self, venue_name, at, 0.006, Color(1.0, 0.45, 0.45), false)
+		_sign.rotation.y = yaw
 	set_process(true)
 
 

@@ -1,7 +1,7 @@
 class_name GamblingMachine
 extends Interactable
 ## A game in the back room: pay the bet, wait a few seconds, maybe win `payout` times
-## the bet. The odds are (slightly) against you. Builds its own box and sign.
+## the bet. The odds are (slightly) against you. Places its own model and sign.
 
 @export var title: String = "Slot machine"
 @export var bet: int = 20
@@ -13,6 +13,13 @@ extends Interactable
 @export var color: Color = Color(0.7, 0.1, 0.35)
 
 const SYMBOLS: Array[String] = ["7", "$", "BAR", "♥", "★"]
+## The model of each game, and the size it was made at (a different `size` stretches it).
+const MODELS: Dictionary = {
+	"SLOTS": ["slot_machine", Vector3(0.8, 1.9, 0.7)],
+	"HIGH ROLLER": ["slot_machine_gold", Vector3(0.8, 1.9, 0.7)],
+	"POKER TABLE": ["poker_table", Vector3(2.4, 0.95, 1.4)],
+	"ROULETTE (lucky number)": ["roulette_table", Vector3(1.6, 0.95, 1.6)],
+}
 
 var _screen: Label3D      ## the reels, over the machine
 var _spin_left: float = 0.0
@@ -20,8 +27,19 @@ var _flick: float = 0.0
 
 
 func _ready() -> void:
-	ApartmentKit.body_box(self, size, color, 0.4)
-	ApartmentKit.label(self, title, Vector3(0, size.y + 0.4, 0), 0.005, Color(1, 0.85, 0.3), true)
+	ApartmentKit.body_shape(self, size)
+	var model: Array = MODELS.get(title, MODELS["SLOTS"])
+	var node := PropModel.add(self, model[0])
+	node.scale = size / (model[1] as Vector3)
+	PropModel.tint(node, color)
+	# (small enough that the signs of machines standing side by side do not run into each other)
+	var slug: String = {"SLOTS": "game_slots", "HIGH ROLLER": "game_high", "POKER TABLE": "game_poker",
+			"ROULETTE (lucky number)": "game_roulette"}.get(title, "")
+	if slug.is_empty():
+		ApartmentKit.label(self, title, Vector3(0, size.y + 0.4, 0), 0.0035, Color(1, 0.85, 0.3), true)
+	else:
+		SignModel.add(self, slug, Vector3(0.0, size.y + 0.4, 0.0))
+		SignModel.post(self, Vector3(0.0, size.y + 0.26, 0.0), 0.26)   # the post stands on the cabinet, not through it
 	_screen = Label3D.new()
 	_screen.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_screen.no_depth_test = true

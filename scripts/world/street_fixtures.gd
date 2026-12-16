@@ -1,10 +1,10 @@
 @tool
 class_name StreetFixtures
 extends RefCounted
-## The shapes of the street furniture, built from simple boxes and cylinders (no models):
+## The shapes of the street furniture (Blender models in assets/models/baked/):
 ## the street lamp, the utility pole (with its cable attach points) and the pool of light
 ## under a lamp. Shared by the street generator (StreetFurniture) and by hand-placed lamps
-## (StreetLamp). If you make a model of a lamp or a pole, use it in place of these.
+## (StreetLamp). To change a lamp or a pole, edit RAW/WarehouseSim/blender_scripts/codeprops.py.
 ##
 ## All shapes stand on y = 0 with the lamp's arm pointing along +X.
 
@@ -16,8 +16,8 @@ const LAMP_REACH := 1.5
 ## Where a pole's three cables hang (local to the pole; the crossarm runs along X).
 const POLE_ATTACH: Array[Vector3] = [Vector3(-0.9, 8.6, 0.0), Vector3(0.9, 8.6, 0.0), Vector3(0.0, 9.05, 0.0)]
 
-static var _lamp_mesh: ArrayMesh = null
-static var _pole_mesh: ArrayMesh = null
+static var _lamp_mesh: Mesh = null
+static var _pole_mesh: Mesh = null
 static var _pool_mesh: ArrayMesh = null
 static var _metal: StandardMaterial3D = null
 static var _wood: StandardMaterial3D = null
@@ -25,40 +25,33 @@ static var _glow: StandardMaterial3D = null
 static var _pool: StandardMaterial3D = null
 
 
-## The street lamp: pole, arm and housing (surface 0, metal) and the lit panel (surface 1).
-static func lamp_mesh() -> ArrayMesh:
+## The street lamp (pole, arm, housing and the panel that shines at night).
+static func lamp_mesh() -> Mesh:
 	if _lamp_mesh == null:
-		_lamp_mesh = ArrayMesh.new()
-		var metal := _begin()
-		_cylinder(metal, 0.15, 0.15, 0.5, Vector3(0, 0.25, 0))
-		_cylinder(metal, 0.09, 0.06, LAMP_HEIGHT, Vector3(0, LAMP_HEIGHT / 2.0, 0))
-		_box(metal, Vector3(LAMP_REACH, 0.07, 0.07), Vector3(LAMP_REACH / 2.0, LAMP_HEIGHT - 0.05, 0))
-		_box(metal, Vector3(0.75, 0.12, 0.32), Vector3(LAMP_REACH, LAMP_HEIGHT - 0.08, 0))
-		metal.commit(_lamp_mesh)
-		_lamp_mesh.surface_set_material(0, metal_material())
-		var glow := _begin()
-		_box(glow, Vector3(0.6, 0.03, 0.24), Vector3(LAMP_REACH, LAMP_HEIGHT - 0.155, 0))
-		glow.commit(_lamp_mesh)
-		_lamp_mesh.surface_set_material(1, glow_material())
+		_lamp_mesh = _model_mesh("street_lamp")
 	return _lamp_mesh
 
 
 ## A wooden utility pole with two crossarms and insulators.
-static func pole_mesh() -> ArrayMesh:
+static func pole_mesh() -> Mesh:
 	if _pole_mesh == null:
-		_pole_mesh = ArrayMesh.new()
-		var wood := _begin()
-		_cylinder(wood, 0.16, 0.11, POLE_HEIGHT, Vector3(0, POLE_HEIGHT / 2.0, 0))
-		_box(wood, Vector3(2.2, 0.12, 0.12), Vector3(0, 8.45, 0))
-		_box(wood, Vector3(1.5, 0.1, 0.1), Vector3(0, 7.7, 0))
-		wood.commit(_pole_mesh)
-		_pole_mesh.surface_set_material(0, wood_material())
-		var steel := _begin()
-		for attach in POLE_ATTACH:
-			_cylinder(steel, 0.05, 0.03, 0.16, attach - Vector3(0, 0.06, 0))
-		steel.commit(_pole_mesh)
-		_pole_mesh.surface_set_material(1, metal_material())
+		_pole_mesh = _model_mesh("utility_pole")
 	return _pole_mesh
+
+
+## The mesh of a model, with its materials swapped for the shared ones here (matched by their names),
+## so that all lamps light up together.
+static func _model_mesh(slug: String) -> Mesh:
+	var out := PropModel.mesh(slug).duplicate() as Mesh
+	for i in out.get_surface_count():
+		match (out.surface_get_material(i) as Material).resource_name.get_slice(".", 0):
+			"metal":
+				out.surface_set_material(i, metal_material())
+			"glow":
+				out.surface_set_material(i, glow_material())
+			"wood":
+				out.surface_set_material(i, wood_material())
+	return out
 
 
 ## A soft disc of light on the ground, centred under the lamp's head (shown only at night).
@@ -133,19 +126,3 @@ static func _begin() -> SurfaceTool:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	return tool
-
-
-static func _box(tool: SurfaceTool, size: Vector3, at: Vector3) -> void:
-	var box := BoxMesh.new()
-	box.size = size
-	tool.append_from(box, 0, Transform3D(Basis(), at))
-
-
-static func _cylinder(tool: SurfaceTool, bottom_radius: float, top_radius: float, height: float, at: Vector3) -> void:
-	var cylinder := CylinderMesh.new()
-	cylinder.bottom_radius = bottom_radius
-	cylinder.top_radius = top_radius
-	cylinder.height = height
-	cylinder.radial_segments = 8
-	cylinder.rings = 1
-	tool.append_from(cylinder, 0, Transform3D(Basis(), at))

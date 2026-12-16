@@ -1,19 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
-[sub_resource type="StandardMaterial3D" id="Mat_white"]
-albedo_color = Color(0.96, 0.96, 0.94, 1)
-roughness = 0.35
-
-[sub_resource type="SphereMesh" id="Mesh_ball"]
-material = SubResource("Mat_white")
-radius = 0.0214
-height = 0.0428
-radial_segments = 14
-rings = 8
+[ext_resource type="PackedScene" path="res://assets/models/baked/ball.glb" id="bk_ball"]
 
 [node name="GolfBall" type="Node3D"]
 ; Placeholder ball: replace with your model.
 
-[node name="Ball" type="MeshInstance3D" parent="."]
+[node name="Ball" parent="." instance=ExtResource("bk_ball")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0214, 0)
-mesh = SubResource("Mesh_ball")

@@ -55,7 +55,10 @@ Fewer than ~50 of something (a building, a road): just put them in the scene.
 - Floor slabs are the CSG nodes whose names start with "Floor" (the floor heating event looks for them).
 - After moving things, check `scripts/world/warehouse_layout.gd`: the work-floor rectangles, belt path, robot, pallet,
   truck bay and lamp rooms are listed there. The wrecking ball positions are in `wrecking_ball_event.gd`.
-- Signs: use `PaperLabel` (or `ApartmentKit.label`) instead of Label3D.
+- Signs: a place or poster with fixed wording is a sign model (`SignModel.add`, models in `assets/models/signs/`); text that
+  changes at run time is a `PaperLabel` (or `ApartmentKit.label`). Do not use a bare Label3D on a box.
+- Objects are Blender models, not Godot box / cylinder meshes (see MODELS.md "Blender-built props"). Walls, floors and other
+  structure are still boxes and CSG, so they stay easy to edit.
 
 ## Editing the town (one scene: `world.tscn` -> `Town`)
 - **Houses and apartment blocks**: `Town/Buildings/Houses/House01`.. / `Apartment01`.. (a StaticBody3D with `Walls`, `Roof`, a box
@@ -66,8 +69,8 @@ Fewer than ~50 of something (a building, a road): just put them in the scene.
   `.glb` into the same parent, add a `StaticBody3D` collider. The sidewalks and vegetation keep away from every MeshInstance3D under
   `Buildings` / `Props` by themselves.
 - **Roads / railway**: `Town/Roads/*` are `TownRoad` nodes (Path3D). Drag the curve points in the 3D view (only x/z count, keep
-  y = 0), add points with Ctrl+click; `width` and `lift` in the Inspector. Kind RAIL draws the railway. Sidewalks and the
-  houses follow the roads at game start. The strip is drawn in the editor too (the script is a `@tool`).
+  y = 0), add points with Ctrl+click; `width`, `lift` (give each road its own tiny value), `smoothing` (corner rounding) and `sidewalks` in the Inspector. Kind RAIL draws the railway. The sidewalks
+  (`Town/Sidewalks`: press its "Rebuild the sidewalks" button after moving a road) and the lamps follow the roads. The strip is drawn in the editor too (the script is a `@tool`).
 - **Lakes**: `Town/Lakes/*` (`TownLake`): Position = centre, Scale x / z = the radii (metres) of the water's edge. In the editor
   a lake is only a flat blue disc (the handle); at game start it is dug into a basin (bank, bed, deep water shader) and the
   ground slab gets a hole there. The sand of the beach lake is the disc `BeachSand` next to it (centre and radii = the sand patch;
@@ -119,15 +122,12 @@ Fewer than ~50 of something (a building, a road): just put them in the scene.
   `assets/animations/`; run `--import`, `set_bone_maps.gd`, `--import`, `build_animation_library.gd` as above. A .glb replaces the Mixamo .fbx with the same
   name. Clips must keep the armature's bone names and rest pose (so another model with the same armature, e.g. human_female: add it to `MODELS`, uses them
   as they are), be in place (no travel), and loop clips need last frame = first frame. Tested with a generated clip (bone map, retarget and playback work).
-- Every person (co-workers, supervisors) uses `assets/models/employee.glb` through
-  `scenes/npc/employee_model.tscn` (script `CharacterModel`). The glb faces +Z (the glTF way); the wrapper scene turns it 180 degrees
-  and centres it, so people look along -Z like everything else. Origin = feet, 1.75 m tall.
-- Look: `assets/textures/employeeUv.png` is the painted body; `assets/textures/employeeUv_mask.png` is black except on the clothes, where it
-  holds the brightness of the base texture. `assets/shaders/character_tint.gdshader` replaces the clothes colour with `shirt_color` /
-  `pants_color` (exports of `CharacterModel`), shaded by the mask so folds and patterns stay; skin, face and hair stay as painted.
-  Shirt and trousers are told apart by their place in the texture (`split_v` = 0.6: shirt islands rows 103-152, trousers rows 154-193 of
-  256). If you move the islands, change `split_v` and the two `*_average` uniforms. Co-workers get a shirt colour from their name.
-- The glb is now one skinned mesh (`Char`, 25 bones) with two clips, `idle` and `walk` (looping, set in code). `CharacterModel`
-  watches how fast it moves in the world and plays `walk` (speed scaled by `speed / stride_speed`, 1.25 m/s = no foot sliding) or
-  `idle` (random start offset), blending 0.2 s, so the NPC scripts do not know about animation.
-- The `walk` clip's last key equals its first, so the loop shows one repeated frame (about 0.04 s).
+- Every person (the player, co-workers, supervisors, dummies) is a `HumanModel` on `assets/models/human_male.glb`; the old `employee.glb`
+  model, its textures and the `CharacterModel` script were removed (2026-12-15). Skin and clothes are LAYERED textures on one shared UV atlas,
+  not extra models: see [CHARACTERS.md](CHARACTERS.md). Give a person a `character_id` (NPC scenes do it from the name) and they keep their look.
+
+### Adding a free-standing building (Blender model + collider)
+Instance one of `scenes/buildings/fill/<model>.tscn` (glb + box collider) under `Town/Buildings/Fill` or `Town/Buildings/FillTown`, at y = 0.09, rotated about Y only (front = local +Z).
+Keep the front 3.2 m or more from the road edge (sidewalks), and leave the grass to the generator: vegetation avoids every mesh under `Town/Buildings` and `Town/Props`.
+In a `.tscn` the basis is written row by row: a yaw of t is `Transform3D(cos t, 0, sin t, 0, 1, 0, -sin t, 0, cos t, x, y, z)`.
+To avoid flicker give each road its own `lift` and never put two flat faces at the same height (offset them by 1 mm or more).

@@ -54,7 +54,11 @@ func apply() -> void:
 	var scale := clampf(g.scale as float, 0.5, 1.0)
 	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if scale >= 0.999 else Viewport.SCALING_3D_MODE_FSR
 	root.scaling_3d_scale = scale
-	root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(g.msaa as int, 0, 2)]
+	# 1 and 2 smooth the finished picture (cheap), 3 and 4 sample the edges of the models several times (sharper)
+	var aa := clampi(g.aa as int, 0, 4)
+	root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][aa]
+	root.screen_space_aa = [Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA,
+			Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_DISABLED][aa]
 	# the lighting of the world
 	if _environment != null:
 		_environment.sdfgi_enabled = g.sdfgi

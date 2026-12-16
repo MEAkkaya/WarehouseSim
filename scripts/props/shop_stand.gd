@@ -33,9 +33,12 @@ func _ready() -> void:
 $%d" % [item.display_name, _price()], _label_at(), 0.0028, Color(0.1, 0.1, 0.1))
 
 
-## The stand's own body (a box); ShopBasket swaps it for the basket model.
+## The stand's own body (a counter); ShopBasket swaps it for the basket model.
 func _build_body() -> void:
-	ApartmentKit.body_box(self, size, color)
+	ApartmentKit.body_shape(self, size)
+	var node := PropModel.add(self, "shop_stand")   # made 1 x 1 x 1
+	node.scale = size
+	PropModel.tint(node, color)
 
 
 func _label_at() -> Vector3:
@@ -44,18 +47,25 @@ func _label_at() -> Vector3:
 
 ## A few of the product, standing on the stand (the item visuals have their feet at their own origin).
 func _place_items() -> void:
-	var step := minf(size.x / maxf(display_count, 1.0), 0.3)
 	var turn := display_turn_degrees
 	if item.delivered:
 		turn = Vector3(0.0, 90.0, 0.0)   # a bicycle is shown from the side
-	for i in display_count:
+	# How wide one is as it stands: the goods must not run into each other, so wide ones are spread
+	# further apart and fewer of them are put out.
+	var sample := item.create_visual()
+	var turned_sample := Transform3D(Basis.from_euler(turn * (PI / 180.0))) * item.measure_visual(sample)
+	sample.free()
+	var room := turned_sample.size.x + 0.02
+	var count := clampi(floori(size.x / room), 1, maxi(display_count, 1))
+	var step := minf(size.x / count, maxf(0.3, room))
+	for i in count:
 		var visual := item.create_visual()
 		var bounds := item.measure_visual(visual)
 		if turn != Vector3.ZERO:
 			var basis := Basis.from_euler(turn * (PI / 180.0))
 			var turned := Transform3D(basis) * bounds
 			visual.basis = basis
-			visual.position = Vector3((i - (display_count - 1) * 0.5) * step - turned.get_center().x,
+			visual.position = Vector3((i - (count - 1) * 0.5) * step - turned.get_center().x,
 					size.y - turned.position.y, -turned.get_center().z)
 			add_child(visual)
 			if item.delivered:
@@ -68,7 +78,7 @@ func _place_items() -> void:
 				add_child(shape)
 			continue
 		var tall := bounds.size.y > 1.0
-		visual.position = Vector3((i - (display_count - 1) * 0.5) * step, size.y, 0.0)
+		visual.position = Vector3((i - (count - 1) * 0.5) * step, size.y, 0.0)
 		if tall:
 			visual.rotation.x = -0.25   # a ladder, a rod: leaning on the wall
 			visual.position.z = -size.z / 2.0 + 0.1

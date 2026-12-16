@@ -1,21 +1,35 @@
 class_name SwingDoor
 extends Interactable
-## A hinged door you open and close with a click (your own door.glb model, stretched to `door_size`).
+## A hinged door you open and close with a click (a Blender leaf from assets/models/doors, stretched to `door_size`).
+## With `style` on Auto every door picks its look and paint from where it stands, so neighbours differ.
 ## Set `locked` and it stays shut: aiming at it says "Locked" and a click makes it rattle. Most flat doors
 ## in the apartment block are locked, so nothing has to be built behind them (no objects, no memory).
 ##
 ## Placement: the node's origin is the HINGE (bottom of the hinge edge) and the closed leaf runs along local +x,
-## about 0.1 m thick around the z = 0 plane, with the glass side of the model facing +z. Turn the node (yaw) to
+## about 0.1 m thick around the z = 0 plane. Turn the node (yaw) to
 ## put it in a wall. An open door always swings AWAY from whoever opened it, so it never hits the player, and it
 ## shuts by itself when you walk far away.
 
-const DOOR_MODEL := preload("res://assets/models/door.glb")
-## The model's own size (hinge corner at the origin): 1.07 wide, 1.52 high, 0.07 thick.
-const MODEL_SIZE := Vector3(1.07, 1.52, 0.07)
+enum Style { AUTO, PANELLED, COTTAGE, SHOP_GLASS, HALF_GLASS, STEEL }
+
+const MODEL_DIR := "res://assets/models/doors/"
+const MODELS: Array[String] = ["door_panelled", "door_cottage", "door_shop", "door_half_glass", "door_steel"]
+## The models' own size (hinge edge at x = 0, centred on z = 0).
+const MODEL_SIZE := Vector3(1.0, 2.1, 0.07)
+## Wide doors are shop fronts, narrow ones flats and rooms: what AUTO picks from.
+const SHOP_WIDTH := 1.2
+const SHOP_STYLES: Array[Style] = [Style.SHOP_GLASS, Style.HALF_GLASS]
+const HOME_STYLES: Array[Style] = [Style.PANELLED, Style.COTTAGE, Style.PANELLED, Style.HALF_GLASS]
+const PAINTS: Array[Color] = [Color(0.45, 0.26, 0.14), Color(0.58, 0.17, 0.14), Color(0.16, 0.34, 0.24),
+		Color(0.85, 0.80, 0.68), Color(0.17, 0.22, 0.35), Color(0.62, 0.44, 0.18), Color(0.30, 0.30, 0.32)]
 const LEAF_THICKNESS := 0.1
 
 ## The leaf: width (hinge to handle) and height in metres.
 @export var door_size: Vector2 = Vector2(0.95, 2.05)
+## The look of the leaf.
+@export var style: Style = Style.AUTO
+## Paint colour (leave fully transparent to let the door pick one).
+@export var paint: Color = Color(0, 0, 0, 0)
 ## Locked doors never open.
 @export var locked: bool = false
 ## Shown in the prompt and in the message when you click a locked door.
@@ -36,13 +50,7 @@ var _tween: Tween = null
 func _ready() -> void:
 	add_to_group("doors")
 	_rest_basis = transform.basis
-	var model := DOOR_MODEL.instantiate() as Node3D
-	# stretch the model to the leaf size; the thickness follows the larger of the two stretches
-	var sx := door_size.x / MODEL_SIZE.x
-	var sy := door_size.y / MODEL_SIZE.y
-	var sz := LEAF_THICKNESS / MODEL_SIZE.z
-	model.transform = Transform3D(Basis.from_scale(Vector3(sx, sy, sz)), Vector3(0.0, 0.0, -LEAF_THICKNESS / 2.0))
-	add_child(model)
+	_add_leaf()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(door_size.x, door_size.y, LEAF_THICKNESS)
 	var collision := CollisionShape3D.new()
@@ -50,6 +58,22 @@ func _ready() -> void:
 	collision.position = Vector3(door_size.x / 2.0, door_size.y / 2.0, 0.0)
 	add_child(collision)
 	set_process(false)
+
+
+## The Blender leaf, stretched to the door's size and painted.
+func _add_leaf() -> void:
+	# (the same every run: from where the door stands, not from chance)
+	var place := hash("%s %s" % [global_position.snapped(Vector3.ONE * 0.5), door_name])
+	var look := style
+	if look == Style.AUTO:
+		var from := SHOP_STYLES if door_size.x >= SHOP_WIDTH else HOME_STYLES
+		look = from[place % from.size()]
+	var model := (load(MODEL_DIR + MODELS[look - 1] + ".glb") as PackedScene).instantiate() as Node3D
+	var sx := door_size.x / MODEL_SIZE.x
+	var sy := door_size.y / MODEL_SIZE.y
+	model.scale = Vector3(sx, sy, LEAF_THICKNESS / MODEL_SIZE.z)
+	add_child(model)
+	PropModel.tint(model, paint if paint.a > 0.0 else PAINTS[(place / 7) % PAINTS.size()])
 
 
 func get_prompt(_who: Node) -> String:

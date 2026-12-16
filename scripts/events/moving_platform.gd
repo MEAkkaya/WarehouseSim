@@ -22,14 +22,9 @@ func setup(size: Vector3, color: Color) -> void:
 	box.size = size
 	shape.shape = box
 	add_child(shape)
-	var mesh_instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	mesh.material = material
-	mesh_instance.mesh = mesh
-	add_child(mesh_instance)
+	var deck := PropModel.add(self, "event_platform")   # made 1 x 1 x 1
+	deck.scale = size
+	PropModel.tint(deck, color)
 
 
 func _ready() -> void:

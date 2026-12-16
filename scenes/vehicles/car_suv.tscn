@@ -1,0 +1,87 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/car.gd" id="car"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/car_suv.glb" id="body"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/car_wheel_suv.glb" id="wheel"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/car_steering_wheel.glb" id="steer"]
+
+[sub_resource type="BoxShape3D" id="Box"]
+size = Vector3(1.96, 1.32, 4.6)
+
+[sub_resource type="SphereShape3D" id="Ball"]
+radius = 0.4
+
+[node name="CarSuv" type="CharacterBody3D"]
+floor_snap_length = 0.25
+script = ExtResource("car")
+display_name = "SUV"
+chase_distance = 6.4
+chase_height = 1.8
+chase_view = true
+view_follow = 16.0
+chase_follow = 6.0
+exit_offsets = Array[Vector3]([Vector3(-1.53, 0, 0.1), Vector3(1.53, 0, 0.1), Vector3(0, 0, 3), Vector3(0, 0, -3)])
+driver_hips = Vector3(-0.43, 0.71, 0.11)
+foot_height = 0.45
+wheel_radius = 0.4
+wheelbase = 2.78
+max_speed = 22.0
+acceleration = 6.2
+turn_grip = 8.8
+lean_degrees = 3.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.16, 0)
+shape = SubResource("Box")
+
+[node name="TyreFL" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7425, 0.4, -1.4)
+shape = SubResource("Ball")
+
+[node name="TyreFR" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7425, 0.4, -1.4)
+shape = SubResource("Ball")
+
+[node name="TyreRL" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7425, 0.4, 1.38)
+shape = SubResource("Ball")
+
+[node name="TyreRR" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7425, 0.4, 1.38)
+shape = SubResource("Ball")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Chassis" type="Node3D" parent="Visual"]
+
+[node name="Model" parent="Visual/Chassis" instance=ExtResource("body")]
+
+[node name="SteeringWheel" type="Node3D" parent="Visual/Chassis"]
+transform = Transform3D(1, 0, 0, 0, 0.939373, 0.342898, 0, -0.342898, 0.939373, -0.43, 1.09, -0.43)
+
+[node name="Spin" type="Node3D" parent="Visual/Chassis/SteeringWheel"]
+
+[node name="Model" parent="Visual/Chassis/SteeringWheel/Spin" instance=ExtResource("steer")]
+
+[node name="WheelFL" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.825, 0.4, -1.4)
+
+[node name="Model" parent="Visual/WheelFL" instance=ExtResource("wheel")]
+
+[node name="WheelFR" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.825, 0.4, -1.4)
+
+[node name="Model" parent="Visual/WheelFR" instance=ExtResource("wheel")]
+
+[node name="WheelRL" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.825, 0.4, 1.38)
+
+[node name="Model" parent="Visual/WheelRL" instance=ExtResource("wheel")]
+
+[node name="WheelRR" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.825, 0.4, 1.38)
+
+[node name="Model" parent="Visual/WheelRR" instance=ExtResource("wheel")]
+
+[node name="Eye" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.43, 1.47, 0.07)

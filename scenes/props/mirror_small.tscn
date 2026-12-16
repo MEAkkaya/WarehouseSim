@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/mirror_wall_small.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/props/mirror.gd" id="2_script"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(0.6, 0.8, 0.04)
+
+[node name="MirrorSmall" type="StaticBody3D"]
+script = ExtResource("2_script")
+prompt_text = "Look in the mirror"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.02)
+shape = SubResource("Box_1")
+
+[node name="Reflection" type="SubViewport" parent="."]
+size = Vector2i(256, 256)
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="Reflection"]

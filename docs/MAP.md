@@ -19,7 +19,7 @@ left flat is the shady **Back Room** (Mon-Fri); it is marked on the phone map an
 ## Police station
 `scenes/buildings/town/PoliceStation.tscn` (16 x 12 m) at (34, 74.5) on High Street, replacing the model that was removed: lobby with a front desk,
 benches and wanted posters; behind a locked door three holding cells with bars; an open office area (3 desks), the chief's office (locked) and
-two patrol cars and a flag pole outside. The front door and the office door open; the cells and the chief's room are locked.
+two police SUVs you can drive (`car_police.tscn`, placed under `Town/Vehicles`) and a flag pole outside. The front door and the office door open; the cells and the chief's room are locked.
 
 ## Warehouse layout (fulfilment centre)
 See [WAREHOUSE_BLUEPRINT.md](WAREHOUSE_BLUEPRINT.md) for the floor plan and what each area is.
@@ -111,13 +111,27 @@ The neighbourhood was redone as an organic small town (the old grid of straight 
   `HighStreet` (the main east-west street, bending past the park to the diner and the main road), `GreenStreet` (a loop round the central park),
   `MapleLane` + `NorthLane` + `OrchardLane` (the west side, kept inside the playable area: x > -60), `HillCourt` (a cul-de-sac in the north-east), `TerraceRoad` (a long curve in the south, ending at the
   main road) and `LakeRoad`. `IndustrialRoad`, `MainRoad` and the railway are unchanged.
-- **Town centre**: the **central park** (`Town/Props/CentralPark`: fountain, paths, benches, 3 trash bins, lamps, trees) with six apartment blocks around it
+- **Town centre**: the **central park** (`Town/Props/CentralPark`: fountain, paths, benches, 3 trash bins, lamps; no trees, and the grass is the real ground) with six apartment blocks around it
   (`Town/Buildings/Apartments`; `HomeApartment` is the player's block, flat 3 on the first floor) and the two special apartment buildings (gambling room, night club) on its south side.
-- **Outer parts**: 9 American houses on flat lots along the outer streets (`Town/Buildings/AmericanHouses`, scene `american_lot_flat.tscn` = house + driveway + path + mailbox + bushes)
-  and the terraced suburb block with two more (`AmericanSuburb`, south). Everything must stay inside `TownLayout.BOUNDS` (x from -60): beyond it are the invisible walls.
-- **Sidewalks**: real nodes under `Town/Sidewalks/<road>/` (tiles `L001...` left side, `R001...` right side of the road, a trailing `r` = a ramp tile at a crossing). 2.0 m wide, 2.2 m long.
-  Set back every building from the road by at least `road half width + 2 m`. Only the town streets have them (not `MainRoad` / `IndustrialRoad`).
-- Not changed: the warehouse and industrial area, the shops column along the entrance street, the furniture shop, the west park, the diner, the station, lakes, fields, tunnels.
+- **Outer parts**: the old stub houses (9 American lots, the terraced suburb block) are gone. In their place `Town/Buildings/Houses` holds 18 houses and townhouses along TerraceRoad, LakeRoad, NorthLane, OrchardLane and HillCourt:
+  `house_a` (brick, gable along the street), `house_b` (siding, bay window), `house_c` (bungalow) from `scenes/buildings/fill/`, plus the terrace pieces. Everything must stay inside `TownLayout.BOUNDS` (x from -60): beyond it are the invisible walls.
+- **Roads**: each `TownRoad` is now ONE flat strip mesh (`Surface`, top face only, no box sides, no seams) at its own tiny `lift`, so two roads never share a height and cannot flicker against each other.
+  The corners are rounded in code: `smoothing` (default 12 m) is the longest tangent of the rounded corner, 0 = the raw polyline. `get_line()` returns the smoothed line, so lamps, markings, the map and every audit follow the curve.
+  Dirt tracks have the lowest lifts, so asphalt covers them at junctions.
+- **Sidewalks**: ONE generator node, `Town/Sidewalks` (`scripts/world/town_sidewalks.gd`, `TownSidewalks`), builds them at start-up and in the editor (button "Rebuild the sidewalks"). It offsets every road
+  outline by `sidewalk_width` (2 m), cuts the strip with every other road (so it stops at junction mouths), merges the pieces, and makes one mesh + one collider per piece with a kerb wall on every edge (8.7 cm high, same as the old tiles).
+  Dead ends get a round cap. Per road: `sidewalks = false` (MainRoad and IndustrialRoad have none). About 26 pieces, 3,350 triangles, ~25 ms to build. The 589 hand-placed tiles (`sidewalk_tile.tscn`) are no longer used.
+- **Street props**: `Town/Props/Street/<group>` (Signs 14, Lights 4, Hydrants 4, Furniture 5, Park 6, Yards 5, Big 8), scenes in `scenes/props/street/` (model + a few box colliders; adjust them as you like).
+  Big ones: gas station, theatre front, pizzeria and tobacco kiosk are placed with the street props; the two warehouse sheds, storage units and silo cluster went to `Town/Buildings/FillTown`.
+- Not changed: the warehouse and industrial area, the shops column along the entrance street, the west park, the diner, the station, lakes, fields, tunnels.
+
+## Changes, 2026-12-16
+- **Furniture store** (`Town/Buildings/TownCentre/FurnitureStore`, EntranceStreet side): a building you walk into, with the
+  furniture counter inside; it replaces the open-air furniture stall.
+- **Apartment block:** every entrance opens onto a stone path (`Town/Props/DoorPaths` and the central park's paths); some blocks,
+  a kiosk and a bus stop moved a little for it. `TownLayout.NO_TREES` keeps scattered trees and bushes out of the courtyard.
+- **West park:** the dead-end path is gone and the long path reaches both sidewalks.
+- The street clock is gone from the map, the entrance street ends before the warehouse lobby, the cinema is "The Gilded Reel".
 
 ## Town buildings (the main street and the lake)
 The six single-rectangle shops (Town/Buildings/Shops) and House03 are gone. In their place, `Town/Buildings/TownCentre` holds 13 buildings made by
@@ -140,3 +154,23 @@ The shop products are `ShopStand` nodes (scripts/props/shop_stand.gd): click to 
 data/items with `warehouse = false` (never stocked on the warehouse shelves): 4 medicines, 8 vegetables, fishing gear, 2 fish (nothing gives them yet), 8 tools, 6 sports goods (`SportsShop.tscn`, made from the fishing shop's walls) (the `trash_*` items are lake catches). `ItemData.health_restore`
 makes any item heal.
 (House01 and House04 were removed to make room for the clinic and the church.)
+
+## Town upgrade 2026-12-15 (exteriors, new buildings, flicker)
+- **Shop exteriors**: the 15 enterable buildings (13 under `TownCentre`, `PoliceStation`, `WaffleDiner`) have a low-poly shell from Blender, `assets/models/buildings/<name>_shell.glb`
+  (meshes `shell` + `roof`), added as a child node `Shell`. Real wall thickness and openings; the interiors, doors, colliders, scripts and the Clinic `WakeSpot` are as before.
+  Details: docs/MODELS.md ("Town buildings, 2026-12-15 (shops)").
+- **Moved off the roads**: Waffle Diner now at (105.65, 120.8), Police Station z 70.4, Post Office x 12.5, Clinic x 15.3 / z 160.2 (so the old coordinates in the table above are about 1-4 m out).
+- **Non-enterable buildings** (`Town/Buildings/Fill` and `Town/Buildings/FillTown`, scenes `scenes/buildings/fill/<model>.tscn` = glb + a box collider). Each stands 3.2 m back from the road edge, front facing the road
+  (checked: no overlap with roads, lakes, fields, the railway or other buildings).
+  - Along the south part of `MainRoad` (z 236-290): office block, two mid-rise apartment blocks, fire station, school, small library, corner shop + cafe + laundromat (a terrace), water tower.
+  - Town streets and edges: office block (Orchard Lane, x -40), chapel (Entrance Street, x -14, z 72), barber + small diner (Entrance Street east side, z 53-64), a 3-house terrace on the wedge west of the south loop (-30, 163),
+    a 3-house terrace and a garage on Lake Road, a motel (Hill Court, 100, 69), auto repair (Terrace Road), a 2-house terrace on Main Road (135, 155).
+  - Models built but NOT placed: `townhouse` rows beyond those, `warehouse_shed_a/b`, `storage_units`, `grain_silo_cluster`, `parking_garage` (open-sided, would need its own collider).
+- **Street assets**: 47 free (CC0) or self-made models in `assets/models/street/` (cars, trees, fences, signs, playground...), credits in docs/CREDITS.md. Not placed in the world yet, like the earlier props
+  (traffic light, hydrant, ATM, bus stop...).
+- **Cars**: all parked cars are drivable (`Town/Vehicles`: street sides, the warehouse parking lot, the police station), see docs/SYSTEMS.md "Cars".
+- **Apartments** (2026-12-16): `apartment_block.tscn` and `apartment_block_gamble.tscn` have a new low-poly exterior (`assets/models/buildings/apartment_shell.glb`);
+  interiors, doors and collisions as before. Each block's colour is the `wall_color` export on its root (set in world.tscn).
+- **Flicker**: each road has its own `lift` (0.010 to 0.030 above the ground) and its pieces are staggered by 0.6 mm, so overlapping roads and bends do not shimmer; the pier end deck and the park paths
+  were raised by 1.5 to 3 mm. What is left in a scan (about 260 pairs) is hidden or interior: bottoms of walls on the ground, furniture against walls, floor slabs inside the houses.
+- To place another building: instance its wrapper scene under `Town/Buildings/<group>`, y = 0.09; the vegetation and sidewalks avoid every mesh there. Rotation about Y is `yaw`; local +Z is the front.

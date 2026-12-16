@@ -43,4 +43,11 @@ recording comes out too loud or quiet.
 | `deck_pop` | the jump off the tail (quieter and higher for an extra flip in the air) |
 | `deck_land` | landing, locking onto a grind, coming off |
 
-Not asked for anywhere yet: weather, footsteps, punches, vehicle engines, music, ambience.
+## Cars
+| Name | When |
+|---|---|
+| `car_engine` | while you sit in a car (set Loop on import; pitch and volume follow the speed and the pedal) |
+| `car_door` | getting in and out |
+| `car_crash` | hitting something (louder the harder) |
+
+Not asked for anywhere yet: weather, footsteps, punches, music, ambience.

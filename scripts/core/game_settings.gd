@@ -15,14 +15,14 @@ const PATH := "user://settings.cfg"
 ##   grass, forest       0.2 .. 1.0   how much of the grass / of the hill forest is drawn
 ##   shadows             0 .. 3       off, low, medium, high (sun shadows: size and distance)
 ##   scale               0.5 .. 1.0   3D render scale (upscaled with FSR when below 1)
-##   msaa                0, 1, 2      anti-aliasing off, 2x, 4x
+##   aa                  0 .. 4       smoothing of edges: off, FXAA, SMAA, MSAA 2x, MSAA 4x
 const PRESETS := {
 	"Low": {"sdfgi": false, "ssao": false, "ssil": false, "clouds": false, "wind": false,
-			"grass": 0.4, "forest": 0.5, "shadows": 1, "scale": 0.75, "msaa": 0},
+			"grass": 0.4, "forest": 0.5, "shadows": 1, "scale": 0.75, "aa": 1},
 	"Medium": {"sdfgi": false, "ssao": true, "ssil": false, "clouds": true, "wind": true,
-			"grass": 0.7, "forest": 0.75, "shadows": 2, "scale": 1.0, "msaa": 0},
+			"grass": 0.7, "forest": 0.75, "shadows": 2, "scale": 1.0, "aa": 2},
 	"High": {"sdfgi": true, "ssao": true, "ssil": true, "clouds": true, "wind": true,
-			"grass": 1.0, "forest": 1.0, "shadows": 3, "scale": 1.0, "msaa": 0},
+			"grass": 1.0, "forest": 1.0, "shadows": 3, "scale": 1.0, "aa": 4},
 }
 
 static var master_volume: float = 1.0

@@ -1,0 +1,1079 @@
+{
+ "size": 256,
+ "regions": {
+  "foot_L": {
+   "color": [
+    109,
+    242,
+    202
+   ],
+   "bbox": [
+    93,
+    192,
+    167,
+    245
+   ],
+   "mesh": "lowerbody",
+   "texels": 2027,
+   "islands": [
+    [
+     131,
+     192,
+     167,
+     205,
+     "foot_out_L"
+    ],
+    [
+     131,
+     208,
+     166,
+     221,
+     "foot_in_L"
+    ],
+    [
+     112,
+     192,
+     128,
+     228,
+     "foot_sole_L"
+    ],
+    [
+     93,
+     192,
+     109,
+     245,
+     "foot_upper_L"
+    ]
+   ]
+  },
+  "foot_R": {
+   "color": [
+    36,
+    178,
+    136
+   ],
+   "bbox": [
+    2,
+    192,
+    76,
+    245
+   ],
+   "mesh": "lowerbody",
+   "texels": 2027,
+   "islands": [
+    [
+     40,
+     192,
+     76,
+     205,
+     "foot_out_R"
+    ],
+    [
+     40,
+     208,
+     75,
+     221,
+     "foot_in_R"
+    ],
+    [
+     21,
+     192,
+     37,
+     228,
+     "foot_sole_R"
+    ],
+    [
+     2,
+     192,
+     18,
+     245,
+     "foot_upper_R"
+    ]
+   ]
+  },
+  "forearm_L": {
+   "color": [
+    136,
+    242,
+    109
+   ],
+   "bbox": [
+    175,
+    195,
+    234,
+    218
+   ],
+   "mesh": "arms",
+   "texels": 1000,
+   "islands": [
+    [
+     184,
+     195,
+     225,
+     218,
+     "forearm_tube_L"
+    ],
+    [
+     175,
+     203,
+     181,
+     210,
+     "forearm_cap_elbow_L"
+    ],
+    [
+     228,
+     208,
+     234,
+     211,
+     "forearm_cap_wrist_L"
+    ]
+   ]
+  },
+  "forearm_R": {
+   "color": [
+    64,
+    178,
+    36
+   ],
+   "bbox": [
+    184,
+    107,
+    234,
+    130
+   ],
+   "mesh": "arms",
+   "texels": 1000,
+   "islands": [
+    [
+     184,
+     107,
+     225,
+     130,
+     "forearm_tube_R"
+    ],
+    [
+     228,
+     115,
+     234,
+     122,
+     "forearm_cap_elbow_R"
+    ],
+    [
+     228,
+     125,
+     234,
+     128,
+     "forearm_cap_wrist_R"
+    ]
+   ]
+  },
+  "hand_L": {
+   "color": [
+    176,
+    242,
+    109
+   ],
+   "bbox": [
+    185,
+    221,
+    251,
+    250
+   ],
+   "mesh": "arms",
+   "texels": 1025,
+   "islands": [
+    [
+     184,
+     221,
+     212,
+     250,
+     "hand_back_L"
+    ],
+    [
+     215,
+     221,
+     231,
+     244,
+     "hand_palm_L"
+    ],
+    [
+     234,
+     221,
+     246,
+     237,
+     "hand_thumb_L"
+    ],
+    [
+     249,
+     228,
+     251,
+     230,
+     "micro_thumbtip_L"
+    ]
+   ]
+  },
+  "hand_R": {
+   "color": [
+    107,
+    178,
+    36
+   ],
+   "bbox": [
+    184,
+    133,
+    251,
+    162
+   ],
+   "mesh": "arms",
+   "texels": 1025,
+   "islands": [
+    [
+     184,
+     133,
+     212,
+     162,
+     "hand_back_R"
+    ],
+    [
+     215,
+     133,
+     231,
+     156,
+     "hand_palm_R"
+    ],
+    [
+     234,
+     133,
+     246,
+     149,
+     "hand_thumb_R"
+    ],
+    [
+     249,
+     140,
+     251,
+     142,
+     "micro_thumbtip_R"
+    ]
+   ]
+  },
+  "head_back": {
+   "color": [
+    217,
+    211,
+    76
+   ],
+   "bbox": [
+    228,
+    2,
+    244,
+    29
+   ],
+   "mesh": "upperbody",
+   "texels": 434,
+   "islands": [
+    [
+     228,
+     2,
+     244,
+     29,
+     "head_back"
+    ]
+   ]
+  },
+  "head_ear_L": {
+   "color": [
+    242,
+    125,
+    109
+   ],
+   "bbox": [
+    234,
+    22,
+    250,
+    78
+   ],
+   "mesh": "upperbody",
+   "texels": 121,
+   "islands": [
+    [
+     239,
+     61,
+     245,
+     69,
+     "ear_a_L"
+    ],
+    [
+     238,
+     72,
+     246,
+     78,
+     "ear_b_L"
+    ],
+    [
+     247,
+     27,
+     249,
+     29,
+     "micro_ear_58"
+    ],
+    [
+     234,
+     61,
+     236,
+     63,
+     "micro_ear_59"
+    ],
+    [
+     248,
+     61,
+     250,
+     63,
+     "micro_ear_60"
+    ],
+    [
+     247,
+     22,
+     249,
+     24,
+     "micro_ear_61"
+    ],
+    [
+     234,
+     66,
+     236,
+     68,
+     "micro_ear_63"
+    ]
+   ]
+  },
+  "head_ear_R": {
+   "color": [
+    178,
+    53,
+    36
+   ],
+   "bbox": [
+    173,
+    32,
+    189,
+    64
+   ],
+   "mesh": "upperbody",
+   "texels": 121,
+   "islands": [
+    [
+     175,
+     41,
+     181,
+     49,
+     "ear_a_R"
+    ],
+    [
+     173,
+     32,
+     181,
+     38,
+     "ear_b_R"
+    ],
+    [
+     179,
+     52,
+     181,
+     54,
+     "micro_ear_94"
+    ],
+    [
+     187,
+     61,
+     189,
+     63,
+     "micro_ear_95"
+    ],
+    [
+     179,
+     57,
+     181,
+     59,
+     "micro_ear_96"
+    ],
+    [
+     174,
+     52,
+     176,
+     54,
+     "micro_ear_97"
+    ],
+    [
+     182,
+     62,
+     184,
+     64,
+     "micro_ear_99"
+    ]
+   ]
+  },
+  "head_face": {
+   "color": [
+    217,
+    118,
+    76
+   ],
+   "bbox": [
+    207,
+    32,
+    229,
+    55
+   ],
+   "mesh": "upperbody",
+   "texels": 474,
+   "islands": [
+    [
+     207,
+     32,
+     229,
+     55,
+     "head_face"
+    ]
+   ]
+  },
+  "head_mouth": {
+   "color": [
+    217,
+    76,
+    76
+   ],
+   "bbox": [
+    204,
+    61,
+    243,
+    86
+   ],
+   "mesh": "upperbody",
+   "texels": 212,
+   "islands": [
+    [
+     204,
+     61,
+     231,
+     74,
+     "head_mouth"
+    ],
+    [
+     237,
+     81,
+     243,
+     86,
+     "head_mouth_in"
+    ]
+   ]
+  },
+  "head_side_L": {
+   "color": [
+    242,
+    181,
+    109
+   ],
+   "bbox": [
+    232,
+    32,
+    252,
+    58
+   ],
+   "mesh": "upperbody",
+   "texels": 373,
+   "islands": [
+    [
+     232,
+     32,
+     252,
+     58,
+     "head_side_L"
+    ]
+   ]
+  },
+  "head_side_R": {
+   "color": [
+    178,
+    113,
+    36
+   ],
+   "bbox": [
+    184,
+    32,
+    204,
+    58
+   ],
+   "mesh": "upperbody",
+   "texels": 373,
+   "islands": [
+    [
+     184,
+     32,
+     204,
+     58,
+     "head_side_R"
+    ]
+   ]
+  },
+  "head_top": {
+   "color": [
+    217,
+    177,
+    76
+   ],
+   "bbox": [
+    210,
+    2,
+    225,
+    23
+   ],
+   "mesh": "upperbody",
+   "texels": 326,
+   "islands": [
+    [
+     210,
+     2,
+     225,
+     23,
+     "head_top"
+    ]
+   ]
+  },
+  "hips": {
+   "color": [
+    172,
+    76,
+    217
+   ],
+   "bbox": [
+    2,
+    4,
+    167,
+    92
+   ],
+   "mesh": "lowerbody",
+   "texels": 3262,
+   "islands": [
+    [
+     2,
+     73,
+     127,
+     92,
+     "hips_ring"
+    ],
+    [
+     130,
+     76,
+     151,
+     89,
+     "hips_top"
+    ],
+    [
+     75,
+     4,
+     103,
+     17,
+     "hips_bottom"
+    ],
+    [
+     154,
+     75,
+     167,
+     89,
+     "hips_septum"
+    ]
+   ]
+  },
+  "neck": {
+   "color": [
+    217,
+    143,
+    76
+   ],
+   "bbox": [
+    177,
+    19,
+    207,
+    29
+   ],
+   "mesh": "upperbody",
+   "texels": 197,
+   "islands": [
+    [
+     177,
+     19,
+     207,
+     29,
+     "neck"
+    ]
+   ]
+  },
+  "shin_L": {
+   "color": [
+    242,
+    109,
+    173
+   ],
+   "bbox": [
+    79,
+    141,
+    176,
+    190
+   ],
+   "mesh": "lowerbody",
+   "texels": 3577,
+   "islands": [
+    [
+     93,
+     141,
+     166,
+     189,
+     "shin_tube_L"
+    ],
+    [
+     79,
+     171,
+     90,
+     182,
+     "shin_cap_knee_L"
+    ],
+    [
+     170,
+     184,
+     176,
+     190,
+     "shin_cap_ankle_L"
+    ]
+   ]
+  },
+  "shin_R": {
+   "color": [
+    178,
+    36,
+    104
+   ],
+   "bbox": [
+    2,
+    141,
+    90,
+    205
+   ],
+   "mesh": "lowerbody",
+   "texels": 3577,
+   "islands": [
+    [
+     2,
+     141,
+     75,
+     189,
+     "shin_tube_R"
+    ],
+    [
+     79,
+     185,
+     90,
+     196,
+     "shin_cap_knee_R"
+    ],
+    [
+     79,
+     199,
+     85,
+     205,
+     "shin_cap_ankle_R"
+    ]
+   ]
+  },
+  "thigh_L": {
+   "color": [
+    242,
+    109,
+    229
+   ],
+   "bbox": [
+    93,
+    95,
+    181,
+    168
+   ],
+   "mesh": "lowerbody",
+   "texels": 4193,
+   "islands": [
+    [
+     93,
+     95,
+     181,
+     138,
+     "thigh_tube_L"
+    ],
+    [
+     169,
+     141,
+     181,
+     153,
+     "thigh_cap_top_L"
+    ],
+    [
+     169,
+     156,
+     181,
+     168,
+     "thigh_cap_knee_L"
+    ]
+   ]
+  },
+  "thigh_R": {
+   "color": [
+    178,
+    36,
+    164
+   ],
+   "bbox": [
+    2,
+    95,
+    90,
+    168
+   ],
+   "mesh": "lowerbody",
+   "texels": 4193,
+   "islands": [
+    [
+     2,
+     95,
+     90,
+     138,
+     "thigh_tube_R"
+    ],
+    [
+     78,
+     141,
+     90,
+     153,
+     "thigh_cap_top_R"
+    ],
+    [
+     78,
+     156,
+     90,
+     168,
+     "thigh_cap_knee_R"
+    ]
+   ]
+  },
+  "torso_back": {
+   "color": [
+    76,
+    115,
+    217
+   ],
+   "bbox": [
+    107,
+    26,
+    143,
+    70
+   ],
+   "mesh": "upperbody",
+   "texels": 1573,
+   "islands": [
+    [
+     107,
+     26,
+     143,
+     70,
+     "torso_back"
+    ]
+   ]
+  },
+  "torso_front": {
+   "color": [
+    76,
+    149,
+    217
+   ],
+   "bbox": [
+    36,
+    26,
+    72,
+    70
+   ],
+   "mesh": "upperbody",
+   "texels": 1573,
+   "islands": [
+    [
+     36,
+     26,
+     72,
+     70,
+     "torso_front"
+    ]
+   ]
+  },
+  "torso_inner": {
+   "color": [
+    76,
+    81,
+    217
+   ],
+   "bbox": [
+    13,
+    2,
+    161,
+    62
+   ],
+   "mesh": "upperbody",
+   "texels": 784,
+   "islands": [
+    [
+     13,
+     2,
+     33,
+     17,
+     "torso_bottom"
+    ],
+    [
+     146,
+     33,
+     161,
+     62,
+     "torso_septum"
+    ]
+   ]
+  },
+  "torso_shoulders": {
+   "color": [
+    76,
+    217,
+    217
+   ],
+   "bbox": [
+    36,
+    8,
+    143,
+    23
+   ],
+   "mesh": "upperbody",
+   "texels": 1124,
+   "islands": [
+    [
+     36,
+     8,
+     72,
+     23,
+     "torso_roof_front"
+    ],
+    [
+     107,
+     8,
+     143,
+     23,
+     "torso_roof_back"
+    ]
+   ]
+  },
+  "torso_side_L": {
+   "color": [
+    109,
+    202,
+    242
+   ],
+   "bbox": [
+    75,
+    20,
+    104,
+    70
+   ],
+   "mesh": "upperbody",
+   "texels": 1363,
+   "islands": [
+    [
+     75,
+     20,
+     104,
+     70,
+     "torso_side_L"
+    ]
+   ]
+  },
+  "torso_side_R": {
+   "color": [
+    36,
+    136,
+    178
+   ],
+   "bbox": [
+    2,
+    20,
+    33,
+    70
+   ],
+   "mesh": "upperbody",
+   "texels": 1441,
+   "islands": [
+    [
+     2,
+     20,
+     33,
+     70,
+     "torso_side_R"
+    ]
+   ]
+  },
+  "upperarm_L": {
+   "color": [
+    109,
+    242,
+    122
+   ],
+   "bbox": [
+    173,
+    165,
+    237,
+    205
+   ],
+   "mesh": "arms",
+   "texels": 1483,
+   "islands": [
+    [
+     184,
+     165,
+     234,
+     192,
+     "upperarm_tube_L"
+    ],
+    [
+     173,
+     176,
+     181,
+     181,
+     "upperarm_cap_elbow_L"
+    ],
+    [
+     228,
+     195,
+     237,
+     205,
+     "upperarm_cap_shoulder_L"
+    ]
+   ]
+  },
+  "upperarm_R": {
+   "color": [
+    36,
+    178,
+    50
+   ],
+   "bbox": [
+    184,
+    64,
+    236,
+    112
+   ],
+   "mesh": "arms",
+   "texels": 1483,
+   "islands": [
+    [
+     184,
+     77,
+     234,
+     104,
+     "upperarm_tube_R"
+    ],
+    [
+     228,
+     107,
+     236,
+     112,
+     "upperarm_cap_elbow_R"
+    ],
+    [
+     192,
+     64,
+     201,
+     74,
+     "upperarm_cap_shoulder_R"
+    ]
+   ]
+  }
+ },
+ "zones": {
+  "shirt_short": [
+   "torso_front",
+   "torso_back",
+   "torso_side_L",
+   "torso_side_R",
+   "torso_shoulders",
+   "torso_inner",
+   "upperarm_L",
+   "upperarm_R"
+  ],
+  "shirt_long": [
+   "torso_front",
+   "torso_back",
+   "torso_side_L",
+   "torso_side_R",
+   "torso_shoulders",
+   "torso_inner",
+   "upperarm_L",
+   "upperarm_R",
+   "forearm_L",
+   "forearm_R"
+  ],
+  "pants_long": [
+   "hips",
+   "thigh_L",
+   "thigh_R",
+   "shin_L",
+   "shin_R"
+  ],
+  "pants_short": [
+   "hips",
+   "thigh_L",
+   "thigh_R"
+  ],
+  "shoes": [
+   "foot_L",
+   "foot_R"
+  ],
+  "hair": [
+   "head_top",
+   "head_back",
+   "head_side_L",
+   "head_side_R"
+  ],
+  "face": [
+   "head_face",
+   "head_mouth"
+  ],
+  "skin_only": [
+   "neck",
+   "head_ear_L",
+   "head_ear_R",
+   "forearm_L",
+   "forearm_R",
+   "hand_L",
+   "hand_R"
+  ]
+ },
+ "face_rect": [
+  204,
+  32,
+  28,
+  43
+ ],
+ "face_rect_parts": {
+  "head_face": [
+   207,
+   32,
+   23,
+   24
+  ],
+  "head_mouth": [
+   204,
+   61,
+   28,
+   14
+  ]
+ },
+ "notes": "Atlas 256x256, origin top-left, texel (x,y) <-> uv (x/256, y/256) as Godot sees it (glTF V axis). Every textured texel belongs to exactly one region; black in uv_regions.png = unused. Layout: R-side limbs on the left, L-side on the right (viewed from the front). Left half: torso row [torso_side_R | torso_front | torso_side_L | torso_back] with torso_shoulders (the roof of the shoulders) above front/back, hips under it, then thighs, shins and feet (foot_upper+sole vertical, side strips horizontal, heel/toe the natural way). Right strip: head (top/back above, side_R | face | side_L in a row, head_mouth under the face), then R arm (upperarm, forearm, hand pieces) and L arm. Limb tubes are unrolled cylinder strips (one seam on the hidden inner/back edge, horizontal rings stay horizontal). All islands are upright, unmirrored (clockwise = outside view), 2 px or more apart and from the border; bounding boxes are pixel aligned. face_rect covers head_face (forehead, brows, eyes, nose, cheeks) + head_mouth (the separate mouth/chin shell of the mesh, which sits right under the face island, with a 6 px gap). Texel density: body 111.5 px/m, head 1.5x (167.2 px/m), hidden/internal faces (caps at joints, torso/hips septum, torso bottom) 0.6x. Pieces are skin: neck, ears, hands; short sleeves leave forearms bare (forearm_L/R are in skin_only; long sleeves = shirt_long which is shirt_short + the two forearms). pants_short = hips + thighs (shins bare). Faces on a 1 mm scale (ear rim slivers, the thumb tip) are stylised to 2-3 px blocks ('micro' islands, region head_ear_L/R and hand_L/R). Unused texels are black: the game should dilate/bleed the composed texture by 1-2 px, because nearest sampling at polygon edges can touch texels outside the faces."
+}

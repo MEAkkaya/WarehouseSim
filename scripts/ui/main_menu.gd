@@ -1,9 +1,10 @@
 extends Control
 ## The main menu: the first scene the game shows. Continue loads the saved game, New Game
 ## starts a fresh one (asking first if there is a save), Settings opens the settings
-## panel, Exit closes the game. (A placeholder menu - it will be redesigned later.)
+## panel, Exit closes the game. New Game first opens the character creator. (A placeholder menu - it will be redesigned later.)
 
 const WORLD_SCENE := "res://scenes/levels/world.tscn"
+const CREATOR_SCENE := "res://scenes/ui/character_creator.tscn"
 
 @onready var _column: Control = $Center/Column
 @onready var _continue_button: Button = $Center/Column/ContinueButton
@@ -13,6 +14,7 @@ const WORLD_SCENE := "res://scenes/levels/world.tscn"
 
 var _settings: SettingsMenu = null
 var _confirm: ConfirmationDialog = null
+var _creator: CharacterCreator = null
 
 
 func _ready() -> void:
@@ -54,11 +56,35 @@ func _on_new_game_pressed() -> void:
 
 
 func _start_new_game() -> void:
-	GameState.reset()  # a fresh game: no money, Monday, 08:00
+	GameState.reset()  # a fresh game: no money, Monday, 08:00 (and nobody remembers how anybody looks)
+	_open_creator()
+
+
+## The first step of a new game: make your character. Cancel comes back here, nothing has started.
+func _open_creator() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	_creator = (load(CREATOR_SCENE) as PackedScene).instantiate() as CharacterCreator
+	_creator.setup(CharacterLook.make_random(rng), true)   # (a random person to start from)
+	_creator.finished.connect(_on_creator_finished)
+	_creator.cancelled.connect(_on_creator_cancelled)
+	_column.get_parent().visible = false
+	add_child(_creator)
+
+
+func _on_creator_finished(look: CharacterLook) -> void:
+	CharacterRegistry.set_look(CharacterRegistry.PLAYER_ID, look)
 	SaveGame.pending_player = {}
 	SaveGame.active = true
 	SaveGame.save()
 	get_tree().change_scene_to_file(WORLD_SCENE)
+
+
+func _on_creator_cancelled() -> void:
+	_creator.queue_free()
+	_creator = null
+	_column.get_parent().visible = true
+	_new_button.grab_focus()
 
 
 func _open_settings() -> void:

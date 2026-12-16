@@ -29,7 +29,9 @@ var _time_left: float = 0.0
 
 
 func _ready() -> void:
-	$Label.text = title
+	var slug: String = {"SMALL BOXES": "box_small", "BIG BOXES": "box_big"}.get(title, "boxes")
+	SignModel.add(self, slug, Vector3(0.0, 1.62, 0.0))
+	SignModel.post(self, Vector3(0.0, 1.47, 0.0), 1.47)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
 	for child in $Stacks.get_children():

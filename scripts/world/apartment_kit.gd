@@ -47,15 +47,20 @@ static func box(parent: Node3D, center: Vector3, size: Vector3, color: Color,
 	return holder
 
 
-## Gives an Interactable (any StaticBody3D) a visible, solid box. Its feet are at the
-## body's origin.
-static func body_box(body: StaticBody3D, size: Vector3, color: Color, emissive: float = 0.0) -> void:
+## The collision box alone, standing on the body's origin (for bodies that have their own model).
+static func body_shape(body: StaticBody3D, size: Vector3) -> void:
 	var shape := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
 	box_shape.size = size
 	shape.shape = box_shape
 	shape.position = Vector3(0, size.y / 2.0, 0)
 	body.add_child(shape)
+
+
+## Gives an Interactable (any StaticBody3D) a visible, solid box. Its feet are at the
+## body's origin.
+static func body_box(body: StaticBody3D, size: Vector3, color: Color, emissive: float = 0.0) -> void:
+	body_shape(body, size)
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = size

@@ -26,50 +26,14 @@ func build(mount: Vector3, normal: Vector3, axis: Vector3, strength: float, leng
 	shape.position = Vector3(0.0, 0.0, -length / 2.0)
 	add_child(shape)
 	# The mounting arm from the wall to the fan (drawn in world space, it does not tilt with the fan).
-	var arm := MeshInstance3D.new()
-	var arm_mesh := BoxMesh.new()
-	arm_mesh.size = Vector3(0.18, 0.18, 0.32)
-	arm_mesh.material = _metal(Color(0.3, 0.3, 0.33))
-	arm.mesh = arm_mesh
+	var arm := PropModel.add(self, "fan_arm")
 	arm.top_level = true
 	arm.global_transform = Transform3D(Basis.looking_at(normal, Vector3.UP if absf(normal.y) < 0.9 else Vector3.RIGHT), mount + normal * 0.15)
-	add_child(arm)
-	# The housing: a square frame round the blades, with a back plate and a front guard.
-	var housing_material := _metal(Color(0.36, 0.38, 0.4))
-	var frame := Node3D.new()
-	add_child(frame)
-	for side in [-1.0, 1.0]:
-		_box(frame, Vector3(1.75, 0.1, 0.4), Vector3(0.0, side * 0.82, 0.0), housing_material)
-		_box(frame, Vector3(0.1, 1.75, 0.4), Vector3(side * 0.82, 0.0, 0.0), housing_material)
-	_box(frame, Vector3(0.3, 0.3, 0.12), Vector3(0.0, 0.0, 0.18), housing_material)    # the motor, on the wall side
-	for k in 4:
-		var spoke := _box(frame, Vector3(1.6, 0.04, 0.04), Vector3(0.0, 0.0, -0.2), housing_material)
-		spoke.rotation.z = k * PI / 4.0
+	# The housing round the blades.
+	PropModel.add(self, "fan_frame")
 	_blades = Node3D.new()
 	add_child(_blades)
-	for k in 3:
-		var blade := _box(_blades, Vector3(0.28, 0.75, 0.03), Vector3(0.0, 0.4, 0.0), _metal(Color(0.82, 0.83, 0.86)))
-		blade.rotation.z = k * TAU / 3.0
-		blade.position = Vector3(0.0, 0.0, 0.0) + blade.basis * Vector3(0.0, 0.4, 0.0)
-
-
-static func _metal(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.metallic = 0.5
-	material.roughness = 0.5
-	return material
-
-
-func _box(parent: Node3D, size: Vector3, at: Vector3, material: Material) -> MeshInstance3D:
-	var instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh.material = material
-	instance.mesh = mesh
-	instance.position = at
-	parent.add_child(instance)
-	return instance
+	PropModel.add(_blades, "fan_blades")
 
 
 func _physics_process(delta: float) -> void:

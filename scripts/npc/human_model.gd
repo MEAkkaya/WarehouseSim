@@ -33,6 +33,8 @@ const RAGDOLL_LAYER := 16
 ## Names of the mesh objects of a model split into parts: head and torso, and the arms (see `first_person`).
 const UPPER_BODY_MESH := "upperbody"
 const ARMS_MESH := "arms"
+## Visual layer 4: where the parts of the body that are hidden in first person live (seen by mirror cameras only).
+const MIRROR_LAYER := 1 << 3
 ## Seconds the arms take to rise into the guard and to come down again, and the names of those two generated clips.
 const UPPER_FADE := 0.14
 const FADE_IN := &"fade/fade_in"
@@ -41,8 +43,9 @@ const FADE_OUT := &"fade/fade_out"
 @export var model_scene: PackedScene = DEFAULT_MODEL
 ## How tall the model should be (m). Only a check: export the model at this height (the physical bones are not scaled).
 @export var model_height: float = 1.8
-## The placeholder skin, used while the model has no material of its own.
-@export var body_color: Color = Color(0.82, 0.68, 0.55)
+## Who this is: the skin and clothes come from CharacterRegistry (remembered and saved: the same person always looks the
+## same). Empty = an id made from the node's path in the scene, so people placed in a scene keep their look too.
+@export var character_id: StringName = &""
 ## Speed (m/s) at which the `walk` clip's feet do not slide, and the same for `run`.
 @export var walk_stride_speed: float = 1.2
 @export var run_stride_speed: float = 1.1
@@ -77,6 +80,8 @@ const RAGDOLL := {
 
 var skeleton: Skeleton3D = null
 var animations: AnimationPlayer = null
+## The skin and clothes worn now (see `apply_look`). Set it before the model enters the tree to skip the registry.
+var look: CharacterLook = null
 
 var _model: Node3D = null
 var _upper: AnimationPlayer = null
@@ -129,8 +134,9 @@ func _ready() -> void:
 			_upper_body = piece
 		elif piece.name == ARMS_MESH:
 			_arm_mesh = piece
-		if piece.mesh.surface_get_material(0) == null and piece.material_override == null:
-			piece.material_override = _skin_material()
+	if character_id == &"":
+		character_id = StringName("node:" + str(get_path()))
+	apply_look(look if look != null else CharacterRegistry.look_for(character_id))
 	_update_view_meshes()
 	var low := INF
 	var high := -INF
@@ -286,7 +292,8 @@ func eye_height() -> float:
 ## First-person view of this body (the player). The model is split into the meshes "upperbody" (head + torso), "arms"
 ## and "lowerbody". Seen through its own eyes the upper body is never drawn (the camera never sits inside the head), and
 ## the arms are not drawn either while something is held (`holding_item`). What is not drawn still casts its shadow.
-## A model with a single mesh is not affected.
+## "Not drawn" means: only on visual layer 4 (`MIRROR_LAYER`), which the player's own camera leaves out (Player sets its
+## cull mask) but a mirror camera includes, so you see your whole body in a mirror. A model with a single mesh is not affected.
 var first_person: bool = false:
 	set(value):
 		first_person = value
@@ -307,14 +314,23 @@ func _update_view_meshes() -> void:
 
 func _draw_or_shadow_only(piece: MeshInstance3D, shadow_only: bool) -> void:
 	if piece != null:
-		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		# Hidden for the owner's camera = layer 4 only (it still casts its shadow); shown = layers 1 and 4.
+		piece.layers = MIRROR_LAYER if shadow_only else (1 | MIRROR_LAYER)
 
 
-func _skin_material() -> StandardMaterial3D:
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = body_color
-	skin.roughness = 0.8
-	return skin
+## Dresses the body in this look (every mesh of the model shares one material: the layers of the shared UV atlas).
+## `unique` = a material of its own that the caller changes later with `CharacterMaterials.apply` (a creator's preview).
+func apply_look(new_look: CharacterLook, unique: bool = false) -> void:
+	look = new_look
+	var material := CharacterMaterials.make_unique(look) if unique else CharacterMaterials.get_material(look)
+	for piece in _meshes:
+		piece.material_override = material
+
+
+## The material the body wears now.
+func get_look_material() -> ShaderMaterial:
+	return _meshes[0].material_override as ShaderMaterial if not _meshes.is_empty() else null
 
 
 ## The eye height (above the feet) while a clip is at its first frame, e.g. `crouch_idle` for the crouched camera.

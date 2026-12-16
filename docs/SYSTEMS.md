@@ -214,7 +214,7 @@ can be climbed without knocking the stock off.
   every option behind them, in the phone's Settings app > "Graphics..." and in the main menu's Settings. Everything applies live, no restart; saved in `user://settings.cfg` ([graphics]).
   Options: SDFGI, SSAO, SSIL (Environment flags), sun shadows (off/low/medium/high: atlas size, distance, softness), clouds and wind (two shader globals in project.godot
   `[shader_globals]`: `sky_clouds`, `wind_amount`, read by sky_clouds / foliage / grass_wind shaders), grass and distant forest density (`MultiMesh.visible_instance_count`, the scatter order is random so
-  it thins evenly; `Graphics.register_thinnable(holder, "grass"|"forest")`), render scale (FSR below 100%) and MSAA. DayNightCycle registers the Environment and sun. Not covered (need
+  it thins evenly; `Graphics.register_thinnable(holder, "grass"|"forest")`), render scale (FSR below 100%) and anti-aliasing (off, FXAA, SMAA, MSAA 2x/4x; Low uses FXAA, Medium SMAA, High MSAA 4x). DayNightCycle registers the Environment and sun. Not covered (need
   a restart or a different export): the rendering method (Forward+ / Mobile / Compatibility; Compatibility has no SDFGI/SSAO/SSIL).
 - **Sky, light and look** (world.tscn Environment, `day_night_cycle.gd`, `assets/shaders/sky_clouds.gdshader`, `foliage.gdshader`): the sky is a shader (gradient with
   a warm horizon at sunrise/sunset, drifting clouds lit from the sun's side, sun and moon discs, a few stars at night); DayNightCycle feeds it the time of day and its colours are
@@ -436,6 +436,27 @@ and a small plywood quarter pipe facing each other (run along x), a door on a ci
 rail, a timber beam ledge, two pallets with a sheet on top (manual pad), loose cones, tyres, barrels, a windbreak of
 corrugated iron with spray paint, a hand-painted sign and some salvaged seats.
 
+## Cars
+`Car` (scripts/vehicles/car.gd, a `Vehicle`), scenes `scenes/vehicles/car_sedan.tscn`, `car_suv.tscn`, `car_police.tscn` (the SUV in
+white with a light bar). Every parked car in the town, the warehouse parking lot and the police station is one of these, under
+`Town/Vehicles` in world.tscn (40 cars; only the school bus is still a static prop). Each has its own `vehicle_id` (save key) and `paint`.
+
+**Driving**: **E** to get in, **W** gas, **S** brake then reverse, **A/D** steer, **Space** handbrake (the tail steps out),
+**V** first / third person, **E** or **Q** get out (it brakes first). Speedometer and keys are in the hint lines.
+
+**Handling** (exports on the node): sedan 24 m/s (86 km/h), SUV 22 m/s; reverse 6 m/s. It turns only while rolling, less sharply
+the faster it goes and never more than the tyres hold (`turn_grip`), so brake before corners. Rain: 30% less grip. It climbs
+kerbs (the tyre collision balls). Hitting something shakes you; above `hurt_impact` (9 m/s) it costs health. You are not thrown
+out. Deep water puts you out and the car sinks. Where you leave a car is saved. A parked car standing still costs next to nothing.
+
+**Not there yet**: people are not solid (you drive through them), no traffic, no damage to the car, no fuel, headlights glow but
+do not light the road.
+
+## People's skin and clothes, the creator and the mirror
+Everybody is one model with LAYERED textures on one UV atlas; looks are remembered per person and saved. New Game opens the character creator, the mirror in
+your flat reopens it. Full description: [CHARACTERS.md](CHARACTERS.md). (The first-person body parts that only a mirror shows are on visual layer 4,
+`HumanModel.MIRROR_LAYER`; cameras that should not show them leave that layer out of their `cull_mask`.)
+
 ## Apartments and the gambling flat
 - The neighbourhood has standard apartment blocks (scenes/buildings/apartment_block.tscn: 6 flats, only flat 3 has an interior; the rest are locked masses).
   `Town/Buildings/Apartments/AptGamble` uses scenes/buildings/apartment_block_gamble.tscn instead: its first-floor left flat is "The Back Room"
@@ -475,16 +496,34 @@ corrugated iron with spray paint, a hand-painted sign and some salvaged seats.
 - Bike speeds are exports on the bike (see "Vehicles and the bicycle"). Food energy is `energy_restore` in data/items/*.tres (2.5 x the old values).
 - Letters: each tower is lettered A to E from its west side. Bills go X, Y, Z, each A upwards.
 
-## Text is paper
-There is no floating text that turns to face you. Every sign, name tag and shelf label is a `PaperLabel` (scripts/world/paper_label.gd):
-a Label3D that grows a real sheet of paper behind its text. Wall signs are stuck on the wall, shelf labels are tags on the shelf edge,
-NPC names are badges on their chests, signs in the middle of a room hang from the ceiling on two strings (the corridor letters of the
-shelf regions) or stand on a post (props, town signs). After changing `text` at run time call `set_paper_text()` so the sheet is refitted.
+## Signs and labels
+There is no floating text that turns to face you, and no generic "APARTMENTS"-style boards: a building only has a sign when its
+name is worth knowing, and then it is a custom one (Waffle's Diner, The Crusty Loaf, The Gilded Reel...).
+- **Named signs** are Blender models with 3D lettering in `assets/models/signs/` (built by `signs.py`, see MODELS.md). Place one in
+  the editor like any scene, or from code with `SignModel.add(parent, slug, at, yaw)` (`SignModel.post` puts a post under it).
+- **Small text that changes or comes from data** (shelf ids, prices, stock counts) is a `PaperLabel`
+  (scripts/world/paper_label.gd): a Label3D on a small navy tag with a gold edge, stretched to the text. After changing `text` at
+  run time call `set_paper_text()` so the tag is refitted.
+
+## Names of people and animals
+Nobody has a floating name tag. `NameSpotter` (scripts/ui/name_spotter.gd, the `CharacterName` label in hud.tscn) shows a
+name above the crosshair while you aim at someone within 4.5 m with nothing solid in between. Put a node in the group `named`
+and give it `get_character_name()`; animals are in `animals` already and use their node name. Metadata `name_height` and
+`name_radius` fit the aim to smaller or bigger creatures.
+
+## Sitting on benches (Seat)
+`scripts/props/seat.gd` (class `Seat`, an `Interactable`) goes on the bench's own StaticBody3D: aim and press E to sit where
+you aim along it; E, Space, Q or a move key gets you up. The bench runs along local x with its front at +z. Exports:
+`floor_y`, `seat_height`, `seat_depth`, `half_length`, `both_sides` (backless benches). It is on the street and park benches,
+the bus stops, the police station, pub, pier, lobby and house foyer benches. Sitting is only sitting: it restores nothing.
+The player code is under "sitting" in player.gd (the body uses the same posing as vehicle riders).
 
 ## Doors you can open (SwingDoor)
-`scripts/props/swing_door.gd` (class `SwingDoor`, an `Interactable`) wraps your `door.glb`. E opens and E again closes; it swings away from you
-and shuts itself when you walk more than 9 m away. The node's origin is the HINGE (bottom of the hinge edge), the leaf runs along +x, the glass faces +z.
-Exports: `door_size`, `locked`, `locked_text`, `open_angle`, `door_name`. A locked door shows "Locked (door of flat 4)" and rattles when tried. Scenes:
+`scripts/props/swing_door.gd` (class `SwingDoor`, an `Interactable`) shows one of five Blender leaves from `assets/models/doors/`
+(panelled, cottage, shop glass, half glass, steel). With `style` = Auto each door picks a look and a paint colour from where it
+stands: wide doors (1.2 m or more) get shop styles, narrow ones home styles. Set `style` / `paint` to choose yourself. E opens and E again closes; it swings away from you
+and shuts itself when you walk more than 9 m away. The node's origin is the HINGE (bottom of the hinge edge), the leaf runs along +x.
+Exports: `door_size`, `style`, `paint`, `locked`, `locked_text`, `open_angle`, `door_name`. A locked door shows "Locked (door of flat 4)" and rattles when tried. Scenes:
 `scenes/props/flat_door.tscn` (0.95 x 2.05, unlocked) and `shop_door.tscn` (1.3 x 2.1, locked: the shops are empty). The American house has a front and a back
 door, the apartment block a front door, the bathroom door and flat 3's door (all open) and five locked flat doors.
 
@@ -493,9 +532,10 @@ Your bedroom models live as small wrapper scenes in `scenes/props/furniture/` (s
 (`home_bed.gd`), now in flat 3 of the apartment block (docs/BUILDING_SIZES.md). Sleeping and the weekly rent work as before.
 
 ## Sidewalks and poles (changed)
-- **Sidewalks are nodes now**, no longer generated at game start. Tiles of your `sidewalk_base.glb` (and `sidewalk_ramp.glb` at street crossings) sit under `Town/Sidewalks/<road>/`
-  (scenes `scenes/props/sidewalk_tile.tscn` and `sidewalk_tile_ramp.tscn`: the model plus a box collider; the tile is 2.0 m across the sidewalk and 2.2 m along the street, 8.7 cm high, local Z runs
-  along the street). A sidewalk runs 1 m to 3 m beside the road edge. Plants and lamps keep off that strip (`TownScenery.SIDEWALK_WIDTH`, `StreetFurniture.LAMP_SET_BACK`).
+- **Sidewalks are generated by `TownSidewalks`** (`Town/Sidewalks`, scripts/world/town_sidewalks.gd) from the road lines: rebuilt in `_ready()` and with the editor button. Ribbon per road
+  (`sidewalk_width` 2 m), cut by the other roads and by earlier pieces (Geometry2D/Clipper), kerb walls on every edge, one StaticBody3D + trimesh per piece, top 8.7 cm over the ground (so the player's
+  `step_height` rolls over it). The old tile nodes (`sidewalk_tile*.tscn`, 589 of them) were removed from `world.tscn`; the scenes and the glbs remain in the project, unused.
+  Roads: see "Roads" in docs/MAP.md (one strip mesh per road, rounded corners via `TownRoad.smoothing`, `sidewalks` per road). Plants and lamps still keep off the strip (`TownScenery.SIDEWALK_WIDTH`, `StreetFurniture.LAMP_SET_BACK`).
 - **Utility poles** (`StreetFurniture`, still generated): a pole is only built when it can be joined by cables to a neighbour (runs of one pole are dropped), and stands 2.7 m behind the road
   edge, behind the sidewalk.
 
@@ -557,9 +597,7 @@ show over the field slabs. Move or add them in the editor like any road (tick `d
 material from world.tscn. Before, they got a plain colour, which is why the ground looked fully green and flat whatever you set on the
 Ground node. Edit the grass on `Town/Ground`'s mesh material.
 
-**The suburb (two houses) is flat now:** `american_suburb.tscn` had a terraced hill (TerraceBlock) with stairs and boulder walls under the two
-houses; all of it is gone and the lots, bushes and trees stand on the ground (y 0). An invisible `Footprint` box keeps the scenery generator
-off the lawns. (`scripts/world/terrace_block.gd` still exists as a tool for other hills.)
+**The suburb is gone:** the stub American houses were replaced by the new houses (docs/MAP.md). `scripts/world/terrace_block.gd` still exists as a tool for hills.
 
 ## Events: what changed (all in scripts/events, scripts/player/player.gd)
 - **Combinations:** an event day is now a mix of 2 (or 3) events 40 % of the time (`Career.random_combo`, `EventData.combo`): a made-up

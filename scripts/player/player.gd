@@ -196,6 +196,13 @@ var _flashlight: SpotLight3D = null
 ## What you are riding (null = on foot). The vehicle moves and decides how it handles; this script feeds it the input,
 ## and puts the camera and the body where it says (see Vehicle).
 var vehicle: Vehicle = null
+## The bench you are sitting on (null = not sitting). See Seat, sit_down and stand_up.
+var seat: Seat = null
+var _seat_place: Transform3D    # the floor under you; -z is the way the bench faces
+var _stand_spot: Vector3         # where you stood, and get up to
+var _seat_pose := RiderPose.new()
+## How far to each side you can look while sitting (radians).
+const SEAT_LOOK_LIMIT := 2.0
 ## True: the camera follows from behind while riding (V).
 var third_person: bool = false
 ## While riding: how far you look to the side of where the vehicle points (radians).
@@ -303,6 +310,7 @@ func _ready() -> void:
 	var collision := $CollisionShape3D as CollisionShape3D
 	collision.shape = (collision.shape as CapsuleShape3D).duplicate()
 	body.first_person = true   # we see out of the head: its mesh is not drawn for us (it still casts our shadow)
+	camera.cull_mask &= ~HumanModel.MIRROR_LAYER   # (the hidden parts of the body are on that layer: only mirrors show them)
 	eye_height = body.eye_height()   # the camera sits where the model's eyes are
 	_eye = eye_height
 	# Crouched: the eyes of the crouch clip, but never above the shrunken capsule.
@@ -355,14 +363,14 @@ func _process(delta: float) -> void:
 	body.visible = sleep_blend < 0.05 and faint_blend < 0.2
 	if throw_state == Throw.NONE:   # (flying back in from outside: whole until the camera is nearly in the head)
 		body.first_person = not (vehicle != null and third_person) and (not _blend_from_outside or _view_blend < 0.25)
-	body.holding_item = held != null or (vehicle == null and inventory.get_selected() != null)   # (no arms through it)
+	body.holding_item = held != null or (vehicle == null and seat == null and inventory.get_selected() != null)   # (no arms through it)
 	hold_point.visible = hands_in_view()
 
 
 ## May what you hold be drawn in front of the camera? Only once you are looking out of your own eyes again: not while
 ## riding (hands on the handlebar), watching yourself fly or get up, on the way back from an outside view, or in bed.
 func hands_in_view() -> bool:
-	return vehicle == null and throw_state == Throw.NONE and _view_blend <= 0.0 and sleep_blend < 0.05
+	return vehicle == null and seat == null and throw_state == Throw.NONE and _view_blend <= 0.0 and sleep_blend < 0.05
 
 
 ## Makes the carried box bob and lag a little while the player moves, so it feels
@@ -411,7 +419,7 @@ func _update_carry_sway(delta: float) -> void:
 ## sprinting, gentle when crouched, gone in the air, on a bike or lying down.
 func _update_step_bob(delta: float) -> void:
 	var ground_speed := _stride_speed
-	var walking := is_on_floor() and ground_speed > 0.4 and not frozen and vehicle == null and sleep_blend < 0.05
+	var walking := is_on_floor() and ground_speed > 0.4 and not frozen and vehicle == null and seat == null and sleep_blend < 0.05
 	var target := clampf(ground_speed / sprint_speed, 0.0, 1.0) if walking else 0.0
 	if _crouching:
 		target *= 0.5
@@ -435,6 +443,12 @@ func _update_camera() -> void:
 		else:
 			_apply_view_blend()
 			_apply_shake()
+		return
+	if seat != null:
+		head.global_transform = Transform3D(Basis.from_euler(Vector3(_pitch, _yaw, 0.0)),
+				_seat_place * Vector3(0.0, seat.seat_height + 0.73, -0.05))
+		_apply_view_blend()
+		_apply_shake()
 		return
 	# The body's position smoothed between physics ticks, for this exact frame.
 	var body_pos := get_global_transform_interpolated().origin
@@ -537,6 +551,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if vehicle != null and not event is InputEventMouseMotion:
 		_riding_input(event)
 		return
+	if seat != null and not event is InputEventMouseMotion:
+		if event.is_action_pressed("activate") or event.is_action_pressed("jump") or event.is_action_pressed("drop"):
+			stand_up()
+		return
 	if fishing.handle_input(event):  # the rod in your hands: casting and reeling
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -546,6 +564,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_look_idle = 0.0
 		else:
 			_yaw -= event.relative.x * mouse_sensitivity
+			if seat != null:   # (you cannot turn your head right round)
+				var facing := _seat_place.basis.get_euler().y
+				_yaw = facing + clampf(wrapf(_yaw - facing, -PI, PI), -SEAT_LOOK_LIMIT, SEAT_LOOK_LIMIT)
 		var limit := deg_to_rad(max_pitch_degrees)
 		_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -limit, limit)
 	elif event.is_action_pressed("activate") and interactor.wants(event):  # E on a door, a vehicle, a person...
@@ -853,7 +874,7 @@ func _has_room_for_vehicle(at: Vector3) -> bool:
 
 ## True when the right mouse button may raise the guard: empty hands, on foot, nothing else going on.
 func _can_guard() -> bool:
-	return not frozen and not busy and not hud.phone.is_open and carried == null and vehicle == null \
+	return not frozen and not busy and not hud.phone.is_open and carried == null and vehicle == null and seat == null \
 			and inventory.get_selected() == null and sleep_blend < 0.05 and faint_blend < 0.2
 
 
@@ -1099,6 +1120,9 @@ func _update_use_prompt() -> void:
 	if vehicle != null:
 		_show_hints(vehicle.get_hints())
 		return
+	if seat != null:
+		_show_hints(PackedStringArray(["[E] / [Space] Stand up"]))
+		return
 	if fishing.is_holding():
 		_show_hints(fishing.get_hints())
 		return
@@ -1294,6 +1318,7 @@ func enter_vehicle(target: Vehicle) -> void:
 	if held != null:
 		hud.deny()
 		return
+	stand_up()
 	_start_view_blend()
 	vehicle = target
 	_exit_wanted = false
@@ -1325,6 +1350,96 @@ func enter_vehicle(target: Vehicle) -> void:
 	_apply_view_mode()
 	_update_riding_frame(0.0)
 	_update_camera()
+
+
+# ------------------------------------------------------------------------------------------ sitting
+## Sits you on a bench, where you aim along it. The body is posed like a rider's; you stay until you get up.
+func sit_down(target: Seat) -> void:
+	if seat != null or vehicle != null or throw_state != Throw.NONE or frozen or busy:
+		return
+	if held != null:
+		hud.deny()
+		return
+	var aimed := interactor.get_collision_point() if interactor.is_colliding() else target.global_position
+	_seat_place = target.get_place(aimed, global_position)
+	_stand_spot = global_position
+	_start_view_blend()
+	seat = target
+	_charging_throw = false
+	hud.set_throw_power(-1.0)
+	punch.set_guard(false)
+	inventory.show_equipment(false)
+	if _crouching:
+		_crouching = false
+		_set_body_height(stand_height)
+	_yaw = _seat_place.basis.get_euler().y
+	_pitch = -0.12
+	velocity = Vector3.ZERO
+	global_position = _seat_place.origin
+	rotation = Vector3(0.0, _yaw, 0.0)
+	_set_solid(false)
+	interactor.enabled = false
+	_fill_seat_pose(target.seat_height)
+	body.top_level = true
+	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	body.begin_seated()
+	body.seat_on(_seat_place, _seat_pose)
+	reset_physics_interpolation()
+	hud.set_hotbar_visible(false)
+	_update_camera()
+
+
+## Gets up from the bench, back to where you stood.
+func stand_up() -> void:
+	if seat == null:
+		return
+	var look := _yaw
+	_start_view_blend()
+	seat = null
+	_set_solid(true)
+	_stand_at(_stand_spot, look)
+	body.end_seated()
+	interactor.enabled = true
+	_eye = eye_height
+	hud.set_hotbar_visible(true)
+	_update_camera()
+
+
+## Where you would be on your feet (for the save game).
+func get_stand_spot() -> Vector3:
+	return _stand_spot if seat != null else global_position
+
+
+func _set_solid(solid: bool) -> void:
+	for child in get_children():
+		if child is CollisionShape3D:
+			(child as CollisionShape3D).disabled = not solid
+
+
+## Sitting upright, hands on the thighs, feet on the floor. (The space is the bench place: -z ahead.)
+func _fill_seat_pose(height: float) -> void:
+	_seat_pose.hips = Vector3(0.0, height + 0.11, 0.0)
+	_seat_pose.pelvis_lean = -0.15
+	_seat_pose.spine_lean = 0.02
+	_seat_pose.head_lean = 0.0
+	_seat_pose.left_hand = Vector3(-0.14, height + 0.17, -0.26)
+	_seat_pose.right_hand = Vector3(0.14, height + 0.17, -0.26)
+	_seat_pose.left_foot = Vector3(-0.14, 0.09, -0.46)
+	_seat_pose.right_foot = Vector3(0.14, 0.09, -0.43)
+	_seat_pose.shoulder_shift = Vector3(0.05, -0.1, 0.12)
+	_seat_pose.loose_hands = true
+
+
+## One physics frame on the bench: a fresh press of a move key gets you up.
+func _sit_frame(delta: float) -> void:
+	_update_use_prompt()
+	_update_timers(delta)
+	if frozen or busy:
+		return
+	for action: String in ["move_forward", "move_back", "move_left", "move_right", "jump"]:
+		if Input.is_action_just_pressed(action):
+			stand_up()
+			return
 
 
 ## Q: get off. When fast, the brakes go on first and you step off once slow.
@@ -1425,6 +1540,7 @@ func crash_off_vehicle(impact: float, launch: Vector3, spin: Vector3) -> void:
 func throw_body(launch: Vector3, spin: Vector3 = Vector3.ZERO) -> void:
 	if throw_state == Throw.FLYING:
 		return
+	stand_up()
 	_start_view_blend(0.35)
 	chase.feel(-velocity)   # (you stop being where it was heading: the camera carries on that way for a moment)
 	_felt_velocity = launch
@@ -1723,7 +1839,7 @@ func _update_riding_frame(delta: float) -> void:
 	var seat := vehicle.visual.get_global_transform_interpolated()
 	var pose := vehicle.get_rider_pose()
 	if pose != null:
-		pose.shoulder_shift = Vector3.ZERO if third_person else FIRST_PERSON_SHOULDERS
+		pose.shoulder_shift = Vector3.ZERO if third_person else vehicle.get_first_person_shoulders()
 	body.seat_on(seat, pose)
 	_look_idle += delta
 	if third_person:
@@ -1771,6 +1887,7 @@ func add_shake(amount: float, seconds: float = 0.0) -> void:
 ## Falls over: the camera drops and tips onto its side (the player is frozen by the caller). `await` it.
 func fall_over(seconds: float = 0.9) -> void:
 	_cancel_throw()
+	stand_up()
 	exit_vehicle(true)
 	faint_side = 1.0 if randf() < 0.5 else -1.0
 	if _faint_tween != null:
@@ -1844,6 +1961,7 @@ func _use_energy(delta: float, moving: bool, sprinting: bool) -> void:
 ## Puts the player somewhere else instantly (waking up outside after passing out).
 func teleport_to(position: Vector3, yaw: float) -> void:
 	_cancel_throw()
+	stand_up()
 	exit_vehicle(true)
 	_view_blend = 0.0
 	chase.reset()
@@ -1919,6 +2037,9 @@ func _physics_process(delta: float) -> void:
 			_physics_thrown(delta)
 		else:
 			_ride(delta)
+		return
+	if seat != null:
+		_sit_frame(delta)
 		return
 	# Turn the body to match where we look, so "forward" below follows the camera.
 	rotation.y = _yaw

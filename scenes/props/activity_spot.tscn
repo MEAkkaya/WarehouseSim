@@ -2,13 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/props/activity_spot.gd" id="1_spot"]
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_spot"]
-albedo_color = Color(0.45, 0.32, 0.2, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_spot"]
-material = SubResource("Mat_spot")
-size = Vector3(1.4, 0.5, 0.6)
+[ext_resource type="PackedScene" path="res://assets/models/baked/bench_seat_3.glb" id="bk_bench_seat_3"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_spot"]
 size = Vector3(1.4, 1.0, 0.8)
@@ -20,9 +14,8 @@ script = ExtResource("1_spot")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_spot")
 
-[node name="Bench" type="MeshInstance3D" parent="."]
+[node name="Bench" parent="." instance=ExtResource("bk_bench_seat_3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-mesh = SubResource("BoxMesh_spot")
 
 [node name="Label" type="Label3D" parent="."]
 script = ExtResource("paperlbl")

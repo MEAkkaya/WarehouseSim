@@ -1,0 +1,290 @@
+class_name Car
+extends Vehicle
+## A car (the sedan and the SUV: scenes/vehicles/car_*.tscn). E gets you in. W drives, S brakes and then reverses,
+## A/D steer, Space is the handbrake (the tail steps out), V changes the view, Q or E gets you out.
+##
+## How it drives:
+## - it turns like a car: only while rolling, round a wheelbase, less sharply the faster it goes, and never more than the
+##   tyres can hold (`turn_grip`), so brake before corners,
+## - the tyres drag the speed round with the nose; with the handbrake on they let go and the car slides,
+## - rain makes it grip less,
+## - hitting something shakes you, and hard enough hurts; you stay in your seat,
+## - deep water is no place for a car: you climb out and it rolls on and sinks (see Vehicle).
+##
+## Scene: four sphere shapes at the wheels (they ride up kerbs) and a box for the body; under `Visual` the `Chassis`
+## (the model and the steering wheel, which lean a little), the four wheel nodes and the `Eye`.
+
+@export_group("Looks")
+## The body colour. Fully transparent keeps the model's own.
+@export var paint: Color = Color(0, 0, 0, 0)
+@export_group("Engine")
+@export var max_speed: float = 24.0              ## m/s (24 = 86 km/h)
+@export var reverse_speed: float = 6.0
+@export var acceleration: float = 7.0            ## m/s² from a standstill; fades towards the top speed
+@export var brake_deceleration: float = 14.0
+@export var coast_deceleration: float = 1.6      ## with no key held
+@export var air_drag: float = 0.0016             ## x speed²
+@export_group("Steering")
+@export var max_steer_degrees: float = 34.0      ## full lock, when slow
+@export var fast_steer_degrees: float = 10.0     ## ...and at top speed
+@export var steer_speed_degrees: float = 100.0
+@export var steer_return_degrees: float = 190.0
+@export var wheelbase: float = 2.71
+@export var turn_grip: float = 10.0              ## m/s² sideways a dry road holds
+@export var tyre_grip: float = 10.0              ## how fast a sideways slide dies out (per second)
+@export_group("Handbrake (Space)")
+@export var handbrake_grip: float = 1.4          ## what is left of `tyre_grip`
+@export var handbrake_deceleration: float = 5.0
+@export var handbrake_turning: float = 1.6       ## x the turning while it is pulled
+@export_group("Feel")
+@export var rain_grip_loss: float = 0.3
+@export var hurt_impact: float = 9.0             ## hitting something faster than this (m/s) costs health
+@export var lean_degrees: float = 2.2
+@export_group("Driver (in Visual space, -z is the nose)")
+@export var driver_hips: Vector3 = Vector3(-0.4, 0.56, 0.13)
+@export var wheel_radius: float = 0.33
+@export var foot_height: float = 0.33
+
+const STEERING_RATIO := 6.0
+
+var _steer: float = 0.0          # front wheels, radians, positive = right
+var _yaw_rate: float = 0.0
+var _spin: float = 0.0           # how far the wheels have rolled (radians)
+var _lean := Vector2.ZERO        # x = nose up, y = leaning left
+var _last_speed: float = 0.0
+var _bump_wait: float = 0.0
+var _braking: bool = false
+var _pose := RiderPose.new()
+var _engine_voice: AudioStreamPlayer3D = null
+var _brake_materials: Array[StandardMaterial3D] = []
+var _light_materials: Array[StandardMaterial3D] = []
+
+@onready var _chassis: Node3D = $Visual/Chassis
+@onready var _front_wheels: Array[Node3D] = [$Visual/WheelFL, $Visual/WheelFR]
+@onready var _rear_wheels: Array[Node3D] = [$Visual/WheelRL, $Visual/WheelRR]
+@onready var _steering_wheel: Node3D = $Visual/Chassis/SteeringWheel/Spin
+
+
+func _ready() -> void:
+	super()
+	_prepare_materials()
+	_engine_voice = AudioStreamPlayer3D.new()
+	_engine_voice.stream = Cues.fetch(&"car_engine")
+	_engine_voice.unit_size = 6.0
+	add_child(_engine_voice)
+
+
+## Own copies of the materials this car changes: its paint and its lamps.
+func _prepare_materials() -> void:
+	for node in _chassis.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		for i in mesh_instance.mesh.get_surface_count():
+			var material := mesh_instance.mesh.surface_get_material(i) as StandardMaterial3D
+			if material == null:
+				continue
+			var kind := material.resource_name
+			var own: StandardMaterial3D = null
+			if kind.ends_with("_paint") and paint.a > 0.0:
+				own = material.duplicate() as StandardMaterial3D
+				own.albedo_color = paint
+			elif kind.ends_with("_taillight") or kind.ends_with("_headlight"):
+				own = material.duplicate() as StandardMaterial3D
+				own.emission = own.albedo_color
+				own.emission_energy_multiplier = 1.6
+				(_brake_materials if kind.ends_with("_taillight") else _light_materials).append(own)
+			if own != null:
+				mesh_instance.set_surface_override_material(i, own)
+
+
+# ------------------------------------------------------------------------------------------ interaction
+func get_prompt(who: Node) -> String:
+	if get_no_ride_place() != &"":
+		return "Drag the %s out" % display_name
+	if (who as Player).held != null:
+		return "Drive the %s (put the box down first)" % display_name
+	return "Drive the %s" % display_name
+
+
+# ------------------------------------------------------------------------------------------ driving
+func _drive(delta: float) -> void:
+	var grip := 1.0 - rain_grip_loss * Weather.rain
+	var forward := get_forward()
+	var right := forward.cross(Vector3.UP)
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	var along := flat.dot(forward)
+	var side := flat.dot(right)
+	var handbrake := jump_held
+	_braking = handbrake or (throttle < 0.0 and along > 0.5) or (throttle > 0.0 and along < -0.5)
+	if is_on_floor():
+		if throttle > 0.0:
+			if along < -0.5:
+				along = move_toward(along, 0.0, brake_deceleration * grip * delta)
+			else:
+				var fade := 1.0 - pow(clampf(along / max_speed, 0.0, 1.0), 2.0)
+				along += acceleration * fade * throttle * delta
+		elif throttle < 0.0:
+			if along > 0.5:
+				along = move_toward(along, 0.0, brake_deceleration * grip * -throttle * delta)
+			else:
+				along = move_toward(along, -reverse_speed, acceleration * 0.6 * -throttle * delta)
+		else:
+			along = move_toward(along, 0.0, coast_deceleration * delta)
+		along -= along * absf(along) * air_drag * delta
+		if handbrake:
+			along = move_toward(along, 0.0, handbrake_deceleration * grip * delta)
+	# the front wheels follow A / D, less far the faster you go
+	var lock := deg_to_rad(lerpf(max_steer_degrees, fast_steer_degrees, clampf(absf(along) / max_speed * 1.4, 0.0, 1.0)))
+	var wanted := steer_input * lock
+	var turning_back := absf(wanted) < absf(_steer) or wanted * _steer < 0.0
+	_steer = move_toward(_steer, wanted, deg_to_rad(steer_return_degrees if turning_back else steer_speed_degrees) * delta)
+	_yaw_rate = 0.0
+	if is_on_floor() and absf(along) > 0.05:
+		_yaw_rate = -along * tan(_steer) / wheelbase
+		var most := turn_grip * grip / maxf(absf(along), 0.1)
+		if handbrake:
+			_yaw_rate *= handbrake_turning
+			most *= handbrake_turning
+		_yaw_rate = clampf(_yaw_rate, -most, most)
+		rotation.y += _yaw_rate * delta
+	# the speed is still where it was pointing: the tyres pull it round with the nose
+	var moving := forward * along + right * side
+	var nose := get_forward()
+	var nose_right := nose.cross(Vector3.UP)
+	along = moving.dot(nose)
+	side = moving.dot(nose_right)
+	if is_on_floor():
+		side *= exp(-(handbrake_grip if handbrake else tyre_grip) * grip * delta)
+	velocity.x = nose.x * along + nose_right.x * side
+	velocity.z = nose.z * along + nose_right.z * side
+	velocity.y = 0.0 if is_on_floor() else velocity.y - _gravity * delta
+	var before := Vector3(velocity.x, 0.0, velocity.z)
+	move_and_slide()
+	_feel_impacts(before, delta)
+	speed = Vector3(velocity.x, 0.0, velocity.z).dot(get_forward())
+
+
+## Something got in the way this frame: shake, hurt, a small bounce.
+func _feel_impacts(before: Vector3, delta: float) -> void:
+	_bump_wait -= delta
+	var worst := 0.0
+	var away := Vector3.ZERO
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		var normal := collision.get_normal()
+		if normal.y > 0.6 or collision.get_collider() is RigidBody3D:
+			continue
+		var into := -before.dot(Vector3(normal.x, 0.0, normal.z))
+		if into > worst:
+			worst = into
+			away = Vector3(normal.x, 0.0, normal.z)
+	if worst < 2.5 or _bump_wait > 0.0:
+		return
+	_bump_wait = 0.4
+	Cues.at(self, &"car_crash", clampf(worst - 10.0, -10.0, 4.0))
+	if rider != null:
+		rider.add_shake(clampf(worst * 0.08, 0.2, 1.4), 0.5)
+		if worst > hurt_impact:
+			rider.hurt_in_crash((worst - hurt_impact) * 2.5)
+	if worst > 5.0:
+		velocity += away * worst * 0.12
+
+
+# ------------------------------------------------------------------------------------------ looks and sound
+func animate(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	if rider == null and speed == 0.0 and _steer == 0.0 and _lean.length_squared() < 0.000001:
+		return   # (a parked car costs nothing: the town is full of them)
+	_spin = wrapf(_spin - speed / wheel_radius * delta, -PI, PI)
+	if rider == null:
+		_steer = move_toward(_steer, 0.0, delta)
+		_yaw_rate = 0.0
+		_braking = false
+	var roll := Basis(Vector3.RIGHT, _spin)
+	for wheel in _front_wheels:
+		wheel.basis = Basis(Vector3.UP, -_steer) * roll
+	for wheel in _rear_wheels:
+		wheel.basis = roll
+	_steering_wheel.rotation.z = -_steer * STEERING_RATIO
+	# the body leans out of turns and pitches with the pedals
+	var push := clampf((speed - _last_speed) / maxf(delta, 0.001) / 10.0, -1.0, 1.0) if rider != null else 0.0
+	_last_speed = speed
+	var sideways := clampf(-_yaw_rate * speed / turn_grip, -1.0, 1.0)
+	_lean = _lean.lerp(Vector2(push * 0.6, sideways) * deg_to_rad(lean_degrees), 1.0 - exp(-7.0 * delta))
+	_chassis.rotation = Vector3(_lean.x, 0.0, _lean.y)
+	for material in _brake_materials:
+		material.emission_enabled = _braking
+	for material in _light_materials:
+		material.emission_enabled = rider != null
+	_update_engine_sound()
+
+
+func _update_engine_sound() -> void:
+	if _engine_voice.stream == null:
+		return
+	if rider == null:
+		_engine_voice.stop()
+		return
+	var effort := clampf(absf(speed) / max_speed, 0.0, 1.0)
+	_engine_voice.pitch_scale = 0.7 + effort * 1.1 + absf(throttle) * 0.15
+	_engine_voice.volume_db = -10.0 + absf(throttle) * 4.0 + effort * 3.0
+	if not _engine_voice.playing:
+		_engine_voice.play()
+
+
+func _on_mounted() -> void:
+	_steer = 0.0
+	_last_speed = 0.0
+	Cues.at(self, &"car_door")
+
+
+func _on_dismounted() -> void:
+	_braking = false
+	for material in _light_materials:
+		material.emission_enabled = false
+	for material in _brake_materials:
+		material.emission_enabled = false
+	if _engine_voice.playing:
+		_engine_voice.stop()
+	Cues.at(self, &"car_door")
+
+
+## The driver: sitting back, hands on the wheel (they follow it a little), feet by the pedals.
+func get_rider_pose() -> RiderPose:
+	var wheel := ($Visual/Chassis/SteeringWheel as Node3D).position
+	var turn := clampf(-_steer * STEERING_RATIO, -0.7, 0.7)
+	_pose.hips = driver_hips
+	_pose.pelvis_lean = -0.2
+	_pose.spine_lean = -0.05
+	_pose.head_lean = 0.05
+	_pose.left_hand = wheel + Vector3(-cos(turn), -sin(turn), 0.0) * 0.18 + Vector3(0.0, 0.02, 0.03)
+	_pose.right_hand = wheel + Vector3(cos(turn), sin(turn), 0.0) * 0.18 + Vector3(0.0, 0.02, 0.03)
+	_pose.left_foot = Vector3(driver_hips.x - 0.11, foot_height, wheel.z - 0.22)
+	_pose.right_foot = Vector3(driver_hips.x + 0.11, foot_height, wheel.z - 0.27)
+	_pose.facing = 0.0
+	return _pose
+
+
+## Seated in a car the shoulders stay where they are, or the hands would not reach the wheel.
+func get_first_person_shoulders() -> Vector3:
+	return Vector3(0.02, -0.04, 0.0)
+
+
+func get_view_fov_boost() -> float:
+	return 10.0 * smoothstep(6.0, max_speed, speed)
+
+
+func get_hints() -> PackedStringArray:
+	return PackedStringArray([
+		"%d km/h%s" % [roundi(absf(speed) * 3.6), "  (wet road)" if Weather.rain > 0.3 else ""],
+		"[W] Drive",
+		"[S] Brake, then reverse",
+		"[A] [D] Steer",
+		"[Space] Handbrake",
+		"[V] Change view",
+		"[E] / [Q] Get out",
+	])
+
+
+func _get_loose_friction() -> float:
+	return 2.5

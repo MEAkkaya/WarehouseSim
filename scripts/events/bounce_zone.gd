@@ -23,27 +23,14 @@ func build() -> void:
 	shape.shape = box
 	shape.position.y = size.y / 2.0
 	add_child(shape)
-	var pad := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(size.x, 0.12, size.z)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.2, 0.5, 0.95) if kind == Kind.TRAMPOLINE else Color(0.15, 0.15, 0.18)
-	mesh.material = material
-	pad.mesh = mesh
-	pad.position.y = 0.06
-	add_child(pad)
 	if kind == Kind.TREADMILL:
-		# A bright stripe on the belt showing which way it runs.
-		var stripe := MeshInstance3D.new()
-		var stripe_mesh := BoxMesh.new()
-		stripe_mesh.size = Vector3(0.25, 0.02, size.z * 0.6)
-		var stripe_material := StandardMaterial3D.new()
-		stripe_material.albedo_color = Color(1.0, 0.85, 0.2)
-		stripe_mesh.material = stripe_material
-		stripe.mesh = stripe_mesh
-		stripe.position.y = 0.13
-		add_child(stripe)
+		# the arrow on the belt shows which way it runs (the model is 1 x 1, running towards -Z)
+		var belt := PropModel.add(self, "treadmill")
+		var along_x := absf(belt_direction.x) > absf(belt_direction.z)
+		belt.scale = Vector3(size.z, 1.0, size.x) if along_x else Vector3(size.x, 1.0, size.z)
+		belt.rotation.y = atan2(-belt_direction.x, -belt_direction.z)
 	else:
+		PropModel.add(self, "trampoline").scale = Vector3(size.x, 1.0, size.z)
 		body_entered.connect(_on_body_entered)
 
 

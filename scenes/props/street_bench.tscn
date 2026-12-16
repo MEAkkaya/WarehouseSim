@@ -1,11 +1,16 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
+[ext_resource type="Script" path="res://scripts/props/seat.gd" id="seat_script"]
 [ext_resource type="PackedScene" path="res://assets/models/bench.glb" id="1_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bench"]
 size = Vector3(1.77, 0.81, 0.62)
 
 [node name="StreetBench" type="StaticBody3D"]
+script = ExtResource("seat_script")
+seat_height = 0.39
+seat_depth = 0.04
+half_length = 0.6
 ; Your bench model (assets/models/bench.glb), scaled x1.6 (the model is 1.1 m wide, a real bench is about 1.8 m).
 ; The front (the side you sit facing) is +z.
 

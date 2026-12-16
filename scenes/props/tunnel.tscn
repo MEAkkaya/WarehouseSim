@@ -1,6 +1,8 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="1_label"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/tunnel_closed.glb" id="x_tunnel_closed"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/tunnel_lights.glb" id="bk_tunnel_lights"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_concrete"]
 albedo_color = Color(0.55, 0.55, 0.52, 1)
@@ -15,19 +17,9 @@ albedo_color = Color(0.32, 0.34, 0.36, 1)
 roughness = 0.6
 metallic = 0.4
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lamp"]
-albedo_color = Color(1, 0.95, 0.8, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.55, 1)
-emission_energy_multiplier = 2.5
-
 [sub_resource type="BoxMesh" id="BoxMesh_road"]
 material = SubResource("StandardMaterial3D_asphalt")
 size = Vector3(10, 0.02, 36)
-
-[sub_resource type="BoxMesh" id="BoxMesh_strip"]
-material = SubResource("StandardMaterial3D_lamp")
-size = Vector3(0.6, 0.1, 1.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_shutter"]
 material = SubResource("StandardMaterial3D_shutter")
@@ -74,21 +66,7 @@ mesh = SubResource("BoxMesh_road")
 
 [node name="Lights" type="Node3D" parent="."]
 
-[node name="Strip1" type="MeshInstance3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.55, -5)
-mesh = SubResource("BoxMesh_strip")
-
-[node name="Strip2" type="MeshInstance3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.55, -14)
-mesh = SubResource("BoxMesh_strip")
-
-[node name="Strip3" type="MeshInstance3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.55, -23)
-mesh = SubResource("BoxMesh_strip")
-
-[node name="Strip4" type="MeshInstance3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.55, -32)
-mesh = SubResource("BoxMesh_strip")
+[node name="Model" parent="Lights" instance=ExtResource("bk_tunnel_lights")]
 
 [node name="Light1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, -5)
@@ -123,9 +101,5 @@ mesh = SubResource("BoxMesh_shutter")
 [node name="Collision" type="CollisionShape3D" parent="Shutter"]
 shape = SubResource("BoxShape3D_shutter")
 
-[node name="Sign" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, -35.45)
-pixel_size = 0.012
-text = "TOWN EXIT\nCLOSED FOR MAINTENANCE"
-font_size = 56
-script = ExtResource("1_label")
+[node name="ClosedSign" parent="." instance=ExtResource("x_tunnel_closed")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, -35.495)

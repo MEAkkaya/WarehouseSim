@@ -56,15 +56,6 @@ mesh = SubResource("BoxMesh_stack")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
 mesh = SubResource("BoxMesh_stack")
 
-[node name="Label" type="Label3D" parent="."]
-script = ExtResource("paperlbl")
-two_sided = true
-post_to_y = 0.0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
-pixel_size = 0.003
-text = "BOXES"
-font_size = 48
-
 [node name="StockLabel" type="Label3D" parent="."]
 script = ExtResource("paperlbl")
 two_sided = true

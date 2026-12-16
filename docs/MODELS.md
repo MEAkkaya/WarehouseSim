@@ -25,11 +25,71 @@ development. Ordered by when the game needs it. Make them when you have time.
 - The dispenser plays `form` in the player's hands; boxes placed in the level skip
   straight to the end of it.
 
+## Blender-built props, signs and items (2026-12-16)
+Objects are exported from Blender rather than assembled from Godot primitives. Scripts are in `RAW/WarehouseSim/blender_scripts/`
+(run them with `blender -b --factory-startup --python <script>`), Blender sources in `RAW/WarehouseSim/`.
+
+| Models | Made by | What |
+|---|---|---|
+| `assets/models/signs/` | `signs.py` + `signkit.py` (fonts in `RAW/WarehouseSim/fonts/`) | named shop signs, warehouse posters, plates, the small `PaperLabel` tag |
+| `assets/models/baked/` (from scenes) | `dump_primitives.gd` -> `box2model.py plan` -> `bake.py` -> `box2model.py apply` | furniture and props that were boxes in the .tscn files; single boxes got a modelled version from `propkit.py` |
+| `assets/models/baked/` (from code) | `codeprops.py` -> `bake.py` | ATM, gambling machines, lockers, vending machines, dock doors, robot arm, street lamp, pole, event props... |
+| `assets/models/items/` | `items.py` -> `bake.py` -> `items.py --apply` | the 33 items that were coloured boxes; one vertex-coloured material each (`assets/materials/painted.tres`, set in each `.import`); 48 to 284 triangles each (a whey protein tub is 180) |
+| `assets/models/doors/` | `doors.py` -> `bake.py` | five door leaves 1.0 x 2.1 x 0.07 m, hinge at x = 0, paint material `tint` (256 to 524 triangles) |
+| `assets/models/buildings/furniture_shell.glb`, `baked/sofa`, `armchair`, `floor_lamp`, `coffee_machine`, `rug_*`, `furniture_counter` | `furniture_store.py`, `furniture.py` | the furniture store and its furniture |
+
+- To change one object: edit its function in the script and run the pipeline again, or edit the `.glb` source in Blender.
+- `bake.py` takes lists of simple solids, merges them (no hidden or doubled faces) and chamfers the small ones.
+- The scenes as they were before the swap are in `RAW/WarehouseSim/box_sources/`, with `dump.json` (the list of boxes they
+  held; `box2model.py plan dump.json jobs.json edits.json` makes the jobs from it again). Do not run `box2model.py plan` on a dump
+  of the already-converted scenes (there is nothing left to find, and `jobs.json` would come out empty).
+- Code loads models with `PropModel.add(parent, slug)`; a material named `tint` in a model takes a colour from `PropModel.tint`.
+- **Still primitives on purpose:** walls, floors, stairs, windows and other structure; road paint and ground slabs; steel beams,
+  pipes and rails drawn hundreds at a time (MultiMesh); the skate ramps (their shape is computed from numbers you edit); glows,
+  water, rain and laser beams.
+- **Not converted yet:** the textured blocks, ledges and rails of the two parks; the far pine trees on the hills.
+
 ## Done
 - [x] `cardboardbox_open.glb` - box with `open` / `close` animations
 - [x] `shelf.glb` - wall-mounted board with brackets
 - [x] `tree1.glb` - tree (real size, ~5.5 m; origin at the trunk base). Placed 238x in scenes/levels/trees.tscn
 - [x] `pallet.glb` - wooden pallet (modelled large, scaled 0.2146 in Godot)
+
+### Added 2026-12-15 (Blender agent)
+All real size (1 unit = 1 m, scale applied), flat shading, colour materials only (no textures), front = -Y in Blender (+Z in Godot), sources in `RAW/WarehouseSim/<same name>.blend`. Meshes named below are separate objects the game can find. Buildings have a 6 cm floor slab (edges slope down over 0.3 m so there is no kerb), a door opening (no door leaf), opaque `glass` windows, no interior; `sign` = blank dark plane with UVs 0..1 (u right, v up) 5 mm in front of its board, for painting text.
+- [x] `mirror_wall_tall.glb` - wall mirror 0.8 x 1.7 x 0.04 m, origin at the back, middle of the bottom edge. Meshes `frame` (`mirror_frame`, dark wood, 5 cm border) and `glass` (`mirror_glass`, one quad 0.70 x 1.60 m, normal -Y, UV 0..1, 1 mm in front of the frame's back plate)
+- [x] `mirror_wall_small.glb` - bathroom mirror 0.6 x 0.8 x 0.03 m, same layout, light frame 3 cm; glass quad 0.54 x 0.74 m
+- [x] `traffic_light.glb` - signal pole 0.55 x 0.59 x 3.98 m, origin = floor in the middle of the pole. Vehicle head faces -Y with meshes `lamp_red`/`lamp_yellow`/`lamp_green` (materials of the same names, dim colours; origin of each = lamp centre); pedestrian head (faces +X) with `ped_red`/`ped_green`; push button on the pole
+- [x] `fire_hydrant.glb` - 0.47 x 0.40 x 0.78 m, origin = floor in the middle; big outlet faces -Y
+- [x] `atm_street.glb` - free-standing street ATM 0.84 x 0.82 x 1.95 m (keypad shelf sticks out to -Y), origin = floor in the middle; meshes `screen` (quad 0.37 x 0.30 m, UV 0..1, material `atm_screen`) and `sign` (header, `atm_sign`)
+- [x] `bus_stop.glb` - shelter 3.2 x 1.3 m, roof 2.56 m, open side -Y, bench against the back glass, sign post on the right (+X); 4.08 x 1.6 x 2.9 m in all; origin = floor in the middle of the shelter; mesh `glass` (alpha-blended `glass`), `sign` (0.48 x 0.70 m)
+- [x] `mailbox_street.glb` - blue collection box 0.54 x 0.55 x 1.22 m on four legs, origin = floor in the middle, chute faces -Y
+- [x] `phone_booth.glb` - red booth 1.07 x 1.08 x 2.5 m, open front -Y, origin = floor in the middle; mesh `glass` (alpha-blended), `sign` (0.76 x 0.15 m)
+- [x] `gas_station.glb` - 8 x 6 x 3.7 m shop (door x 1.2..2.4 on the front, door 1.2 x 2.1 m) at the back, canopy 12 x 8 m with its underside at 4.5 m on 4 pillars in front (-Y), two pump islands, 4 pumps `pump_1`..`pump_4` (origin = pump base on the island, display on both faces, -Y = road side), price pylon; the whole lot is 14.6 x 16.7 x 5.6 m on one slab. Origin = middle of the shop floor (bottom centre of the shop). Meshes `sign` (shop), `sign_canopy`, `sign_pylon`, `glass`
+- [x] `pizzeria.glb` - 10 x 8 x 4.3 m, striped awning projecting 1.7 m (11.6 x 11.1 m with slab), brick-oven chimney (6.45 m), pizza emblem, back door; origin = middle of the floor; meshes `sign`, `glass`
+- [x] `pub.glb` - 12 x 9 m, two storeys (6.7 m to the eaves, ridge 9.1 m, chimneys 10.2 m), brick red, slate gable roof along X; origin = middle of the floor; meshes `sign` (over the door), `sign_hanging` (two planes, +X and -X sides, hangs from the bracket at the front right), `sign_board`, `glass`
+- [x] `tobacco_kiosk.glb` - 3 x 3 x 2.9 m kiosk, serving window with a counter on the front (-Y), side door on +X, roof overhangs 0.8 m at the front; origin = middle of the floor; meshes `sign`, `glass`
+- [x] `theatre_front.glb` - 16 x 12 x 9.5 m (cornice 9.75 m), three door openings, marquee 9.2 x 1.5 m over them with bulbs, `sign` (marquee face), three poster planes `poster_1`..`poster_3`, `sign_blade` (vertical blade on the left corner); origin = middle of the floor; cannot be entered (no interior)
+- [x] `pigeon.glb` - static pigeon 0.30 m long (beak at -Y), 0.22 m high, materials `pigeon_grey`, `pigeon_dark`, origin between the feet on the ground
+- [x] `street_banner_pole.glb` - pole 6.1 m with two arms to +X holding a banner (0.8 x 1.8 m, mesh `banner`: two quads, front -Y and back +Y, UV 0..1; the cloth `banner_cloth` can be swapped for a texture), origin = floor in the middle of the pole
+
+### Free assets, 2026-12-15 (assets)
+Everything in `assets/models/street/`, credits in `docs/CREDITS.md`. All real size (1 unit = 1 m, scale applied), origin = middle of the footprint on the ground (z = 0), front / "face" looks to -Y in Blender (+Z in Godot), flat shading, flat palette-colour materials only (no textures), named `<model>_<colour>` (e.g. `car_sedan_red_body`). Sources: `RAW/WarehouseSim/<name>.blend`. All materials are opaque except `glass` and `chain_link_fence_wire` (alpha-blended). Tris include wheels/glass.
+**Vehicles** (front = -Y, left side = +X; wheels = separate objects `wheel_fl/fr/bl/br`, origin at the hub centre, axle along X so they can be spun around X; windows = object `glass`; paint = material `<file>_body`, swap its colour for more colourways):
+- `car_sedan_red|blue|white.glb` 1.8 x 4.46 x 1.46 m, 1036 tris
+- `car_hatch_green|grey.glb` 1.72 x 4.13 x 1.43 m, 1108 tris
+- `car_suv_navy|white.glb` 1.95 x 4.44 x 1.76 m, 1068 tris
+- `car_van_white|grey.glb` 2.0 x 5.23 x 2.0 m, 1078 tris
+- `car_delivery.glb` box van 2.2 x 6.17 x 2.89 m, 1114 tris
+- `car_taxi.glb` 1.8 x 4.81 x 1.68 m, 1092 tris (yellow)
+- `pickup_truck.glb` 2.37 x 5.3 x 1.88 m, 1356 tris, one object (wheels and glass are not separate), body material `pickup_truck_body` (blue)
+- `school_bus.glb` 2.93 x 11.45 x 3.12 m, 536 tris, yellow, `glass`, `wheel_*` (r 0.5 m)
+**Plants** (origin = trunk / centre on the ground): `street_tree_oak` 3.7 x 4.2 x 7 m, `street_tree_round` 6 m, `street_tree_tall` 9 m, `street_tree_pine` 10 m, `street_tree_small` 4 m (62-196 tris each; materials `_leaf`, `_wood`), `shrub_round` 1.7 x 1.5 x 1.1 m, `hedge_straight` 2 x 1.5 x 1.5 m (joins end to end), `flower_planter` 1.4 x 1.05 x 0.62 m.
+**Fences / walls** (all 2-4 m long along X, front -Y, origin = middle of the bottom): `fence_picket` 2.1 x 0.11 x 1.04 (white, 188 tris), `fence_board` 2.0 x 0.32 x 1.14 (solid white board fence), `fence_wood_rail` 2 x 0.14 x 0.69, `fence_iron` 2 x 0.08 x 1.0 (wrought iron, 312 tris), `fence_metal_panel` 3 x 0.1 x 2.43 (construction panel), `chain_link_fence` 2.57 x 0.07 x 1.8 (posts + rails; the wire is the alpha-blended object `mesh`, two-sided quad), `brick_wall` 4 x 0.36 x 1.46 (real brick courses, concrete coping, 566 tris).
+**Street furniture:** `bollard` 0.2 x 0.2 x 0.96 m; `bike_rack` 1.24 x 0.64 x 0.84 m (4 hoops); `street_clock` 0.8 x 0.4 x 4.15 m (dial faces +-Y, hands at 10:10); `power_pole` wooden utility pole 9.2 m with two cross-arms (2.4 m) and a transformer (no wires); `billboard` 6.4 x 1.1 x 8.3 m, the poster face is a flat quad 6 x 3 m (material `billboard_cream`, UV 0..1) facing -Y, catwalk below; `traffic_cone` 0.56 x 0.56 x 0.7 m.
+**Signs** (pole 2.4-2.5 m, plate faces -Y): `sign_stop`, `sign_no_parking`, `sign_warning` (triangle), `sign_speed_limit` (blank white disc in a red ring: the white face is a quad with UV 0..1 for painting a number), `sign_parking` (blue, white P), `sign_crossing` (yellow, pedestrian).
+**Park / garden:** `garden_shed` 2.8 x 2.2 x 2.7 m (door and window on -Y, window = `glass`; very few tris, 46), `swing_set` 3.4 x 1.44 x 2.47 m (two swings, bar at 2.4 m), `slide` 1.25 x 4.53 x 2.09 m (ladder at -Y, slide ramp towards +Y), `seesaw` 0.35 x 3.1 x 0.86 m (plank along Y, tilted 8 degrees), `picnic_table` 1.8 x 1.84 x 0.89 m, `gazebo` 4 x 4.86 x 5.2 m (cream posts, tiled roof, half-timber look, medieval flavour), `market_stall` 3 x 3.75 x 3.31 m (red/cream striped awning, counter).
+Not added because the game already has them: bench, bins, crates / crate stack, dumpster, street lamp, trashbags. Notes: no inner/duplicate faces and no coplanar overlaps (checked by script), spare wheel of the Kenney SUV and all text on signs are not modelled; small props (shrub, signs, bollard, fences) are below 100 tris on purpose.
 
 ## Phase 1 - needed now / next
 | Model | Notes |
@@ -72,7 +132,7 @@ development. Ordered by when the game needs it. Make them when you have time.
 | **Corporation supermarket + other buildings** | A few distinct low-poly buildings; branded supermarket is the most important. |
 | **Your home** | Small interior shell. |
 | **Furniture** | Bed (starter and upgrades), sofa, TV, fridge, desk, lamp, rug. Upgrades should look clearly better. |
-| **Bike, scooter, car** | Starting bike DONE (`bicycle.glb`; wanted: a `steer` bone for the handlebar, fork and front tyre). Skateboard: placeholder boxes in `scenes/props/skateboard_model.tscn`, used both for riding and in the hotbar (wanted: a board about 0.82 m long, 0.21 wide, deck top at 0.115, nose towards -z, wheels as separate nodes named `Wheel*`; replace the meshes in that scene). Vehicles you can buy later. |
+| **Bike, scooter, car** | Starting bike DONE (`bicycle.glb`; wanted: a `steer` bone for the handlebar, fork and front tyre). Skateboard: placeholder boxes in `scenes/props/skateboard_model.tscn`, used both for riding and in the hotbar (wanted: a board about 0.82 m long, 0.21 wide, deck top at 0.115, nose towards -z, wheels as separate nodes named `Wheel*`; replace the meshes in that scene). Cars DONE (sedan and SUV, below). Vehicles you can buy later. |
 | **Glasses and sports goods** | Placeholders built from primitives: `scenes/props/glasses_model.tscn`, `basketball_model.tscn`, `golf_ball_model.tscn`, `tennis_racket_model.tscn`, `baseball_bat_model.tscn`. Replace the meshes in those scenes, or point the item's `model` at a glb. Real size; racket and bat stand upright on the handle end. |
 | **Street props** | Trees, street lamps, benches, fences, mailboxes, road pieces. |
 | **Sun and moon** | Simple discs or small models for the sky. |
@@ -120,3 +180,121 @@ development. Ordered by when the game needs it. Make them when you have time.
 
 ## HUD
 - **Pickup feed icons** (`assets/ui/feed/money.png`, `bill.png`, placeholders): 64 x 64, transparent background.
+
+### Town buildings, 2026-12-15 (fill)
+Not enterable (closed doors, windows are dark glass in recessed niches, no interior). One glb per building in `assets/models/buildings/`, sources `RAW/WarehouseSim/<name>.blend`, generated by `RAW/WarehouseSim/blender_scripts/*.py` (library `bld_lib.py`; `run_blender.sh <script>`). 1 unit = 1 m, scale applied, flat shading, colour materials only (named `<building>_<part>`), backface culling on, origin = middle of the footprint on the ground, front = -Y in Blender = +Z in Godot. Meshes: `body` (walls, trim, steps...), `roof`, `glass` (alpha blended material `<b>_glass`), `door` (the door leaves / roller doors, flat slabs recessed in their niche), `sign` (blank quad(s) with UV 0..1, u right, v up, 2 cm in front of a dark board; material `<b>_sign`). All sit on y = 0 with no slab (add a pavement or lot yourself). Walls are real (windows/doors are true niches 0.2-0.3 m deep, glass recessed 8-12 cm, sills, lintels, trim stands off the wall by 2 cm or more), no coplanar overlaps (checked by a scanner in `bld_lib.py` for every model: 0 same-facing and 0 back-to-back overlaps).
+
+**Collision**: use a `BoxShape3D` of the footprint W (x) x D (z) and height H from the table, centred at (0, H/2, 0). Extras that stick out of the box (porch, terrace, ramp, flag pole...) are listed in the notes: add a second box if you need them solid. Roofs with overhangs stick out about 0.4-0.6 m beyond W x D.
+
+**Terraces**: `townhouse_a/b/c` have full-thickness side walls and NO roof/cornice overhang on the side walls, so place them edge to edge with a 5 cm gap (x step = W + 0.05). Their side walls have a few small windows (visible at the end of a terrace). Roof edges and parapets are flush with the side walls.
+
+| Model | Footprint W x D (m) | Height H (m) | Overall bbox (m) | Tris | Meshes |
+|---|---|---|---|---|---|
+| `townhouse_a.glb` | 5.6 x 9.6 | 10.8 | 5.7 x 10.9 x 11.7 | 1392 | body, door, glass, roof, sign |
+| `townhouse_b.glb` | 5.4 x 9.4 | 8.6 | 5.5 x 10.6 x 8.6 | 1292 | body, door, glass, roof, sign |
+| `townhouse_c.glb` | 5.8 x 9.0 | 6.9 | 5.9 x 10.4 x 7.1 | 1106 | body, door, glass, roof, sign |
+| `corner_shop.glb` | 10.0 x 9.0 | 7.3 | 11.3 x 10.3 x 7.6 | 1795 | body, door, glass, roof, sign |
+| `cafe.glb` | 9.0 x 8.0 | 6.5 | 10.1 x 11.4 x 7.3 | 1434 | body, door, glass, roof, sign |
+| `midrise_apartment_a.glb` | 18.0 x 12.0 | 22.6 | 18.3 x 14.8 x 22.6 | 4712 | body, door, glass, roof, sign |
+| `midrise_apartment_b.glb` | 18.0 x 12.0 | 19.6 | 18.3 x 14.8 x 19.6 | 3664 | body, door, glass, roof, sign |
+| `office_block.glb` | 22.0 x 16.0 | 28.4 | 22.4 x 19.2 x 28.4 | 1924 | body, door, glass, roof, sign |
+| `school.glb` | 34.0 x 14.0 | 9.4 | 34.6 x 18.9 x 10.1 | 2368 | body, door, glass, roof, sign |
+| `fire_station.glb` | 18.0 x 13.0 | 17.4 | 18.4 x 13.4 x 17.4 | 1704 | body, door, glass, roof, sign |
+| `warehouse_shed_a.glb` | 20.0 x 14.0 | 8.5 | 20.8 x 15.0 x 8.5 | 2910 | body, door, glass, roof, sign |
+| `warehouse_shed_b.glb` | 20.0 x 14.0 | 9.7 | 20.8 x 15.0 x 9.7 | 2124 | body, door, glass, roof, sign |
+| `garage_workshop.glb` | 10.0 x 8.0 | 5.2 | 12.1 x 8.7 x 5.2 | 746 | body, door, glass, roof, sign |
+| `auto_repair.glb` | 16.0 x 11.0 | 6.5 | 16.9 x 13.4 x 6.5 | 910 | body, door, glass, roof, sign |
+| `storage_units.glb` | 24.0 x 8.0 | 3.3 | 24.4 x 8.8 x 3.3 | 672 | body, door, roof, sign |
+| `laundromat.glb` | 9.0 x 7.0 | 4.4 | 9.2 x 8.0 x 5.0 | 612 | body, door, glass, roof, sign |
+| `diner_small.glb` | 13.0 x 7.5 | 4.5 | 14.9 x 12.1 x 8.2 | 534 | body, door, glass, roof, sign |
+| `barber_shop.glb` | 7.0 x 9.0 | 7.2 | 7.3 x 9.4 x 7.5 | 1302 | body, door, glass, roof, sign |
+| `library_small.glb` | 14.0 x 11.0 | 8.8 | 15.0 x 14.6 x 8.8 | 1390 | body, door, glass, roof, sign |
+| `motel.glb` | 32.0 x 10.0 | 8.1 | 33.0 x 14.2 x 8.1 | 2890 | body, door, glass, roof, sign |
+| `small_church_chapel.glb` | 8.0 x 14.6 | 15.4 | 9.0 x 15.8 x 15.4 | 869 | body, door, glass, roof, sign |
+| `parking_garage.glb` | 30.0 x 20.0 | 13.2 | 47.2 x 20.0 x 13.2 | 1260 | body, sign |
+| `water_tower.glb` | 7.2 x 7.2 | 14.5 | 7.2 x 7.2 x 14.5 | 374 | body, sign |
+| `grain_silo_cluster.glb` | 16.0 x 13.0 | 14.9 | 17.1 x 14.3 x 14.9 | 2206 | body, roof |
+
+- `townhouse_a`: brick row house, 3 storeys, gable front (ridge along depth), chimney, bay window (ground floor, right), raised door on the left with 3 steps, house-number plate `sign`. Door green.
+- `townhouse_b`: mint plaster row house, 3 storeys with a mansard roof and two dormers, porch roof on two posts, first-floor balcony. Door navy.
+- `townhouse_c`: yellow plaster row house, 2 storeys, flat roof with parapet and cornice, two-storey bay (left), porch on two posts with 3 steps, rooftop units. Door red.
+- `corner_shop`: two street faces (front -Y and right +X) joined by a 1.7 m cut corner holding the shop door; striped awnings on both faces, flat above, parapet. `sign` over the corner door.
+- `cafe`: one-storey cafe, hip roof with chimney, striped awning, wooden terrace deck 2.8 m deep in front with a fence (gap in the middle) and 2 table sets. Terrace is NOT inside the footprint figures.
+- `midrise_apartment_a`: 6 storeys, cream with brick base, 6 window columns, balcony pairs on columns 2 and 5, entrance canopy, rooftop plant room + water tank + AC units. Over the tri budget (4.7k).
+- `midrise_apartment_b`: 5 storeys, brick with continuous balcony strips on the middle four columns, yellow entrance canopy, rooftop plant + water tank.
+- `office_block`: 5 floors over a tall lobby (about 28 m with the mast), concrete piers, dark spandrels, ribbon glazing, 6 structural fins on the front, entrance canopy with `sign` on its fascia, rooftop plant and mast.
+- `school`: two-storey brick wing with a low green gable roof, central gabled entrance vestibule (projects 2.8 m), a taller cream gym block at the +X end (9.4 m, flat roof), flagpole in front of the left wing.
+- `fire_station`: brick, two big roller bay doors (4.2 x 4.2 m, red) + side door, hose tower (15 m, pyramid roof) at the back right corner, flat roof with parapet. `sign` over the bays.
+- `warehouse_shed_a`: corrugated tin shed (eave wall at the front), roller door 4 x 4.5 m + man door, high clerestory strips, 3 roof vents.
+- `warehouse_shed_b`: corrugated shed with the gable at the front, two roller doors 5 x 4.5 m, 3 roof vents.
+- `garage_workshop`: small brick workshop with a roller door, mono-pitch roof sloping to the back, drums and tyres beside it.
+- `auto_repair`: two roller bays plus a glazed office under a red canopy, yellow walls, gable roof, tyre stack. `sign` over the bays.
+- `storage_units`: a row of 8 roller doors (alternating orange/blue), low mono-pitch roof.
+- `laundromat`: small flat-roofed shop, wide glass front, awning, rooftop unit. `sign` is the long fascia above the front.
+- `diner_small`: low diner with red/white bands, glazed all round, overhanging flat roof slab, pole sign 3 m in front of and 1.2 m to the left of the building (pole 8.2 m high); `sign` = the two faces of the pole sign + a small sign over the door.
+- `barber_shop`: shopfront with a flat above, 2 storeys, striped barber pole beside the door, flat roof with parapet.
+- `library_small`: brick hall/library with a pedimented portico (4 columns, deck and 2 steps) in front; roof and deck project 2.6 m / 2.4 m to -Y.
+- `motel`: long two-storey motel: 5 rooms per floor with doors + windows, upper walkway with rail on posts, a 15-step stair at the +X end, office with glass front at the -X end, wide eave overhang. `sign` over the office.
+- `small_church_chapel`: white chapel, gable roof, front steeple tower 3.8 x 2.6 m (belfry openings, pyramid spire with gold cross), door with 2 steps.
+- `parking_garage`: open-sided 4-level car park (slabs, columns, 0.9 m parapets), stair/lift core on the -X side, 14 m ramp on the +X side up to level 1. Open at ground level (columns only).
+- `water_tower`: steel-legged tower, tank on 4 slanted legs with X braces, conical roof, `sign` panel on the front of the tank.
+- `grain_silo_cluster`: 4 silos (3 big r 2.2 m / 13 m, one r 1.7 m / 9.5 m) with ribs and conical caps, small shed at +X.
+
+Not made from the wish list: a separate `community_hall` (`library_small` is the hall/library), the barber shopfront is `barber_shop`. Everything else asked for was made. `parking_garage`, `water_tower` and `grain_silo_cluster` have no `glass`/`door` meshes (nothing to glaze); `storage_units` has no `glass`; silos and the tower have no `sign` except the tank panel of the water tower. Triangle budgets: all under 3000 except `midrise_apartment_a` (4.7k) and `midrise_apartment_b` (3.7k), `motel` (2.9k), `warehouse_shed_a` (2.9k).
+
+
+### Houses and street props, 2026-12-16
+- **Detached houses** (`assets/models/buildings/house_a/b/c.glb`, wrapper scenes `scenes/buildings/fill/house_*.tscn`, collider = one box, roughly sized): `house_a` brick, gable along the street, porch, chimney (10 x 8.6 m body + 1.8 m porch, 1390 tris);
+  `house_b` sage siding, gable end to the street, bay window (8.2 x 10.4, 1244 tris); `house_c` peach bungalow, hip roof, porch (11 x 7.6 + 1.6 porch, 770 tris). Front = +Z. Source: `RAW/WarehouseSim/blender_scripts/houses.py`.
+- **Street props**: wrapper scenes `scenes/props/street/<model>.tscn` for the 47 free models of `assets/models/street/` (credits: docs/CREDITS.md) and the earlier props (traffic light, hydrant, ATM, bus stop, phone booth, gas station,
+  pizzeria, tobacco kiosk, theatre front, pigeon). Each is the model + a few box colliders (cars: one box, 85 % of the height; trees: a trunk box; poles and signs: a thin box; the gas station: only the shop block; the pigeon has none).
+  The colliders are rough on purpose: adjust them in the editor.
+
+## Apartment shell and cars, 2026-12-16
+- `assets/models/buildings/apartment_shell.glb` (2774 tris, source `RAW/WarehouseSim/blender_scripts/apartments.py`): exterior of the two walk-in apartment
+  blocks. Materials ending `_wall` are recoloured by `ApartmentFacade`.
+- `assets/models/vehicles/car_sedan.glb` (about 1260 tris, 4.5 x 1.82 m), `car_suv.glb` (about 1660 tris, 4.6 x 1.96 m), `car_wheel_sedan.glb`,
+  `car_wheel_suv.glb`, `car_steering_wheel.glb`; source `RAW/WarehouseSim/blender_scripts/cars.py`. Nose towards -z, origin on the ground between the
+  axles. Materials ending `_paint` take the car's `paint`; `_headlight` / `_taillight` glow. To replace a model keep those endings and the wheel positions.
+
+## Town buildings, 2026-12-15 (shops)
+
+Exterior + interior-skin shells for the 15 enterable town buildings (`assets/models/buildings/<name>_shell.glb`, sources `RAW/WarehouseSim/<name>_shell.blend`, built by the scripts in `RAW/WarehouseSim/blender_scripts/` - `shelllib.py`, `shopkit.py`, `flatshop.py`, `roofs.py`, one `<name>.py` per building, `convert_scene.py`). Each shell replaces the old plain BoxMesh walls/plinth/cornice/mullions/sills/roof/parapet/awning/sign board of the scene; it is added as the child node `Shell` (instance of the glb) of the building scene `scenes/buildings/town/<Name>.tscn` (diner: `scenes/buildings/waffle_diner.tscn`). The scenes keep every StaticBody/collision shape, SwingDoor, glass/shutter slab, label, interior object, light and marker (Clinic `WakeSpot`, Bank vault); only the visual meshes of the wall pieces were removed, so footprints, doors and openings are exactly as before.
+
+Common: 1 unit = 1 m, origin at the centre of the footprint at floor level (building local, front = +Z, the glb carries the front on +Z). Walls 0.25 thick with real openings and reveals; the inner faces form the interior wall (material `<name>_inner`, same colour as the old room walls). Two mesh objects per file: `shell` (walls, trim, frames, awnings, sign panel, ...) and `roof` (roof deck only, material `<name>_roof`). Materials: `<name>_wall`, `_inner`, `_trim`, `_roof`, `_frame`, `_dark`, `_awning`, `_awning2`, `_slat` (shutter slats), plus `_stone` (bank, hardware, church), `_chim` (pub), `_band` (diner), `_stained` (church). No glass mesh: the window glass is still the scene's own glass slab (`Walls/Window*`), shutters of the closed shops are the scene's dark boxes with slats added in the shell. Colour materials only, flat shading, no textures. The sign text is the scene's `Sign` label (paper_label.gd) sitting on the sign panel of the shell (Bank: on the portico slab).
+
+| file | footprint (m) | height | tris | notes |
+|---|---|---|---|---|
+| `pharmacy_shell` | 10 x 8 | 4.2 | 894 | flat roof + parapet, striped awning, two cross plaques (the scene's red `CrossV/H` + duplicates `CrossV2/H2` were scaled 0.5 and moved onto them) |
+| `bakery_shell` | 8 x 8 | 4.9 | 1020 | closed shutters, awning, scene's `BreadBoard` (scaled) + `BreadBoard2` on two plaques |
+| `barber_shell` | 7 x 8 | 4.5 | 978 | closed shutters, awning, bracket for the barber pole (poles moved to x=-3.25) |
+| `postoffice_shell` | 9 x 10 | 5.1 | 1000 | closed shutters, stepped crest |
+| `pub_shell` | 10 x 12 | 7.7 | 1086 | gable roof 28 deg (ridge along Z), brick chimney, gable vent, awning |
+| `bank_shell` | 16 x 14 | 5.0 | 1005 | stone base, portico with pediment (projects 1.7 m, scene's two column bodies stay), ATM niche, upper blind windows |
+| `library_shell` | 15 x 12 | 6.1 | 1308 | pediment over the entrance, upper blind windows |
+| `market_shell` | 14 x 11 | 5.6 | 1090 | wide shopfront, striped awning |
+| `hardware_shell` | 11 x 11 | 5.2 | 938 | stone base, awning, orange trim |
+| `sports_shell` | 9 x 9 | 4.9 | 848 | awning |
+| `clinic_shell` | 18 x 13 | 4.8 | 1132 | long glazed front, entrance canopy (1.8 m), two cross plaques (scene's red cross scaled 0.4, duplicated) |
+| `church_shell` | 9 x 17 | 17.0 | 1725 | steep gable roof (42 deg), front tower on the centre axis with belfry louvres, pinnacles and a pyramid spire, 5 lancet windows per side + buttresses; scene's `Tower` collision moved to the centre and resized, two portal collision boxes `PortalL/R` added next to the door; `TowerCross`/`CrossV/H` moved to match, rose window `RoseWindow` moved onto the frontispiece |
+| `fishing_shell` | 9 x 9 | 6.0 | 828 | gable roof 26 deg, awning |
+| `police_shell` | 16 x 12 | 5.7 | 1018 | blue plinth/cornice, two stepped crest blocks, scene's badge scaled 0.6 and moved up |
+| `diner_shell` | 14.4 x 10.4 | 3.8 | 1114 | red base, yellow fascia, ribbon windows on three sides, striped awning along the whole front (1.3 m), open entrance gap (no door leaf, as before) |
+
+Checks done in Blender (`shelllib.Shell.check`): no same-facing overlapping coplanar faces in any shell.
+
+**No two meshes in the same spot (fixed 2026-12-16).** Rules to keep when editing a shell or a building scene:
+
+- Shell materials are **one-sided** (`use_backface_culling = True` in `shelllib.py`). Exported two-sided, the touching back-to-back faces inside a shell flicker.
+- Side and back windows that do not open are *fake windows* (`shopkit.fake_window`: pane, frame, mullion, sill), not bare recesses, which read as walled-over windows.
+- A scene's window pane sits **behind** the shell's frame (12 mm thick, 6.5 cm in from the wall face); shutter boxes are inside the frame opening; the door trim (`shopkit.door_frame`) only fills the gap around the door model.
+- A shop's sign is only the text (plain `Label3D`, no `PaperLabel`): the sign board is part of the shell.
+- Boxes that cross (crosses, crossbars, wall corners) are cut so that only one of them fills the crossing. The diner's counter top is one `CSGPolygon3D`, not a row of boxes.
+- `ShopStand` / `ShopBasket` space their goods by the goods' size and put out fewer if they do not fit.
+- The shop builders read the original shop layouts from `RAW/WarehouseSim/blender_scripts/shop_sources/`.
+
+The same day in the fill buildings (`civic.py`, `misc.py`, `sheds.py`): the community hall's columns end inside the roof slab instead of poking through it, the chapel tower has a back wall above the nave roof, and the sheds have a flashing strip under each gable (the flat gable and the ribbed wall left a slit).
+
+In the town itself (`world.tscn`, `central_park.tscn`) nothing solid stands inside a building any more: 16 trees removed, the cafe and laundromat moved apart from the corner shop, the small barber shop, bakery, furniture stall, dumpster, trash collector and school bus shifted, park trees pulled in from the apartment walls.
+
+Left as they are (hidden, nothing to see): furniture feet sunk a few mm into floors, glass and fittings set into wall or frame thickness, the parts of an imported model that overlap each other by less than a few mm.

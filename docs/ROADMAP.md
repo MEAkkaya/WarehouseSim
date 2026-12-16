@@ -84,7 +84,7 @@ Goal: the push-your-luck loop works with packing alone. Decide here whether the 
 - [x] A cliff wall round the town with a forested plateau (about 10,500 pines with two levels of detail), higher mountains, less fog, two tunnel portals in the cliff at the ends of the main road (closed shutters for now)
 - [x] Phone on Esc: bigger, scrolling 4-per-row app grid (names on hover, icons from assets/icons/phone), Pause, Settings and Main Menu apps
 - [x] "Waffle Diner" size study built inside-out (booths, tables, stools, counter, kitchen, restroom, walls, parking): docs/BUILDING_SIZES.md
-- [x] Graphics settings for weaker PCs: presets Low/Medium/High/Custom with live options (SDFGI, SSAO, SSIL, shadows, clouds, wind, grass/forest density, render scale, MSAA), in phone Settings and the main menu
+- [x] Graphics settings for weaker PCs: presets Low/Medium/High/Custom with live options (SDFGI, SSAO, SSIL, shadows, clouds, wind, grass/forest density, render scale, anti-aliasing: FXAA/SMAA/MSAA), in phone Settings and the main menu
 - [ ] Later: "Auto" graphics (drop to Low when FPS stays under ~30), view distance option
 - [x] Environment pass: sky shader with clouds and warm horizon, sky ambient light, warmer sun and icier moon, AgX tonemap, SSAO + SSIL, SDFGI, foliage shader on trees and bushes (canopy-centre normals, tiny sway), smaller grass (before/after in docs/env_before_after/)
 
@@ -100,6 +100,8 @@ Goal: the push-your-luck loop works with packing alone. Decide here whether the 
 - [x] Phone map is a real top-down orthographic picture of the town, taken once when the map first opens, with zoom and drag; the Map app turns the phone sideways (docs/SYSTEMS.md "The phone map")
 - [ ] Later: more sideways apps (Graphics settings in two columns, Stats), a bigger/clearer police-station colour on the map (it is black unshaded)
 - [ ] Later: build the insides of the other flats (one at a time, only when something happens there), populate the houses with these models
+- [x] 2026-12-16: smooth one-mesh roads, generated sidewalks (TownSidewalks), stub houses replaced by `house_a/b/c` + 25 filler buildings, 75 street props (cars, signs, lights, hydrants, play area, gas station, theatre...)
+- [ ] Later: crosswalk and dropped-kerb pieces at junctions; the unplaced fill buildings (townhouse rows, parking garage)
 - [ ] Later: apply the terraced ground to more of the town (roads and sidewalks would need to follow the heights)
 
 ## Release checklist

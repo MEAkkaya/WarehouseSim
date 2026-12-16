@@ -481,6 +481,11 @@ func get_eye_position() -> Vector3:
 	return eye.position if eye != null else Vector3(0.0, 1.5, 0.0)
 
 
+## Through your own eyes the shoulders are pushed out of the way (RiderPose.shoulder_shift): by this much.
+func get_first_person_shoulders() -> Vector3:
+	return Vector3(0.08, -0.18, 0.2)
+
+
 ## How the rider's body sits (null = the body is not shown, e.g. inside a closed cab).
 func get_rider_pose() -> RiderPose:
 	return null

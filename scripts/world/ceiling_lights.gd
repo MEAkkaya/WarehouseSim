@@ -15,19 +15,10 @@ var _lamps: Array[OmniLight3D] = []
 
 func _ready() -> void:
 	# The lamps: industrial high-bay domes hanging on two chains under the roof trusses (a cone shade, a bright disc under it).
-	var shade_material := StandardMaterial3D.new()
-	shade_material.albedo_color = Color(0.78, 0.8, 0.82)
-	shade_material.metallic = 0.8
-	shade_material.roughness = 0.3
 	var disc_material := ApartmentKit.material(Color(1.0, 0.97, 0.88), 6.0)
 	var chain_material := StandardMaterial3D.new()
 	chain_material.albedo_color = Color(0.15, 0.16, 0.18)
-	var shade_mesh := CylinderMesh.new()
-	shade_mesh.top_radius = 0.1
-	shade_mesh.bottom_radius = 0.5
-	shade_mesh.height = 0.34
-	shade_mesh.radial_segments = 16
-	shade_mesh.rings = 1
+	var shade_mesh := PropModel.mesh("lamp_shade")
 	var disc_mesh := CylinderMesh.new()
 	disc_mesh.top_radius = 0.42
 	disc_mesh.bottom_radius = 0.42
@@ -74,7 +65,7 @@ func _ready() -> void:
 					var top := Vector3(at.x + dx, chain_top, at.z)
 					var bottom := Vector3(at.x + dx * 0.55, at.y + 0.1, at.z)
 					chains.append(_chain(bottom, top))
-	_multi(shade_mesh, shade_material, shades)
+	_multi(shade_mesh, null, shades)
 	_multi(disc_mesh, disc_material, discs)
 	_multi(chain_mesh, chain_material, chains)
 	set_process(true)

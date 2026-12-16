@@ -8,7 +8,7 @@ extends ScrollContainer
 
 const SHADOW_NAMES := ["Off", "Low", "Medium", "High"]
 const SCALE_VALUES := [0.5, 0.6, 0.75, 0.85, 1.0]
-const MSAA_NAMES := ["Off", "2x", "4x"]
+const AA_NAMES := ["Off", "FXAA (fast, soft)", "SMAA", "MSAA 2x", "MSAA 4x (smoothest)"]
 
 ## Text size of the labels (the phone's screen is small).
 @export var font_size: int = 15
@@ -19,7 +19,7 @@ var _sliders := {}     # option key -> HSlider
 var _slider_labels := {}
 var _shadows: OptionButton
 var _scale: OptionButton
-var _msaa: OptionButton
+var _aa: OptionButton
 var _building: bool = false
 
 
@@ -56,7 +56,7 @@ func _ready() -> void:
 		scale_names.append("%d%%" % roundi(value * 100.0))
 	_scale = _option(column, "Render scale (upscaled below 100%)", scale_names,
 			func(index: int) -> void: _change("scale", SCALE_VALUES[index]))
-	_msaa = _option(column, "Anti-aliasing (MSAA)", MSAA_NAMES, func(index: int) -> void: _change("msaa", index))
+	_aa = _option(column, "Anti-aliasing (smooth edges)", AA_NAMES, func(index: int) -> void: _change("aa", index))
 
 	var note := _label(column, "Changes apply at once. Turning global illumination on may stutter for a moment.")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -82,7 +82,7 @@ func refresh() -> void:
 		_update_slider_label(key)
 	_shadows.select(clampi(g.shadows as int, 0, SHADOW_NAMES.size() - 1))
 	_scale.select(_nearest_scale(g.scale as float))
-	_msaa.select(clampi(g.msaa as int, 0, MSAA_NAMES.size() - 1))
+	_aa.select(clampi(g.aa as int, 0, AA_NAMES.size() - 1))
 	_building = false
 
 

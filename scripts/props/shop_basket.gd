@@ -27,14 +27,30 @@ func _label_at() -> Vector3:
 	return Vector3(0, 1.1 * basket_scale, 1.4 * basket_scale)
 
 
-## The produce lies in a loose heap on the crate's tilted floor, a bit larger than life so it reads from a distance.
+## The produce lies in rows on the crate's floor, which slopes up at 45 degrees towards the back, a bit larger
+## than life so it reads from a distance. Every piece stands clear of the wood and of its neighbours: big
+## produce is shown a little smaller, and what does not fit on the floor goes in a second layer on top.
 func _place_items() -> void:
-	var count := maxi(display_count, 1)
+	const GAP := 0.008
+	var sample := item.create_visual()
+	var native := item.measure_visual(sample).size
+	sample.free()
+	# The crate's floor in the basket's native units: 1.9 wide, its front end at z = 0.36 and y = 1.23
+	# at the front, rising as far as z = -1.0.
+	var goods_scale := minf(1.25, 0.75 * basket_scale / native.x)
+	var goods := native * goods_scale
+	var columns := clampi(floori(1.6 * basket_scale / (goods.x + GAP)), 1, 4)
+	var rows := clampi(floori(1.3 * basket_scale / (goods.z + GAP)), 1, 3)
+	var count := mini(maxi(display_count, 1), columns * rows * 2)
 	for i in count:
 		var visual := item.create_visual()
-		var col := i % 3
-		var row := i / 3
-		visual.scale = Vector3.ONE * 1.25
-		visual.position = Vector3((col - 1) * 0.5 * basket_scale, 1.85 * basket_scale + row * 0.06, (-0.15 - 0.25 * row) * basket_scale + (col % 2) * 0.1 * basket_scale)
-		visual.rotation.y = i * 1.7
+		var column := i % columns
+		var row := (i / columns) % rows
+		var layer := i / (columns * rows)
+		var z := 0.34 * basket_scale - goods.z / 2.0 - row * (goods.z + GAP)
+		# (the floor is highest under the back edge of the piece)
+		var floor_y := 1.596 * basket_scale - (z - goods.z / 2.0)
+		visual.scale = Vector3.ONE * goods_scale
+		visual.position = Vector3((column - (columns - 1) * 0.5) * (goods.x + GAP),
+				floor_y + 0.004 + layer * (goods.y + GAP), z)
 		add_child(visual)

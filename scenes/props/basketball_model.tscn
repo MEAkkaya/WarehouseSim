@@ -1,42 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=2 format=3]
 
-[sub_resource type="StandardMaterial3D" id="Mat_skin"]
-albedo_color = Color(0.86, 0.4, 0.08, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="Mat_seam"]
-albedo_color = Color(0.07, 0.05, 0.04, 1)
-roughness = 0.9
-
-[sub_resource type="SphereMesh" id="Mesh_ball"]
-material = SubResource("Mat_skin")
-radius = 0.12
-height = 0.24
-radial_segments = 24
-rings = 12
-
-[sub_resource type="TorusMesh" id="Mesh_seam"]
-material = SubResource("Mat_seam")
-inner_radius = 0.1183
-outer_radius = 0.1212
-rings = 32
-ring_segments = 6
+[ext_resource type="PackedScene" path="res://assets/models/baked/basketball_model.glb" id="bk_basketball_model"]
 
 [node name="Basketball" type="Node3D"]
 ; Placeholder ball: replace with your model.
 
-[node name="Ball" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
-mesh = SubResource("Mesh_ball")
-
-[node name="SeamFlat" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
-mesh = SubResource("Mesh_seam")
-
-[node name="SeamFront" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.12, 0)
-mesh = SubResource("Mesh_seam")
-
-[node name="SeamSide" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.12, 0)
-mesh = SubResource("Mesh_seam")
+[node name="Model" parent="." instance=ExtResource("bk_basketball_model")]

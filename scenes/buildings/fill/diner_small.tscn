@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/diner_small.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/patty.glb" id="x_patty"]
+
+[sub_resource type="BoxShape3D" id="Box_body"]
+size = Vector3(13, 4.5, 7.5)
+
+[node name="DinerSmall" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+shape = SubResource("Box_body")
+
+[node name="NameSign" parent="." instance=ExtResource("x_patty")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 3.753)

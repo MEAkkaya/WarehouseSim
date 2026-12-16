@@ -14,14 +14,9 @@ func setup(length: float, color: Color) -> void:
 	box.size = size
 	shape.shape = box
 	add_child(shape)
-	var mesh_instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	mesh.material = material
-	mesh_instance.mesh = mesh
-	add_child(mesh_instance)
+	var arm := PropModel.add(self, "event_bar")   # made 1 x 1 x 1
+	arm.scale = size
+	PropModel.tint(arm, color)
 
 
 func _physics_process(delta: float) -> void:

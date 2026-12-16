@@ -1,4 +1,4 @@
-[gd_scene load_steps=50 format=3 uid="uid://cbpykabpkunyn"]
+[gd_scene load_steps=48 format=3 uid="uid://cbpykabpkunyn"]
 
 [ext_resource type="Material" path="res://assets/materials/warehouse_wall.tres" id="e1"]
 [ext_resource type="Material" path="res://assets/materials/warehouse_floor.tres" id="e2"]
@@ -21,6 +21,27 @@
 [ext_resource type="PackedScene" path="res://assets/models/vent_base.glb" id="e19"]
 [ext_resource type="PackedScene" path="res://assets/models/vent_door.glb" id="e20"]
 [ext_resource type="Script" path="res://scripts/world/warehouse_decor.gd" id="e21"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_tower_x.glb" id="x_dept_tower_x"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/sign_post.glb" id="x_sign_post"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_tower_y.glb" id="x_dept_tower_y"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_tower_z.glb" id="x_dept_tower_z"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_pack.glb" id="x_dept_pack"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_problem.glb" id="x_dept_problem"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_rebin.glb" id="x_dept_rebin"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_slam.glb" id="x_dept_slam"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_ship.glb" id="x_dept_ship"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_inbound.glb" id="x_dept_inbound"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_stow.glb" id="x_dept_stow"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_reserve.glb" id="x_dept_reserve"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_returns.glb" id="x_dept_returns"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/dept_office.glb" id="x_dept_office"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/warehouse_markings.glb" id="bk_warehouse_markings"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/warehouse_put_wall.glb" id="bk_warehouse_put_wall"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/warehouse_overhead.glb" id="bk_warehouse_overhead"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/warehouse_ship.glb" id="bk_warehouse_ship"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/warehouse_inbound.glb" id="bk_warehouse_inbound"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/warehouse_stow.glb" id="bk_warehouse_stow"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/warehouse_returns.glb" id="bk_warehouse_returns"]
 
 [sub_resource type="StandardMaterial3D" id="Frame"]
 albedo_color = Color(0.275, 0.290, 0.322, 1.00)
@@ -30,18 +51,6 @@ roughness = 0.50
 albedo_color = Color(0.549, 0.565, 0.596, 1.00)
 roughness = 0.45
 
-[sub_resource type="StandardMaterial3D" id="Yellow"]
-albedo_color = Color(0.941, 0.737, 0.118, 1.00)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="Tote"]
-albedo_color = Color(0.961, 0.804, 0.157, 1.00)
-roughness = 0.60
-
-[sub_resource type="StandardMaterial3D" id="Blue"]
-albedo_color = Color(0.196, 0.353, 0.588, 1.00)
-roughness = 0.85
-
 [sub_resource type="StandardMaterial3D" id="Problem"]
 albedo_color = Color(0.667, 0.235, 0.196, 1.00)
 roughness = 0.85
@@ -50,96 +59,10 @@ roughness = 0.85
 albedo_color = Color(0.353, 0.376, 0.431, 1.00)
 roughness = 0.85
 
-[sub_resource type="StandardMaterial3D" id="Slam"]
-albedo_color = Color(0.843, 0.843, 0.863, 1.00)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="Carton"]
-albedo_color = Color(0.714, 0.549, 0.337, 1.00)
-roughness = 0.85
-
 [sub_resource type="StandardMaterial3D" id="Glass"]
 transparency = 1
 albedo_color = Color(0.627, 0.784, 0.863, 0.28)
 roughness = 0.10
-
-[sub_resource type="StandardMaterial3D" id="LampGlow"]
-albedo_color = Color(0.353, 0.902, 0.431, 1.00)
-roughness = 0.85
-emission_enabled = true
-emission = Color(0.353, 0.902, 0.431, 1)
-emission_energy_multiplier = 2.00
-
-[sub_resource type="StandardMaterial3D" id="RedGlow"]
-albedo_color = Color(0.941, 0.235, 0.157, 1.00)
-roughness = 0.85
-emission_enabled = true
-emission = Color(0.941, 0.235, 0.157, 1)
-emission_energy_multiplier = 2.00
-
-[sub_resource type="BoxMesh" id="m_Yellow_400_500_400"]
-material = SubResource("Yellow")
-size = Vector3(0.4, 0.5, 0.4)
-
-[sub_resource type="BoxMesh" id="m_Steel_550_30_8000"]
-material = SubResource("Steel")
-size = Vector3(0.55, 0.03, 8)
-
-[sub_resource type="BoxMesh" id="m_Steel_550_2130_30"]
-material = SubResource("Steel")
-size = Vector3(0.55, 2.13, 0.03)
-
-[sub_resource type="BoxMesh" id="m_Carton_300_240_300"]
-material = SubResource("Carton")
-size = Vector3(0.3, 0.24, 0.3)
-
-[sub_resource type="BoxMesh" id="m_LampGlow_20_50_120"]
-material = SubResource("LampGlow")
-size = Vector3(0.02, 0.05, 0.12)
-
-[sub_resource type="BoxMesh" id="m_Frame_53400_120_700"]
-material = SubResource("Frame")
-size = Vector3(53.4, 0.12, 0.7)
-
-[sub_resource type="BoxMesh" id="m_Steel_60_9700_60"]
-material = SubResource("Steel")
-size = Vector3(0.06, 9.7, 0.06)
-
-[sub_resource type="BoxMesh" id="m_Tote_620_340_420"]
-material = SubResource("Tote")
-size = Vector3(0.62, 0.34, 0.42)
-
-[sub_resource type="BoxMesh" id="m_Frame_700_120_3800"]
-material = SubResource("Frame")
-size = Vector3(0.7, 0.12, 3.8)
-
-[sub_resource type="BoxMesh" id="m_Slam_900_550_2000"]
-material = SubResource("Slam")
-size = Vector3(0.9, 0.55, 2)
-
-[sub_resource type="BoxMesh" id="m_RedGlow_180_180_180"]
-material = SubResource("RedGlow")
-size = Vector3(0.18, 0.18, 0.18)
-
-[sub_resource type="BoxMesh" id="m_Carton_500_350_450"]
-material = SubResource("Carton")
-size = Vector3(0.5, 0.35, 0.45)
-
-[sub_resource type="BoxMesh" id="m_Tote_550_300_400"]
-material = SubResource("Tote")
-size = Vector3(0.55, 0.3, 0.4)
-
-[sub_resource type="BoxMesh" id="m_Frame_1200_50_700"]
-material = SubResource("Frame")
-size = Vector3(1.2, 0.05, 0.7)
-
-[sub_resource type="BoxMesh" id="m_Tote_500_300_500"]
-material = SubResource("Tote")
-size = Vector3(0.5, 0.3, 0.5)
-
-[sub_resource type="BoxMesh" id="m_Carton_350_280_300"]
-material = SubResource("Carton")
-size = Vector3(0.35, 0.28, 0.3)
 
 [node name="Warehouse" type="Node3D"]
 
@@ -273,61 +196,7 @@ material = SubResource("Frame")
 
 [node name="Markings" type="Node3D" parent="."]
 
-[node name="ColumnBand" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.7, -42)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand2" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.7, -16.5)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand3" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.7, 1.5)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand4" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.7, -42)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand5" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.7, -16.5)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand6" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.7, -42)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand7" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.7, -16.5)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand8" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.7, 1.5)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand9" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.7, -42)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand10" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.7, -16.5)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand11" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.7, 1.5)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand12" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0.7, -42)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand13" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0.7, -16.5)
-mesh = SubResource("m_Yellow_400_500_400")
-
-[node name="ColumnBand14" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0.7, 1.5)
-mesh = SubResource("m_Yellow_400_500_400")
+[node name="Model" parent="Markings" instance=ExtResource("bk_warehouse_markings")]
 
 [node name="StorageX" parent="." instance=ExtResource("e3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0.1, -22)
@@ -337,16 +206,6 @@ columns_per_side = 9
 random_levels = true
 min_levels = 2
 
-[node name="Sign" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 5.4, -21.4)
-pixel_size = 0.011
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "PICK TOWER X"
-font_size = 110
-script = ExtResource("e4")
-two_sided = true
-hang_length = 7.25
-
 [node name="StorageY" parent="." instance=ExtResource("e3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.1, -22)
 region_letter = "Y"
@@ -355,16 +214,6 @@ columns_per_side = 9
 random_levels = true
 min_levels = 2
 
-[node name="Sign2" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 5.4, -21.4)
-pixel_size = 0.011
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "PICK TOWER Y"
-font_size = 110
-script = ExtResource("e4")
-two_sided = true
-hang_length = 7.25
-
 [node name="StorageZ" parent="." instance=ExtResource("e3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.1, -22)
 region_letter = "Z"
@@ -372,16 +221,6 @@ corridor_count = 5
 columns_per_side = 9
 random_levels = true
 min_levels = 2
-
-[node name="Sign3" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 5.4, -21.4)
-pixel_size = 0.011
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "PICK TOWER Z"
-font_size = 110
-script = ExtResource("e4")
-two_sided = true
-hang_length = 7.25
 
 [node name="OrderDesk" parent="." instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.1, -10.5)
@@ -454,247 +293,9 @@ use_collision = true
 size = Vector3(1, 0.9, 1.8)
 material = SubResource("Problem")
 
-[node name="Sign4" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 4.6, -10.5)
-pixel_size = 0.011
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "PACK"
-font_size = 140
-script = ExtResource("e4")
-two_sided = true
-hang_length = 8.05
-
-[node name="Sign5" type="Label3D" parent="Signs"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 26.6, 3, -10.5)
-pixel_size = 0.007
-modulate = Color(0.59, 0.12, 0.08, 1)
-text = "PROBLEM SOLVE"
-font_size = 60
-script = ExtResource("e4")
-two_sided = true
-hang_length = 9.65
-
 [node name="PutWall" type="Node3D" parent="."]
 
-[node name="Shelf" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.4, -11)
-mesh = SubResource("m_Steel_550_30_8000")
-
-[node name="Shelf2" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.82, -11)
-mesh = SubResource("m_Steel_550_30_8000")
-
-[node name="Shelf3" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.24, -11)
-mesh = SubResource("m_Steel_550_30_8000")
-
-[node name="Shelf4" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.66, -11)
-mesh = SubResource("m_Steel_550_30_8000")
-
-[node name="Shelf5" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.08, -11)
-mesh = SubResource("m_Steel_550_30_8000")
-
-[node name="Shelf6" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.5, -11)
-mesh = SubResource("m_Steel_550_30_8000")
-
-[node name="Divider" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -15)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider2" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -14.5)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider3" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -14)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider4" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -13.5)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider5" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -13)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider6" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -12.5)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider7" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -12)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider8" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -11.5)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider9" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -11)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider10" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -10.5)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider11" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -10)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider12" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -9.5)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider13" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -9)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider14" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -8.5)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider15" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -8)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider16" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -7.5)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Divider17" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.45, -7)
-mesh = SubResource("m_Steel_550_2130_30")
-
-[node name="Goods" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.55, -14.75)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 0.43, -14.75)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods2" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.81, -11.25)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight2" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 1.69, -11.25)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods3" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.97, -7.75)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight3" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 0.85, -7.75)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods4" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.23, -12.25)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight4" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 2.11, -12.25)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods5" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.39, -8.75)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight5" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 1.27, -8.75)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods6" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.55, -13.25)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight6" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 0.43, -13.25)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods7" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.81, -9.75)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight7" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 1.69, -9.75)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods8" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.97, -14.25)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight8" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 0.85, -14.25)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods9" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.23, -10.75)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight9" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 2.11, -10.75)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods10" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.39, -7.25)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight10" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 1.27, -7.25)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods11" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.55, -11.75)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight11" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 0.43, -11.75)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods12" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.81, -8.25)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight12" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 1.69, -8.25)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods13" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.97, -12.75)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight13" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 0.85, -12.75)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods14" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.23, -9.25)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight14" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 2.11, -9.25)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods15" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.39, -13.75)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight15" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 1.27, -13.75)
-mesh = SubResource("m_LampGlow_20_50_120")
-
-[node name="Goods16" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.55, -10.25)
-mesh = SubResource("m_Carton_300_240_300")
-
-[node name="PutLight16" type="MeshInstance3D" parent="PutWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.71, 0.43, -10.25)
-mesh = SubResource("m_LampGlow_20_50_120")
+[node name="Model" parent="PutWall" instance=ExtResource("bk_warehouse_put_wall")]
 
 [node name="Body" type="CSGBox3D" parent="PutWall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.25, -11)
@@ -702,109 +303,9 @@ visible = false
 use_collision = true
 size = Vector3(0.55, 2.3, 8)
 
-[node name="Sign6" type="Label3D" parent="Signs"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 3.3, -11)
-pixel_size = 0.008
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "REBIN"
-font_size = 80
-script = ExtResource("e4")
-two_sided = true
-hang_length = 9.35
-
 [node name="Overhead" type="Node3D" parent="."]
 
-[node name="Run" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, 3.3, -18.2)
-mesh = SubResource("m_Frame_53400_120_700")
-
-[node name="Hanger" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 8.15, -18.2)
-mesh = SubResource("m_Steel_60_9700_60")
-
-[node name="Hanger2" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 8.15, -18.2)
-mesh = SubResource("m_Steel_60_9700_60")
-
-[node name="Hanger3" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 8.15, -18.2)
-mesh = SubResource("m_Steel_60_9700_60")
-
-[node name="Hanger4" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 8.15, -18.2)
-mesh = SubResource("m_Steel_60_9700_60")
-
-[node name="Hanger5" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 8.15, -18.2)
-mesh = SubResource("m_Steel_60_9700_60")
-
-[node name="Hanger6" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 8.15, -18.2)
-mesh = SubResource("m_Steel_60_9700_60")
-
-[node name="Hanger7" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 8.15, -18.2)
-mesh = SubResource("m_Steel_60_9700_60")
-
-[node name="Hanger8" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 8.15, -18.2)
-mesh = SubResource("m_Steel_60_9700_60")
-
-[node name="Tote" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote2" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote3" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote4" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote5" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote6" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.2, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote7" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote8" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote9" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.2, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote10" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote11" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.6, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote12" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.2, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Tote13" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 3.54, -18.2)
-mesh = SubResource("m_Tote_620_340_420")
-
-[node name="Drop" type="MeshInstance3D" parent="Overhead"]
-transform = Transform3D(1, 0, 0, 0, 0.86782, -0.49688, 0, 0.49688, 0.86782, -7, 2.35, -16.6)
-mesh = SubResource("m_Frame_700_120_3800")
+[node name="Model" parent="Overhead" instance=ExtResource("bk_warehouse_overhead")]
 
 [node name="Ship" type="Node3D" parent="."]
 
@@ -820,23 +321,7 @@ use_collision = true
 size = Vector3(0.18, 2.4, 0.18)
 material = SubResource("Frame")
 
-[node name="SlamHead" type="MeshInstance3D" parent="Ship"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2.55, -4)
-mesh = SubResource("m_Slam_900_550_2000")
-
-[node name="SlamLight" type="MeshInstance3D" parent="Ship"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2.95, -4)
-mesh = SubResource("m_RedGlow_180_180_180")
-
-[node name="Sign7" type="Label3D" parent="Signs"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 25, 4, -4)
-pixel_size = 0.009
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "SLAM"
-font_size = 90
-script = ExtResource("e4")
-two_sided = true
-hang_length = 8.65
+[node name="Model" parent="Ship" instance=ExtResource("bk_warehouse_ship")]
 
 [node name="SorterSpine" type="CSGBox3D" parent="Ship"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 1.6, -7)
@@ -880,18 +365,6 @@ use_collision = true
 size = Vector3(1.4, 0.08, 6.4)
 material = SubResource("Steel")
 
-[node name="Parcel" type="MeshInstance3D" parent="Ship"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0.57, -0.9)
-mesh = SubResource("m_Carton_500_350_450")
-
-[node name="Parcel2" type="MeshInstance3D" parent="Ship"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0.86, -2.2)
-mesh = SubResource("m_Carton_500_350_450")
-
-[node name="Parcel3" type="MeshInstance3D" parent="Ship"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 1.15, -3.5)
-mesh = SubResource("m_Carton_500_350_450")
-
 [node name="ShipCage" type="CSGBox3D" parent="Ship"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0.7, 2.2)
 use_collision = true
@@ -904,33 +377,11 @@ use_collision = true
 size = Vector3(1.4, 0.08, 6.4)
 material = SubResource("Steel")
 
-[node name="Parcel4" type="MeshInstance3D" parent="Ship"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0.57, -0.9)
-mesh = SubResource("m_Carton_500_350_450")
-
-[node name="Parcel5" type="MeshInstance3D" parent="Ship"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0.86, -2.2)
-mesh = SubResource("m_Carton_500_350_450")
-
-[node name="Parcel6" type="MeshInstance3D" parent="Ship"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 1.15, -3.5)
-mesh = SubResource("m_Carton_500_350_450")
-
 [node name="ShipCage2" type="CSGBox3D" parent="Ship"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0.7, 2.2)
 use_collision = true
 size = Vector3(1.8, 1.2, 1.4)
 material = SubResource("Cage")
-
-[node name="Sign8" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 5.4, -0.5)
-pixel_size = 0.011
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "SHIP"
-font_size = 140
-script = ExtResource("e4")
-two_sided = true
-hang_length = 7.25
 
 [node name="Inbound" type="Node3D" parent="."]
 
@@ -940,17 +391,7 @@ use_collision = true
 size = Vector3(2.4, 0.9, 0.9)
 material = SubResource("Steel")
 
-[node name="Tote" type="MeshInstance3D" parent="Inbound"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.7, 1.16, -2.2)
-mesh = SubResource("m_Tote_550_300_400")
-
-[node name="Tote2" type="MeshInstance3D" parent="Inbound"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.16, -2.2)
-mesh = SubResource("m_Tote_550_300_400")
-
-[node name="Tote3" type="MeshInstance3D" parent="Inbound"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 1.16, -2.2)
-mesh = SubResource("m_Tote_550_300_400")
+[node name="Model" parent="Inbound" instance=ExtResource("bk_warehouse_inbound")]
 
 [node name="DecantBench2" type="CSGBox3D" parent="Inbound"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.55, -2.2)
@@ -958,35 +399,11 @@ use_collision = true
 size = Vector3(2.4, 0.9, 0.9)
 material = SubResource("Steel")
 
-[node name="Tote4" type="MeshInstance3D" parent="Inbound"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.7, 1.16, -2.2)
-mesh = SubResource("m_Tote_550_300_400")
-
-[node name="Tote5" type="MeshInstance3D" parent="Inbound"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.16, -2.2)
-mesh = SubResource("m_Tote_550_300_400")
-
-[node name="Tote6" type="MeshInstance3D" parent="Inbound"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3, 1.16, -2.2)
-mesh = SubResource("m_Tote_550_300_400")
-
 [node name="DecantBench3" type="CSGBox3D" parent="Inbound"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.55, -2.2)
 use_collision = true
 size = Vector3(2.4, 0.9, 0.9)
 material = SubResource("Steel")
-
-[node name="Tote7" type="MeshInstance3D" parent="Inbound"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 1.16, -2.2)
-mesh = SubResource("m_Tote_550_300_400")
-
-[node name="Tote8" type="MeshInstance3D" parent="Inbound"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.16, -2.2)
-mesh = SubResource("m_Tote_550_300_400")
-
-[node name="Tote9" type="MeshInstance3D" parent="Inbound"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3, 1.16, -2.2)
-mesh = SubResource("m_Tote_550_300_400")
 
 [node name="CrateStack" parent="." instance=ExtResource("e11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.1, 6)
@@ -997,16 +414,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.1, 6.5)
 [node name="CrateStack3" parent="." instance=ExtResource("e11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.1, 2)
 
-[node name="Sign9" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 4.6, 0)
-pixel_size = 0.011
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "INBOUND"
-font_size = 130
-script = ExtResource("e4")
-two_sided = true
-hang_length = 8.05
-
 [node name="Stow" type="Node3D" parent="."]
 
 [node name="Cart" type="CSGBox3D" parent="Stow"]
@@ -1015,13 +422,7 @@ use_collision = true
 size = Vector3(1.2, 0.1, 0.7)
 material = SubResource("Frame")
 
-[node name="Deck" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.8, -14)
-mesh = SubResource("m_Frame_1200_50_700")
-
-[node name="Deck2" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.4, -14)
-mesh = SubResource("m_Frame_1200_50_700")
+[node name="Model" parent="Stow" instance=ExtResource("bk_warehouse_stow")]
 
 [node name="Upright" type="CSGBox3D" parent="Stow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.57, 0.85, -14)
@@ -1035,27 +436,11 @@ use_collision = true
 size = Vector3(0.05, 1.2, 0.68)
 material = SubResource("Frame")
 
-[node name="Tote" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3, 1.58, -14)
-mesh = SubResource("m_Tote_500_300_500")
-
-[node name="Tote2" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.7, 1.58, -14)
-mesh = SubResource("m_Tote_500_300_500")
-
 [node name="Cart2" type="CSGBox3D" parent="Stow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.3, -14)
 use_collision = true
 size = Vector3(1.2, 0.1, 0.7)
 material = SubResource("Frame")
-
-[node name="Deck3" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.8, -14)
-mesh = SubResource("m_Frame_1200_50_700")
-
-[node name="Deck4" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.4, -14)
-mesh = SubResource("m_Frame_1200_50_700")
 
 [node name="Upright3" type="CSGBox3D" parent="Stow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.57, 0.85, -14)
@@ -1069,27 +454,11 @@ use_collision = true
 size = Vector3(0.05, 1.2, 0.68)
 material = SubResource("Frame")
 
-[node name="Tote3" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.3, 0.98, -14)
-mesh = SubResource("m_Tote_500_300_500")
-
-[node name="Tote4" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 0.98, -14)
-mesh = SubResource("m_Tote_500_300_500")
-
 [node name="Cart3" type="CSGBox3D" parent="Stow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.3, -14)
 use_collision = true
 size = Vector3(1.2, 0.1, 0.7)
 material = SubResource("Frame")
-
-[node name="Deck5" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.8, -14)
-mesh = SubResource("m_Frame_1200_50_700")
-
-[node name="Deck6" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.4, -14)
-mesh = SubResource("m_Frame_1200_50_700")
 
 [node name="Upright5" type="CSGBox3D" parent="Stow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.57, 0.85, -14)
@@ -1103,27 +472,11 @@ use_collision = true
 size = Vector3(0.05, 1.2, 0.68)
 material = SubResource("Frame")
 
-[node name="Tote5" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3, 1.58, -14)
-mesh = SubResource("m_Tote_500_300_500")
-
-[node name="Tote6" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.7, 1.58, -14)
-mesh = SubResource("m_Tote_500_300_500")
-
 [node name="Cart4" type="CSGBox3D" parent="Stow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.3, -9.5)
 use_collision = true
 size = Vector3(1.2, 0.1, 0.7)
 material = SubResource("Frame")
-
-[node name="Deck7" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.8, -9.5)
-mesh = SubResource("m_Frame_1200_50_700")
-
-[node name="Deck8" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.4, -9.5)
-mesh = SubResource("m_Frame_1200_50_700")
 
 [node name="Upright7" type="CSGBox3D" parent="Stow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.57, 0.85, -9.5)
@@ -1137,27 +490,11 @@ use_collision = true
 size = Vector3(0.05, 1.2, 0.68)
 material = SubResource("Frame")
 
-[node name="Tote7" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3, 0.98, -9.5)
-mesh = SubResource("m_Tote_500_300_500")
-
-[node name="Tote8" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.7, 0.98, -9.5)
-mesh = SubResource("m_Tote_500_300_500")
-
 [node name="Cart5" type="CSGBox3D" parent="Stow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.3, -9.5)
 use_collision = true
 size = Vector3(1.2, 0.1, 0.7)
 material = SubResource("Frame")
-
-[node name="Deck9" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.8, -9.5)
-mesh = SubResource("m_Frame_1200_50_700")
-
-[node name="Deck10" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 1.4, -9.5)
-mesh = SubResource("m_Frame_1200_50_700")
 
 [node name="Upright9" type="CSGBox3D" parent="Stow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.57, 0.85, -9.5)
@@ -1171,24 +508,6 @@ use_collision = true
 size = Vector3(0.05, 1.2, 0.68)
 material = SubResource("Frame")
 
-[node name="Tote9" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.3, 1.58, -9.5)
-mesh = SubResource("m_Tote_500_300_500")
-
-[node name="Tote10" type="MeshInstance3D" parent="Stow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.7, 1.58, -9.5)
-mesh = SubResource("m_Tote_500_300_500")
-
-[node name="Sign10" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 4.2, -11.5)
-pixel_size = 0.011
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "STOW"
-font_size = 110
-script = ExtResource("e4")
-two_sided = true
-hang_length = 8.45
-
 [node name="CrateStack4" parent="." instance=ExtResource("e11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.1, -47.5)
 
@@ -1198,16 +517,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.1, -47.5)
 [node name="CrateStack6" parent="." instance=ExtResource("e11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.1, -47.5)
 
-[node name="Sign11" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -40.3)
-pixel_size = 0.011
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "RESERVE STOCK"
-font_size = 90
-script = ExtResource("e4")
-two_sided = true
-hang_length = 7.65
-
 [node name="Returns" type="Node3D" parent="."]
 
 [node name="ReturnBench" type="CSGBox3D" parent="Returns"]
@@ -1216,21 +525,7 @@ use_collision = true
 size = Vector3(2.2, 0.9, 0.9)
 material = SubResource("Steel")
 
-[node name="Parcel" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.25, 1.15, -45)
-mesh = SubResource("m_Carton_350_280_300")
-
-[node name="Parcel2" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(0.76484, 0, 0.64422, 0, 1, 0, -0.64422, 0, 0.76484, 34.75, 1.15, -44.8)
-mesh = SubResource("m_Carton_350_280_300")
-
-[node name="Parcel3" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(0.16997, 0, 0.98545, 0, 1, 0, -0.98545, 0, 0.16997, 35.25, 1.15, -45)
-mesh = SubResource("m_Carton_350_280_300")
-
-[node name="Parcel4" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(-0.50485, 0, 0.86321, 0, 1, 0, -0.86321, 0, -0.50485, 35.75, 1.15, -44.8)
-mesh = SubResource("m_Carton_350_280_300")
+[node name="Model" parent="Returns" instance=ExtResource("bk_warehouse_returns")]
 
 [node name="ReturnBench2" type="CSGBox3D" parent="Returns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.55, -45)
@@ -1238,53 +533,11 @@ use_collision = true
 size = Vector3(2.2, 0.9, 0.9)
 material = SubResource("Steel")
 
-[node name="Parcel5" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.25, 1.15, -45)
-mesh = SubResource("m_Carton_350_280_300")
-
-[node name="Parcel6" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(0.76484, 0, 0.64422, 0, 1, 0, -0.64422, 0, 0.76484, 39.75, 1.15, -44.8)
-mesh = SubResource("m_Carton_350_280_300")
-
-[node name="Parcel7" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(0.16997, 0, 0.98545, 0, 1, 0, -0.98545, 0, 0.16997, 40.25, 1.15, -45)
-mesh = SubResource("m_Carton_350_280_300")
-
-[node name="Parcel8" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(-0.50485, 0, 0.86321, 0, 1, 0, -0.86321, 0, -0.50485, 40.75, 1.15, -44.8)
-mesh = SubResource("m_Carton_350_280_300")
-
 [node name="ReturnBench3" type="CSGBox3D" parent="Returns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0.55, -45)
 use_collision = true
 size = Vector3(2.2, 0.9, 0.9)
 material = SubResource("Steel")
-
-[node name="Parcel9" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.25, 1.15, -45)
-mesh = SubResource("m_Carton_350_280_300")
-
-[node name="Parcel10" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(0.76484, 0, 0.64422, 0, 1, 0, -0.64422, 0, 0.76484, 44.75, 1.15, -44.8)
-mesh = SubResource("m_Carton_350_280_300")
-
-[node name="Parcel11" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(0.16997, 0, 0.98545, 0, 1, 0, -0.98545, 0, 0.16997, 45.25, 1.15, -45)
-mesh = SubResource("m_Carton_350_280_300")
-
-[node name="Parcel12" type="MeshInstance3D" parent="Returns"]
-transform = Transform3D(-0.50485, 0, 0.86321, 0, 1, 0, -0.86321, 0, -0.50485, 45.75, 1.15, -44.8)
-mesh = SubResource("m_Carton_350_280_300")
-
-[node name="Sign12" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 4.6, -41)
-pixel_size = 0.011
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "RETURNS"
-font_size = 110
-script = ExtResource("e4")
-two_sided = true
-hang_length = 8.05
 
 [node name="Office" type="Node3D" parent="."]
 
@@ -1317,16 +570,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 1.4, -12)
 use_collision = true
 size = Vector3(0.15, 2.6, 2.4)
 material = SubResource("Glass")
-
-[node name="Sign13" type="Label3D" parent="Signs"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.85, 3.2, -12)
-pixel_size = 0.007
-modulate = Color(0.08, 0.10, 0.16, 1)
-text = "SHIFT OFFICE"
-font_size = 50
-script = ExtResource("e4")
-two_sided = true
-hang_length = 0
 
 [node name="VisitGenerator" type="Node" parent="."]
 script = ExtResource("e12")
@@ -1500,3 +743,114 @@ transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 51.8, 10.72, -38)
 [node name="Decor" type="Node3D" parent="."]
 script = ExtResource("e21")
 rooms = Array[int]([1, 2, 3])
+
+[node name="Sign" parent="Signs" instance=ExtResource("x_dept_tower_x")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11, 5.4, -21.4)
+
+[node name="Sign_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 6.65, 0, 0, 0, 1, -14.6, 13, -21.4)
+
+[node name="Sign_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 6.65, 0, 0, 0, 1, -7.4, 13, -21.4)
+
+[node name="Sign2" parent="Signs" instance=ExtResource("x_dept_tower_y")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14, 5.4, -21.4)
+
+[node name="Sign2_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 6.65, 0, 0, 0, 1, 10.4, 13, -21.4)
+
+[node name="Sign2_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 6.65, 0, 0, 0, 1, 17.6, 13, -21.4)
+
+[node name="Sign3" parent="Signs" instance=ExtResource("x_dept_tower_z")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 39.5, 5.4, -21.4)
+
+[node name="Sign3_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 6.65, 0, 0, 0, 1, 35.9, 13, -21.4)
+
+[node name="Sign3_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 6.65, 0, 0, 0, 1, 43.1, 13, -21.4)
+
+[node name="Sign4" parent="Signs" instance=ExtResource("x_dept_pack")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 11.4, 4.6, -10.5)
+
+[node name="Sign4_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 7.6875, 0, 0, 0, 1, 8.7, 13, -10.5)
+
+[node name="Sign4_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 7.6875, 0, 0, 0, 1, 14.1, 13, -10.5)
+
+[node name="Sign5" parent="Signs" instance=ExtResource("x_dept_problem")]
+transform = Transform3D(0, 0, 0.8, 0, 0.8, 0, -0.8, 0, 0, 26.6, 3, -10.5)
+
+[node name="Sign5_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 9.62, 0, 0, 0, 1, 26.6, 13, -11.94)
+
+[node name="Sign5_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 9.62, 0, 0, 0, 1, 26.6, 13, -9.06)
+
+[node name="Sign6" parent="Signs" instance=ExtResource("x_dept_rebin")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 3.3, -11)
+
+[node name="Sign6_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 9.225, 0, 0, 0, 1, -7, 13, -12.8)
+
+[node name="Sign6_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 9.225, 0, 0, 0, 1, -7, 13, -9.2)
+
+[node name="Sign7" parent="Signs" instance=ExtResource("x_dept_slam")]
+transform = Transform3D(0, 0, 1.2, 0, 1.2, 0, -1.2, 0, 0, 25, 4, -4)
+
+[node name="Sign7_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 8.43, 0, 0, 0, 1, 25, 13, -6.16)
+
+[node name="Sign7_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 8.43, 0, 0, 0, 1, 25, 13, -1.84)
+
+[node name="Sign8" parent="Signs" instance=ExtResource("x_dept_ship")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 39, 5.4, -0.5)
+
+[node name="Sign8_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 6.8875, 0, 0, 0, 1, 36.3, 13, -0.5)
+
+[node name="Sign8_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 6.8875, 0, 0, 0, 1, 41.7, 13, -0.5)
+
+[node name="Sign9" parent="Signs" instance=ExtResource("x_dept_inbound")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -16, 4.6, 0)
+
+[node name="Sign9_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 7.6875, 0, 0, 0, 1, -18.7, 13, 0)
+
+[node name="Sign9_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 7.6875, 0, 0, 0, 1, -13.3, 13, 0)
+
+[node name="Sign10" parent="Signs" instance=ExtResource("x_dept_stow")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -17, 4.2, -11.5)
+
+[node name="Sign10_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 8.135, 0, 0, 0, 1, -19.52, 13, -11.5)
+
+[node name="Sign10_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 8.135, 0, 0, 0, 1, -14.48, 13, -11.5)
+
+[node name="Sign11" parent="Signs" instance=ExtResource("x_dept_reserve")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 5, -40.3)
+
+[node name="Sign11_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 7.2875, 0, 0, 0, 1, -2.7, 13, -40.3)
+
+[node name="Sign11_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 7.2875, 0, 0, 0, 1, 2.7, 13, -40.3)
+
+[node name="Sign12" parent="Signs" instance=ExtResource("x_dept_returns")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 40, 4.6, -41)
+
+[node name="Sign12_Cable1" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 7.735, 0, 0, 0, 1, 37.48, 13, -41)
+
+[node name="Sign12_Cable2" parent="Signs" instance=ExtResource("x_sign_post")]
+transform = Transform3D(1, 0, 0, 0, 7.735, 0, 0, 0, 1, 42.52, 13, -41)
+
+[node name="Sign13" parent="Signs" instance=ExtResource("x_dept_office")]
+transform = Transform3D(0, 0, -0.5, 0, 0.5, 0, 0.5, 0, 0, 43.85, 3.2, -12)

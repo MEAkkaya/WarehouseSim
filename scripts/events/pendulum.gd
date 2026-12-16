@@ -30,27 +30,12 @@ var _ball: Node3D
 func build() -> void:
 	_arm_pivot = Node3D.new()
 	add_child(_arm_pivot)
-	var chain := MeshInstance3D.new()
-	var chain_mesh := CylinderMesh.new()
-	chain_mesh.top_radius = 0.06
-	chain_mesh.bottom_radius = 0.06
-	chain_mesh.height = arm_length
-	chain.mesh = chain_mesh
-	chain.position.y = -arm_length / 2.0
-	_arm_pivot.add_child(chain)
+	var chain := PropModel.add(_arm_pivot, "crane_rod", Vector3(0.0, -arm_length / 2.0, 0.0))   # made 1 m long
+	chain.scale.y = arm_length
 	_ball = Node3D.new()
 	_ball.position.y = -arm_length
 	_arm_pivot.add_child(_ball)
-	var ball_mesh_instance := MeshInstance3D.new()
-	var ball_mesh := SphereMesh.new()
-	ball_mesh.radius = ball_radius
-	ball_mesh.height = ball_radius * 2.0
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.25, 0.25, 0.28)
-	material.metallic = 0.6
-	ball_mesh.material = material
-	ball_mesh_instance.mesh = ball_mesh
-	_ball.add_child(ball_mesh_instance)
+	PropModel.add(_ball, "wrecking_ball").scale = Vector3.ONE * ball_radius   # made with radius 1
 
 
 func _physics_process(delta: float) -> void:

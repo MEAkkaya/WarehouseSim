@@ -30,17 +30,8 @@ func _start() -> void:
 		ball.hit_mode = Pendulum.Hit.KNOCK_OUT
 		ball.swing_about_z = entry[2]
 		ball.position = Vector3(entry[0], PIVOT_HEIGHT, entry[1])
-		var rod := MeshInstance3D.new()
-		var rod_mesh := CylinderMesh.new()
-		rod_mesh.top_radius = 0.07
-		rod_mesh.bottom_radius = 0.07
-		rod_mesh.height = WarehouseLayout.CEILING - PIVOT_HEIGHT
-		rod.mesh = rod_mesh
-		var rod_material := StandardMaterial3D.new()
-		rod_material.albedo_color = Color(0.2, 0.22, 0.25)
-		rod_material.metallic = 0.7
-		rod_material.roughness = 0.4
-		rod.material_override = rod_material
+		var rod := (load(PropModel.DIR + "crane_rod.glb") as PackedScene).instantiate() as Node3D
+		rod.scale.y = WarehouseLayout.CEILING - PIVOT_HEIGHT
 		rod.position = Vector3(entry[0], (PIVOT_HEIGHT + WarehouseLayout.CEILING) * 0.5, entry[1])
 		add_to_interior(rod)
 		ball.build()
