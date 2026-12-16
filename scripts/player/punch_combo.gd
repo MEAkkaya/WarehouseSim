@@ -69,7 +69,7 @@ func is_active() -> bool:
 
 ## The click: throw the next jab (or line it up if one is on its way). Only with the guard up.
 func request() -> void:
-	if not guarding:
+	if not guarding or not GameState.can_exert():
 		return
 	if not _active:
 		if _idle_time > COMBO_RESET:
@@ -86,6 +86,7 @@ func _start() -> void:
 	_queued = false
 	_landed = false
 	_time = 0.0
+	GameState.exert(Player.PUNCH_ENERGY)
 	body.play_upper_action(attack.clip, attack.speed)
 
 

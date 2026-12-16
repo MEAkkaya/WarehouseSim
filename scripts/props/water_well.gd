@@ -11,7 +11,7 @@ var _ready_at: float = 0.0
 func get_prompt(_who: Node) -> String:
 	if Time.get_ticks_msec() / 1000.0 < _ready_at:
 		return "The well - the bucket is still filling"
-	return "Draw water and drink (+8 energy)"
+	return "Draw water and drink (refreshing)"
 
 
 func interact(who: Node) -> void:
@@ -19,6 +19,7 @@ func interact(who: Node) -> void:
 		(who as Player).hud.deny()
 		return
 	_ready_at = Time.get_ticks_msec() / 1000.0 + COOLDOWN
-	GameState.restore_energy(8.0)
+	GameState.restore_energy(30.0)
+	GameState.rest(3.0)
 	Cues.play(self, &"gulp", -6.0)
 	super(who)

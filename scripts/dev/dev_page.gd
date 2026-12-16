@@ -29,7 +29,7 @@ const PLACES := [
 	{"name": "Inside: pack hall", "at": Vector2(-3, -2.5), "look": Vector2(12, -12)},
 	{"name": "Inside: pick towers", "at": Vector2(14, -19.5), "look": Vector2(14, -35)},
 	{"name": "Inside: shipping", "at": Vector2(30, -10), "look": Vector2(38, 6)},
-	{"name": "Home (apartment)", "at": Vector2(39.0, 110.8), "look": Vector2(32.0, 110.8)},
+	{"name": "Home (apartment)", "at": Vector2(40.5, 113.3), "look": Vector2(33.5, 113.3)},
 	{"name": "Bank", "at": Vector2(-4.5, 102), "look": Vector2(-14, 102)},
 	{"name": "Clinic", "at": Vector2(0.5, 159), "look": Vector2(10.5, 159)},
 	{"name": "Library", "at": Vector2(-4.8, 118.5), "look": Vector2(-13, 118.5)},
@@ -37,7 +37,7 @@ const PLACES := [
 	{"name": "Market", "at": Vector2(50, 83), "look": Vector2(50, 75)},
 	{"name": "Hardware store", "at": Vector2(64.5, 83), "look": Vector2(64.5, 75)},
 	{"name": "Fishing shop and pier", "at": Vector2(176, 92.5), "look": Vector2(176, 104)},
-	{"name": "Gambling flat (apartments)", "at": Vector2(40.2, 135.5), "look": Vector2(40.2, 127.5)},
+	{"name": "Gambling flat (apartments)", "at": Vector2(41.7, 138.0), "look": Vector2(41.7, 130.0)},
 	{"name": "Park", "at": Vector2(-46, 128), "look": Vector2(-46, 110)},
 ]
 
@@ -100,7 +100,9 @@ func _ready() -> void:
 
 	_section(column, "Body")
 	var body := _grid(column)
-	_button(body, "Refill energy", func() -> void: GameState.restore_energy(GameState.max_energy))
+	_button(body, "Refill energy", func() -> void:
+		GameState.rest(100.0)
+		GameState.restore_energy(GameState.max_energy))
 	_button(body, "Refill health", func() -> void: GameState.heal(GameState.max_health))
 	var infinite := CheckBox.new()
 	infinite.text = "Infinite energy"

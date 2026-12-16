@@ -18,13 +18,24 @@ extends Resource
 @export_range(1, 4) var size: int = 2
 ## Weight in kg. The total weight of the box you carry slows you down.
 @export var weight: float = 0.5
-## Can be eaten (E key) for energy. Eating at work in view of a supervisor can be a
+## Can be eaten or used (E key). Eating at work in view of a supervisor can be a
 ## rule violation.
 @export var edible: bool = false
 @export var energy_restore: float = 0.0
 ## Hit points restored when it is eaten or used (E key). The pharmacy sells the strong ones, the market and
 ## the fish the weak ones.
 @export var health_restore: float = 0.0
+@export_group("Meal")
+## A meal fills one of your three meal slots for this many in-game hours (0 = not a meal). Only the last three things
+## you ate count; eating the same thing again starts it over.
+@export var meal_hours: float = 0.0
+@export var meal_health: float = 0.0    ## + max health while it lasts
+@export var meal_energy: float = 0.0    ## + max energy
+@export var meal_recovery: float = 0.0  ## energy comes back faster (0.3 = 30%)
+@export var meal_healing: float = 0.0   ## health back per in-game hour
+## Takes this much tiredness away at once (coffee, pills).
+@export var wakes: float = 0.0
+@export_group("")
 ## False = the item is never stocked on the warehouse shelves or ordered: it is only sold in the town's shops
 ## (tools, fishing gear, vegetables, medicine).
 @export var warehouse: bool = true
@@ -147,3 +158,23 @@ func _create_model_visual() -> Node3D:
 			_model_bounds.get_center().z) * model_scale
 	root.add_child(instance)
 	return root
+
+
+## What eating it does, for prompts and price tags: "+25 health, +10 energy, 6 h".
+func get_effect_text() -> String:
+	var parts: PackedStringArray = []
+	if meal_health > 0.0:
+		parts.append("+%d health" % roundi(meal_health))
+	if meal_energy > 0.0:
+		parts.append("+%d energy" % roundi(meal_energy))
+	if meal_recovery > 0.0:
+		parts.append("recovery +%d%%" % roundi(meal_recovery * 100.0))
+	if meal_healing > 0.0:
+		parts.append("heals over time")
+	if meal_hours > 0.0:
+		parts.append("%d h" % roundi(meal_hours))
+	if health_restore > 0.0:
+		parts.append("heals %d" % roundi(health_restore))
+	if wakes > 0.0:
+		parts.append("less tired")
+	return ", ".join(parts)

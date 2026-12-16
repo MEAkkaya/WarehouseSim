@@ -1,9 +1,15 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/street/car_suv_navy.glb" id="1_model"]
 
-[sub_resource type="BoxShape3D" id="Box_0"]
-size = Vector3(1.95, 1.50, 4.44)
+[sub_resource type="BoxShape3D" id="BoxFront"]
+size = Vector3(1.95, 1.53, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxCabin"]
+size = Vector3(1.95, 1.75, 2.90)
+
+[sub_resource type="BoxShape3D" id="BoxRear"]
+size = Vector3(1.95, 1.08, 1.22)
 
 [node name="CarSuvNavy" type="Node3D"]
 
@@ -11,6 +17,14 @@ size = Vector3(1.95, 1.50, 4.44)
 
 [node name="Body" type="StaticBody3D" parent="."]
 
-[node name="Collision1" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.75, 0.00)
-shape = SubResource("Box_0")
+[node name="CollisionFront" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.765, -2.060)
+shape = SubResource("BoxFront")
+
+[node name="CollisionCabin" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, -0.450)
+shape = SubResource("BoxCabin")
+
+[node name="CollisionRear" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.540, 1.610)
+shape = SubResource("BoxRear")

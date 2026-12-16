@@ -1,6 +1,6 @@
 class_name Car
 extends Vehicle
-## A car (the sedan and the SUV: scenes/vehicles/car_*.tscn). E gets you in. W drives, S brakes and then reverses,
+## A car (sedan, SUV, ambulance: scenes/vehicles/car_*.tscn). E gets you in. W drives, S brakes and then reverses,
 ## A/D steer, Space is the handbrake (the tail steps out), V changes the view, Q or E gets you out.
 ##
 ## How it drives:
@@ -58,6 +58,8 @@ var _pose := RiderPose.new()
 var _engine_voice: AudioStreamPlayer3D = null
 var _brake_materials: Array[StandardMaterial3D] = []
 var _light_materials: Array[StandardMaterial3D] = []
+var _beacons: Array[StandardMaterial3D] = []   # flash while someone drives (the ambulance)
+var _flash: float = 0.0
 
 @onready var _chassis: Node3D = $Visual/Chassis
 @onready var _front_wheels: Array[Node3D] = [$Visual/WheelFL, $Visual/WheelFR]
@@ -92,6 +94,11 @@ func _prepare_materials() -> void:
 				own.emission = own.albedo_color
 				own.emission_energy_multiplier = 1.6
 				(_brake_materials if kind.ends_with("_taillight") else _light_materials).append(own)
+			elif kind.contains("_beacon"):
+				own = material.duplicate() as StandardMaterial3D
+				own.emission = own.albedo_color
+				own.emission_energy_multiplier = 2.4
+				_beacons.append(own)
 			if own != null:
 				mesh_instance.set_surface_override_material(i, own)
 
@@ -216,6 +223,10 @@ func animate(delta: float) -> void:
 		material.emission_enabled = _braking
 	for material in _light_materials:
 		material.emission_enabled = rider != null
+	# red and blue take turns
+	_flash = fmod(_flash + delta, 0.5)
+	for material in _beacons:
+		material.emission_enabled = rider != null and (_flash < 0.25) == material.resource_name.contains("_red")
 	_update_engine_sound()
 
 
@@ -243,6 +254,8 @@ func _on_dismounted() -> void:
 	for material in _light_materials:
 		material.emission_enabled = false
 	for material in _brake_materials:
+		material.emission_enabled = false
+	for material in _beacons:
 		material.emission_enabled = false
 	if _engine_voice.playing:
 		_engine_voice.stop()

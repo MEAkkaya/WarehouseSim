@@ -209,6 +209,9 @@ var third_person: bool = false
 var _look_yaw: float = 0.0
 var _view_heading: float = 0.0    # the way the riding view faces: follows the vehicle's nose smoothly
 var _look_idle: float = 0.0       # seconds since the mouse last moved
+var _follow_ease: float = 1.0     # how tightly the view sticks to the vehicle (loose in slides, eases back)
+const FOLLOW_LOOSEN := 6.0        # per second, into a slide
+const FOLLOW_TIGHTEN := 0.7       # ...and back out of it, so the view never snaps round
 var _rear_view: bool = false      # backing up: the camera behind swings round to show where you are going
 var _backing_time: float = 0.0    # seconds of rolling backwards...
 var _stopped_time: float = 0.0    # ...and of standing still since
@@ -915,6 +918,7 @@ func _throw_selected(power: float) -> void:
 	var entry := inventory.remove_selected()
 	if entry == null or entry.kind != InventoryEntry.Kind.ITEM:
 		return
+	GameState.exert(THROW_ENERGY + THROW_POWER_ENERGY * clampf(power, 0.0, 1.0))
 	var forward := -camera.global_transform.basis.z
 	var from := camera.global_position
 	var origin := from + forward * 0.5
@@ -1151,7 +1155,7 @@ func _update_use_prompt() -> void:
 		if entry.kind == InventoryEntry.Kind.ITEM:
 			lines.append("[Hold right click] Throw (longer = harder)")
 			if entry.item.edible and not (focus_usable and Interactor.action_for(focus) == &"activate"):
-				lines.append("[E] Eat (+%d energy)" % roundi(entry.item.energy_restore))
+				lines.append("[E] %s (%s)" % ["Eat" if entry.item.meal_hours > 0.0 else "Use", entry.item.get_effect_text()])
 		if carried == null:
 			lines.append("[Q] Drop")
 	if box != null:
@@ -1237,7 +1241,7 @@ func _update_timers(delta: float) -> void:
 		if activity == &"eating":
 			hud.set_throw_power(clampf(1.0 - _activity_left / EAT_SECONDS, 0.0, 1.0))  # the progress bar
 		if _activity_energy_rate != 0.0:
-			GameState.restore_energy(_activity_energy_rate * delta)
+			GameState.rest(_activity_energy_rate * delta)   # (a break takes the edge off)
 		if _activity_left <= 0.0:
 			var done := _activity_done
 			activity = &""
@@ -1264,9 +1268,7 @@ func _finish_eating() -> void:
 	if entry == null or entry.kind != InventoryEntry.Kind.ITEM or not entry.item.edible:
 		return
 	inventory.remove_selected()
-	GameState.restore_energy(entry.item.energy_restore)
-	if entry.item.health_restore > 0.0:
-		GameState.heal(entry.item.health_restore)
+	GameState.eat(entry.item)
 	Cues.play(self, &"munch", -8.0, randf_range(0.92, 1.08))
 
 
@@ -1339,6 +1341,7 @@ func enter_vehicle(target: Vehicle) -> void:
 	_felt_velocity = Vector3.ZERO
 	vehicle.mount(self)
 	_view_heading = vehicle.rotation.y
+	_follow_ease = 1.0
 	interactor.add_exception(vehicle)
 	body.top_level = true
 	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -1428,6 +1431,7 @@ func _fill_seat_pose(height: float) -> void:
 	_seat_pose.right_foot = Vector3(0.14, 0.09, -0.43)
 	_seat_pose.shoulder_shift = Vector3(0.05, -0.1, 0.12)
 	_seat_pose.loose_hands = true
+	_seat_pose.hand_top_up = 4.0   # (palms down on the thighs)
 
 
 ## One physics frame on the bench: a fresh press of a move key gets you up.
@@ -1793,9 +1797,10 @@ func _ride(delta: float) -> void:
 	# (two separate axes: pedalling and steering at once must not weaken either, as get_vector would)
 	vehicle.throttle = Input.get_axis("move_back", "move_forward") if able else 0.0
 	vehicle.steer_input = Input.get_axis("move_left", "move_right") if able else 0.0
-	vehicle.boost = able and Input.is_action_pressed("sprint")
-	vehicle.lift = able and Input.is_action_pressed("wheelie")
-	vehicle.jump_held = able and Input.is_action_pressed("jump")
+	var fit := able and GameState.can_exert()   # (winded: you can still ride, steer and brake)
+	vehicle.boost = fit and Input.is_action_pressed("sprint")
+	vehicle.lift = fit and Input.is_action_pressed("wheelie")
+	vehicle.jump_held = able and Input.is_action_pressed("jump") and (fit or vehicle.jump_held)
 	vehicle.crouch_held = able and Input.is_action_pressed("crouch")
 	if not able:
 		vehicle.throttle = -1.0 if vehicle.speed > 0.05 else 0.0
@@ -1818,7 +1823,7 @@ func _ride(delta: float) -> void:
 		return
 	_follow_vehicle()
 	_feel_motion(vehicle.velocity)
-	GameState.tick_energy(delta, IDLE_ACTIVITY)
+	GameState.exert(vehicle.take_exertion())
 	_push_items(velocity)
 
 
@@ -1833,7 +1838,9 @@ func _follow_vehicle() -> void:
 ## One rendered frame on a vehicle: move its parts, sit the body on it, and let the view swing back to the front.
 func _update_riding_frame(delta: float) -> void:
 	vehicle.animate(delta)
-	var follow := (vehicle.chase_follow if third_person else vehicle.view_follow) * vehicle.get_view_follow_scale()
+	var wanted := vehicle.get_view_follow_scale()
+	_follow_ease = move_toward(_follow_ease, wanted, (FOLLOW_LOOSEN if wanted < _follow_ease else FOLLOW_TIGHTEN) * delta)
+	var follow := (vehicle.chase_follow if third_person else vehicle.view_follow) * _follow_ease
 	_view_heading = lerp_angle(_view_heading, vehicle.get_global_transform_interpolated().basis.get_euler().y,
 			1.0 - exp(-follow * delta))
 	var seat := vehicle.visual.get_global_transform_interpolated()
@@ -1943,19 +1950,26 @@ func set_hot_floor(active: bool) -> void:
 		hud.set_heat(-1.0)
 
 
-## Working costs energy (see GameState.tick_energy): standing still costs almost nothing,
-## walking costs 1.0 and sprinting 2.6 - sprinting is 1.6 times faster, so a metre run costs
-## about 1.6 times a metre walked. Carrying a box adds a little. Off shift energy slowly returns.
-const IDLE_ACTIVITY := 0.05
-const WALK_ACTIVITY := 1.0
-const SPRINT_ACTIVITY := 2.6
+## What each effort costs (see GameState.exert). Flat-out sprinting empties a full bar in about 12 seconds.
+const SPRINT_ENERGY := 8.0          # per second
+const SPRINT_CARRY_ENERGY := 2.0    # ...more with a box in your arms
+const CARRY_ENERGY := 1.5           # per second, just walking with one
+const SWIM_ENERGY := 2.0
+const JUMP_ENERGY := 8.0
+const PUNCH_ENERGY := 4.0
+const THROW_ENERGY := 2.0           # ...plus up to THROW_POWER_ENERGY for a full swing
+const THROW_POWER_ENERGY := 8.0
+
+
 func _use_energy(delta: float, moving: bool, sprinting: bool) -> void:
-	var activity := IDLE_ACTIVITY
-	if moving:
-		activity = SPRINT_ACTIVITY if sprinting and not _crouching else WALK_ACTIVITY
-	if carried != null:
-		activity += 0.3 if moving else 0.05
-	GameState.tick_energy(delta, activity)
+	var rate := 0.0
+	if moving and swimming:
+		rate = SPRINT_ENERGY if sprinting else SWIM_ENERGY
+	elif moving and sprinting and not _crouching:
+		rate = SPRINT_ENERGY + (SPRINT_CARRY_ENERGY if carried != null else 0.0)
+	elif moving and carried != null:
+		rate = CARRY_ENERGY
+	GameState.exert(rate * delta)
 
 
 ## Puts the player somewhere else instantly (waking up outside after passing out).
@@ -2053,9 +2067,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y = move_toward(velocity.y, clampf((water_depth - float_depth) * 3.0, -1.2, 1.5) + bob, 30.0 * delta)
 	elif not is_on_floor():
 		velocity.y -= _gravity * gravity_factor * delta
-	elif Input.is_action_just_pressed("jump") and not _crouching and not frozen and water_depth < 0.6:
+	elif Input.is_action_just_pressed("jump") and not _crouching and not frozen and water_depth < 0.6 and GameState.can_exert():
 		# v = sqrt(2 * g * h) launches us exactly `jump_height` metres up.
 		velocity.y = sqrt(2.0 * _gravity * jump_height)
+		GameState.exert(JUMP_ENERGY)
 
 	# Input.get_vector turns four actions into a normalised 2D direction.
 	# "move_forward" is the negative-Y end, matching Godot's -Z = forward.
@@ -2067,7 +2082,7 @@ func _physics_process(delta: float) -> void:
 	# "forward" follows where the body is facing.
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
-	var sprinting := Input.is_action_pressed("sprint") and not frozen and not punch.guarding
+	var sprinting := Input.is_action_pressed("sprint") and not frozen and not punch.guarding and GameState.can_exert()
 	var speed := sprint_speed if sprinting else walk_speed
 	if _crouching and is_on_floor():
 		speed = walk_speed * crouch_speed_factor   # (crouched on the ground: slow. In the air the legs are only pulled up: no change in speed)
@@ -2079,7 +2094,7 @@ func _physics_process(delta: float) -> void:
 	speed *= get_carry_speed_factor()
 	if punch.guarding:
 		speed *= 0.5   # walking with your guard up is slow (and there is no sprinting)
-	_use_energy(delta, input_dir != Vector2.ZERO, sprinting or swimming)
+	_use_energy(delta, input_dir != Vector2.ZERO, sprinting)
 	var target := direction * speed
 	# Stop faster than we start, so letting go of the keys halts you almost at once.
 	var rate := acceleration if input_dir != Vector2.ZERO else deceleration

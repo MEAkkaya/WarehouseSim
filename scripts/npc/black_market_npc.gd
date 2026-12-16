@@ -64,7 +64,7 @@ func get_prompt(who: Node) -> String:
 		return "Nothing today. Come back later."
 	if not (who as Player).inventory.has_room():
 		return "Hotbar is full"
-	return "Buy %s - $%d (+%d energy)" % [_offer.display_name, _price(), roundi(_offer.energy_restore)]
+	return "Buy %s - $%d (%s)" % [_offer.display_name, _price(), _offer.get_effect_text()]
 
 
 func interact(who: Node) -> void:

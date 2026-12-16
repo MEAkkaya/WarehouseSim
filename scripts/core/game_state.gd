@@ -3,15 +3,15 @@ extends Node
 ## (Project Settings > Globals > Autoload), so any script can write
 ## `GameState.bank` without finding a node - like a static/singleton in C#.
 ##
-## It owns the things that exist once for the whole game: the bank account, the
-## energy bar and the in-game clock. It knows nothing about the scene (the
+## It owns the things that exist once for the whole game: the bank account, the body
+## (health, energy, tiredness, meals) and the in-game clock. It knows nothing about the scene (the
 ## warehouse, the player) - those read it and react to its signals.
 
 ## Emitted when the bank balance changes.
 signal bank_changed(bank: int)
 ## Money came in (positive) or went out (negative); `what` is the short name it is listed under (see PickupFeed).
 signal money_moved(amount: int, what: String)
-## Emitted when energy changes.
+## Emitted when energy (or how much there can be of it) changes.
 signal energy_changed(energy: float, max_energy: float)
 ## Emitted every time the in-game MINUTE changes (not every frame).
 signal time_changed
@@ -21,6 +21,8 @@ signal day_started(day: int)
 signal shift_changed(on_shift: bool)
 ## Emitted when health changes.
 signal health_changed(health: float, max_health: float)
+## Emitted when a meal is eaten or wears off.
+signal meals_changed
 ## Emitted when the shift multiplier or the unpaid shift earnings change.
 signal multiplier_changed(multiplier: float, unpaid: int)
 ## Emitted when a shift is paid out on clocking out.
@@ -31,16 +33,14 @@ signal phone_toggled(open: bool)
 ## something the player did - that is shown by the world itself (see Cues).
 signal announcement(text: String)
 ## Something at work knocked the player out (wrecking ball, burning floor...). The
-## warehouse carries them outside, like passing out but without the energy loss.
+## warehouse carries them outside, like passing out but without losing the rest of the night.
 signal knocked_out(reason: String)
 ## Set before emitting `knocked_out`: the hit points you wake up with (negative = leave them as they are).
 var knockout_health: float = -1.0
-## Emitted once when energy runs out while on shift (the warehouse then carries
+## Emitted once when you are too tired to stand while on shift (the warehouse then carries
 ## the player out - see WarehouseSite).
 signal passed_out
 
-## The goal: this much in the bank account and you can retire.
-const GOAL: int = 1_000_000
 ## Hour of day the first day starts at.
 const START_HOUR: float = 8.0
 ## The week: the first day of the game is a Monday.
@@ -52,23 +52,50 @@ const BASE_ORDER_PAY: int = 7
 ## Each correct order raises the multiplier by this much (it starts at 1.0).
 const MULTIPLIER_STEP: float = 0.05
 
-## Energy lost per IN-GAME hour while on shift (at normal effort), and regained per
-## hour while off shift. A day lasts 24 real minutes, so one in-game hour = 1 minute.
-const WORK_DRAIN_PER_HOUR: float = 12.0
-const REST_REGEN_PER_HOUR: float = 6.0
-## Passing out: the pay for that shift is cut to this fraction, the player wakes up
-## outside with this much energy, and this many hours have gone by.
+## ENERGY is your breath: sprinting, jumping and hard riding use it up in seconds, and it comes back on its own once
+## you ease off. (Flat out on foot it lasts about 12 seconds.)
+const BASE_MAX_HEALTH: float = 100.0
+const BASE_MAX_ENERGY: float = 100.0
+## Real seconds after the last effort before energy starts coming back, and how fast it does (per second).
+const REGEN_DELAY: float = 1.5
+const REGEN_PER_SECOND: float = 16.0
+## Run it down to nothing and you are winded: no sprinting until this share is back.
+const RECOVERED_AT: float = 0.25
+## TIREDNESS (0..100) builds slowly while you are awake, faster at work and with every effort. It takes away up to
+## TIRED_SHARE of the energy bar until you sleep.
+const TIRED_PER_HOUR: float = 2.5
+const WORK_TIRED_PER_HOUR: float = 5.0
+const TIRED_PER_ENERGY: float = 0.012
+const TIRED_SHARE: float = 0.6
+## Only the last this many meals count.
+const MEAL_SLOTS: int = 3
+## Passing out from tiredness at work: the pay for that shift is cut to this fraction, the player wakes up
+## outside this tired, and this many hours have gone by.
 const PASSED_OUT_PAY_FACTOR: float = 0.5
-const WAKE_UP_ENERGY: float = 30.0
+const WAKE_UP_TIREDNESS: float = 70.0
 const PASSED_OUT_HOURS: float = 2.0
 
 ## Money in the bank. Money earned during a shift is only paid out when you
 ## leave the warehouse; until then it is "unpaid" (see `shift_earnings`).
 var bank: int = 0
-var max_health: float = 100.0
-var health: float = 100.0
-var max_energy: float = 100.0
-var energy: float = 100.0
+var max_health: float = BASE_MAX_HEALTH
+var health: float = BASE_MAX_HEALTH
+## The energy you can have right now, and what it would be if you were not tired at all.
+var max_energy: float = BASE_MAX_ENERGY
+var rested_max_energy: float = BASE_MAX_ENERGY
+var energy: float = BASE_MAX_ENERGY
+var tiredness: float = 0.0
+var winded: bool = false
+## What you ate, oldest first: {"item": ItemData, "until": total in-game hours}.
+var meals: Array[Dictionary] = []
+## From your furniture (set by Career).
+var furniture_energy: float = 0.0
+var recovery_factor: float = 1.0
+## Set while in bed: you do not get more tired.
+var sleeping: bool = false
+var _effort_wait: float = 0.0
+var _meal_recovery: float = 0.0
+var _meal_healing: float = 0.0
 ## Base pay earned this shift and not yet paid, and the multiplier it will be
 ## paid with. The payout when you clock out is `shift_earnings * multiplier`.
 var shift_earnings: int = 0
@@ -104,7 +131,9 @@ var _passing_out: bool = false
 
 func _process(delta: float) -> void:
 	if clock_running:
-		advance_hours(minutes_per_second * delta / 60.0)
+		var hours := minutes_per_second * delta / 60.0
+		advance_hours(hours)
+		_live(delta, hours)
 
 
 # ---- Clock ------------------------------------------------------------------
@@ -164,7 +193,6 @@ func add_money(amount: int, what: String = "Money") -> void:
 	bank += amount
 	bank_changed.emit(bank)
 	money_moved.emit(amount, what)
-	Career.check_retirement()
 
 
 ## Pays `amount` out of the bank if there is enough. Returns whether it worked.
@@ -180,22 +208,23 @@ func get_total_hours() -> float:
 	return (day - 1) * 24.0 + hour
 
 
-## True once the retirement goal is reached.
-func has_won() -> bool:
-	return bank >= GOAL
+# ---- Energy and tiredness ---------------------------------------------------
+
+## True while you have the breath for a sprint, a jump, a punch...
+func can_exert() -> bool:
+	return not winded and energy > 0.0
 
 
-# ---- Energy -----------------------------------------------------------------
-
-## Removes energy (clamped at 0). Returns true if there is still energy left.
-## Running out of energy on shift makes the player pass out.
-func spend_energy(amount: float) -> bool:
-	energy = clampf(energy - amount, 0.0, max_energy)
-	energy_changed.emit(energy, max_energy)
-	if energy <= 0.0 and on_shift and not _passing_out:
-		_passing_out = true
-		passed_out.emit()
-	return energy > 0.0
+## Spends energy on an effort.
+func exert(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	_effort_wait = REGEN_DELAY
+	tiredness = minf(100.0, tiredness + amount * TIRED_PER_ENERGY)
+	energy = maxf(0.0, energy - amount)
+	if energy <= 0.0:
+		winded = true
+	_recompute()
 
 
 func restore_energy(amount: float) -> void:
@@ -203,23 +232,100 @@ func restore_energy(amount: float) -> void:
 	energy_changed.emit(energy, max_energy)
 
 
-## Called every physics frame by the player. On shift energy drains in proportion
-## to `activity` (1.0 = walking about, more when sprinting or carrying, less when
-## standing still); off shift it slowly comes back.
-func tick_energy(delta: float, activity: float) -> void:
-	if not clock_running:
-		return
-	var hours := minutes_per_second * delta / 60.0
-	if on_shift:
-		spend_energy(WORK_DRAIN_PER_HOUR * activity * hours)
-	elif energy < max_energy:
-		restore_energy(REST_REGEN_PER_HOUR * Career.regen_multiplier * hours)
+## Takes tiredness away (sleep, a break, coffee...).
+func rest(amount: float) -> void:
+	tiredness = clampf(tiredness - amount, 0.0, 100.0)
+	_recompute()
+
+
+## One moment of being alive: tiredness, breath, the meals in your stomach.
+func _live(delta: float, hours: float) -> void:
+	var before := Vector3(energy, max_energy, tiredness)
+	if not sleeping:
+		tiredness = minf(100.0, tiredness + (WORK_TIRED_PER_HOUR if on_shift else TIRED_PER_HOUR) * hours)
+	var now := get_total_hours()
+	if meals.any(func(meal: Dictionary) -> bool: return meal.until <= now):
+		meals.assign(meals.filter(func(meal: Dictionary) -> bool: return meal.until > now))
+		_count_meals()
+		meals_changed.emit()
+	if _meal_healing > 0.0 and health < max_health:
+		heal(_meal_healing * hours)
+	_effort_wait = maxf(0.0, _effort_wait - delta)
+	_recompute(false)
+	if _effort_wait <= 0.0 and energy < max_energy:
+		energy = minf(max_energy, energy + REGEN_PER_SECOND * (recovery_factor + _meal_recovery) * delta)
+	if winded and energy >= max_energy * RECOVERED_AT:
+		winded = false
+	if not before.is_equal_approx(Vector3(energy, max_energy, tiredness)):
+		energy_changed.emit(energy, max_energy)
+	if on_shift and tiredness >= 100.0 and not _passing_out:
+		_passing_out = true
+		passed_out.emit()
+
+
+## The maximums, from furniture, meals and tiredness.
+func _recompute(tell: bool = true) -> void:
+	var meal_energy := 0.0
+	var meal_health := 0.0
+	for meal in meals:
+		meal_energy += (meal.item as ItemData).meal_energy
+		meal_health += (meal.item as ItemData).meal_health
+	rested_max_energy = BASE_MAX_ENERGY + furniture_energy + meal_energy
+	max_energy = rested_max_energy * (1.0 - TIRED_SHARE * tiredness / 100.0)
+	energy = minf(energy, max_energy)
+	if not is_equal_approx(max_health, BASE_MAX_HEALTH + meal_health):
+		max_health = BASE_MAX_HEALTH + meal_health
+		health = minf(health, max_health)
+		health_changed.emit(health, max_health)
+	if tell:
+		energy_changed.emit(energy, max_energy)
+
+
+## Furniture was bought or a game loaded.
+func refresh_body() -> void:
+	_count_meals()
+	_recompute()
+
+
+# ---- Food --------------------------------------------------------------------
+
+## Eats or uses `item`: what works at once, and a meal slot if it is a meal. Eating the same thing again starts it over
+## (it does not stack).
+func eat(item: ItemData) -> void:
+	if item.meal_hours > 0.0:
+		meals.assign(meals.filter(func(meal: Dictionary) -> bool: return meal.item.id != item.id))
+		meals.append({"item": item, "until": get_total_hours() + item.meal_hours})
+		while meals.size() > MEAL_SLOTS:
+			meals.pop_front()
+		refresh_body()
+		meals_changed.emit()
+	if item.health_restore > 0.0:
+		heal(item.health_restore)
+	if item.wakes > 0.0:
+		rest(item.wakes)
+	restore_energy(item.energy_restore)
+
+
+## Hours a meal still works.
+func get_meal_hours_left(meal: Dictionary) -> float:
+	return maxf(0.0, meal.until - get_total_hours())
+
+
+func _count_meals() -> void:
+	_meal_recovery = 0.0
+	_meal_healing = 0.0
+	for meal in meals:
+		_meal_recovery += (meal.item as ItemData).meal_recovery
+		_meal_healing += (meal.item as ItemData).meal_healing
 
 
 ## The player has been carried outside after passing out: some rest, some time lost.
 func wake_up() -> void:
 	_passing_out = false
-	energy = WAKE_UP_ENERGY
+	tiredness = WAKE_UP_TIREDNESS
+	winded = false
+	_recompute(false)
+	energy = max_energy
 	energy_changed.emit(energy, max_energy)
 	advance_hours(PASSED_OUT_HOURS)
 
@@ -315,17 +421,29 @@ func set_phone_open(open: bool) -> void:
 # ---- Saving --------------------------------------------------------------------
 
 func get_save_data() -> Dictionary:
-	return {"bank": bank, "health": health, "energy": energy, "day": day, "hour": hour}
+	var eaten: Array = []
+	for meal in meals:
+		eaten.append([String(meal.item.id), get_meal_hours_left(meal)])
+	return {"bank": bank, "health": health, "energy": energy, "tiredness": tiredness, "meals": eaten, "day": day, "hour": hour}
 
 
 ## Call after reset(). Career.load_save_data() must follow (it fixes the energy limit).
 func load_save_data(data: Dictionary) -> void:
 	bank = int(data.get("bank", 0))
-	health = clampf(float(data.get("health", max_health)), 1.0, max_health)
-	energy = maxf(float(data.get("energy", max_energy)), 0.0)
 	day = maxi(1, int(data.get("day", 1)))
 	hour = clampf(float(data.get("hour", START_HOUR)), 0.0, 23.99)
 	_last_minute = -1
+	tiredness = clampf(float(data.get("tiredness", 0.0)), 0.0, 100.0)
+	meals.clear()
+	for saved: Array in data.get("meals", []):
+		var path := "res://data/items/%s.tres" % saved[0]
+		if ResourceLoader.exists(path):
+			meals.append({"item": load(path), "until": get_total_hours() + float(saved[1])})
+	refresh_body()
+	health = clampf(float(data.get("health", max_health)), 1.0, max_health)
+	energy = clampf(float(data.get("energy", max_energy)), 0.0, max_energy)
+	winded = false
+	meals_changed.emit()
 	bank_changed.emit(bank)
 	health_changed.emit(health, max_health)
 	energy_changed.emit(energy, max_energy)
@@ -338,6 +456,13 @@ func load_save_data(data: Dictionary) -> void:
 func reset() -> void:
 	CharacterRegistry.reset()   # (a new game: nobody is remembered, the player makes a new face)
 	bank = 0
+	tiredness = 0.0
+	winded = false
+	sleeping = false
+	meals.clear()
+	furniture_energy = 0.0
+	recovery_factor = 1.0
+	refresh_body()
 	health = max_health
 	energy = max_energy
 	day = 1
@@ -359,4 +484,5 @@ func reset() -> void:
 	bank_changed.emit(bank)
 	health_changed.emit(health, max_health)
 	energy_changed.emit(energy, max_energy)
+	meals_changed.emit()
 	time_changed.emit()

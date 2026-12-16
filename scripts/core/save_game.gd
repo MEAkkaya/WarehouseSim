@@ -24,6 +24,8 @@ const PATH := "user://savegame.json"
 const BACKUP_PATH := "user://savegame.bak"
 const TEMP_PATH := "user://savegame.tmp"
 const VERSION := 1
+## Bumped when buildings or roads move: an older save keeps your things but not the places you and the vehicles stood.
+const LAYOUT := 2
 
 ## True while a game is running (set by the main menu when a game starts). While it is
 ## true the game window asks us before closing (see _notification).
@@ -62,7 +64,6 @@ func _ready() -> void:
 	GameState.shift_changed.connect(func(on: bool) -> void:
 		if not on:
 			_queue_save())
-	Career.retired.connect(_queue_save)
 	get_tree().auto_accept_quit = not active
 
 
@@ -155,6 +156,10 @@ func load_game() -> bool:
 	pending_player = data.get("player", {})
 	pending_vehicles = data.get("vehicles", {})
 	var pocketable: Variant = data.get("item_vehicles")
+	if int(data.get("layout", 1)) < LAYOUT:
+		pending_player.erase("position")
+		pending_vehicles = {}
+		pocketable = null
 	pending_item_vehicles = pocketable if pocketable is Array else null
 	return true
 
@@ -225,6 +230,7 @@ func save() -> void:
 		return
 	var data := {
 		"version": VERSION,
+		"layout": LAYOUT,
 		"game": GameState.get_save_data(),
 		"career": Career.get_save_data(),
 		"weather": Weather.get_save_data(),

@@ -1,4 +1,4 @@
-[gd_scene load_steps=57 format=3]
+[gd_scene load_steps=55 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
@@ -15,7 +15,6 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/coffee_table.glb" id="bk_coffee_table"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/med_cabinet.glb" id="bk_med_cabinet"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/sink_2.glb" id="bk_sink_2"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/clinic_ambulance.glb" id="bk_clinic_ambulance"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.74, 0.7, 0.64, 1)
@@ -133,9 +132,6 @@ size = Vector3(0.9, 1.8, 0.4)
 
 [sub_resource type="BoxShape3D" id="BS_77"]
 size = Vector3(0.6, 0.85, 0.45)
-
-[sub_resource type="BoxShape3D" id="BS_82"]
-size = Vector3(2.2, 1.6, 5.2)
 
 [sub_resource type="BoxMesh" id="pane_g_2580_1580"]
 material = SubResource("M_glass")
@@ -515,14 +511,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, -5.9)
 
 [node name="WakeSpot" type="Marker3D" parent="Interior" groups=["wake_spot"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 0.1, -2.7)
-
-[node name="Ambulance" type="StaticBody3D" parent="."]
-transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 12.2, 0.9, 9.5)
-
-[node name="Model" parent="Ambulance" instance=ExtResource("bk_clinic_ambulance")]
-
-[node name="Collision" type="CollisionShape3D" parent="Ambulance"]
-shape = SubResource("BS_82")
 
 [node name="Lights" type="Node3D" parent="."]
 

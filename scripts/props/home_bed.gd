@@ -27,7 +27,7 @@ func can_interact(_who: Node) -> bool:
 
 
 func get_prompt(_who: Node) -> String:
-	return "Lie down and sleep (a full night gives +%d energy)" % roundi(Career.sleep_restore)
+	return "Lie down and sleep (this bed takes away %d%% tiredness a night)" % roundi(Career.sleep_restore)
 
 
 func interact(who: Node) -> void:
@@ -50,11 +50,12 @@ func interact(who: Node) -> void:
 	_lying = true
 	# Time runs fast from here on.
 	GameState.minutes_per_second = sleep_minutes_per_second
+	GameState.sleeping = true
 	_last_total_hours = GameState.get_total_hours()
 	super(who)
 
 
-## While sleeping: energy and health come back with every hour that passes.
+## While sleeping: tiredness goes and health comes back with every hour that passes.
 func _process(_delta: float) -> void:
 	if not _sleeping or GameState.minutes_per_second != sleep_minutes_per_second:
 		return
@@ -63,9 +64,7 @@ func _process(_delta: float) -> void:
 	_last_total_hours = now
 	if hours <= 0.0:
 		return
-	# (the normal resting regeneration runs as well: the bed adds what is missing to its rate)
-	var bed_rate := maxf(0.0, Career.sleep_restore / night_hours - GameState.REST_REGEN_PER_HOUR * Career.regen_multiplier)
-	GameState.restore_energy(bed_rate * hours)
+	GameState.rest(Career.sleep_restore / night_hours * hours)
 	GameState.heal(GameState.max_health / night_hours * hours)
 
 
@@ -82,6 +81,7 @@ func _get_up() -> void:
 	_sleeping = false
 	_lying = false
 	GameState.minutes_per_second = _normal_speed
+	GameState.sleeping = false
 	var player := _player
 	_player = null
 	if not is_instance_valid(player):
@@ -97,3 +97,4 @@ func _get_up() -> void:
 func _exit_tree() -> void:
 	if _sleeping:
 		GameState.minutes_per_second = _normal_speed
+		GameState.sleeping = false

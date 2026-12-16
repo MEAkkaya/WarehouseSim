@@ -93,7 +93,7 @@ size = Vector3(14.4, 0.04, 11.4)
 size = Vector3(1.9, 2.4, 0.4)
 
 [sub_resource type="BoxShape3D" id="BS_173"]
-size = Vector3(2, 2, 0.5)
+size = Vector3(2, 2, 0.86)
 
 [sub_resource type="BoxShape3D" id="BS_277"]
 size = Vector3(0.8, 0.4, 0.8)
@@ -349,7 +349,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 1.2, 0.5)
 shape = SubResource("BS_58")
 
 [node name="RowA" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 1, -2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.4, 1, -2.8)
 
 [node name="Model" parent="Interior/RowA" instance=ExtResource("bk_library_row_a")]
 
@@ -357,7 +357,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 1, -2)
 shape = SubResource("BS_173")
 
 [node name="RowB" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1, -2.6)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.4, 1, -0.8)
 
 [node name="Model" parent="Interior/RowB" instance=ExtResource("bk_library_row_b")]
 
@@ -365,7 +365,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1, -2.6)
 shape = SubResource("BS_173")
 
 [node name="RowA2" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 1, -2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 1, -2.8)
 
 [node name="Model" parent="Interior/RowA2" instance=ExtResource("bk_library_row_a_2")]
 
@@ -373,7 +373,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 1, -2)
 shape = SubResource("BS_173")
 
 [node name="RowB2" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1, -2.6)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 1, -0.8)
 
 [node name="Model" parent="Interior/RowB2" instance=ExtResource("bk_library_row_b_2")]
 
@@ -381,7 +381,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1, -2.6)
 shape = SubResource("BS_173")
 
 [node name="RowA3" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1, -2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.4, 1, -2.8)
 
 [node name="Model" parent="Interior/RowA3" instance=ExtResource("bk_library_row_a_3")]
 
@@ -389,7 +389,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1, -2)
 shape = SubResource("BS_173")
 
 [node name="RowB3" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1, -2.6)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.4, 1, -0.8)
 
 [node name="Model" parent="Interior/RowB3" instance=ExtResource("bk_library_row_b_3")]
 

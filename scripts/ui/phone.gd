@@ -7,7 +7,7 @@ extends Control
 ## assets/icons/phone/<app id>.png (ids: bank, map, notices, ranking, stats, places,
 ## quests, pause, settings, menu) and it replaces the letter on the button.
 ##
-## Apps: Bank (balance and progress towards $1,000,000), Map, Notices, Ranking, Stats,
+## Apps: Bank (your balance), Map, Notices, Ranking, Stats,
 ## Places, Quests, Pause (pauses the game; closing the phone resumes it), Settings
 ## (volume, fullscreen, mouse sensitivity) and Main Menu (saves and leaves).
 ##
@@ -79,8 +79,6 @@ var _ranking_label: Label
 var _time_label: Label
 var _day_label: Label
 var _balance_label: Label
-var _progress_bar: ProgressBar
-var _progress_label: Label
 var _unpaid_label: Label
 var _map: MapView
 var _player: Player = null
@@ -280,9 +278,6 @@ func _refresh(_a: Variant = null, _b: Variant = null) -> void:
 	_refresh_quests()
 	_places_label.text = _places_text()
 	_balance_label.text = "$" + _money(GameState.bank)
-	_progress_bar.max_value = GameState.GOAL
-	_progress_bar.value = GameState.bank
-	_progress_label.text = "%.2f%% of $%s" % [100.0 * GameState.bank / GameState.GOAL, _money(GameState.GOAL)]
 	_rules_label.text = Career.get_notice_text()
 	var lines: PackedStringArray = []
 	var rank := 0
@@ -442,13 +437,6 @@ func _build_ui() -> void:
 	pages.add_child(_bank_page)
 	_make_label(_bank_page, "BANK", 22)
 	_balance_label = _make_label(_bank_page, "$0", 40)
-	_progress_bar = ProgressBar.new()
-	_progress_bar.show_percentage = false
-	_progress_bar.custom_minimum_size = Vector2(0, 22)
-	_progress_bar.add_theme_stylebox_override("background", _style(Color(0.05, 0.07, 0.1), 6, 0))
-	_progress_bar.add_theme_stylebox_override("fill", _style(Color(0.3, 0.8, 0.45), 6, 0))
-	_bank_page.add_child(_progress_bar)
-	_progress_label = _make_label(_bank_page, "0.00% of $1,000,000", 14)
 	_add_spacer(_bank_page, 10)
 	_unpaid_label = _make_label(_bank_page, "Not on shift", 15)
 	_unpaid_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

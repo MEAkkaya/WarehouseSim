@@ -46,8 +46,23 @@ static func apply(skeleton: Skeleton3D, to_skeleton: Transform3D, pose: RiderPos
 	if not pose.loose_hands:
 		_point(skeleton, "LeftLowerArm", "LeftHand", forward - up * 0.35 + right * 0.1, up)
 		_point(skeleton, "RightLowerArm", "RightHand", forward - up * 0.35 - right * 0.1, up)
+	else:
+		# hanging or out for balance: palms towards the body (the back of the hand faces away from it)
+		_relax_hand(skeleton, "Left", up * pose.hand_top_up - right)
+		_relax_hand(skeleton, "Right", up * pose.hand_top_up + right)
 	_tip(skeleton, "LeftFoot", tip, pose.left_foot_pitch)
 	_tip(skeleton, "RightFoot", tip, pose.right_foot_pitch)
+
+
+## Lines a hand up with its forearm and rolls both so that the back of the hand faces `top`.
+static func _relax_hand(skeleton: Skeleton3D, side: String, top: Vector3) -> void:
+	var lower := skeleton.find_bone(side + "LowerArm")
+	var hand := skeleton.find_bone(side + "Hand")
+	if lower < 0 or hand < 0:
+		return
+	var along := skeleton.get_bone_global_pose(hand).origin - skeleton.get_bone_global_pose(lower).origin
+	_point(skeleton, side + "UpperArm", side + "LowerArm", along, top)
+	_point(skeleton, side + "LowerArm", side + "Hand", along, top)
 
 
 ## One arm alone, for anything that holds something (see ArmIK): the shoulder is moved so that the upper arm starts at

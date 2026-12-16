@@ -262,8 +262,8 @@ func _draw() -> void:
 	_label("Lakes", Vector2(195, 175))
 	_label("Farmland", Vector2(250, 20))
 	# more names appear when zoomed in
-	_label("Central park", Vector2(49.5, 114), 2.0)
-	_label("Home", Vector2(32.0, 124.0), 2.0)
+	_label("Central park", Vector2(51.0, 116.5), 2.0)
+	_label("Home", Vector2(33.5, 126.5), 2.0)
 	_label("Back room (flat)", TownLayout.GAMBLING_SPOT + Vector2(0, 8), 2.0)
 	_label("West park", Vector2(-46, 100), 2.0)
 	_label("Diner", Vector2(104.5, 138), 2.0)

@@ -79,7 +79,8 @@ Goal: the push-your-luck loop works with packing alone. Decide here whether the 
 - [x] Weekday clock (Mon-Sun, no day counter) + Stats app (days passed and more) + Places app (venues and opening hours)
 - [x] Apartment blocks in the neighbourhood (decor), gambling back room (weekdays) and underground night club (Fri-Sun nights)
 - [x] Warehouse loads/unloads in slices (walls first, shelves fill in ~1 s, no frame over ~15 ms in the test)
-- [x] Win at $1,000,000: pause, ending text, then "keep playing" (free play) or main menu
+- [x] ~~Win at $1,000,000~~ removed: the game is a life simulator now, with no money goal
+- [x] Stamina, tiredness and three-meal food effects (docs/SYSTEMS.md, "Energy and meals")
 - [x] City furniture (no models): street lamps with night light, utility poles with cables, dashed centre lines, roadside parking bays, a park with benches and a fenced dog-park pen. The rest of the wish list is in docs/TOWN_IDEAS.md
 - [x] A cliff wall round the town with a forested plateau (about 10,500 pines with two levels of detail), higher mountains, less fog, two tunnel portals in the cliff at the ends of the main road (closed shutters for now)
 - [x] Phone on Esc: bigger, scrolling 4-per-row app grid (names on hover, icons from assets/icons/phone), Pause, Settings and Main Menu apps

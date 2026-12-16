@@ -75,7 +75,6 @@
 [ext_resource type="PackedScene" path="res://scenes/buildings/fill/midrise_apartment_b.tscn" id="fill_midrise_apartment_b"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/fill/office_block.tscn" id="fill_office_block"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/fill/school.tscn" id="fill_school"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/fill/small_church_chapel.tscn" id="fill_small_church_chapel"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/fill/water_tower.tscn" id="fill_water_tower"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/fill/auto_repair.tscn" id="fill_auto_repair"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/fill/barber_shop.tscn" id="fill_barber_shop"]
@@ -113,6 +112,8 @@
 [ext_resource type="PackedScene" path="res://scenes/vehicles/car_sedan.tscn" id="car_sedan"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/car_suv.tscn" id="car_suv"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/car_police.tscn" id="car_police"]
+[ext_resource type="PackedScene" path="res://scenes/props/parking_lot.tscn" id="parking_lot"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/car_ambulance.tscn" id="car_ambulance"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/company_front.glb" id="x_company_front"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/company_staff.glb" id="x_company_staff"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/company_lobby.glb" id="x_company_lobby"]
@@ -328,10 +329,10 @@ point_count = 10
 
 [sub_resource type="Curve3D" id="Curve3D_town_greenstreet"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 22, 0, 89.2, 0, 0, 0, 0, 0, 0, 20, 0, 102, 0, 0, 0, 0, 0, 0, 21, 0, 116, 0, 0, 0, 0, 0, 0, 26, 0, 128, 0, 0, 0, 0, 0, 0, 34, 0, 137, 0, 0, 0, 0, 0, 0, 46, 0, 141.5, 0, 0, 0, 0, 0, 0, 62, 0, 142, 0, 0, 0, 0, 0, 0, 74, 0, 137, 0, 0, 0, 0, 0, 0, 76, 0, 124, 0, 0, 0, 0, 0, 0, 76, 0, 110, 0, 0, 0, 0, 0, 0, 76, 0, 98, 0, 0, 0, 0, 0, 0, 77, 0, 93.5),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 19, 0, 89.6, 0, 0, 0, 0, 0, 0, 18.8, 0, 102, 0, 0, 0, 0, 0, 0, 20, 0, 116, 0, 0, 0, 0, 0, 0, 23.5, 0, 127, 0, 0, 0, 0, 0, 0, 26, 0, 134, 0, 0, 0, 0, 0, 0, 31, 0, 141, 0, 0, 0, 0, 0, 0, 42, 0, 146.5, 0, 0, 0, 0, 0, 0, 62, 0, 147, 0, 0, 0, 0, 0, 0, 73, 0, 142, 0, 0, 0, 0, 0, 0, 76.5, 0, 136.5, 0, 0, 0, 0, 0, 0, 78.5, 0, 130, 0, 0, 0, 0, 0, 0, 79, 0, 122, 0, 0, 0, 0, 0, 0, 79, 0, 110, 0, 0, 0, 0, 0, 0, 79, 0, 98, 0, 0, 0, 0, 0, 0, 80, 0, 93.8),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 12
+point_count = 15
 
 [sub_resource type="Curve3D" id="Curve3D_town_maplelane"]
 _data = {
@@ -370,7 +371,7 @@ point_count = 8
 
 [sub_resource type="Curve3D" id="Curve3D_town_lakeroad"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 74, 0, 137, 0, 0, 0, 0, 0, 0, 88, 0, 146, 0, 0, 0, 0, 0, 0, 102, 0, 158, 0, 0, 0, 0, 0, 0, 110, 0, 170, 0, 0, 0, 0, 0, 0, 112, 0, 180),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 76.5, 0, 136.5, 0, 0, 0, 0, 0, 0, 88, 0, 146, 0, 0, 0, 0, 0, 0, 102, 0, 158, 0, 0, 0, 0, 0, 0, 110, 0, 170, 0, 0, 0, 0, 0, 0, 112, 0, 180),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
 point_count = 5
@@ -594,27 +595,27 @@ texture_filter = 5
 
 [sub_resource type="BoxMesh" id="BoxMesh_doorNorth1"]
 material = SubResource("StandardMaterial3D_doorpath")
-size = Vector3(2.2, 0.04, 2.35)
+size = Vector3(2.2, 0.04, 4.93)
 
 [sub_resource type="BoxMesh" id="BoxMesh_doorNorth2"]
 material = SubResource("StandardMaterial3D_doorpath")
-size = Vector3(2.2, 0.04, 1.35)
+size = Vector3(2.2, 0.04, 3.62)
 
 [sub_resource type="BoxMesh" id="BoxMesh_doorGamble"]
 material = SubResource("StandardMaterial3D_doorpath")
-size = Vector3(2.2, 0.04, 2.6)
+size = Vector3(2.2, 0.04, 6.88)
 
 [sub_resource type="BoxMesh" id="BoxMesh_doorSouthEast"]
 material = SubResource("StandardMaterial3D_doorpath")
-size = Vector3(2.2, 0.04, 4.45)
+size = Vector3(2.2, 0.04, 6.95)
 
 [sub_resource type="BoxMesh" id="BoxMesh_doorSouth1"]
 material = SubResource("StandardMaterial3D_doorpath")
-size = Vector3(2.2, 0.04, 3.35)
+size = Vector3(2.2, 0.04, 5.12)
 
 [sub_resource type="BoxMesh" id="BoxMesh_doorSouth2"]
 material = SubResource("StandardMaterial3D_doorpath")
-size = Vector3(2.2, 0.04, 1.35)
+size = Vector3(2.2, 0.04, 4.29)
 
 [node name="World" type="Node3D" unique_id=413120644]
 
@@ -897,7 +898,7 @@ transform = Transform3D(0.92307, 0, 0.38462, 0, 1, 0, -0.38462, 0, 0.92307, 99.7
 transform = Transform3D(0.51696, 0, 0.85601, 0, 1, 0, -0.85601, 0, 0.51696, 93.870, 0.09, 179.460)
 
 [node name="GarageWorkshop1" parent="Town/Buildings/FillTown" instance=ExtResource("fill_garage_workshop")]
-transform = Transform3D(-0.84120, 0, 0.54072, 0, 1, 0, -0.54072, 0, -0.84120, 78.710, 0.09, 151.860)
+transform = Transform3D(-0.84120, 0, 0.54072, 0, 1, 0, -0.54072, 0, -0.84120, 76.71, 0.09, 154.86)
 
 [node name="BarberShop1" parent="Town/Buildings/FillTown" instance=ExtResource("fill_barber_shop")]
 transform = Transform3D(-0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, -0.00000, 11.200, 0.09, 51.77)
@@ -928,9 +929,6 @@ transform = Transform3D(-0.28413, 0, -0.95878, 0, 1, 0, 0.95878, 0, -0.28413, 13
 
 [node name="TownhouseC3" parent="Town/Buildings/FillTown" instance=ExtResource("fill_townhouse_c")]
 transform = Transform3D(-0.28413, 0, -0.95878, 0, 1, 0, 0.95878, 0, -0.28413, 133.470, 0.09, 158.490)
-
-[node name="SmallChurchChapel1" parent="Town/Buildings/FillTown" instance=ExtResource("fill_small_church_chapel")]
-transform = Transform3D(-0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, -0.00000, -14.000, 0.09, 72.000)
 
 [node name="WarehouseShedA1" parent="Town/Buildings/FillTown" instance=ExtResource("fl_warehouse_shed_a")]
 transform = Transform3D(1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, 1.00000, 130.500, 0.09, 24.500)
@@ -1003,162 +1001,162 @@ transform = Transform3D(0.98058, 0, -0.19612, 0, 1, 0, 0.19612, 0, 0.98058, 126.
 [node name="Vehicles" type="Node3D" parent="Town"]
 
 [node name="Suv1" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-0.26769, 0, 0.9635, -0, 1, -0, -0.9635, 0, -0.26769, -26.700, 0.100, 287.701)
+transform = Transform3D(-0.26741, 0, 0.96358, 0, 1, 0, -0.96358, 0, -0.26741, -26.9935, 0.14, 286.524)
 vehicle_id = &"car_pickuptruck1"
 paint = Color(0.6, 0.14, 0.12, 1)
 
 [node name="Suv2" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(0.2677, 0, -0.9635, -0, 1, -0, 0.9635, 0, 0.2677, -0.100, 0.100, 288.199)
+transform = Transform3D(0.26741, 0, -0.96358, 0, 1, 0, 0.96358, 0, 0.26741, 0.1884, 0.14, 289.358)
 vehicle_id = &"car_cardelivery1"
 paint = Color(0.14, 0.19, 0.32, 1)
 
 [node name="Suv3" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(0, 0, -1, -0, 1, -0, 1, 0, 0, 35.750, 0.100, 42.800)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.8, 0.14, 44)
 vehicle_id = &"car_pickuptruck2"
 paint = Color(0.82, 0.83, 0.81, 1)
 
 [node name="Sedan1" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(-1, 0, -0, -0, 1, -0, 0, 0, -1, -2.480, 0.100, 38.460)
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -3.5, 0.14, 38.5)
 vehicle_id = &"car_carsedanblue1"
 paint = Color(0.2, 0.36, 0.55, 1)
 
 [node name="Suv4" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-1, 0, -0, -0, 1, -0, 0, 0, -1, -2.480, 0.100, 59.590)
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -3.5, 0.14, 59.6)
 vehicle_id = &"car_carvangrey1"
 paint = Color(0.3, 0.32, 0.34, 1)
 
 [node name="Suv5" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-0.79693, 0, 0.60407, -0, 1, -0, -0.60407, 0, -0.79693, -9.991, 0.100, 156.022)
+transform = Transform3D(-0.83205, 0, 0.5547, 0, 1, 0, -0.5547, 0, -0.83205, -10.8045, 0.14, 155.397)
 vehicle_id = &"car_carvangrey2"
 paint = Color(0.24, 0.34, 0.22, 1)
 
 [node name="Suv6" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-0.71645, 0, 0.69764, -0, 1, -0, -0.69764, 0, -0.71645, -15.085, 0.100, 162.269)
+transform = Transform3D(-0.72374, 0, 0.69008, 0, 1, 0, -0.69008, 0, -0.72374, -15.8335, 0.14, 161.568)
 vehicle_id = &"car_carsuvnavy1"
 paint = Color(0.62, 0.44, 0.24, 1)
 
 [node name="Suv7" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-0.04388, 0, -0.99904, -0, 1, -0, 0.99904, 0, -0.04388, 46.8238, 0.1, 88.9445)
+transform = Transform3D(-0.04344, 0, -0.99906, 0, 1, 0, 0.99906, 0, -0.04344, 46.8019, 0.14, 89.9575)
 vehicle_id = &"car_carvanwhite1"
 paint = Color(0.6, 0.14, 0.12, 1)
 
 [node name="Sedan2" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(-0.98853, 0, -0.15102, -0, 1, -0, 0.15102, 0, -0.98853, 18.973, 0.100, 110.735)
+transform = Transform3D(-0.99029, 0, -0.13899, 0, 1, 0, 0.13899, 0, -0.99029, 22.3327, 0.14, 110.597)
 vehicle_id = &"car_cartaxi1"
 paint = Color(0.86, 0.86, 0.84, 1)
 
 [node name="Suv8" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-0.79952, 0, -0.60064, -0, 1, -0, 0.60064, 0, -0.79952, 25.676, 0.100, 129.628)
+transform = Transform3D(-0.93743, 0, -0.34819, 0, 1, 0, 0.34819, 0, -0.93743, 27.2147, 0.14, 129.103)
 vehicle_id = &"car_carvanwhite2"
 paint = Color(0.14, 0.19, 0.32, 1)
 
 [node name="Suv9" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-0.27385, 0, -0.96177, -0, 1, -0, 0.96177, 0, -0.27385, 41.937, 0.100, 141.601)
+transform = Transform3D(-0.24838, 0, -0.96866, 0, 1, 0, 0.96866, 0, -0.24838, 41.6457, 0.14, 142.832)
 vehicle_id = &"car_carvanwhite3"
 paint = Color(0.82, 0.83, 0.81, 1)
 
 [node name="Sedan3" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(-0.03119, 0, -0.99951, -0, 1, -0, 0.99951, 0, -0.03119, 52.623, 0.100, 143.440)
+transform = Transform3D(-0.01266, 0, -0.99992, 0, 1, 0, 0.99992, 0, -0.01266, 52.5999, 0.14, 144.007)
 vehicle_id = &"car_carhatchgrey1"
 paint = Color(0.62, 0.13, 0.11, 1)
 
 [node name="Suv10" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(1, 0, 1e-05, -0, 1, -0, -1e-05, 0, 1, 77.730, 0.100, 114.420)
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 76.25, 0.14, 114.4)
 vehicle_id = &"car_carvanwhite4"
 paint = Color(0.3, 0.32, 0.34, 1)
 
 [node name="Suv11" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(0.99989, 0, 0.01489, -0, 1, -0, -0.01489, 0, 0.99989, 22.110, 0.100, 102.727)
+transform = Transform3D(0.99883, 0, 0.04833, 0, 1, 0, -0.04833, 0, 0.99883, 21.7867, 0.14, 102.691)
 vehicle_id = &"car_carsuvnavy2"
 paint = Color(0.24, 0.34, 0.22, 1)
 
 [node name="Suv12" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-0.99927, 0, 0.03809, -0, 1, -0, -0.03809, 0, -0.99927, 74.190, 0.100, 119.551)
+transform = Transform3D(-0.99969, 0, 0.02499, 0, 1, 0, -0.02499, 0, -0.99969, 76.2092, 0.14, 119.598)
 vehicle_id = &"car_carvangrey3"
 paint = Color(0.62, 0.44, 0.24, 1)
 
 [node name="Sedan4" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(-0.53313, 0, -0.84603, -0, 1, -0, 0.84603, 0, -0.53313, -6.393, 0.100, 184.885)
+transform = Transform3D(-0.53149, 0, -0.84706, 0, 1, 0, 0.84706, 0, -0.53149, -6.92447, 0.14, 185.739)
 vehicle_id = &"car_carsedanwhite1"
 paint = Color(0.16, 0.17, 0.19, 1)
 
 [node name="Suv13" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-0.32697, 0, -0.94503, -0, 1, -0, 0.94503, 0, -0.32697, 23.782, 0.100, 201.047)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 69, 0.11, 167.5)
 vehicle_id = &"car_carvanwhite5"
 paint = Color(0.6, 0.14, 0.12, 1)
 
 [node name="Sedan5" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(-0.13221, 0, -0.99122, -0, 1, -0, 0.99122, 0, -0.13221, 34.700, 0.100, 203.438)
+transform = Transform3D(-0.12797, 0, -0.99178, 0, 1, 0, 0.99178, 0, -0.12797, 34.6047, 0.14, 204.464)
 vehicle_id = &"car_carhatchgrey2"
 paint = Color(0.9, 0.72, 0.2, 1)
 
 [node name="Sedan6" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(-0.08978, 0, -0.99596, -0, 1, -0, 0.99596, 0, -0.08978, 43.519, 0.100, 204.459)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 79, 0.11, 175.3)
 vehicle_id = &"car_carhatchgrey3"
 paint = Color(0.55, 0.6, 0.64, 1)
 
 [node name="Suv14" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(0.10143, 0, -0.99484, -0, 1, -0, 0.99484, 0, 0.10143, 73.073, 0.100, 204.549)
+transform = Transform3D(0.09677, 0, -0.99531, 0, 1, 0, 0.99531, 0, 0.09677, 73.1962, 0.14, 205.561)
 vehicle_id = &"car_carsuvwhite1"
 paint = Color(0.14, 0.19, 0.32, 1)
 
 [node name="Sedan7" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(0.51688, 0, 0.85606, -0, 1, -0, -0.85606, 0, 0.51688, 1.219, 0.100, 185.583)
+transform = Transform3D(0.51942, 0, 0.85452, 0, 1, 0, -0.85452, 0, 0.51942, 1.79327, 0.14, 184.711)
 vehicle_id = &"car_carhatchgrey4"
 paint = Color(0.18, 0.4, 0.3, 1)
 
 [node name="Suv15" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(0.0042, 0, 0.99999, -0, 1, -0, -0.99999, 0, 0.0042, 63.331, 0.100, 201.810)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 63.3, 0.14, 200.75)
 vehicle_id = &"car_carsuvnavy3"
 paint = Color(0.82, 0.83, 0.81, 1)
 
 [node name="Sedan8" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(-0.68098, 0, 0.7323, -0, 1, -0, -0.7323, 0, -0.68098, -38.877, 0.100, 146.202)
+transform = Transform3D(-0.68232, 0, 0.73106, 0, 1, 0, -0.73106, 0, -0.68232, -39.5942, 0.14, 145.406)
 vehicle_id = &"car_carsedanblue2"
 paint = Color(0.2, 0.36, 0.55, 1)
 
 [node name="Sedan9" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(-0.84582, 0, 0.53347, -0, 1, -0, -0.53347, 0, -0.84582, -44.495, 0.100, 153.047)
+transform = Transform3D(-0.84664, 0, 0.53217, 0, 1, 0, -0.53217, 0, -0.84664, -45.3447, 0.14, 152.472)
 vehicle_id = &"car_carsedanwhite2"
 paint = Color(0.86, 0.86, 0.84, 1)
 
 [node name="Suv16" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-0.96342, 0, -0.26798, -0, 1, -0, 0.26798, 0, -0.96342, -46.851, 0.100, 166.312)
+transform = Transform3D(-0.96476, 0, -0.26312, 0, 1, 0, 0.26312, 0, -0.96476, -47.8216, 0.14, 166.606)
 vehicle_id = &"car_carvangrey4"
 paint = Color(0.3, 0.32, 0.34, 1)
 
 [node name="Sedan10" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(0.44664, 0, -0.89471, -0, 1, -0, 0.89471, 0, 0.44664, -19.267, 0.100, 137.066)
+transform = Transform3D(0.44721, 0, -0.89443, 0, 1, 0, 0.89443, 0, 0.44721, -18.8902, 0.14, 138.02)
 vehicle_id = &"car_carsedanwhite3"
 paint = Color(0.62, 0.13, 0.11, 1)
 
 [node name="Suv17" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(0.53178, 0, -0.84688, -0, 1, -0, 0.84688, 0, 0.53178, -28.468, 0.100, 142.435)
+transform = Transform3D(0.52489, 0, -0.85117, 0, 1, 0, 0.85117, 0, 0.52489, -27.9907, 0.14, 143.315)
 vehicle_id = &"car_carsuvnavy4"
 paint = Color(0.24, 0.34, 0.22, 1)
 
 [node name="Sedan11" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(-0.56925, 0, -0.82216, -0, 1, -0, 0.82216, 0, -0.56925, 81.949, 0.100, 144.259)
+transform = Transform3D(-0.63688, 0, -0.77096, 0, 1, 0, 0.77096, 0, -0.63688, 81.1446, 0.14, 143.904)
 vehicle_id = &"car_carhatchgreen1"
 paint = Color(0.16, 0.17, 0.19, 1)
 
 [node name="Suv18" parent="Town/Vehicles" instance=ExtResource("car_suv")]
-transform = Transform3D(-0.701, 0, -0.71316, -0, 1, -0, 0.71316, 0, -0.701, 95.369, 0.100, 154.594)
+transform = Transform3D(-0.70007, 0, -0.71407, 0, 1, 0, 0.71407, 0, -0.70007, 94.7068, 0.14, 155.393)
 vehicle_id = &"car_carvangrey5"
 paint = Color(0.62, 0.44, 0.24, 1)
 
 [node name="Sedan12" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(0.701, 0, 0.71316, -0, 1, -0, -0.71316, 0, 0.701, 101.991, 0.100, 156.256)
+transform = Transform3D(0.70007, 0, 0.71407, 0, 1, 0, -0.71407, 0, 0.70007, 102.736, 0.14, 155.563)
 vehicle_id = &"car_carsedanred1"
 paint = Color(0.9, 0.72, 0.2, 1)
 
 [node name="Sedan13" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(-0.52277, 0, 0.85247, -0, 1, -0, -0.85247, 0, -0.52277, -45.720, 0.100, 91.074)
+transform = Transform3D(-0.5241, 0, 0.85166, 0, 1, 0, -0.85166, 0, -0.5241, -46.2889, 0.14, 90.218)
 vehicle_id = &"car_cartaxi2"
 paint = Color(0.55, 0.6, 0.64, 1)
 
 [node name="Sedan14" parent="Town/Vehicles" instance=ExtResource("car_sedan")]
-transform = Transform3D(0.91676, 0, 0.39943, -0, 1, -0, -0.39943, 0, 0.91676, -31.849, 0.100, 71.988)
+transform = Transform3D(0.91786, 0, 0.39691, 0, 1, 0, -0.39691, 0, 0.91786, -30.8873, 0.14, 71.5945)
 vehicle_id = &"car_cartaxi3"
 paint = Color(0.18, 0.4, 0.3, 1)
 
@@ -1199,6 +1197,10 @@ vehicle_id = &"car_police1"
 [node name="Police2" parent="Town/Vehicles" instance=ExtResource("car_police")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0.1, 80)
 vehicle_id = &"car_police2"
+
+[node name="Ambulance" parent="Town/Vehicles" instance=ExtResource("car_ambulance")]
+transform = Transform3D(-0.25882, 0, 0.96593, 0, 1, 0, -0.96593, 0, -0.25882, 5.8, 0.1, 172.4)
+vehicle_id = &"car_ambulance"
 
 [node name="Industrial" type="Node3D" parent="Town/Buildings" unique_id=563644172]
 
@@ -1348,39 +1350,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 shape = SubResource("BoxShape3D_gthi0")
 
 [node name="WaffleDiner" parent="Town/Buildings" unique_id=1049913047 instance=ExtResource("waffle_diner")]
-transform = Transform3D(-0.0066801244, 0, -0.9999778, 0, 1, 0, 0.9999778, 0, -0.0066801244, 105.65, 0.09, 120.8)
+transform = Transform3D(-0.0066801244, 0, -0.9999778, 0, 1, 0, 0.9999778, 0, -0.0066801244, 108.65, 0.09, 120.8)
 
 [node name="Apartments" type="Node3D" parent="Town/Buildings" unique_id=610279891]
 
 [node name="HomeApartment" parent="Town/Buildings/Apartments" unique_id=1668394198 instance=ExtResource("apartment_block")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 32, 0.09, 110.8)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33.5, 0.09, 113.3)
 
 [node name="AptNorth1" parent="Town/Buildings/Apartments" unique_id=1989631843 instance=ExtResource("apartment_block")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40.2, 0.09, 98.6)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41.7, 0.09, 101.1)
 wall_color = Color(0.66, 0.36, 0.28, 1)
 
 [node name="AptNorth2" parent="Town/Buildings/Apartments" unique_id=369863934 instance=ExtResource("apartment_block")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 56.8, 0.09, 98)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 58.3, 0.09, 100.5)
 wall_color = Color(0.62, 0.70, 0.56, 1)
 
 [node name="AptEast" parent="Town/Buildings/Apartments" unique_id=1352518177 instance=ExtResource("apartment_block")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 66.2, 0.09, 111.15)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 67.7, 0.09, 113.65)
 wall_color = Color(0.56, 0.66, 0.76, 1)
 
 [node name="AptSouth1" parent="Town/Buildings/Apartments" unique_id=1302794565 instance=ExtResource("apartment_block")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40, 0.09, 151.6)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41.5, 0.09, 159.6)
 wall_color = Color(0.88, 0.74, 0.46, 1)
 
 [node name="AptSouth2" parent="Town/Buildings/Apartments" unique_id=1914227306 instance=ExtResource("apartment_block")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 58, 0.09, 151.8)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 59.5, 0.09, 159.8)
 wall_color = Color(0.66, 0.36, 0.28, 1)
 
 [node name="AptGamble" parent="Town/Buildings/Apartments" unique_id=191681099 instance=ExtResource("apartment_gamble")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.2, 0.09, 127.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.7, 0.09, 130)
 wall_color = Color(0.72, 0.55, 0.62, 1)
 
 [node name="AptSouthEast" parent="Town/Buildings/Apartments" unique_id=1075926340 instance=ExtResource("apartment_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.8, 0.09, 128.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.3, 0.09, 131)
 wall_color = Color(0.56, 0.66, 0.76, 1)
 
 [node name="PoliceStation" parent="Town/Buildings" unique_id=1207682879 instance=ExtResource("city_police")]
@@ -1463,7 +1465,7 @@ transform = Transform3D(-0.28413, 0, -0.95878, 0, 1, 0, 0.95878, 0, -0.28413, 14
 transform = Transform3D(-0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, -0.00000, -15.300, 0.09, 57.000)
 
 [node name="TobaccoKiosk1" parent="Town/Props/Street/Big" instance=ExtResource("st_tobacco_kiosk")]
-transform = Transform3D(-0.98413, 0, 0.17745, 0, 1, 0, -0.17745, 0, -0.98413, 67, 0.09, 97.260)
+transform = Transform3D(-0.98413, 0, 0.17745, 0, 1, 0, -0.17745, 0, -0.98413, 68.8, 0.09, 97.26)
 
 [node name="SchoolBus1" parent="Town/Props/Street/Cars" instance=ExtResource("st_school_bus")]
 transform = Transform3D(0.85601, 0, -0.51696, 0, 1, 0, 0.51696, 0, 0.85601, 64.3, 0.105, 258.9)
@@ -1487,10 +1489,10 @@ transform = Transform3D(-0.41041, 0, -0.91190, 0, 1, 0, 0.91190, 0, -0.41041, 12
 transform = Transform3D(-0.41041, 0, -0.91190, 0, 1, 0, 0.91190, 0, -0.41041, 127.750, 0.09, 100.380)
 
 [node name="SignStop3" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
-transform = Transform3D(0.98801, 0, -0.15438, 0, 1, 0, 0.15438, 0, 0.98801, 25.460, 0.09, 95.260)
+transform = Transform3D(0.98801, 0, -0.15438, 0, 1, 0, 0.15438, 0, 0.98801, 23.2, 0.09, 95.3)
 
 [node name="SignStop4" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
-transform = Transform3D(0.97618, 0, -0.21696, 0, 1, 0, 0.21696, 0, 0.97618, 80.060, 0.09, 99.760)
+transform = Transform3D(0.97618, 0, -0.21696, 0, 1, 0, 0.21696, 0, 0.97618, 83.1, 0.09, 99.8)
 
 [node name="SignStop5" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
 transform = Transform3D(0.17785, 0, -0.98406, 0, 1, 0, 0.98406, 0, 0.17785, -4.240, 0.09, 135.290)
@@ -1520,10 +1522,10 @@ transform = Transform3D(-0.98058, 0, -0.19611, 0, 1, 0, 0.19611, 0, -0.98058, 10
 transform = Transform3D(0.95548, 0, -0.29504, 0, 1, 0, 0.29504, 0, 0.95548, 70.820, 0.09, 85.160)
 
 [node name="FireHydrant2" parent="Town/Props/Street/Hydrants" instance=ExtResource("st_fire_hydrant")]
-transform = Transform3D(0.07124, 0, -0.99746, 0, 1, 0, 0.99746, 0, 0.07124, 24.950, 0.09, 108.770)
+transform = Transform3D(0.07124, 0, -0.99746, 0, 1, 0, 0.99746, 0, 0.07124, 23.4, 0.09, 108.8)
 
 [node name="FireHydrant3" parent="Town/Props/Street/Hydrants" instance=ExtResource("st_fire_hydrant")]
-transform = Transform3D(-0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, -0.00000, 71.550, 0.09, 108.980)
+transform = Transform3D(-0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, -0.00000, 74.8, 0.09, 109)
 
 [node name="FireHydrant4" parent="Town/Props/Street/Hydrants" instance=ExtResource("st_fire_hydrant")]
 transform = Transform3D(-0.78109, 0, 0.62442, 0, 1, 0, -0.62442, 0, -0.78109, 87.680, 0.09, 151.810)
@@ -1541,7 +1543,7 @@ transform = Transform3D(-0.98413, 0, 0.17745, 0, 1, 0, -0.17745, 0, -0.98413, 52
 transform = Transform3D(-0.89252, 0, 0.45101, 0, 1, 0, -0.45101, 0, -0.89252, 16.810, 0.09, 200.750)
 
 [node name="PhoneBooth1" parent="Town/Props/Street/Furniture" instance=ExtResource("st_phone_booth")]
-transform = Transform3D(-0.30925, 0, 0.95098, 0, 1, 0, -0.95098, 0, -0.30925, 17.450, 0.09, 117.460)
+transform = Transform3D(-0.30925, 0, 0.95098, 0, 1, 0, -0.95098, 0, -0.30925, 24.2, 0.09, 117.5)
 
 [node name="BikeRack1" parent="Town/Props/Street/Furniture" instance=ExtResource("st_bike_rack")]
 transform = Transform3D(0.79958, 0, 0.60056, 0, 1, 0, -0.60056, 0, 0.79958, -32.950, 0.09, 138.140)
@@ -1641,13 +1643,13 @@ transform = Transform3D(0.970143, 0, -0.242536, 0, 1, 0, 0.242536, 0, 0.970143, 
 transform = Transform3D(-0.988012, 0, 0.154377, 0, 1, 0, -0.154377, 0, -0.988012, 98.770485, 0.09, 104.38069)
 
 [node name="Bench7" parent="Town/Props/StreetStuff/CityBenches" unique_id=1626101382 instance=ExtResource("city_bench")]
-transform = Transform3D(0.071247, 0, -0.997459, 0, 1, 0, 0.997459, 0, 0.071247, 25.987936, 0.09, 108.63493)
+transform = Transform3D(0.071247, 0, -0.997459, 0, 1, 0, 0.997459, 0, 0.071247, 24.2, 0.09, 108.6)
 
 [node name="Bench8" parent="Town/Props/StreetStuff/CityBenches" unique_id=692844845 instance=ExtResource("city_bench")]
-transform = Transform3D(-0.936329, 0, 0.351123, 0, 1, 0, -0.351123, 0, -0.936329, 33.91098, 0.09, 142.84062)
+transform = Transform3D(-0.936329, 0, 0.351123, 0, 1, 0, -0.351123, 0, -0.936329, 36, 0.09, 138.8)
 
 [node name="Bench9" parent="Town/Props/StreetStuff/CityBenches" unique_id=309144885 instance=ExtResource("city_bench")]
-transform = Transform3D(-0.923077, 0, -0.384615, 0, 1, 0, 0.384615, 0, -0.923077, 70.70949, 0.09, 144.32938)
+transform = Transform3D(-0.923077, 0, -0.384615, 0, 1, 0, 0.384615, 0, -0.923077, 70, 0.09, 150.8)
 
 [node name="Bench10" parent="Town/Props/StreetStuff/CityBenches" unique_id=1830718684 instance=ExtResource("city_bench")]
 transform = Transform3D(0.868243, 0, 0.496139, 0, 1, 0, -0.496139, 0, 0.868243, -21.447315, 0.09, 129.77812)
@@ -1823,31 +1825,34 @@ shape = SubResource("BoxShape3D_park_fence6")
 [node name="DoorPaths" type="Node3D" parent="Town/Props"]
 
 [node name="North1" type="MeshInstance3D" parent="Town/Props/DoorPaths"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.375, 0.11, 93.225)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.875, 0.11, 94.434)
 mesh = SubResource("BoxMesh_doorNorth1")
 
 [node name="North2" type="MeshInstance3D" parent="Town/Props/DoorPaths"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.975, 0.11, 93.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.475, 0.11, 94.491)
 mesh = SubResource("BoxMesh_doorNorth2")
 
 [node name="Gamble" type="MeshInstance3D" parent="Town/Props/DoorPaths"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.2, 0.11, 133)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.7, 0.11, 137.643)
 mesh = SubResource("BoxMesh_doorGamble")
 
 [node name="SouthEast" type="MeshInstance3D" parent="Town/Props/DoorPaths"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.625, 0.11, 134.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.125, 0.11, 138.672)
 mesh = SubResource("BoxMesh_doorSouthEast")
 
 [node name="South1" type="MeshInstance3D" parent="Town/Props/DoorPaths"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.175, 0.11, 145.725)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.675, 0.11, 152.838)
 mesh = SubResource("BoxMesh_doorSouth1")
 
 [node name="South2" type="MeshInstance3D" parent="Town/Props/DoorPaths"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.175, 0.11, 146.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.675, 0.11, 153.452)
 mesh = SubResource("BoxMesh_doorSouth2")
 
 [node name="CentralPark" parent="Town/Props" unique_id=761655038 instance=ExtResource("central_park")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0.09, 114)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0.09, 116.5)
+
+[node name="ParkingLot" parent="Town/Props" instance=ExtResource("parking_lot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 0.09, 174)
 
 [node name="RoadDecals" type="Node3D" parent="Town/Props" unique_id=155810793]
 
@@ -1870,10 +1875,10 @@ transform = Transform3D(-0.4472, 0, -0.8944, 0, 1, 0, 0.8944, 0, -0.4472, 77.325
 transform = Transform3D(-0.2873, 0, -0.9578, 0, 1, 0, 0.9578, 0, -0.2873, 115.0743, 0.102, 102.2795)
 
 [node name="Manhole7" parent="Town/Props/RoadDecals" unique_id=99514303 instance=ExtResource("decal_manhole")]
-transform = Transform3D(-0.7474, 0, -0.6644, 0, 1, 0, 0.6644, 0, -0.7474, 25.1838, 0.102, 128.7375)
+transform = Transform3D(-0.7474, 0, -0.6644, 0, 1, 0, 0.6644, 0, -0.7474, 25, 0.102, 131.5)
 
 [node name="Manhole8" parent="Town/Props/RoadDecals" unique_id=1818301208 instance=ExtResource("decal_manhole")]
-transform = Transform3D(0.9884, 0, -0.1521, 0, 1, 0, 0.1521, 0, 0.9884, 73.847, 0.102, 130.7605)
+transform = Transform3D(0.9884, 0, -0.1521, 0, 1, 0, 0.1521, 0, 0.9884, 77.6, 0.102, 132)
 
 [node name="Manhole9" parent="Town/Props/RoadDecals" unique_id=2054818619 instance=ExtResource("decal_manhole")]
 transform = Transform3D(-0.9715, 0, 0.237, 0, 1, 0, -0.237, 0, -0.9715, 174.1048, 0.102, -6.0451)
@@ -1942,7 +1947,7 @@ transform = Transform3D(-0.3785, 0, 0.9256, 0, 1, 0, -0.9256, 0, -0.3785, 58.046
 transform = Transform3D(-0.4753, 0, 0.8798, 0, 1, 0, -0.8798, 0, -0.4753, 101.4784, 0.102, 100.3224)
 
 [node name="Damage5" parent="Town/Props/RoadDecals" unique_id=2141197009 instance=ExtResource("decal_damage")]
-transform = Transform3D(0.7282, 0, 0.6853, 0, 1, 0, -0.6853, 0, 0.7282, 51.1059, 0.102, 143.0352)
+transform = Transform3D(0.7282, 0, 0.6853, 0, 1, 0, -0.6853, 0, 0.7282, 51, 0.102, 146.9)
 
 [node name="Damage6" parent="Town/Props/RoadDecals" unique_id=584083913 instance=ExtResource("decal_damage")]
 transform = Transform3D(-0.3849, 0, 0.923, 0, 1, 0, -0.923, 0, -0.3849, 158.7127, 0.102, 31.0416)

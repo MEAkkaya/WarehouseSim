@@ -21,7 +21,7 @@ const WOODS: Array[Rect2] = [Rect2(104, 118, 40, 110), Rect2(150, 70, 70, 36), R
 
 ## The two special apartment buildings (centre of the footprint, front faces south).
 ## The apartment block with the gambling flat (read from the node Town/Buildings/Apartments/AptGamble).
-static var GAMBLING_SPOT := Vector2(40.2, 127.5)
+static var GAMBLING_SPOT := Vector2(41.7, 130.0)
 ## Where the train waits (the node Town/Buildings/Station).
 static var STATION_SPOT := Vector2(121.5, 108)
 
@@ -50,8 +50,9 @@ const KEEP_OUT: Array[Rect2] = [
 	Rect2(-17, 88, 34, 46),
 ]
 
-## Grass grows here but no trees or bushes are scattered: the courtyard between the apartment blocks.
-const NO_TREES: Array[Rect2] = [Rect2(29, 92, 43, 45)]
+## Grass grows here but no trees or bushes are scattered: the courtyard between the apartment blocks and the
+## clinic's ambulance bay.
+const NO_TREES: Array[Rect2] = [Rect2(27, 92, 48, 50), Rect2(-10, 167, 21, 11)]
 
 # Sample points along roads/rail for fast "is this rectangle on a road?" checks.
 static var _road_samples: Array = []

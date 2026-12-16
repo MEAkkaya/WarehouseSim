@@ -35,7 +35,7 @@ hotbar). There, **Left click** or **E** takes the chosen thing off, into the fir
 - `GameState` (scripts/core/game_state.gd): bank, health, energy, the clock, shift pay + multiplier,
   clock-in/out, pass-out, phone state. Emits signals; knows nothing about scenes.
 - `Career` (scripts/core/career.gd): fixed warehouse rules + strikes, today's absurd event (at most one per day), being caught + ban, ranking,
-  furniture perks, rent, the ending.
+  furniture perks, rent.
 
 - `SaveGame` (scripts/core/save_game.gd): ONE save slot (user://savegame.json) + a backup of the last good save
   (savegame.bak; written via a temp file, loading falls back to the backup). Saves bank, health, energy, date, furniture,
@@ -168,7 +168,7 @@ at your speed in the direction you walk, never up or down - so you can jump onto
 can be climbed without knocking the stock off.
 
 ## Dangers and mischief
-- Energy drains on shift; at zero you pass out (half pay, wake outside, 2 h lost).
+- Working makes you tired; at full tiredness on shift you pass out (half pay, wake outside, 2 h lost). See "Energy and meals".
 - **No supervisors or co-workers are in the warehouse at the moment** (persistent characters are to come), so nothing
   catches you: phone, smoking or eating at work have no consequence. The code for it is still there:
 - Getting caught (`WarehouseSite._on_caught`): the camera turns to whoever caught you (`Player.look_at_point`), they say
@@ -488,12 +488,12 @@ your flat reopens it. Full description: [CHARACTERS.md](CHARACTERS.md). (The fir
 
 ## Sleeping, notifications, box details
 - **Sleeping** (`HomeBed`): interact with the bed -> the camera lies on the mattress (Player.sleep_blend / sleep_eye), the screen dims and the
-  clock runs at 30 in-game minutes per second. Energy (the bed's `sleep_restore` per 8 h night) and health come back as the hours pass.
+  clock runs at 30 in-game minutes per second. Tiredness goes (the bed's `sleep_restore` per 8 h night) and health comes back as the hours pass.
   E or a left click gets you up at any time. The weekly rent (Monday midnight) is still charged.
 - **Order results** (belt check): the signal tower at the end of the belt (`VerdictLamp`) lights green or red with a ding or a buzzer.
 - **Carried box**: its details (size, space, weight, contents, bill) are listed on the right side, half transparent
   (`Box.get_detail_lines` -> `PlayerHUD.set_carry_lines`).
-- Bike speeds are exports on the bike (see "Vehicles and the bicycle"). Food energy is `energy_restore` in data/items/*.tres (2.5 x the old values).
+- Bike speeds are exports on the bike (see "Vehicles and the bicycle"). What food does is the "Meal" group in data/items/*.tres (see "Energy and meals").
 - Letters: each tower is lettered A to E from its west side. Bills go X, Y, Z, each A upwards.
 
 ## Signs and labels
@@ -704,3 +704,22 @@ collision box.
   `standing_up` starts where the body lies and it gets up. Health 0 = ragdoll; it gets up again at its start spot after 25 s (`revive_seconds`).
 - Four dummies stand on the entrance street (world.tscn `Fighters`: z 88-96, x -2..2); two of them wander.
 - Not done yet: the dummies do not hit back, the player cannot be hit, no kick (the clip `kick_left` is in the library), no hit sounds.
+
+## Energy and meals (GameState)
+- **Energy is stamina.** Sprinting, jumping, swimming, punching, throwing, carrying while sprinting, fast pedalling, wheelies, bunny hops,
+  ollies and skate pushes use it (`Player.*_ENERGY`, `Vehicle.exertion`). Sprinting empties a full bar in about 12 s. It refills 1.5 s after
+  you stop. Run it to zero and you are winded: nothing strenuous until a quarter is back.
+- **Tiredness** builds with the hours (faster on shift and with exertion) and takes the top off the energy bar (the dark segment). Only sleep
+  (and a little a well) removes it.
+- **Meals:** the last three things you ate are active, each for some in-game hours: more max health, more max energy, faster recovery,
+  slow healing, staying awake. Eating the same thing again restarts it. The HUD shows the three slots with the hours left. Drinks and pills
+  also give a little energy at once; medicine only heals.
+- There is no money goal any more: the bank app just shows your balance.
+
+## Ambulance, parking and the apartment loop
+- `scenes/vehicles/car_ambulance.tscn`: a driveable car like the sedan and SUV (model: `ambulance.py`); its beacons flash while you drive.
+- Cars have three collision boxes (bonnet, cabin, rear) that follow their shape.
+- Street cars stand with one side on the pavement; street lamps stand at the pavement's outer edge.
+- `scenes/props/parking_lot.tscn`: a flat car park off Lake Road (model: `parking_lot.py`).
+- `SaveGame.LAYOUT`: bump it when buildings or roads move. Older saves keep your money and things, but the player and vehicles go back to the
+  places the world scene gives them.

@@ -123,6 +123,8 @@ var _charge: float = 0.0
 var _jump_armed: bool = false
 var _push: float = -1.0        # 0..1 through a push, -1 = not pushing
 var _push_blend: float = 0.0
+var _still_for: float = 0.0    # standing on the board going nowhere...
+var _idle_blend: float = 0.0   # ...0..1 into the relaxed stance, one foot on the ground
 var _slide: float = 0.0        # 0..1 into a powerslide
 var _sliding: bool = false
 var _lean: float = 0.0         # carving (rad, positive = right)
@@ -422,11 +424,12 @@ func _drive_brake_and_push(delta: float, along: Vector3) -> void:
 		elif along.y < 0.12:
 			speed = move_toward(speed, -back_speed, 2.2 * delta)
 		return
-	var may_push := throttle > 0.2 and not crouch_held and not jump_held and speed < push_top_speed and along.y < 0.35 \
+	var may_push := rider != null and GameState.can_exert() and throttle > 0.2 and not crouch_held and not jump_held and speed < push_top_speed and along.y < 0.35 \
 			and is_on_floor() and not manual
 	if _push < 0.0:
 		if may_push:
 			_push = 0.0
+			exertion += 1.5
 		return
 	if crouch_held or jump_held:
 		_push = -1.0
@@ -473,6 +476,7 @@ func _roll_back() -> void:
 
 # ------------------------------------------------------------------------------------------ jumping and flying
 func _ollie(along: Vector3) -> void:
+	exertion += 4.0
 	var power := lerpf(ollie_speed_min, ollie_speed_max, _charge)
 	_charge = 0.0
 	Cues.at(self, &"deck_pop", 0.0, randf_range(0.95, 1.08))
@@ -1100,6 +1104,10 @@ func _update_looks(delta: float) -> void:
 	_push_blend = move_toward(_push_blend, 1.0 if _push >= 0.0 and state == State.ROLL else 0.0, delta * 6.0)
 	_slide = move_toward(_slide, 1.0 if _sliding and state == State.ROLL else 0.0, delta * 6.0)
 	_manual_blend = move_toward(_manual_blend, 1.0 if manual else 0.0, delta * 6.0)
+	var still := rider != null and state == State.ROLL and absf(speed) < 0.25 and is_on_floor() and _push < 0.0 \
+			and not jump_held and not crouch_held and not manual and _trick_at >= 1.0
+	_still_for = _still_for + delta if still else 0.0
+	_idle_blend = move_toward(_idle_blend, 1.0 if _still_for > 0.35 else 0.0, delta * (2.5 if _still_for > 0.35 else 5.0))
 	var carve := _steer * clampf(absf(speed) / 6.0, 0.0, 1.0) * 0.3 if state == State.ROLL else 0.0
 	_lean = lerpf(_lean, carve, 1.0 - exp(-9.0 * delta))
 	var pitch := _slope
@@ -1291,8 +1299,8 @@ func get_rider_pose() -> RiderPose:
 		back = back.lerp(ground, _push_blend)
 		front = front.lerp(Vector3(-0.01 * s, DECK + 0.085, -0.1), _push_blend)
 	var up := 0.2 if state == State.AIR else 0.0
-	var front_hand := _pose.hips + Vector3((0.13 + 0.14 * low) * s, 0.1 + up + wobble, -0.5)
-	var back_hand := _pose.hips + Vector3((0.1 + 0.14 * low) * s, 0.04 + up * 0.8 - wobble, 0.48)
+	var front_hand := _pose.hips + Vector3((0.11 + 0.14 * low) * s, 0.0 + up + wobble, -0.4)
+	var back_hand := _pose.hips + Vector3((0.08 + 0.14 * low) * s, -0.03 + up * 0.8 - wobble, 0.39)
 	if rider != null and not rider.third_person:   # (through your own eyes the arms stay low, out of the way)
 		front_hand = _pose.hips + Vector3((0.06 + 0.1 * low) * s, -0.14 + up * 0.5, -0.36)
 		back_hand = _pose.hips + Vector3((0.04 + 0.1 * low) * s, -0.14 + up * 0.5, 0.36)
@@ -1312,6 +1320,26 @@ func get_rider_pose() -> RiderPose:
 				back_hand = back_hand.lerp(tip * Vector3(0.02 * s, DECK + 0.03, 0.39), _grab_blend)
 		_pose.spine_lean += 0.3 * _grab_blend
 		_pose.hips.y -= 0.08 * _grab_blend
+	# Standing still: up off the knees, front foot on the board, the other on the ground beside it, arms loose.
+	if _idle_blend > 0.0:
+		var idle := smoothstep(0.0, 1.0, _idle_blend)
+		var time := Time.get_ticks_msec() / 1000.0
+		_pose.facing = lerpf(_pose.facing, -0.55 * s, idle)
+		_pose.head_turn = lerpf(_pose.head_turn, (0.35 + 0.3 * sin(time * 0.37)) * s, idle)
+		_pose.hips = _pose.hips.lerp(Vector3(0.11 * s, 0.94 + sin(time * 1.7) * 0.006, 0.02), idle)
+		_pose.pelvis_lean = lerpf(_pose.pelvis_lean, 0.0, idle)
+		_pose.spine_lean = lerpf(_pose.spine_lean, 0.03, idle)
+		_pose.head_lean = lerpf(_pose.head_lean, 0.0, idle)
+		front = front.lerp(Vector3(-0.015 * s, DECK + 0.085, -0.17), idle)
+		var ground := Vector3(0.25 * s, 0.09, 0.14)
+		back = back.lerp(ground, idle) + Vector3.UP * sin(PI * idle) * 0.08
+		var sideways := Basis(Vector3.UP, _pose.facing) * Vector3.RIGHT
+		var ahead := Basis(Vector3.UP, _pose.facing) * Vector3.FORWARD
+		var rest := _pose.hips + Vector3(0.0, -0.04, 0.0) + ahead * 0.03
+		# (the hand that is "front" hangs on the body side that faces the nose)
+		var nose_side := 1.0 if sideways.z < 0.0 else -1.0
+		front_hand = front_hand.lerp(rest + sideways * 0.25 * nose_side, idle)
+		back_hand = back_hand.lerp(rest - sideways * 0.25 * nose_side, idle)
 	# (which of the body's own sides is in front depends on the stance; pushing, the left side is left either way)
 	var swap := switch_stance
 	_pose.left_foot = back if swap else front
@@ -1327,7 +1355,7 @@ func get_rider_pose() -> RiderPose:
 func get_eye_position() -> Vector3:
 	var s := _stance()
 	var ahead := Vector3((0.14 + 0.28 * _crouch) * s, 0.0, 0.0).lerp(Vector3(0.0, 0.0, -0.3), _push_blend)
-	return Vector3(-0.1 * _crouch * s, DECK + 1.55 - 0.45 * _crouch, 0.0) + ahead
+	return Vector3(-0.1 * _crouch * s, DECK + 1.55 - 0.45 * _crouch, 0.0) + ahead.lerp(Vector3(0.11 * s, 0.0, -0.06), _idle_blend)
 
 
 func get_view_roll() -> float:
@@ -1348,6 +1376,8 @@ func get_view_fov_boost() -> float:
 
 ## Up a ramp and back the camera takes its time coming round.
 func get_view_follow_scale() -> float:
+	if _sliding:
+		return 0.18
 	return 0.3 if _slow_view > 0.0 else 1.0
 
 

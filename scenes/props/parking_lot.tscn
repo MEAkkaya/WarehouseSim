@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/parking_lot.glb" id="lot"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/parking.glb" id="sign"]
+[ext_resource type="Material" path="res://assets/materials/asphalt.tres" id="asphalt"]
+
+[sub_resource type="BoxShape3D" id="Post"]
+size = Vector3(0.14, 2.9, 0.14)
+
+[node name="ParkingLot" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("lot")]
+
+[node name="slab" parent="Model" index="0"]
+layers = 2
+surface_material_override/0 = ExtResource("asphalt")
+
+[node name="Sign" parent="." instance=ExtResource("sign")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9, 2.4, -1.5)
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="SignPost" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.45, -1.5)
+shape = SubResource("Post")
+
+[editable path="Model"]

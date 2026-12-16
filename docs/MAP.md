@@ -163,11 +163,15 @@ makes any item heal.
 - **Non-enterable buildings** (`Town/Buildings/Fill` and `Town/Buildings/FillTown`, scenes `scenes/buildings/fill/<model>.tscn` = glb + a box collider). Each stands 3.2 m back from the road edge, front facing the road
   (checked: no overlap with roads, lakes, fields, the railway or other buildings).
   - Along the south part of `MainRoad` (z 236-290): office block, two mid-rise apartment blocks, fire station, school, small library, corner shop + cafe + laundromat (a terrace), water tower.
-  - Town streets and edges: office block (Orchard Lane, x -40), chapel (Entrance Street, x -14, z 72), barber + small diner (Entrance Street east side, z 53-64), a 3-house terrace on the wedge west of the south loop (-30, 163),
+  - Town streets and edges: office block (Orchard Lane, x -40), barber + small diner (Entrance Street east side, z 53-64), a 3-house terrace on the wedge west of the south loop (-30, 163),
     a 3-house terrace and a garage on Lake Road, a motel (Hill Court, 100, 69), auto repair (Terrace Road), a 2-house terrace on Main Road (135, 155).
   - Models built but NOT placed: `townhouse` rows beyond those, `warehouse_shed_a/b`, `storage_units`, `grain_silo_cluster`, `parking_garage` (open-sided, would need its own collider).
 - **Street assets**: 47 free (CC0) or self-made models in `assets/models/street/` (cars, trees, fences, signs, playground...), credits in docs/CREDITS.md. Not placed in the world yet, like the earlier props
   (traffic light, hydrant, ATM, bus stop...).
+- **Apartment loop** (2026-12-16): `GreenStreet` was widened (x 19 to 79, south side at z 147), the apartment block and central park moved
+  with it, the two south blocks moved further south, and a flat car park (`Town/Props/ParkingLot`) sits between Green Street and Terrace Road.
+  Street cars stand half on the pavement. The chapel on Entrance Street is gone: the town has one church.
+- **Library**: three free-standing stacks with aisles and a cross aisle along the back wall.
 - **Cars**: all parked cars are drivable (`Town/Vehicles`: street sides, the warehouse parking lot, the police station), see docs/SYSTEMS.md "Cars".
 - **Apartments** (2026-12-16): `apartment_block.tscn` and `apartment_block_gamble.tscn` have a new low-poly exterior (`assets/models/buildings/apartment_shell.glb`);
   interiors, doors and collisions as before. Each block's colour is the `wall_color` export on its root (set in world.tscn).

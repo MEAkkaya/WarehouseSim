@@ -210,6 +210,10 @@ func _drive(delta: float) -> void:
 	else:   # (flying: only the air slows you)
 		speed = move_toward(speed, 0.0, air_drag * speed * speed * delta)
 	_drive_wheelie(delta)
+	if boost and is_pedalling():   # (standing on the pedals)
+		exertion += 7.0 * delta
+	if _wheelie > 0.1:
+		exertion += 2.5 * delta
 	var yaw_rate := _drive_steering(delta, grip) * lerpf(1.0, wheelie_steering, clampf(_wheelie / 0.25, 0.0, 1.0))
 	yaw_rate *= lerpf(1.0, skid_turning, _skid)
 	_scrape_wait = maxf(0.0, _scrape_wait - delta)
@@ -305,6 +309,7 @@ func _drive_hop(delta: float) -> float:
 	var power := 0.0
 	if _hop_armed and not jump_held and grounded:
 		power = lerpf(hop_speed_min, hop_speed_max, _crouch) * lerpf(standing_hop, 1.0, smoothstep(0.0, 3.0, absf(speed)))
+		exertion += 6.0
 	if not jump_held:
 		_hop_armed = false
 	_crouch = move_toward(_crouch, 0.0, delta * 7.0)
@@ -760,6 +765,11 @@ func get_eye_position() -> Vector3:
 
 func get_view_roll() -> float:
 	return _shown_lean() * camera_roll_factor + sin(_crank_angle) * 0.012 * _standing
+
+
+## In a skid the bike swings round under you: the view follows lazily.
+func get_view_follow_scale() -> float:
+	return lerpf(1.0, 0.2, _skid)
 
 
 func get_view_pitch() -> float:

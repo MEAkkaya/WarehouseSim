@@ -1,8 +1,7 @@
 extends Node
 ## The "career" side of the game, registered as an AUTOLOAD named "Career" next to
 ## GameState: the fixed warehouse rules and being caught/banned, the boss's absurd
-## daily EVENT, the best-employee ranking, home furniture and its perks, rent, and
-## the ending when the bank reaches the goal.
+## daily EVENT, the best-employee ranking, home furniture and its perks, and rent.
 ##
 ## GameState holds the raw numbers (money, energy, the clock); Career decides what
 ## the bigger rules of the job do with them.
@@ -12,8 +11,6 @@ extends Node
 signal caught(reason: String, by: Node3D)
 ## Today's event changed (a new day began). `event` is null on a quiet day.
 signal event_changed(event: EventData)
-## The bank reached the goal for the first time.
-signal retired
 
 ## How long the warehouse refuses you after being caught, in in-game hours.
 const CAUGHT_BAN_HOURS: float = 3.0
@@ -32,8 +29,8 @@ const RENT_PER_WEEK: int = 25
 const BEST_EMPLOYEE_BONUS: int = 150
 ## You need at least this many correct orders in a day to count as "best employee".
 const ORDERS_FOR_BONUS: int = 3
-const DEFAULT_SLEEP_RESTORE: float = 60.0
-const BASE_MAX_ENERGY: float = 100.0
+## Tiredness a full night takes away in the starter bed.
+const DEFAULT_SLEEP_RESTORE: float = 70.0
 ## Co-workers get this many orders per in-game hour at skill 1.0.
 const NPC_ORDERS_PER_HOUR: float = 0.45
 
@@ -57,16 +54,13 @@ var orders_today: int = 0
 var employees: Array[Dictionary] = []
 var owned_furniture: Array[FurnitureData] = []
 var sleep_restore: float = DEFAULT_SLEEP_RESTORE
-## Multiplies off-shift energy regeneration (from furniture).
+## How much faster energy comes back (from furniture).
 var regen_multiplier: float = 1.0
-## After the ending the game goes on as free play.
-var free_play: bool = false
 
 var _event_pool: Array[EventData] = []
 var _furniture_pool: Array[FurnitureData] = []
 var _rng := RandomNumberGenerator.new()
 var _caught_pending: bool = false
-var _retired: bool = false
 
 
 func _ready() -> void:
@@ -99,8 +93,6 @@ func reset() -> void:
 	banned_until = -1.0
 	orders_today = 0
 	owned_furniture.clear()
-	free_play = false
-	_retired = false
 	_caught_pending = false
 	_recompute_perks()
 	_reset_employees()
@@ -273,15 +265,16 @@ func _recompute_perks() -> void:
 		sleep_restore = maxf(sleep_restore, furniture.sleep_restore)
 		regen_multiplier *= furniture.regen_multiplier
 		bonus += furniture.max_energy_bonus
-	GameState.max_energy = BASE_MAX_ENERGY + bonus
-	GameState.energy = minf(GameState.energy, GameState.max_energy)
-	GameState.energy_changed.emit(GameState.energy, GameState.max_energy)
+	GameState.furniture_energy = bonus
+	GameState.recovery_factor = regen_multiplier
+	GameState.refresh_body()
 
 
-## Sleeping at home: time passes, energy comes back according to the best bed.
+## Sleeping at home: time passes, tiredness goes according to the best bed.
 func sleep_for(hours: float) -> void:
 	GameState.advance_hours(hours)
-	GameState.restore_energy(sleep_restore)
+	GameState.rest(sleep_restore)
+	GameState.restore_energy(GameState.max_energy)
 	GameState.heal(GameState.max_health)
 
 
@@ -291,7 +284,7 @@ func get_save_data() -> Dictionary:
 	var ids: Array = []
 	for furniture in owned_furniture:
 		ids.append(String(furniture.id))
-	return {"furniture": ids, "banned_until": banned_until, "free_play": free_play, "retired": _retired}
+	return {"furniture": ids, "banned_until": banned_until}
 
 
 ## Call after GameState.load_save_data() (today's event depends on the date).
@@ -302,22 +295,5 @@ func load_save_data(data: Dictionary) -> void:
 			if String(furniture.id) == str(id):
 				owned_furniture.append(furniture)
 	banned_until = float(data.get("banned_until", -1.0))
-	free_play = bool(data.get("free_play", false))
-	_retired = bool(data.get("retired", false))
 	_recompute_perks()
 	pick_event()
-
-
-# ---- Ending ---------------------------------------------------------------------------
-
-## Called whenever money arrives: the first time the bank reaches the goal, you retire.
-func check_retirement() -> void:
-	if _retired or free_play or GameState.bank < GameState.GOAL:
-		return
-	_retired = true
-	retired.emit()
-
-
-## "Keep playing" after the ending.
-func continue_free_play() -> void:
-	free_play = true

@@ -15,7 +15,7 @@ const LAMP_SPACING := 26.0
 const POLE_SPACING := 34.0
 ## Distance from the edge of the road to the lamp (on the sidewalk, which is 2 m wide) / the pole
 ## (behind the sidewalk).
-const LAMP_SET_BACK := 1.0
+const LAMP_SET_BACK := 1.75
 const POLE_SET_BACK := 2.7
 const DASH_LENGTH := 2.4
 const DASH_PERIOD := 6.0

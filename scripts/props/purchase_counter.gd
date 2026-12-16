@@ -33,6 +33,7 @@ func interact(who: Node) -> void:
 		(who as Player).hud.deny()
 		return
 	GameState.restore_energy(energy)
+	GameState.rest(energy * 0.5)
 	Stats.add(stat_key)
 	Cues.play(self, &"coin", -10.0)
 	Cues.play(self, &"gulp" if stat_key == &"drinks" else &"munch", -8.0)

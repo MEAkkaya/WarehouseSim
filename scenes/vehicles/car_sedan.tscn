@@ -1,12 +1,18 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/vehicles/car.gd" id="car"]
 [ext_resource type="PackedScene" path="res://assets/models/vehicles/car_sedan.glb" id="body"]
 [ext_resource type="PackedScene" path="res://assets/models/vehicles/car_wheel_sedan.glb" id="wheel"]
 [ext_resource type="PackedScene" path="res://assets/models/vehicles/car_steering_wheel.glb" id="steer"]
 
-[sub_resource type="BoxShape3D" id="Box"]
-size = Vector3(1.82, 1.05, 4.5)
+[sub_resource type="BoxShape3D" id="BoxFront"]
+size = Vector3(1.82, 0.52, 1.35)
+
+[sub_resource type="BoxShape3D" id="BoxCabin"]
+size = Vector3(1.82, 1.16, 2.20)
+
+[sub_resource type="BoxShape3D" id="BoxRear"]
+size = Vector3(1.82, 0.64, 0.95)
 
 [sub_resource type="SphereShape3D" id="Ball"]
 radius = 0.33
@@ -22,9 +28,17 @@ view_follow = 16.0
 chase_follow = 6.0
 exit_offsets = Array[Vector3]([Vector3(-1.46, 0, 0.1), Vector3(1.46, 0, 0.1), Vector3(0, 0, 2.95), Vector3(0, 0, -2.95)])
 
+[node name="CollisionFront" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.660, -1.575)
+shape = SubResource("BoxFront")
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
-shape = SubResource("Box")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.980, 0.200)
+shape = SubResource("BoxCabin")
+
+[node name="CollisionRear" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.720, 1.775)
+shape = SubResource("BoxRear")
 
 [node name="TyreFL" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6975, 0.33, -1.38)

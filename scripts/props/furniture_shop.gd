@@ -29,7 +29,7 @@ func interact(who: Node) -> void:
 func _perk_text(furniture: FurnitureData) -> String:
 	var parts: PackedStringArray = []
 	if furniture.sleep_restore > 0.0:
-		parts.append("sleep gives +%d energy" % roundi(furniture.sleep_restore))
+		parts.append("a night takes away %d%% tiredness" % roundi(furniture.sleep_restore))
 	if furniture.regen_multiplier != 1.0:
 		parts.append("resting x%.1f" % furniture.regen_multiplier)
 	if furniture.max_energy_bonus > 0.0:

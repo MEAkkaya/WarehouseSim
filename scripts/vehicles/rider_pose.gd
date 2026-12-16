@@ -25,6 +25,8 @@ var facing: float = 0.0
 var head_turn: float = 0.0
 ## True: the hands just hang off the arms (balancing) instead of closing round grips.
 var loose_hands: bool = false
+## Loose hands: how much the back of the hand faces up rather than out (small = palms in, big = palms down).
+var hand_top_up: float = 0.3
 ## Toes pointing down (radians).
 var left_foot_pitch: float = 0.0
 var right_foot_pitch: float = 0.0

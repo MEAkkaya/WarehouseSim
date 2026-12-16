@@ -65,6 +65,8 @@ var boost: bool = false
 var lift: bool = false      # pull the front up (a wheelie), for those that can
 var jump_held: bool = false # the jump key, for those that can
 var crouch_held: bool = false # the crouch key, for those that can
+## Energy the rider has put in since it was last taken (pedalling hard, hopping...).
+var exertion: float = 0.0
 ## Signed speed along the vehicle's nose (m/s, negative = backwards).
 var speed: float = 0.0
 
@@ -476,6 +478,12 @@ func _on_recovered() -> void:
 
 
 ## The first-person camera, in the space of `visual`.
+func take_exertion() -> float:
+	var spent := exertion
+	exertion = 0.0
+	return spent
+
+
 func get_eye_position() -> Vector3:
 	var eye := visual.get_node_or_null("Eye") as Node3D
 	return eye.position if eye != null else Vector3(0.0, 1.5, 0.0)

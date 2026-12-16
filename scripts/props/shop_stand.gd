@@ -105,8 +105,8 @@ func get_prompt(_who: Node) -> String:
 	var extra: PackedStringArray = []
 	if item.health_restore > 0.0:
 		extra.append("+%d health" % roundi(item.health_restore))
-	if item.energy_restore > 0.0:
-		extra.append("+%d energy" % roundi(item.energy_restore))
+	if not item.get_effect_text().is_empty():
+		extra.append(item.get_effect_text())
 	if item.delivered:
 		extra.append("left outside the shop")
 	if not extra.is_empty():

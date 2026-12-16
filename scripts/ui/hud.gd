@@ -24,6 +24,9 @@ var _toast_id: int = 0
 var _deny_tween: Tween = null
 var _health_bar: ProgressBar
 var _energy_bar: ProgressBar
+var _tired_block: ColorRect
+var _meal_slots: Array[Dictionary] = []
+const BAR_PIXELS := 230.0
 var _inventory: Inventory = null
 var _slot_panels: Array[PanelContainer] = []
 ## Per slot: the picture of the item (a little 3D scene rendered once into a texture),
@@ -60,7 +63,6 @@ func _ready() -> void:
 	GameState.payout_made.connect(_on_payout_made)
 	GameState.money_moved.connect(func(amount: int, what: String) -> void: feed.add(MONEY_ICON, what, amount, true))
 	GameState.announcement.connect(_show_announcement)
-	Career.retired.connect(_show_ending)
 	_refresh_status()
 
 
@@ -73,6 +75,12 @@ func _build_vitals() -> void:
 	$Root.add_child(column)
 	_health_bar = _make_bar(column, "HP", Color(0.85, 0.2, 0.2))
 	_energy_bar = _make_bar(column, "EN", Color(0.95, 0.8, 0.2))
+	# the part of the energy bar that tiredness has taken: dark, at its right end
+	_tired_block = ColorRect.new()
+	_tired_block.color = Color(0.36, 0.32, 0.5, 0.95)
+	_tired_block.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_energy_bar.add_child(_tired_block)
+	_build_meals(column)
 
 
 func _make_bar(parent: Control, caption: String, fill_color: Color) -> ProgressBar:
@@ -103,65 +111,10 @@ func _make_bar(parent: Control, caption: String, fill_color: Color) -> ProgressB
 	return bar
 
 
-const ENDING_TEXT := "The number on the screen finally says it: $1,000,000.
-
-You hand in your badge, buy the little house by the lake, and never touch a cardboard box again.
-
-Retirement: achieved. The company would like you to know that you will be missed, and that your replacement is already on shift."
-
 var _fade: ColorRect
 var _screen_effects: ColorRect
 var _hurt_tween: Tween = null
 var _was_exhausted: bool = false
-
-
-## The ending: the game pauses and the story is told. Then keep playing (free play)
-## or go back to the main menu.
-func _show_ending() -> void:
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var overlay := Control.new()
-	overlay.process_mode = Node.PROCESS_MODE_ALWAYS  # still works while the game is paused
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.9)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(shade)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(center)
-	var column := VBoxContainer.new()
-	column.custom_minimum_size = Vector2(640, 0)
-	column.add_theme_constant_override("separation", 18)
-	center.add_child(column)
-	var title := Label.new()
-	title.text = "YOU RETIRED"
-	title.add_theme_font_size_override("font_size", 52)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
-	var story := Label.new()
-	story.text = ENDING_TEXT
-	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	story.add_theme_font_size_override("font_size", 20)
-	column.add_child(story)
-	var keep := Button.new()
-	keep.text = "Keep playing (free play)"
-	keep.custom_minimum_size = Vector2(0, 48)
-	keep.pressed.connect(func() -> void:
-		get_tree().paused = false
-		Career.continue_free_play()
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		overlay.queue_free())
-	column.add_child(keep)
-	var menu := Button.new()
-	menu.text = "Main menu"
-	menu.custom_minimum_size = Vector2(0, 48)
-	menu.pressed.connect(func() -> void:
-		get_tree().paused = false
-		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn"))
-	column.add_child(menu)
-	$Root.add_child(overlay)
-	keep.grab_focus()
 
 
 ## A black overlay over everything, for fading out when the player passes out.
@@ -224,14 +177,22 @@ func _on_shift_changed(_on_shift: bool) -> void:
 
 func _refresh_status(_unused1: Variant = null, _unused2: Variant = null) -> void:
 	# The energy bar throbs once when you run low.
-	var exhausted := GameState.energy < GameState.max_energy * 0.2 and GameState.on_shift
+	var exhausted := GameState.winded
 	if exhausted and not _was_exhausted:
 		_throb(_energy_bar)
 	_was_exhausted = exhausted
+	# (the bars grow with what you eat, as far as the numbers do)
+	_health_bar.custom_minimum_size.x = BAR_PIXELS * GameState.max_health / GameState.BASE_MAX_HEALTH
 	_health_bar.max_value = GameState.max_health
 	_health_bar.value = GameState.health
-	_energy_bar.max_value = GameState.max_energy
+	var width := BAR_PIXELS * GameState.rested_max_energy / GameState.BASE_MAX_ENERGY
+	_energy_bar.custom_minimum_size.x = width
+	_energy_bar.max_value = GameState.rested_max_energy
 	_energy_bar.value = GameState.energy
+	var tired := width * (1.0 - GameState.max_energy / GameState.rested_max_energy)
+	_tired_block.position = Vector2(width - tired, 0.0)
+	_tired_block.size = Vector2(tired, _energy_bar.size.y)
+	(_energy_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color(0.55, 0.45, 0.2) if GameState.winded else Color(0.95, 0.8, 0.2)
 	if GameState.on_shift:
 		status_label.text = "ON SHIFT   x%.2f   unpaid $%s" % [
 				GameState.multiplier, _money(GameState.get_pending_payout())]
@@ -426,6 +387,49 @@ func _list_item_changes() -> void:
 		else:
 			feed.add(BILL_ICON, "Bill #%d" % (thing as Order).number, difference)
 	_stock = now
+
+
+## Your three meals, under the bars: a picture and the hours it still works.
+func _build_meals(parent: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(row)
+	for i in GameState.MEAL_SLOTS:
+		var panel := PanelContainer.new()
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.05, 0.05, 0.07, 0.6)
+		style.set_corner_radius_all(6)
+		panel.add_theme_stylebox_override("panel", style)
+		panel.custom_minimum_size = Vector2(52, 52)
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(panel)
+		var picture := TextureRect.new()
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(picture)
+		var left := Label.new()
+		left.size_flags_horizontal = Control.SIZE_SHRINK_END
+		left.size_flags_vertical = Control.SIZE_SHRINK_END
+		left.add_theme_font_size_override("font_size", 13)
+		left.add_theme_color_override("font_outline_color", Color.BLACK)
+		left.add_theme_constant_override("outline_size", 5)
+		panel.add_child(left)
+		_meal_slots.append({"panel": panel, "picture": picture, "left": left})
+	GameState.meals_changed.connect(_refresh_meals)
+	GameState.time_changed.connect(_refresh_meals)
+	_refresh_meals()
+
+
+func _refresh_meals() -> void:
+	for i in _meal_slots.size():
+		var slot: Dictionary = _meal_slots[i]
+		var meal: Dictionary = GameState.meals[i] if i < GameState.meals.size() else {}
+		(slot.panel as Control).modulate.a = 1.0 if not meal.is_empty() else 0.35
+		(slot.picture as TextureRect).texture = null if meal.is_empty() else _item_picture(meal.item as ItemData)
+		var hours := 0.0 if meal.is_empty() else GameState.get_meal_hours_left(meal)
+		(slot.left as Label).text = "" if meal.is_empty() else ("%dh" % ceili(hours) if hours >= 1.0 else "%dm" % ceili(hours * 60.0))
 
 
 ## A square picture of `item`, rendered once.
