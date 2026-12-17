@@ -4,8 +4,9 @@ extends Control
 ## away with the Esc key. It slides up; the HOME page shows the day and time and a grid
 ## of apps, four to a row, that scrolls when there are more than fit. The apps show
 ## no name: hover one to read it below the grid. Put an icon file at
-## assets/icons/phone/<app id>.png (ids: bank, map, notices, ranking, stats, places,
-## quests, pause, settings, menu) and it replaces the letter on the button.
+## assets/icons/phone/<app id>.png or .svg (ids: bank, map, notices, ranking, stats, places,
+## quests, achievements, pause, settings, menu) and it replaces the letter on the button; the coloured tile behind
+## it is APP_COLORS. The icons that come with the game are from Lucide (see assets/icons/phone/CREDITS.md).
 ##
 ## Apps: Bank (your balance), Map, Notices, Ranking, Stats,
 ## Places, Quests, Pause (pauses the game; closing the phone resumes it), Settings
@@ -33,6 +34,13 @@ const APP_COLUMNS := 4
 const APP_SIZE := 64.0
 const APP_GAP := 12.0
 const ICON_FOLDER := "res://assets/icons/phone/"
+## The colour of each app's tile.
+const APP_COLORS := {
+	"bank": Color(0.2, 0.58, 0.38), "map": Color(0.24, 0.5, 0.85), "notices": Color(0.9, 0.62, 0.15),
+	"ranking": Color(0.85, 0.68, 0.15), "stats": Color(0.55, 0.38, 0.8), "places": Color(0.85, 0.3, 0.3),
+	"quests": Color(0.2, 0.62, 0.65), "achievements": Color(0.93, 0.5, 0.18), "pause": Color(0.45, 0.48, 0.55),
+	"settings": Color(0.4, 0.45, 0.55), "menu": Color(0.3, 0.32, 0.4), "dev": Color(0.12, 0.12, 0.14),
+}
 const MARGIN := 24.0
 ## Sideways mode: how long the quarter turn takes, and how much of the screen the phone may fill (x: width, y: height).
 const TURN_SECONDS := 0.45
@@ -58,6 +66,10 @@ var _rules_page: Control
 var _ranking_page: Control
 var _quests_page: Control
 var _quests_list: VBoxContainer
+var _ach_page: Control
+var _ach_list: VBoxContainer
+var _ach_count: Label
+var _ach_dot: Panel
 var _stats_page: Control
 var _places_page: Control
 var _settings_page: Control
@@ -111,7 +123,9 @@ func _ready() -> void:
 	Career.event_changed.connect(_refresh)
 	Weather.changed.connect(_refresh)
 	GameState.day_started.connect(_refresh)
+	Achievements.changed.connect(_refresh_ach_dot)
 	_refresh()
+	_refresh_ach_dot()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -422,6 +436,7 @@ func _build_ui() -> void:
 	_add_app(apps, "stats", "%", func() -> void: _show_page(_stats_page))
 	_add_app(apps, "places", "@", func() -> void: _show_page(_places_page))
 	_add_app(apps, "quests", "?", func() -> void: _show_page(_quests_page))
+	_add_app(apps, "achievements", "*", _open_achievements)
 	_add_app(apps, "pause", "II", _toggle_pause)
 	_add_app(apps, "settings", "=", func() -> void: _show_page(_settings_page))
 	_add_app(apps, "menu", "<", func() -> void: _show_page(_menu_page))
@@ -515,6 +530,26 @@ func _build_ui() -> void:
 	_quests_list.add_theme_constant_override("separation", 10)
 	scroll.add_child(_quests_list)
 	_quests_page.add_child(_make_back_button())
+
+	# Achievements app: everything there is to do, and what has been done
+	_ach_page = VBoxContainer.new()
+	_ach_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pages.add_child(_ach_page)
+	var ach_head := HBoxContainer.new()
+	_ach_page.add_child(ach_head)
+	var ach_title := _make_label(ach_head, "ACHIEVEMENTS", 20)
+	ach_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ach_count = _make_label(ach_head, "", 16)
+	_ach_count.add_theme_color_override("font_color", Color(0.95, 0.75, 0.3))
+	var ach_scroll := ScrollContainer.new()
+	ach_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ach_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_ach_page.add_child(ach_scroll)
+	_ach_list = VBoxContainer.new()
+	_ach_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ach_list.add_theme_constant_override("separation", 4)
+	ach_scroll.add_child(_ach_list)
+	_ach_page.add_child(_make_back_button())
 
 	# Places app: where to go, and when it is open
 	_places_page = VBoxContainer.new()
@@ -664,6 +699,8 @@ func _add_app(grid: GridContainer, id: String, glyph: String, on_pressed: Callab
 	button.custom_minimum_size = Vector2(APP_SIZE, APP_SIZE)
 	button.add_theme_font_size_override("font_size", 26)
 	var icon_path := ICON_FOLDER + id + ".png"
+	if not ResourceLoader.exists(icon_path):
+		icon_path = ICON_FOLDER + id + ".svg"
 	if ResourceLoader.exists(icon_path):
 		button.icon = load(icon_path)
 		button.expand_icon = true
@@ -671,10 +708,39 @@ func _add_app(grid: GridContainer, id: String, glyph: String, on_pressed: Callab
 		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 	else:
 		button.text = glyph
+	var tile: Color = APP_COLORS.get(id, Color(0.35, 0.38, 0.45))
+	button.add_theme_stylebox_override("normal", _tile_style(tile))
+	button.add_theme_stylebox_override("hover", _tile_style(tile.lightened(0.15)))
+	button.add_theme_stylebox_override("pressed", _tile_style(tile.darkened(0.2)))
+	button.add_theme_stylebox_override("focus", _tile_style(tile.lightened(0.15)))
+	button.add_theme_color_override("font_color", Color.WHITE)
+	if id == "achievements":
+		_ach_dot = Panel.new()
+		_ach_dot.custom_minimum_size = Vector2(14, 14)
+		_ach_dot.size = Vector2(14, 14)
+		_ach_dot.position = Vector2(APP_SIZE - 12.0, -2.0)
+		_ach_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var dot_style := StyleBoxFlat.new()
+		dot_style.bg_color = Color(0.95, 0.15, 0.15)
+		dot_style.set_corner_radius_all(7)
+		dot_style.set_border_width_all(2)
+		dot_style.border_color = Color.WHITE
+		_ach_dot.add_theme_stylebox_override("panel", dot_style)
+		_ach_dot.visible = false
+		button.add_child(_ach_dot)
 	button.pressed.connect(on_pressed)
 	button.mouse_entered.connect(func() -> void: _app_caption.text = _app_name(id))
 	button.mouse_exited.connect(func() -> void: _app_caption.text = "")
 	grid.add_child(button)
+
+
+## The rounded coloured tile behind an app icon (the margins keep the icon from touching the edge).
+func _tile_style(colour: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = colour
+	style.set_corner_radius_all(16)
+	style.set_content_margin_all(13.0)
+	return style
 
 
 ## What an app is called (the caption under the grid).
@@ -687,10 +753,83 @@ func _app_name(id: String) -> String:
 		"stats": return "Stats"
 		"places": return "Places"
 		"quests": return "Quests"
+		"achievements": return "Achievements"
 		"pause": return "Resume game" if get_tree().paused else "Pause game"
 		"settings": return "Settings"
 		"menu": return "Main menu"
 	return id.capitalize()
+
+
+## The red dot on the Achievements icon: something was unlocked and not looked at yet.
+func _refresh_ach_dot() -> void:
+	if _ach_dot != null:
+		_ach_dot.visible = Achievements.has_unseen()
+
+
+## The Achievements app: draws the list (new ones tagged), then counts them as seen.
+func _open_achievements() -> void:
+	_build_achievements()
+	_show_page(_ach_page)
+	Achievements.mark_seen()
+
+
+func _build_achievements() -> void:
+	for child in _ach_list.get_children():
+		_ach_list.remove_child(child)
+		child.queue_free()
+	_ach_count.text = "%d / %d" % [Achievements.get_unlocked_count(), Achievements.get_available_count()]
+	for group in Achievements.GROUPS:
+		var header := _make_label(_ach_list, group.to_upper(), 13)
+		header.add_theme_color_override("font_color", Color(0.65, 0.7, 0.8))
+		for entry: Dictionary in Achievements.entries:
+			if entry.group == group:
+				_ach_list.add_child(_make_achievement_row(entry))
+
+
+func _make_achievement_row(entry: Dictionary) -> Control:
+	var done := Achievements.is_unlocked(entry.id)
+	var planned: bool = entry.planned
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.3, 0.42, 0.3, 0.9) if done else Color(0.2, 0.22, 0.27, 0.9)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 8.0
+	style.content_margin_right = 8.0
+	style.content_margin_top = 5.0
+	style.content_margin_bottom = 5.0
+	panel.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	panel.add_child(row)
+	var mark := Panel.new()
+	mark.custom_minimum_size = Vector2(16, 16)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var mark_style := StyleBoxFlat.new()
+	mark_style.set_corner_radius_all(8)
+	mark_style.bg_color = Color(0.45, 0.9, 0.5) if done else Color(0.0, 0.0, 0.0, 0.0)
+	mark_style.set_border_width_all(2)
+	mark_style.border_color = Color(0.45, 0.9, 0.5) if done else Color(0.5, 0.53, 0.6)
+	mark.add_theme_stylebox_override("panel", mark_style)
+	row.add_child(mark)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 0)
+	row.add_child(words)
+	var title := _make_label(words, entry.title, 15)
+	title.add_theme_color_override("font_color", Color(0.65, 0.67, 0.72) if planned else Color.WHITE)
+	var text := _make_label(words, "Coming soon" if planned else entry.text, 12)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72) if not done else Color(0.85, 0.95, 0.85))
+	var side := ""
+	if Achievements.is_new(entry.id):
+		side = "NEW"
+	else:
+		side = Achievements.get_progress_text(entry)
+	if side != "":
+		var tag := _make_label(row, side, 12)
+		tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tag.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	return panel
 
 
 ## The Pause app: freezes (or resumes) the whole game. Putting the phone away resumes it.

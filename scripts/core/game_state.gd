@@ -292,11 +292,16 @@ func refresh_body() -> void:
 ## Eats or uses `item`: what works at once, and a meal slot if it is a meal. Eating the same thing again starts it over
 ## (it does not stack).
 func eat(item: ItemData) -> void:
+	Stats.add(&"meals_eaten")
+	if item.meal_hours <= 0.0 and (item.health_restore > 0.0 or item.wakes > 0.0):
+		Stats.add(&"medicine_taken")
 	if item.meal_hours > 0.0:
 		meals.assign(meals.filter(func(meal: Dictionary) -> bool: return meal.item.id != item.id))
 		meals.append({"item": item, "until": get_total_hours() + item.meal_hours})
 		while meals.size() > MEAL_SLOTS:
 			meals.pop_front()
+		if meals.size() >= MEAL_SLOTS:
+			Stats.set_max(&"full_meals", 1.0)
 		refresh_body()
 		meals_changed.emit()
 	if item.health_restore > 0.0:
@@ -380,6 +385,7 @@ func order_shipped(order: Order, correct: bool) -> void:
 		multiplier += MULTIPLIER_STEP
 		Stats.add(&"orders_correct")
 		Stats.set_max(&"best_multiplier", multiplier)
+		Career.count_order_for_events()
 	else:
 		multiplier = 1.0
 		Stats.add(&"orders_wrong")
@@ -476,6 +482,7 @@ func reset() -> void:
 	gravity_scale = 1.0
 	blackout = false
 	Stats.reset()
+	Achievements.reset()
 	Quests.reset()
 	_reset_shift_pay()
 	SaveGame.pending_vehicles = {}

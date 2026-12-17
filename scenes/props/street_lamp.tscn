@@ -1,4 +1,5 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
+[ext_resource type="Script" path="res://scripts/props/breakable.gd" id="breakable_script"]
 
 [ext_resource type="Script" path="res://scripts/world/street_lamp.gd" id="1_lamp"]
 
@@ -14,3 +15,7 @@ script = ExtResource("1_lamp")
 [node name="Collision" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("CylinderShape3D_pole")
+
+[node name="Breakable" type="Node" parent="."]
+script = ExtResource("breakable_script")
+kind = &"lamp"

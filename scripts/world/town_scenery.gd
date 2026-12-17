@@ -198,12 +198,14 @@ func _build_vegetation() -> void:
 	_border_belt(trees, bushes, tree_points)
 	_lake_shores(bushes, grass)
 	_batch(TREE, trees, view_distance, true, null, 0.05)    # (the crowns get the foliage shader)
-	_batch(BUSH, bushes, view_distance * 0.7, false, null, 0.025)
+	var bush_refs := {"collect": true}
+	_batch(BUSH, bushes, view_distance * 0.7, false, null, 0.025, "", bush_refs)
 	_batch(GRASS, grass, view_distance * 0.4, false, _wind_material(), 0.0, "grass")   # (thinned by the graphics setting)
 	_counts.tree = trees.size()
 	_counts.bush = bushes.size()
 	_counts.grass = grass.size()
 	_add_trunk_colliders(tree_points)
+	_add_bush_colliders(bush_refs)
 
 
 ## Tries to place `area / density` things of each kind at random spots inside `rect`.
@@ -340,6 +342,44 @@ func _add_trunk_colliders(tree_points: Array[Vector3]) -> void:
 		(bodies[key] as StaticBody3D).add_child(collision)
 
 
+## A small solid trunk in every bush (one shared box). A car that hits one fast enough breaks the bush (a loose copy of it
+## flies, see Debris and Smashable); until then it is a solid stump you cannot walk through.
+func _add_bush_colliders(refs: Dictionary) -> void:
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.3, 0.6, 0.3)
+	var count := 0
+	for key in refs:
+		if key is String:
+			continue
+		var entry: Dictionary = refs[key]
+		var list: Array = entry.list
+		var body := StaticBody3D.new()
+		body.name = "BushTrunks_%d_%d" % [key.x, key.y]
+		add_child(body)
+		for i in list.size():
+			var xf: Transform3D = list[i]
+			var collision := CollisionShape3D.new()
+			collision.shape = box
+			collision.position = xf.origin + Vector3(0.0, 0.3, 0.0)
+			body.add_child(collision)
+			var thing := Smashable.make(&"bush")
+			thing.origin = xf
+			thing.attach(collision)
+			var mms: Array = entry.mms
+			thing.hide = func() -> void:
+				for part: Dictionary in mms:
+					(part.mm as MultiMesh).set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), xf.origin))
+			thing.show = func() -> void:
+				for part: Dictionary in mms:
+					(part.mm as MultiMesh).set_instance_transform(i, xf * (part.local as Transform3D))
+			thing.prepare = func() -> void:
+				for part: Dictionary in mms:
+					thing.visuals.append({"mesh": part.mesh, "xf": part.local, "material": part.material})
+				thing.shapes.append({"shape": box, "xf": Transform3D(Basis.IDENTITY, Vector3(0.0, 0.3, 0.0))})
+			count += 1
+	_counts.bush_trunks = count
+
+
 ## The grass is drawn with a wind shader (assets/shaders/grass_wind.gdshader): the tufts
 ## lean with a slow gust wave and the wind direction drifts. Purely visual.
 func _wind_material() -> ShaderMaterial:
@@ -352,7 +392,7 @@ func _wind_material() -> ShaderMaterial:
 
 ## Draws `transforms` copies of every mesh of the model, as MultiMesh chunks.
 func _batch(model_path: String, transforms: Array[Transform3D], visible_range: float,
-		shadows: bool, material: Material = null, foliage_sway: float = 0.0, thin_kind: String = "") -> void:
+		shadows: bool, material: Material = null, foliage_sway: float = 0.0, thin_kind: String = "", refs: Dictionary = {}) -> void:
 	if transforms.is_empty():
 		return
 	var root := (load(model_path) as PackedScene).instantiate() as Node3D
@@ -390,6 +430,10 @@ func _batch(model_path: String, transforms: Array[Transform3D], visible_range: f
 			var holder := MultiMeshInstance3D.new()
 			holder.name = "Chunk_%d_%d" % [key.x, key.y]
 			holder.multimesh = multimesh
+			if refs.has("collect"):
+				if not refs.has(key):
+					refs[key] = {"list": list, "mms": []}
+				refs[key].mms.append({"mm": multimesh, "local": part.local, "mesh": part.mesh, "material": part.material if part.material != null else material})
 			if part.material != null:
 				holder.material_override = part.material
 			elif material != null:

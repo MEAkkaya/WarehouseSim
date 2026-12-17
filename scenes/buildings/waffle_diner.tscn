@@ -27,6 +27,16 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/waffle_diner_outside.glb" id="bk_waffle_diner_outside"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/rod_4.glb" id="bk_rod_4"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/dumpster.glb" id="bk_dumpster"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="item_script"]
+[ext_resource type="Resource" path="res://data/items/waffles.tres" id="diner_waffles"]
+[ext_resource type="Resource" path="res://data/items/burger.tres" id="diner_burger"]
+[ext_resource type="Resource" path="res://data/items/fries.tres" id="diner_fries"]
+[ext_resource type="Resource" path="res://data/items/milkshake.tres" id="diner_milkshake"]
+[ext_resource type="Resource" path="res://data/items/coffee.tres" id="diner_coffee"]
+[ext_resource type="Resource" path="res://data/items/apple_pie.tres" id="diner_apple_pie"]
+[ext_resource type="Resource" path="res://data/items/soup.tres" id="diner_soup"]
+[ext_resource type="Resource" path="res://data/items/soda.tres" id="diner_soda"]
 
 [sub_resource type="StandardMaterial3D" id="M_wall"]
 albedo_color = Color(0.93, 0.87, 0.62, 1)
@@ -814,3 +824,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 2.3, -2.48)
 
 [node name="RoadSign" parent="Outside" instance=ExtResource("x_diner_road")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.84159, 11.07, 4.1377)
+
+[node name="Cook" parent="." instance=ExtResource("talker_scene")]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, -4.6, 0.02, 3.0)
+person_name = "Earl"
+role = "cook"
+shirt = Color(0.95, 0.95, 0.92, 1)
+pants = Color(0.2, 0.2, 0.24, 1)
+greeting = PackedStringArray("Welcome to the Waffle Diner!", "Pull up a stool and have a look at the menu.")
+small_talk = PackedStringArray("The waffles are the only thing I am proud of. The coffee is the second.", "Eat three different things and your body feels it for hours. Eat the same thing twice and it just starts the clock over.", "A milkshake a day keeps the tiredness away. Not medically proven.")
+farewell = PackedStringArray("Come back hungry!")
+goods = Array[ExtResource("item_script")]([ExtResource("diner_waffles"), ExtResource("diner_burger"), ExtResource("diner_fries"), ExtResource("diner_milkshake"), ExtResource("diner_coffee"), ExtResource("diner_apple_pie"), ExtResource("diner_soup"), ExtResource("diner_soda")])
+prices = PackedInt32Array(9, 12, 5, 6, 3, 14, 6, 3)
+shop_title = "Waffle Diner - menu"
+shop_answer = "Let me see the menu again."
+open_shop_right_away = true
+buy_stat = &"diner_meals"

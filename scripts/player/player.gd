@@ -1251,6 +1251,31 @@ func _update_timers(delta: float) -> void:
 
 
 ## E: eat the selected edible item from the hotbar.
+## Turns the head to look at a world point (a person you talk to) over `seconds`.
+func look_toward(point: Vector3, seconds: float = 0.4) -> void:
+	var eye := camera.global_position if camera != null else global_position + Vector3.UP * 1.6
+	var to := point - eye
+	var flat := Vector2(to.x, to.z).length()
+	var want_yaw := atan2(-to.x, -to.z)
+	var want_pitch := clampf(atan2(to.y, maxf(flat, 0.01)), -0.6, 0.6)
+	var from_yaw := _yaw
+	var from_pitch := _pitch
+	var tween := create_tween()
+	tween.tween_method(func(k: float) -> void:
+		_yaw = lerp_angle(from_yaw, want_yaw, k)
+		_pitch = lerpf(from_pitch, want_pitch, k), 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## Turns the view a step towards `point` (call it every frame: it eases in, so a target that moves is followed).
+func face_point(point: Vector3, delta: float, rate: float = 7.0) -> void:
+	var eye := camera.global_position if camera != null else global_position + Vector3.UP * 1.6
+	var to := point - eye
+	var flat := Vector2(to.x, to.z).length()
+	var k := 1.0 - exp(-rate * delta)
+	_yaw = lerp_angle(_yaw, atan2(-to.x, -to.z), k)
+	_pitch = lerpf(_pitch, clampf(atan2(to.y, maxf(flat, 0.01)), -0.6, 0.6), k)
+
+
 func eat_selected() -> void:
 	var entry := inventory.get_selected()
 	if entry == null or entry.kind != InventoryEntry.Kind.ITEM or not entry.item.edible:
@@ -1323,6 +1348,14 @@ func enter_vehicle(target: Vehicle) -> void:
 	stand_up()
 	_start_view_blend()
 	vehicle = target
+	if target is Bicycle:
+		Stats.add(&"bike_rides")
+	elif target is Skateboard:
+		Stats.add(&"skate_rides")
+	elif target is Car:
+		Stats.add(&"car_drives")
+		if target.vehicle_id == &"car_ambulance":
+			Stats.add(&"ambulance_drives")
 	_exit_wanted = false
 	_charging_throw = false
 	hud.set_throw_power(-1.0)
@@ -1367,6 +1400,7 @@ func sit_down(target: Seat) -> void:
 	_seat_place = target.get_place(aimed, global_position)
 	_stand_spot = global_position
 	_start_view_blend()
+	Stats.add(&"sits")
 	seat = target
 	_charging_throw = false
 	hud.set_throw_power(-1.0)
@@ -1450,10 +1484,32 @@ func _sit_frame(delta: float) -> void:
 func request_exit_vehicle() -> void:
 	if vehicle == null:
 		return
+	if vehicle.instant_exit:
+		_exit_at_once()
+		return
 	if absf(vehicle.speed) > 2.5:
 		_exit_wanted = true
 	elif not exit_vehicle():
 		hud.deny()
+
+
+## Cars: E / Q gets you out right now. Slow: you just step out (the car rolls on by itself). Fast (over
+## `Vehicle.ragdoll_exit_speed`): you are thrown off in the car's direction as a ragdoll.
+func _exit_at_once() -> void:
+	var left := vehicle
+	var momentum := left.velocity
+	var speed := Vector3(momentum.x, 0.0, momentum.z).length()   # (how fast it REALLY moves now: after a crash that stopped it, it is ~0)
+	if speed > left.ragdoll_exit_speed:
+		var flat := Vector3(momentum.x, 0.0, momentum.z)
+		var side := Vector3.UP.cross(flat.normalized()) * randf_range(-1.0, 1.0)
+		throw_body(flat * 0.8 + side * 1.5 + Vector3.UP * (2.0 + speed * 0.08), Vector3(randf_range(-4.0, 4.0), randf_range(-3.0, 3.0), randf_range(-4.0, 4.0)))
+		left.cast_off(self)
+		return
+	if not exit_vehicle():
+		hud.deny()
+		return
+	if speed > 0.3:
+		left.cast_off(self)   # (it rolls on and slows by itself instead of stopping dead)
 
 
 ## Gets off now. `forced` (knocked out, moved somewhere else...) works even without a free spot beside the vehicle.
@@ -2018,10 +2074,13 @@ func _update_crouch() -> void:
 func _update_water(delta: float) -> void:
 	var before := water_depth
 	water_depth = Water.depth_at(global_position)
+	var was_swimming := swimming
 	if swimming:
 		swimming = water_depth > float_depth - 0.15
 	else:
 		swimming = water_depth > float_depth - 0.02
+	if swimming and not was_swimming:
+		Stats.add(&"swims")
 	body.floating = swimming
 	if water_depth > 0.15 and before <= 0.15:
 		Water.splash(get_parent(), global_position, clampf(0.2 - velocity.y * 0.2, 0.2, 1.5))

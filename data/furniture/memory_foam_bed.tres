@@ -1,12 +1,16 @@
-[gd_resource type="Resource" script_class="FurnitureData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FurnitureData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/furniture_data.gd" id="1_furn"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/bed_double.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_furn")
 id = &"memory_foam_bed"
 display_name = "Memory-Foam Bed"
 price = 5000
+description = "The mattress remembers you."
 sleep_restore = 100.0
-regen_multiplier = 1.0
 max_energy_bonus = 10.0
+scene = ExtResource("2_scene")
+slot = &"bed"
+tint = Color(0.62, 0.78, 1.0, 1)

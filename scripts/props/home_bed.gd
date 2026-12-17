@@ -48,6 +48,7 @@ func interact(who: Node) -> void:
 	player.hud.set_sleep_text("[E] Get up")
 	await down.finished
 	_lying = true
+	Stats.add(&"nights_slept")
 	# Time runs fast from here on.
 	GameState.minutes_per_second = sleep_minutes_per_second
 	GameState.sleeping = true

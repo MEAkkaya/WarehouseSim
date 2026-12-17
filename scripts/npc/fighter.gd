@@ -125,7 +125,25 @@ func _knock_down() -> void:
 	state = State.STANDING
 
 
+## An explosion (or anything that flings people): thrown as a ragdoll for a few seconds, then back on its feet where it was.
+func blast(from: Vector3, force: float) -> void:
+	if state == State.DEAD:
+		return
+	var away := global_position - from
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.01 else Vector3.FORWARD
+	state = State.DEAD
+	_sequence += 1
+	_capsule.set_deferred("disabled", true)
+	velocity = Vector3.ZERO
+	_body.start_ragdoll(away * force + Vector3.UP * force * 0.45)
+	await get_tree().create_timer(6.0).timeout
+	if state == State.DEAD and health > 0.0:
+		_revive()
+
+
 func _die(away: Vector3) -> void:
+	Stats.add(&"fights_won")
 	state = State.DEAD
 	_sequence += 1
 	_capsule.set_deferred("disabled", true)

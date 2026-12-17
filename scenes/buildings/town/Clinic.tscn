@@ -1,4 +1,4 @@
-[gd_scene load_steps=55 format=3]
+[gd_scene load_steps=57 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/coffee_table.glb" id="bk_coffee_table"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/med_cabinet.glb" id="bk_med_cabinet"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/sink_2.glb" id="bk_sink_2"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
+[ext_resource type="Script" path="res://scripts/npc/clinic_nurse.gd" id="nurse_script"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.74, 0.7, 0.64, 1)
@@ -552,3 +554,14 @@ omni_range = 10.799999999999999
 
 [node name="NameSign" parent="." instance=ExtResource("x_clinic")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.06, 6.503)
+
+[node name="Nurse" parent="Interior" instance=ExtResource("talker_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 0.02, 4.3)
+person_name = "Nurse Odile"
+role = "nurse"
+shirt = Color(0.55, 0.8, 0.8, 1)
+pants = Color(0.5, 0.75, 0.75, 1)
+greeting = PackedStringArray("Town clinic. How can I help?")
+small_talk = PackedStringArray("Most people just need sleep and a decent meal. The medicine is for show.", "If you faint at work, you wake up in the ward. The bed is surprisingly comfy.", "A tall fall hurts less if you land on something soft. Like a car roof.")
+farewell = PackedStringArray("Take care of yourself.")
+script = ExtResource("nurse_script")

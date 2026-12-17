@@ -11,6 +11,8 @@ extends Node
 signal caught(reason: String, by: Node3D)
 ## Today's event changed (a new day began). `event` is null on a quiet day.
 signal event_changed(event: EventData)
+## The furniture you own changed (the flat shows it, see HomeFurniture).
+signal furniture_changed
 
 ## How long the warehouse refuses you after being caught, in in-game hours.
 const CAUGHT_BAN_HOURS: float = 3.0
@@ -95,6 +97,7 @@ func reset() -> void:
 	owned_furniture.clear()
 	_caught_pending = false
 	_recompute_perks()
+	furniture_changed.emit()
 	_reset_employees()
 	pick_event()
 
@@ -128,6 +131,15 @@ func random_combo(count: int, rng: RandomNumberGenerator = null) -> EventData:
 	for k in mini(count, pool.size()):
 		parts.append(pool.pop_at(rng.randi() % pool.size()))
 	return EventData.combo(parts)
+
+
+## An order was packed: it counts for every event that is on today (for the Achievements app).
+func count_order_for_events() -> void:
+	if todays_event == null:
+		return
+	var running: Array[EventData] = todays_event.combined if not todays_event.combined.is_empty() else [todays_event]
+	for event in running:
+		Stats.add(Achievements.event_stat(event.id))
 
 
 ## Text for the phone's notice board: the fixed rules and today's event.
@@ -238,23 +250,23 @@ func _on_new_day(_day: int) -> void:
 
 # ---- Home and furniture ---------------------------------------------------------------
 
-## The cheapest piece of furniture you do not own yet (null when you own all).
-func get_next_furniture() -> FurnitureData:
-	for furniture in _furniture_pool:
-		if not owned_furniture.has(furniture):
-			return furniture
-	return null
+## Every piece of furniture the store sells, cheapest first.
+func get_furniture_pool() -> Array[FurnitureData]:
+	return _furniture_pool
 
 
-## Buys the next piece if the bank can pay for it. Returns the bought item or null.
-func buy_next_furniture() -> FurnitureData:
-	var furniture := get_next_furniture()
-	if furniture == null or GameState.bank < furniture.price:
-		return null
-	GameState.add_money(-furniture.price)
+func owns(furniture: FurnitureData) -> bool:
+	return owned_furniture.has(furniture)
+
+
+## Buys a piece of furniture if it is not owned yet and the bank can pay for it.
+func buy_furniture(furniture: FurnitureData) -> bool:
+	if owns(furniture) or not GameState.spend_money(furniture.price):
+		return false
 	owned_furniture.append(furniture)
 	_recompute_perks()
-	return furniture
+	furniture_changed.emit()
+	return true
 
 
 func _recompute_perks() -> void:
@@ -296,4 +308,5 @@ func load_save_data(data: Dictionary) -> void:
 				owned_furniture.append(furniture)
 	banned_until = float(data.get("banned_until", -1.0))
 	_recompute_perks()
+	furniture_changed.emit()
 	pick_event()

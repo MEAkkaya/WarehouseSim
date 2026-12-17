@@ -14,6 +14,9 @@ extends CanvasLayer
 @onready var status_label: Label = $Root/StatusInfo
 @onready var phone: Phone = $Root/Phone
 @onready var feed: PickupFeed = $Root/PickupFeed
+## The speech bubble and the shop container of a conversation (made in code, see Talker).
+var dialogue: DialogueBox
+var shop_panel: ShopPanel
 
 const SLOT_SIZE := Vector2(92, 64)
 const SLOT_GAP := 8
@@ -52,6 +55,7 @@ func _ready() -> void:
 	_build_screen_effects()
 	_build_fade()
 	_build_quest_log()
+	_build_conversation_ui()
 	_build_throw_bar()
 	_build_hint_panel()
 	_build_carry_panel()
@@ -652,6 +656,43 @@ func set_throw_power(fraction: float) -> void:
 
 ## The quest log at the top right: a short list of the titles of your active quests
 ## (the phone's Quests app has the descriptions). Hidden while there is no quest.
+## The speech bubble and the shop container: they are on top of the other HUD parts (the shop in front of the bubble).
+func _build_conversation_ui() -> void:
+	dialogue = DialogueBox.new()
+	dialogue.name = "Dialogue"
+	$Root.add_child(dialogue)
+	shop_panel = ShopPanel.new()
+	shop_panel.name = "ShopPanel"
+	$Root.add_child(shop_panel)
+
+
+## A picture of a scene or model (a piece of furniture), tinted, rendered once.
+func scene_picture(scene: PackedScene, tint: Color = Color.WHITE) -> Texture2D:
+	var key := "%s|%s" % [scene.resource_path, tint]
+	if not _pictures.has(key):
+		var viewport := _new_picture_viewport(Vector2i(128, 128))
+		add_child(viewport)
+		var stage := _build_thumbnail_stage(viewport)
+		var visual := scene.instantiate() as Node3D
+		var bounds := HomeFurniture.model_bounds(visual)
+		var fit := 1.0 / maxf(maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z)), 0.01)
+		visual.scale = Vector3.ONE * fit
+		visual.position = -bounds.get_center() * fit
+		HomeFurniture.tint_model(visual, tint)
+		var pivot := Node3D.new()
+		pivot.add_child(visual)
+		pivot.rotation_degrees = Vector3(22.0, -35.0, 0.0)
+		stage.add_child(pivot)
+		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		_pictures[key] = viewport.get_texture()
+	return _pictures[key]
+
+
+## A square picture of an item (rendered once), for the shop container.
+func item_picture(item: ItemData) -> Texture2D:
+	return _item_picture(item)
+
+
 func _build_quest_log() -> void:
 	_quest_log = PanelContainer.new()
 	_quest_log.set_anchors_preset(Control.PRESET_TOP_RIGHT)

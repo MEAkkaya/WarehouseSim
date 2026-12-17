@@ -82,6 +82,8 @@ func equip_selected() -> bool:
 		return false
 	slots[selected] = equipment[where]
 	equipment[where] = entry
+	if entry.item.id == &"glasses":
+		Stats.add(&"glasses_worn")
 	changed.emit()
 	return true
 

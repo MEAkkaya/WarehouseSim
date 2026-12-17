@@ -10,6 +10,7 @@ extends Node3D
 var route: PackedVector3Array = PackedVector3Array()
 var _target_index: int = 0
 var _pause_left: float = 0.0
+var _blasted: bool = false
 
 
 ## (Before the model's own _ready, which dresses it: the name is known by then.)
@@ -23,6 +24,21 @@ func _ready() -> void:
 
 func get_character_name() -> String:
 	return employee_name
+
+
+## Flung by an explosion: a ragdoll for a few seconds, then it walks on.
+func blast(from: Vector3, force: float) -> void:
+	if _blasted:
+		return
+	_blasted = true
+	var away := global_position - from
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.01 else Vector3.FORWARD
+	var model := $Model as HumanModel
+	model.start_ragdoll(away * force + Vector3.UP * force * 0.45)
+	await get_tree().create_timer(6.0).timeout
+	model.stop_ragdoll()
+	_blasted = false
 
 
 func _process(delta: float) -> void:

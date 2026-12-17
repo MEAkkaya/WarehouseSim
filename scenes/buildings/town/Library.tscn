@@ -1,4 +1,4 @@
-[gd_scene load_steps=53 format=3]
+[gd_scene load_steps=54 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/library_row_a_3.glb" id="bk_library_row_a_3"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/library_row_b_3.glb" id="bk_library_row_b_3"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/coffee_table_2.glb" id="bk_coffee_table_2"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.74, 0.7, 0.64, 1)
@@ -520,3 +521,13 @@ omni_range = 9.0
 
 [node name="NameSign" parent="." instance=ExtResource("x_library")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.66, 6.003)
+
+[node name="Librarian" parent="Interior" instance=ExtResource("talker_scene")]
+transform = Transform3D(-1, 0, 3.5898e-09, 0, 1, 0, -3.5898e-09, 0, -1, 4.3, 0.02, 2.75)
+person_name = "Wren"
+role = "librarian"
+shirt = Color(0.5, 0.35, 0.55, 1)
+pants = Color(0.2, 0.2, 0.25, 1)
+greeting = PackedStringArray("Shh. Welcome to the Dog-Ear Library.", "Take your time. Nothing here is due back.")
+small_talk = PackedStringArray("The reading corner is the comfiest spot in town. The beanbags have seen things.", "Somebody keeps leaving books in the park. I choose to believe it is deliberate.", "Quiet is a feature, not a bug.")
+farewell = PackedStringArray("Come back whenever you need the quiet.")

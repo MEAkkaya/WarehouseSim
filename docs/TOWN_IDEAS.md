@@ -28,9 +28,8 @@ Status: DONE / PARTLY / LATER (needs models, or needs a design decision).
 - **Wallet and bank account** (ATM on the street): cash in the wallet vs money in the bank. Today there is only
   the bank (phone app); the ATM would let you withdraw/deposit, and some shops/venues only take cash. LATER.
 - **Size reference**: a first building was built from the inside out to learn real sizes: the "Waffle Diner" (14.4 x 10.4 m, 67 seats, round corner counter, kitchen, restroom,
-  parking), see docs/BUILDING_SIZES.md. It is a size study for now: nothing in it works yet (no food, no staff).
-- **Food as energy sources**: a fast-food restaurant (cheap energy) and a high-end restaurant (expensive,
-  luxury food: bigger energy, status). LATER.
+  parking), see docs/BUILDING_SIZES.md. Since 2026-12-17 the cook Earl sells the menu (docs/SYSTEMS.md "Talking to people").
+- **Food as energy sources**: the Waffle Diner (cheap, filling food) and the Bakery now sell meals through their staff (2026-12-17). A high-end restaurant (expensive, luxury food) is still LATER.
 - **Gas station**: open 24/7, expensive and low quality goods (no fuelling: there are no vehicles to fuel). LATER.
 - **Pub**: a night venue (opening hours in the Places app like the club). LATER.
 - **Car gallery** (vehicle shop), **theatre** (cannot enter, only makes the town feel alive: posters,
@@ -58,6 +57,11 @@ Status: DONE / PARTLY / LATER (needs models, or needs a design decision).
     "Fishing" below), the dialogue about the fish/the lake being state property appears. The exact wording and
     who says it are for the user to give when we build fishing out.
 
+## Done on 2026-12-17 (polish pass)
+People to talk to in every open shop, a dialogue bubble with answers and a shop panel (Talker, DialogueBox, ShopPanel), furniture that changes the flat, meals at the diner and the bakery, an Achievements app
+(the list of things to do, which also shows what is still "coming soon"), real icons on the phone, and a map that always fills the view. Kept out on purpose: the elevated railway, uneven ground, traffic lights,
+pigeons, the haunted house and a gas station (cars need no fuel) are big changes or need models.
+
 ## Gameplay ideas (added 2026-12-03)
 The user gave these as titles. Anything marked "reading" is a guess to confirm before building.
 - **Fishing**: PARTLY. Done: casting, waiting for the float to be pulled under (Minecraft style), trash catches and the trash
@@ -77,11 +81,12 @@ The user gave these as titles. Anything marked "reading" is a guess to confirm b
 
 ## Places and venues (added 2026-12-04)
 The user gave these as titles. Anything marked "reading" is a guess to confirm before building.
-- **Pizzeria and delivery**: LATER. Reading: a pizza place you can eat at, and delivering its pizzas around town as a job
+- **Pizzeria and delivery**: PARTLY (the diner covers eating out; delivering food around town is still LATER).
+  Reading: a pizza place you can eat at, and delivering its pizzas around town as a job
   (the bike and the skateboard are already there to do it with).
 - **Sports shop**: DONE (2026-12-08, north side of High Street; docs/MAP.md). It sells skateboards and bicycles too.
-- **Odd glasses easter egg / quest**: LATER. The glasses and what they do exist; nothing hands them out yet.
-- **Skate shop**: LATER. Reading: sells skateboards (the board is already a hotbar item, so a shop can sell it) and things
+- **Odd glasses easter egg / quest**: LATER (wearing glasses is an achievement now). The glasses and what they do exist; nothing hands them out yet.
+- **Skate shop**: covered by the sports shop (skateboards are sold there, with a talkative owner). LATER for a separate shop. Reading: sells skateboards (the board is already a hotbar item, so a shop can sell it) and things
   for it.
 - **Tobacco shop**: LATER. Reading: where cigarettes are bought.
 - **Gas tank**: LATER. The user to say what it is (a fuel can you carry, a big tank standing in town, or part of the "Gas

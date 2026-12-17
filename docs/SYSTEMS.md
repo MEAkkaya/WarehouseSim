@@ -50,7 +50,8 @@ hotbar). There, **Left click** or **E** takes the chosen thing off, into the fir
   **Quests** app. Saved with the game. The ban after being caught is a quest ("Banned until Tue 14:30") that completes by
   itself when the ban ends.
 - `Stats` (scripts/core/stats.gd): counters for the phone's Stats app (days passed, shifts, orders, gambling...).
-  Call `Stats.add(&"key", amount)` from anywhere.
+  Call `Stats.add(&"key", amount)` from anywhere. `add` and `set_max` also tell `Achievements`.
+- `Achievements` (scripts/core/achievements.gd): the list of things to do in the game (see "Achievements and the phone app").
 
 ## Telling the player what happened (no narration on the screen)
 **Rule: no HUD text about the result of an action** ("You bought...", "Clocked in", "It got away"). The place, the people and
@@ -442,15 +443,28 @@ white with a light bar). Every parked car in the town, the warehouse parking lot
 `Town/Vehicles` in world.tscn (40 cars; only the school bus is still a static prop). Each has its own `vehicle_id` (save key) and `paint`.
 
 **Driving**: **E** to get in, **W** gas, **S** brake then reverse, **A/D** steer, **Space** handbrake (the tail steps out),
-**V** first / third person, **E** or **Q** get out (it brakes first). Speedometer and keys are in the hint lines.
+**V** first / third person, **E** or **Q** get out AT ONCE: slow (the car's real speed now, not what it was before a crash: under `ragdoll_exit_speed`, 7 m/s; so after a crash that stopped it you just step out and can run from the fire) you just step out and the car rolls on by itself; faster you are thrown off as a ragdoll in the car's direction (`Player._exit_at_once`; only cars, `Vehicle.instant_exit`; bike and skateboard still brake first). Speedometer and keys are in the hint lines.
 
 **Handling** (exports on the node): sedan 24 m/s (86 km/h), SUV 22 m/s; reverse 6 m/s. It turns only while rolling, less sharply
 the faster it goes and never more than the tyres hold (`turn_grip`), so brake before corners. Rain: 30% less grip. It climbs
-kerbs (the tyre collision balls). Hitting something shakes you; above `hurt_impact` (9 m/s) it costs health. You are not thrown
-out. Deep water puts you out and the car sinks. Where you leave a car is saved. A parked car standing still costs next to nothing.
+kerbs (the tyre collision balls). Hitting something shakes you and NEVER hurts you: the car takes the damage (below). Deep water puts you out and the car sinks. Where you leave a car is saved. A parked car standing still costs next to nothing.
 
-**Not there yet**: people are not solid (you drive through them), no traffic, no damage to the car, no fuel, headlights glow but
-do not light the road.
+**Damage** (`CarDamage`, scripts/vehicles/car_damage.gd, a child node "Damage" made by the Car): the car has 100 health; hard knocks
+cost `(impact-3)*3.2`, smashed props a little. Where it was hit the panels of the model are crumpled in (vertices pushed along the
+hit normal, noise, capped at 0.5 m; each car gets its own copy of the meshes on the first hit); a hard hit on the nose tears the
+HOOD off (the upward triangles over the engine are cut out and thrown as a loose panel, a dark engine bay shows). By health: under 60%
+light white smoke, under 35% grey, under 15% black smoke, flames and a flickering light, and the engine loses power (`get_power`). At
+0 it burns for 5 s and EXPLODES (fireball, smoke, sparks, light flash, the wreck jumps 2.4 m: `Vehicle.hop`). The blast (`CarDamage._blast`,
+radius 12 m, weaker with distance) throws the driver (or anyone near) out as a ragdoll, and that is the one thing in a crash that hurts
+(`hurt_in_crash`, up to 18); it smashes street props (Debris), throws loose items and debris (impulse), bounces and shoves other cars
+(`Vehicle.nudge`) and flings people as ragdolls for 6 s (`blast(from, force)` on `Fighter` and `WalkingNPC`; anything with such a method). A charred wreck stays (black paint, no glass, cannot be entered) and is
+made whole again (`repair`) when the player is 90 m away. Test it from a script with `car._damage.hit(point, normal, impact)`.
+
+**Drifting**: while the handbrake is held at speed, or the car slides sideways (> 3 m/s), `TyreMarks` (scripts/vehicles/tyre_marks.gd,
+one node under the scene, a pool of 180 Decals, each fades over its last 10 s and the oldest is reused) draws a dark stroke every
+0.45 m behind each rear wheel and the rear wheels puff white smoke (CPUParticles3D from `Fx.make`).
+
+**Not there yet**: people are not solid (you drive through them), no traffic, no fuel, headlights glow but do not light the road.
 
 ## People's skin and clothes, the creator and the mirror
 Everybody is one model with LAYERED textures on one UV atlas; looks are remembered per person and saved. New Game opens the character creator, the mirror in
@@ -531,6 +545,12 @@ door, the apartment block a front door, the bathroom door and flat 3's door (all
 Your bedroom models live as small wrapper scenes in `scenes/props/furniture/` (scale, facing, collision). `scenes/props/home_bed.tscn` is the bed with the sleeping script
 (`home_bed.gd`), now in flat 3 of the apartment block (docs/BUILDING_SIZES.md). Sleeping and the weekly rent work as before.
 
+**Buying furniture changes the flat.** The furniture store's clerk (Marge, a `Talker`) opens a catalogue (`ShopPanel`) of `FurnitureData` (data/furniture/*.tres): floor lamp, two rugs, double bed,
+sofa, coffee machine, memory foam bed, reading chair, luxury bed. `Career.buy_furniture(f)` pays, remembers it (saved) and emits `furniture_changed`; `HomeFurniture`
+(scripts/props/home_furniture.gd, node `Flat3/Furniture/Owned`) listens and puts every owned piece on the Marker3D of its `slot` (`living`, `rug_a`, `rug_b`, `corner`, `kitchen`, `reading`),
+tints it (`FurnitureData.tint`) and gives it collision; beds swap the model of the bed you sleep in (the best owned bed wins). A piece can improve sleep (`sleep_restore`), recovery
+(`regen_multiplier`) or `max_energy_bonus`. To add a piece: a `.tres` in data/furniture, and a Marker3D with a new slot name if no slot fits.
+
 ## Sidewalks and poles (changed)
 - **Sidewalks are generated by `TownSidewalks`** (`Town/Sidewalks`, scripts/world/town_sidewalks.gd) from the road lines: rebuilt in `_ready()` and with the editor button. Ribbon per road
   (`sidewalk_width` 2 m), cut by the other roads and by earlier pieces (Geometry2D/Clipper), kerb walls on every edge, one StaticBody3D + trimesh per piece, top 8.7 cm over the ground (so the player's
@@ -541,8 +561,9 @@ Your bedroom models live as small wrapper scenes in `scenes/props/furniture/` (s
 
 ## The phone map (top-down picture) and the sideways phone
 `scripts/ui/map_view.gd` (`MapView`) shows a real orthographic top-down picture of the town. It is taken ONCE, the first time the map app opens (`ensure_snapshot`, about 16 frames):
-a temporary SubViewport shares the game world, a camera looks straight down at each of 4 x 4 tiles of the playable area (the buildings and trees have a 330 m visibility range, so one
-camera high above everything would see nothing at the corners), drawn unshaded with no fog or sky so it looks the same at any time of day; the tiles are stitched into a 2048 px image.
+a temporary SubViewport shares the game world, a camera looks straight down at each of 4 x 4 tiles of `MAP_RECT` (the buildings and trees have a 330 m visibility range, so one
+camera high above everything would see nothing at the corners), drawn unshaded with no fog or sky so it looks the same at any time of day; the tiles are stitched into a 2560 px image. The picture (`MAP_RECT`) is the town plus about 90 m of the cliff-top forest round it, and the view always fills the control
+with it and cannot be dragged past its edge, so the end of the world never shows as an empty strip (the old square view left dark-green bars at the sides).
 The camera must not use physics interpolation (the project turns it on): it would glide between the tiles and the picture would not fit together.
 It is never refreshed (a new scene = a new map); only the player's arrow, labels and venue dots are redrawn, and only when the player moves or turns. While the picture is
 being taken the old drawn schematic (from `TownLayout`) is shown. Tuning: `TILES`, `IMAGE_WIDTH`, `CAMERA_HEIGHT`, `ZOOM_MIN/MAX/STEP` at the top of the script.
@@ -630,6 +651,39 @@ Ground node. Edit the grass on `Town/Ground`'s mesh material.
   `run` clip: 1.1 m/s, played at most `run_max_playback` 2x = 2.2 m/s, so the feet slide at 4.5: a long cycle for a run; a shorter cycle with a longer stride would fix it), crouch walk 0.9 m/s (`crouch_walk`: 0.85 m/s). The run clip plays above `run_from_speed` 2.4 m/s. Guarding halves the speed. When a clip changes, change `HumanModel.walk_stride_speed` /
   `run_stride_speed` / `crouch_stride_speed` and these.
 - Crouching in the air only pulls the legs up: the slower crouch walking speed applies only while standing on the ground, so the air speed is kept.
+
+## Talking to people (dialogue bubbles, Talker, ShopPanel)
+- `DialogueBox` (scripts/ui/dialogue_box.gd, built by the HUD as `hud.dialogue`): a speech bubble at the bottom of the screen. `begin(speaker, player)` freezes the player, shows the mouse and turns
+  the view to the speaker; `say(name, words)` types a line (click, Space, Enter or E = next); `ask(name, words, options)` shows the answers as buttons INSIDE the same bubble (or keys 1-9) and returns the
+  index; Esc ends it. `await` both. Something bigger than a line opens its own container: `ShopPanel` (`hud.shop_panel`, `await open(title, provider)`) is a list of goods with
+  a Buy button, redrawn when the bank changes; the dialogue bubble hides behind it and comes back when it closes.
+- **Bubble looks** (`DialogueSkin`, scripts/ui/dialogue_skin.gd; drawn and animated by `BubbleArt`, scripts/ui/bubble_art.gd): `standard` (cream, blue name tag that rides on the top edge, a lopsided wobbly body that breathes (`Shape.WOBBLY`, no sparks),
+  a blue arrow that bobs when the line is finished), `red` (dark, jagged outline that boils, flickering lightning) and `glitch` (dark, wobbling outline with a colour fringe, scan lines, flashing bars, a hooded
+  silhouette on the left that slips sideways). Every bubble pops in and bounces a little on each new line. `dialogue.begin(speaker, player, &"red")` picks one for a conversation, `dialogue.set_skin(&"glitch")`
+  switches mid-conversation, a Talker has the export `bubble_style`. A new look without code: save a `DialogueSkin` resource as `data/dialogue_skins/<name>.tres` (it wins over a built-in of that name).
+  Only `standard` is used so far; `red` and `glitch` wait for their content (use "???" as the name).
+- **Facing**: while the bubble is open the player's view eases onto the speaker's eyes every frame (`Player.face_point`, `get_eye_point()` on the speaker), and a Talker turns its body to the player and its head
+  follows (a `LookAtModifier3D` on the Head bone, `HEAD_FORWARD_AXIS` 4 = +Z, checked on screen), then it turns back to where it stood.
+- `Talker` (scripts/npc/talker.gd, scene `scenes/npc/talker.tscn`): a person you can talk to. Exports: `person_name`, `role`, `shirt`, `pants` (dressed through `CharacterRegistry`, persistent), `greeting`,
+  `small_talk`, `farewell` (lines), `goods` + `prices` (sold through the panel; the price falls back to the item's own), `sells_furniture`, `open_shop_right_away` (the diner's cook opens the menu after the greeting),
+  `buy_stat` (extra `Stats` key counted per purchase). It refuses to sell while you are on shift. A subclass adds answers by overriding `_extra_answers()` (`ClinicNurse`: treatment for $25).
+  Talking counts `talks`; buying counts `shop_purchases`.
+- Who stands where: Earl (cook, Waffle Diner: waffles, burger, fries, milkshake, coffee, apple pie, soup, soda), Rosa (baker, Bakery: bread, croissant, donut, coffee), Marge (furniture), Nora (pharmacy),
+  Gus (market), Hank (hardware), Old Finn (fishing), Coach Dee (sports), Wren (library), Ines (bank), Officer Park (police), Nurse Odile (clinic). The chat lines teach the game's rules
+  (three different meals, sleep, rent) in the Company's dry tone. The shops with click-to-buy stands keep them; the person is there to talk to.
+- The nine new meals (data/items: waffles, burger, fries, milkshake, coffee, apple_pie, bread, croissant, donut) have Blender models in assets/models/items (makers in RAW blender_scripts/items.py) and are
+  `edible` with meal numbers; `warehouse = false` keeps them out of the boxes. The Bakery is now open (glass front, unlocked door, lights, counters).
+
+## Achievements and the phone app
+`Achievements` (autoload, scripts/core/achievements.gd) is a list of everything the game lets you do, in groups (Getting around, Work, Fighting, Food and health, Town life, Fun and games). It doubles as the
+developer's overview: an entry is `{id, group, title, text, stat, need, planned}`. It unlocks by itself when `Stats` reaches `need` for its `stat` (every `Stats.add/set_max` calls `on_stat`), so a new thing to
+do is one line in `_define_all()` plus one `Stats.add(&"key")` where it happens. Every daily event gets its own entry (`event_<id>`, counted by `Career.count_order_for_events()` when a correct order is shipped
+that day). `planned = true` marks things not built yet (baseball bat hit, minigolf, real fish, dancing): they show "Coming soon" and do not count towards the total. Saved with the game.
+No on-screen toast (no narration on the HUD): the phone's **Achievements** app has a red dot while something unlocked has not been looked at, and a NEW tag on those rows.
+The hooks: `GameState.eat`, `Player.enter_vehicle`/`sit_down`/swimming, `PunchCombo` (punches, knock-downs), `Fighter._die` (fights won), `Skateboard` (ollies), `Bicycle` (boosts), `Inventory` (glasses),
+`Atm`, `ClinicDesk`, `HomeBed`, shops and talkers.
+
+**Phone icons**: every app's icon is `assets/icons/phone/<app id>.svg` (or `.png`, which wins) from Lucide (ISC licence, see assets/icons/phone/CREDITS.md) on a coloured tile (`Phone.APP_COLORS`).
 
 ## Shops, clinic (new)
 - `ShopBasket` (extends `ShopStand`): the market's produce basket (grocery_basket model, `basket_scale` 0.27).
@@ -723,3 +777,19 @@ collision box.
 - `scenes/props/parking_lot.tscn`: a flat car park off Lake Road (model: `parking_lot.py`).
 - `SaveGame.LAYOUT`: bump it when buildings or roads move. Older saves keep your money and things, but the player and vehicles go back to the
   places the world scene gives them.
+
+## Smashing street props (Smashable, Breakable, Debris)
+A car driving into a sign, street lamp, traffic light, hydrant, bench, bin, cone, bush or planter hard enough (`Smashable.min_speed`,
+per kind in `Smashable.make`) breaks it: `Car._feel_impacts` finds the `Smashable` in the meta `&"smash"` of the hit CollisionShape3D
+and calls `Debris.smash(thing, velocity, point)`. The original is hidden and its collision switched off, a loose RigidBody3D copy (physics
+layer 6 "debris", collides with the world only) flies or tips over (poles fall like trees) with effects by kind (dust, hydrant water geyser
+for 7 s, sparks and glass off lamps, wood / plastic chips, green leaves) and the car ploughs on, slowed by `resistance`. Nothing stays: every
+0.5 s the Debris autoload removes any loose copy once the player is over 55 m from it and from where it stood (the original comes back
+in its place, `broken = false`); at most 36 are loose at once (the oldest is put back first).
+- Props in the scene get a `Breakable` child node (scripts/props/breakable.gd; `kind`, and `solid` = the node that holds the collision, `Body`
+  by default, "." for the bench and bin): it builds the Smashable from the prop's own meshes and shapes. A new prop = instance it, add `Breakable`.
+- Generated things: street lamps (`StreetFurniture._add_lamp_colliders`, a thin post collider per lamp, none before) and bushes
+  (`TownScenery._add_bush_colliders`, a 0.3 x 0.6 m trunk box per bush: it blocks you and the car, but a hard hit smashes it) have the same
+  Smashables, hidden by zero-scaling their multimesh instance.
+- `Fx` (scripts/core/fx.gd) makes the CPUParticles3D puffs for all of this (`Fx.make(options)`, `Fx.burst`, `Fx.dust`).
+- Only cars smash things; walking and the bicycle just bump into them (the bench keeps its seat interaction until broken).

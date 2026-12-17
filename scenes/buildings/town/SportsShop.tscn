@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/signs/sports.glb" id="x_sports"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/fishingshop_counter.glb" id="bk_fishingshop_counter"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/sportsshop_interior.glb" id="bk_sportsshop_interior"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.62, 0.44, 0.26, 1)
@@ -275,3 +276,13 @@ omni_range = 5.3999999999999995
 
 [node name="NameSign" parent="." instance=ExtResource("x_sports")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 4.503)
+
+[node name="Coach" parent="Interior" instance=ExtResource("talker_scene")]
+transform = Transform3D(-1, 0, 3.5898e-09, 0, 1, 0, -3.5898e-09, 0, -1, 2.4, 0.02, 0.7)
+person_name = "Coach Dee"
+role = "sports shop"
+shirt = Color(0.8, 0.2, 0.2, 1)
+pants = Color(0.15, 0.15, 0.2, 1)
+greeting = PackedStringArray("Hey, champ! Looking for a board, a bike or a ball?", "Wheels are the quickest way across town.")
+small_talk = PackedStringArray("Bikes are fast. Skateboards are cool. Both hurt.", "You get tired quicker when you pedal flat out. Even champions run out of breath.", "Basketballs bounce. That is the whole sales pitch.")
+farewell = PackedStringArray("Go get them, champ!")

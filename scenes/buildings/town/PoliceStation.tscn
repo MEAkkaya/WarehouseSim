@@ -1,4 +1,4 @@
-[gd_scene load_steps=66 format=3]
+[gd_scene load_steps=67 format=3]
 
 [ext_resource type="Script" path="res://scripts/props/seat.gd" id="seat_script"]
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/water_cooler.glb" id="bk_water_cooler"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/filing_cabinet_2.glb" id="bk_filing_cabinet_2"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/flagpole.glb" id="bk_flagpole"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.7, 0.72, 0.76, 1)
@@ -893,3 +894,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.46, 6.003)
 
 [node name="CellSign" parent="Interior/Rooms" instance=ExtResource("x_cells")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 3.1, -2.37)
+
+[node name="Officer" parent="Interior" instance=ExtResource("talker_scene")]
+transform = Transform3D(-1, 0, 3.5898e-09, 0, 1, 0, -3.5898e-09, 0, -1, 2.2, 0.02, 0.1)
+person_name = "Officer Park"
+role = "police"
+shirt = Color(0.15, 0.2, 0.4, 1)
+pants = Color(0.1, 0.12, 0.2, 1)
+greeting = PackedStringArray("Police station. State your business.", "If it is about the missing sock, we are on it.")
+small_talk = PackedStringArray("Quiet town. We like it quiet.", "No, you cannot drive the police car.", "The patrol cars are parked outside, in case anybody was wondering.")
+farewell = PackedStringArray("Keep it legal.")

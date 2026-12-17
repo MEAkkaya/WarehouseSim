@@ -51,8 +51,10 @@ func build() -> void:
 		if road.lamps:
 			_collect_lamps(road, lamps)
 	_counts.lamp = lamps.size()
-	_multimesh("Lamps", StreetFixtures.lamp_mesh(), lamps, view_distance * 0.8, true)
-	_pool_nodes.append_array(_multimesh("LampLight", StreetFixtures.pool_mesh(), lamps, 140.0, false))
+	var lamp_holders := _multimesh("Lamps", StreetFixtures.lamp_mesh(), lamps, view_distance * 0.8, true)
+	var pool_holders := _multimesh("LampLight", StreetFixtures.pool_mesh(), lamps, 140.0, false)
+	_pool_nodes.append_array(pool_holders)
+	_add_lamp_colliders(lamps, lamp_holders, pool_holders)
 	_build_markings()
 	_update_night(true)
 
@@ -221,6 +223,52 @@ func _add_pole_colliders(poles: Array[Transform3D]) -> void:
 		collision.shape = shape
 		collision.position = pole.origin + Vector3(0, 2.0, 0)
 		(bodies[key] as StaticBody3D).add_child(collision)
+
+
+## A solid post in every street lamp. A car that hits one fast enough knocks it over (Debris, Smashable): the lamp and its
+## pool of light disappear from the multimeshes and a loose copy topples; they come back when you are far away.
+func _add_lamp_colliders(lamps: Array[Transform3D], holders: Array[GeometryInstance3D], pools: Array[GeometryInstance3D]) -> void:
+	var post := CylinderShape3D.new()
+	post.radius = 0.18
+	post.height = 4.0
+	var multimeshes := {}   # chunk key -> [lamp multimesh, pool multimesh]
+	for holder in holders:
+		multimeshes[holder.name] = [(holder as MultiMeshInstance3D).multimesh, null]
+	for holder in pools:
+		if multimeshes.has(holder.name):
+			multimeshes[holder.name][1] = (holder as MultiMeshInstance3D).multimesh
+	var next_index := {}
+	var bodies := {}
+	for lamp in lamps:
+		var key := Vector2i(floori(lamp.origin.x / CHUNK), floori(lamp.origin.z / CHUNK))
+		var chunk_name := "Chunk_%d_%d" % [key.x, key.y]
+		var index: int = next_index.get(key, 0)
+		next_index[key] = index + 1
+		if not bodies.has(key):
+			var body := StaticBody3D.new()
+			body.name = "LampPosts_%d_%d" % [key.x, key.y]
+			add_child(body)
+			bodies[key] = body
+		var collision := CollisionShape3D.new()
+		collision.shape = post
+		collision.position = lamp.origin + Vector3(0.0, 2.0, 0.0)
+		(bodies[key] as StaticBody3D).add_child(collision)
+		var thing := Smashable.make(&"lamp")
+		thing.origin = lamp
+		thing.attach(collision)
+		var mms: Array = multimeshes.get(chunk_name, [null, null])
+		var gone := Transform3D(Basis.from_scale(Vector3.ZERO), lamp.origin)
+		thing.hide = func() -> void:
+			for mm in mms:
+				if mm != null:
+					(mm as MultiMesh).set_instance_transform(index, gone)
+		thing.show = func() -> void:
+			for mm in mms:
+				if mm != null:
+					(mm as MultiMesh).set_instance_transform(index, lamp)
+		thing.prepare = func() -> void:
+			thing.visuals.append({"mesh": StreetFixtures.lamp_mesh(), "xf": Transform3D.IDENTITY, "material": null})
+			thing.shapes.append({"shape": post, "xf": Transform3D(Basis.IDENTITY, Vector3(0.0, 2.0, 0.0))})
 
 
 ## Cables hang between the attach points (pairs in `ends`): a thin ribbon with some sag.

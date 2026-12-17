@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/milkshake.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"milkshake"
+display_name = "Milkshake"
+edible = true
+energy_restore = 8.0
+meal_hours = 5.0
+meal_recovery = 0.2
+size = 2
+weight = 0.4
+price = 6
+warehouse = false
+model = ExtResource("2_model")
+placeholder_size = Vector3(0.085, 0.21, 0.085)
+placeholder_color = Color(0.96, 0.58, 0.7, 1)

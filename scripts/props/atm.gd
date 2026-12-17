@@ -33,6 +33,7 @@ func get_prompt(_who: Node) -> String:
 func interact(who: Node) -> void:
 	_screen.text = "BALANCE\n$%d\n\nRENT $%d\nDUE MONDAY" % [GameState.bank, Career.RENT_PER_WEEK]
 	_screen.visible = true
+	Stats.add(&"atm_uses")
 	_screen_left = screen_seconds
 	set_process(true)
 	Cues.at(self, &"ready", -4.0, 1.3)

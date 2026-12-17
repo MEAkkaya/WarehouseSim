@@ -49,5 +49,11 @@ recording comes out too loud or quiet.
 | `car_engine` | while you sit in a car (set Loop on import; pitch and volume follow the speed and the pedal) |
 | `car_door` | getting in and out |
 | `car_crash` | hitting something (louder the harder) |
+| `car_explosion` | the burning car blowing up |
+| `car_fire` | a car catches fire (add a loop if you like) |
+| `smash_metal` | a sign, lamp, hydrant or traffic light going over |
+| `smash_wood` | a bench breaking |
+| `smash_plastic` | a bin, cone or planter knocked flying |
+| `smash_leaves` | a bush crushed |
 
 Not asked for anywhere yet: weather, footsteps, punches, music, ambience.

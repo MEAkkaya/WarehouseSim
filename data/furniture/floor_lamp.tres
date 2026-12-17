@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FurnitureData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/furniture_data.gd" id="1_furn"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/floor_lamp.glb" id="2_scene"]
+
+[resource]
+script = ExtResource("1_furn")
+id = &"floor_lamp"
+display_name = "Floor Lamp"
+price = 150
+description = "A warm light for the corner."
+scene = ExtResource("2_scene")
+slot = &"corner"

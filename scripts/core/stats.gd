@@ -47,10 +47,12 @@ func reset() -> void:
 
 func add(key: StringName, amount: float = 1.0) -> void:
 	counters[key] = get_value(key) + amount
+	Achievements.on_stat(key)
 
 
 func set_max(key: StringName, value: float) -> void:
 	counters[key] = maxf(get_value(key), value)
+	Achievements.on_stat(key)
 
 
 func get_value(key: StringName) -> float:

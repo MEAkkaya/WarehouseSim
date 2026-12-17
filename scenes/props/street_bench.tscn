@@ -1,4 +1,5 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
+[ext_resource type="Script" path="res://scripts/props/breakable.gd" id="breakable_script"]
 
 [ext_resource type="Script" path="res://scripts/props/seat.gd" id="seat_script"]
 [ext_resource type="PackedScene" path="res://assets/models/bench.glb" id="1_model"]
@@ -20,3 +21,8 @@ transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.405, 0)
 shape = SubResource("BoxShape3D_bench")
+
+[node name="Breakable" type="Node" parent="."]
+script = ExtResource("breakable_script")
+kind = &"bench"
+solid = NodePath(".")

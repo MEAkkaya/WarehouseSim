@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="FurnitureData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FurnitureData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/furniture_data.gd" id="1_furn"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/armchair.glb" id="2_scene"]
 
 [resource]
 script = ExtResource("1_furn")
 id = &"reading_chair"
 display_name = "Reading Chair"
 price = 12000
-sleep_restore = 0.0
+description = "Deep, soft, and quiet."
 regen_multiplier = 1.5
-max_energy_bonus = 0.0
+scene = ExtResource("2_scene")
+slot = &"reading"

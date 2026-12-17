@@ -8,7 +8,10 @@ extends Vehicle
 ##   tyres can hold (`turn_grip`), so brake before corners,
 ## - the tyres drag the speed round with the nose; with the handbrake on they let go and the car slides,
 ## - rain makes it grip less,
-## - hitting something shakes you, and hard enough hurts; you stay in your seat,
+## - hitting something shakes you but never hurts YOU: the car takes the damage (CarDamage: dents, a torn-off hood, smoke,
+##   fire and finally an explosion), and street props (signs, lamps, hydrants, benches, bushes...) are smashed (Debris),
+## - sliding (handbrake, or a hard turn) leaves black tyre marks (TyreMarks) and smoke from the rear wheels,
+## - E / Q gets you out AT ONCE (see Player.request_exit_vehicle): fast = you fly off as a ragdoll,
 ## - deep water is no place for a car: you climb out and it rolls on and sinks (see Vehicle).
 ##
 ## Scene: four sphere shapes at the wheels (they ride up kerbs) and a box for the body; under `Visual` the `Chassis`
@@ -38,7 +41,6 @@ extends Vehicle
 @export var handbrake_turning: float = 1.6       ## x the turning while it is pulled
 @export_group("Feel")
 @export var rain_grip_loss: float = 0.3
-@export var hurt_impact: float = 9.0             ## hitting something faster than this (m/s) costs health
 @export var lean_degrees: float = 2.2
 @export_group("Driver (in Visual space, -z is the nose)")
 @export var driver_hips: Vector3 = Vector3(-0.4, 0.56, 0.13)
@@ -60,6 +62,12 @@ var _brake_materials: Array[StandardMaterial3D] = []
 var _light_materials: Array[StandardMaterial3D] = []
 var _beacons: Array[StandardMaterial3D] = []   # flash while someone drives (the ambulance)
 var _flash: float = 0.0
+var _damage: CarDamage = null
+var _marks: TyreMarks = null
+var _sliding: bool = false
+var _slide_strength: float = 0.0
+var _slide_smoke: Array[CPUParticles3D] = []
+var _last_mark: Array[Vector3] = [Vector3.INF, Vector3.INF]
 
 @onready var _chassis: Node3D = $Visual/Chassis
 @onready var _front_wheels: Array[Node3D] = [$Visual/WheelFL, $Visual/WheelFR]
@@ -69,7 +77,18 @@ var _flash: float = 0.0
 
 func _ready() -> void:
 	super()
+	instant_exit = true
+	_damage = CarDamage.new()
+	_damage.name = "Damage"
+	add_child(_damage)
+	_damage.attach_to(self, _chassis)
 	_prepare_materials()
+	for wheel in _rear_wheels:
+		var smoke := Fx.make({"one_shot": false, "amount": 22, "lifetime": 0.9, "direction": Vector3.UP, "spread": 35.0, "speed": [0.4, 1.2],
+				"gravity": Vector3(0.0, 0.4, 0.0), "size": 0.5, "grow": true, "radius": 0.12, "damping": [0.3, 0.8], "color": Color(0.86, 0.86, 0.86, 0.4)})
+		$Visual.add_child(smoke)
+		smoke.position = wheel.position + Vector3(0.0, -wheel_radius + 0.08, 0.1)
+		_slide_smoke.append(smoke)
 	_engine_voice = AudioStreamPlayer3D.new()
 	_engine_voice.stream = Cues.fetch(&"car_engine")
 	_engine_voice.unit_size = 6.0
@@ -86,9 +105,11 @@ func _prepare_materials() -> void:
 				continue
 			var kind := material.resource_name
 			var own: StandardMaterial3D = null
-			if kind.ends_with("_paint") and paint.a > 0.0:
+			if kind.ends_with("_paint"):
 				own = material.duplicate() as StandardMaterial3D
-				own.albedo_color = paint
+				if paint.a > 0.0:
+					own.albedo_color = paint
+				_damage.register_paint(own)
 			elif kind.ends_with("_taillight") or kind.ends_with("_headlight"):
 				own = material.duplicate() as StandardMaterial3D
 				own.emission = own.albedo_color
@@ -104,6 +125,11 @@ func _prepare_materials() -> void:
 
 
 # ------------------------------------------------------------------------------------------ interaction
+## A burnt-out wreck cannot be driven.
+func can_interact(who: Node) -> bool:
+	return not _damage.wrecked and super(who)
+
+
 func get_prompt(who: Node) -> String:
 	if get_no_ride_place() != &"":
 		return "Drag the %s out" % display_name
@@ -128,7 +154,7 @@ func _drive(delta: float) -> void:
 				along = move_toward(along, 0.0, brake_deceleration * grip * delta)
 			else:
 				var fade := 1.0 - pow(clampf(along / max_speed, 0.0, 1.0), 2.0)
-				along += acceleration * fade * throttle * delta
+				along += acceleration * _damage.get_power() * fade * throttle * delta
 		elif throttle < 0.0:
 			if along > 0.5:
 				along = move_toward(along, 0.0, brake_deceleration * grip * -throttle * delta)
@@ -160,7 +186,11 @@ func _drive(delta: float) -> void:
 	along = moving.dot(nose)
 	side = moving.dot(nose_right)
 	if is_on_floor():
+		_sliding = (handbrake and absf(along) > 4.0) or (absf(side) > 3.0 and absf(along) > 3.0)
+		_slide_strength = clampf(maxf(absf(side) / 6.0, 0.5 if handbrake else 0.0), 0.0, 1.0)
 		side *= exp(-(handbrake_grip if handbrake else tyre_grip) * grip * delta)
+	else:
+		_sliding = false
 	velocity.x = nose.x * along + nose_right.x * side
 	velocity.z = nose.z * along + nose_right.z * side
 	velocity.y = 0.0 if is_on_floor() else velocity.y - _gravity * delta
@@ -170,36 +200,66 @@ func _drive(delta: float) -> void:
 	speed = Vector3(velocity.x, 0.0, velocity.z).dot(get_forward())
 
 
-## Something got in the way this frame: shake, hurt, a small bounce.
+## Something got in the way this frame: street props break, anything solid shakes the car and dents it. The DRIVER is never hurt.
 func _feel_impacts(before: Vector3, delta: float) -> void:
 	_bump_wait -= delta
 	var worst := 0.0
 	var away := Vector3.ZERO
+	var worst_point := Vector3.ZERO
+	var worst_normal := Vector3.ZERO
+	var plowed := 0.0
 	for i in get_slide_collision_count():
 		var collision := get_slide_collision(i)
 		var normal := collision.get_normal()
 		if normal.y > 0.6 or collision.get_collider() is RigidBody3D:
 			continue
-		var into := -before.dot(Vector3(normal.x, 0.0, normal.z))
+		var flat_normal := Vector3(normal.x, 0.0, normal.z)
+		var into := -before.dot(flat_normal)
+		var thing := _smash_target(collision)
+		if thing != null and not thing.broken and into >= thing.min_speed:
+			Debris.smash(thing, before, collision.get_position())
+			_damage.hit_prop(collision.get_position(), normal, into, thing.damage)
+			Stats.add(&"props_smashed")
+			plowed = maxf(plowed, thing.resistance)
+			continue
 		if into > worst:
 			worst = into
-			away = Vector3(normal.x, 0.0, normal.z)
+			away = flat_normal
+			worst_point = collision.get_position()
+			worst_normal = normal
+	if plowed > 0.0 and worst < 2.5:
+		velocity.x = before.x * (1.0 - plowed)   # (it ploughs on through, a little slower)
+		velocity.z = before.z * (1.0 - plowed)
 	if worst < 2.5 or _bump_wait > 0.0:
 		return
 	_bump_wait = 0.4
 	Cues.at(self, &"car_crash", clampf(worst - 10.0, -10.0, 4.0))
 	if rider != null:
 		rider.add_shake(clampf(worst * 0.08, 0.2, 1.4), 0.5)
-		if worst > hurt_impact:
-			rider.hurt_in_crash((worst - hurt_impact) * 2.5)
+	_damage.hit(worst_point, worst_normal, worst)
 	if worst > 5.0:
 		velocity += away * worst * 0.12
+
+
+## The smashable thing this collision hit (a Smashable on the shape, see Breakable / TownScenery), or null.
+func _smash_target(collision: KinematicCollision3D) -> Smashable:
+	var body := collision.get_collider() as CollisionObject3D
+	if body == null:
+		return null
+	var owner_id := body.shape_find_owner(collision.get_collider_shape_index())
+	if owner_id < 0:
+		return null
+	var shape_node := body.shape_owner_get_owner(owner_id)
+	if shape_node != null and shape_node.has_meta(&"smash"):
+		return shape_node.get_meta(&"smash") as Smashable
+	return null
 
 
 # ------------------------------------------------------------------------------------------ looks and sound
 func animate(delta: float) -> void:
 	if delta <= 0.0:
 		return
+	_update_slide(delta)
 	if rider == null and speed == 0.0 and _steer == 0.0 and _lean.length_squared() < 0.000001:
 		return   # (a parked car costs nothing: the town is full of them)
 	_spin = wrapf(_spin - speed / wheel_radius * delta, -PI, PI)
@@ -230,6 +290,26 @@ func animate(delta: float) -> void:
 	_update_engine_sound()
 
 
+## Tyre marks and smoke from the rear wheels while the car slides.
+func _update_slide(_delta: float) -> void:
+	var active := _sliding and rider != null and is_on_floor()
+	for smoke in _slide_smoke:
+		smoke.emitting = active
+	if not active:
+		_last_mark = [Vector3.INF, Vector3.INF]
+		return
+	if _marks == null:
+		_marks = TyreMarks.fetch(self)
+	var heading := Vector3(velocity.x, 0.0, velocity.z)
+	for i in _rear_wheels.size():
+		var spot := _rear_wheels[i].global_position - Vector3.UP * wheel_radius
+		if _last_mark[i] == Vector3.INF or spot.distance_to(_last_mark[i]) > 0.45:
+			var stroke_heading := heading if _last_mark[i] == Vector3.INF else spot - _last_mark[i]
+			stroke_heading.y = 0.0
+			_marks.stamp(spot, stroke_heading if stroke_heading.length() > 0.05 else heading, 0.3, 0.8, 0.35 + 0.65 * _slide_strength)
+			_last_mark[i] = spot
+
+
 func _update_engine_sound() -> void:
 	if _engine_voice.stream == null:
 		return
@@ -243,6 +323,11 @@ func _update_engine_sound() -> void:
 		_engine_voice.play()
 
 
+func _process(delta: float) -> void:
+	super(delta)
+	_damage.process(delta)
+
+
 func _on_mounted() -> void:
 	_steer = 0.0
 	_last_speed = 0.0
@@ -251,6 +336,9 @@ func _on_mounted() -> void:
 
 func _on_dismounted() -> void:
 	_braking = false
+	_sliding = false
+	for smoke in _slide_smoke:
+		smoke.emitting = false
 	for material in _light_materials:
 		material.emission_enabled = false
 	for material in _brake_materials:

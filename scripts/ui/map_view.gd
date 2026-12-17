@@ -14,6 +14,10 @@ extends Control
 ## camera close above each piece, then the pieces are stitched into one image. The pieces are drawn
 ## unshaded with a camera environment of their own (no fog or sky), so the picture looks the same at any time of day.
 ## Until the picture is ready (a few frames), the old drawn map from TownLayout is shown.
+##
+## The picture covers MAP_RECT, which is the town (TownLayout.BOUNDS) plus a wide margin of what lies outside it (the
+## cliff wall and the forest on top). The view always FILLS the control with that picture (it never shows the empty
+## background) and you cannot drag it past the picture's edge, so the edge of the world never shows as a blank strip.
 
 ## Whose position to show.
 var player: Node3D = null
@@ -25,9 +29,12 @@ var _zoom: float = 1.0
 var _centre := Vector2.ZERO        ## the world point in the middle of the view
 var _dragging: bool = false
 
+## The part of the world in the picture: the town and some of the cliffs and woods round it. It is wider than tall,
+## like the phone's sideways screen, so at zoom 1 the whole town is in view with scenery left and right.
+const MAP_RECT := Rect2(-150, -112.5, 600, 430)
 ## The picture is cut into TILES x TILES pieces; the whole image is IMAGE_WIDTH pixels wide.
 const TILES := 4
-const IMAGE_WIDTH := 2048
+const IMAGE_WIDTH := 2560
 ## How high the camera hangs above the ground while taking the picture.
 const CAMERA_HEIGHT := 150.0
 ## Zoom limits (1 = the whole town fits in the view).
@@ -95,9 +102,9 @@ func _zoom_at(factor: float, at: Vector2) -> void:
 	queue_redraw()
 
 
-## Keeps the view inside the map (when the view is smaller than the map in a direction).
+## Keeps the view inside the picture (it always fits: see _fit_scale).
 func _clamp_centre() -> void:
-	var bounds := TownLayout.BOUNDS
+	var bounds := MAP_RECT
 	var half := size / (2.0 * _scale())
 	for axis in 2:
 		var low := bounds.position[axis] + half[axis]
@@ -152,7 +159,7 @@ func ensure_snapshot() -> void:
 
 
 func _capture() -> void:
-	var bounds := TownLayout.BOUNDS
+	var bounds := MAP_RECT
 	var tile_world := bounds.size / float(TILES)
 	var image_size := Vector2i(IMAGE_WIDTH, roundi(IMAGE_WIDTH * bounds.size.y / bounds.size.x))
 	var tile_pixels := Vector2i(image_size.x / TILES, image_size.y / TILES)
@@ -207,9 +214,9 @@ func _flat_environment() -> Environment:
 
 # World (x, z) metres -> pixel in this control; the map keeps its proportions.
 # Pixels per metre when the whole town just fits, and with the zoom.
+## (the smallest scale that still fills the control with the picture: no empty strip at any side)
 func _fit_scale() -> float:
-	var bounds := TownLayout.BOUNDS
-	return minf(size.x / bounds.size.x, size.y / bounds.size.y)
+	return maxf(size.x / MAP_RECT.size.x, size.y / MAP_RECT.size.y)
 
 
 func _scale() -> float:
@@ -247,7 +254,7 @@ func _draw() -> void:
 	var s := _scale()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.2, 0.3, 0.2))
 	if _snapshot != null:
-		draw_texture_rect(_snapshot, _rect_to_map(TownLayout.BOUNDS), false)
+		draw_texture_rect(_snapshot, _rect_to_map(MAP_RECT), false)
 	else:
 		_draw_schematic(s)
 		_text("Loading map...", Vector2(8, size.y - 8), Color.WHITE)

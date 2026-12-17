@@ -202,6 +202,10 @@ func _on_dismounted() -> void:
 
 
 # ------------------------------------------------------------------------------------------ riding
+var _boost_time: float = 0.0
+var _boost_counted: bool = false
+
+
 func _drive(delta: float) -> void:
 	var grip := get_grip()
 	_drive_skid(delta)
@@ -212,6 +216,13 @@ func _drive(delta: float) -> void:
 	_drive_wheelie(delta)
 	if boost and is_pedalling():   # (standing on the pedals)
 		exertion += 7.0 * delta
+		_boost_time += delta
+		if _boost_time > 2.0 and not _boost_counted:
+			_boost_counted = true
+			Stats.add(&"bike_boosts")
+	else:
+		_boost_time = 0.0
+		_boost_counted = false
 	if _wheelie > 0.1:
 		exertion += 2.5 * delta
 	var yaw_rate := _drive_steering(delta, grip) * lerpf(1.0, wheelie_steering, clampf(_wheelie / 0.25, 0.0, 1.0))

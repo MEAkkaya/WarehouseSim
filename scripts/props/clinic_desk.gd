@@ -34,5 +34,6 @@ func interact(who: Node) -> void:
 		Cues.say(self, "\"That will be $%d. Come back when you have it.\"" % price, 1.9)
 		return
 	GameState.heal(GameState.max_health)
+	Stats.add(&"treatments")
 	Cues.play(self, &"good", -10.0)
 	super(who)

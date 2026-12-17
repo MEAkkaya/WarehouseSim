@@ -36,6 +36,9 @@ signal rider_changed(rider: Player)
 ## False: the warehouse lobby makes you get off.
 @export var allowed_at_work: bool = false
 ## What the vehicle hits while ridden: 1 = the world, 8 = the "no bikes" barrier at the warehouse door.
+## Q / E gets you off at once instead of braking first (cars). Faster than `ragdoll_exit_speed` (m/s) you fly off as a ragdoll.
+@export var instant_exit: bool = false
+@export var ragdoll_exit_speed: float = 7.0
 @export_flags_3d_physics var ride_collision_mask: int = 1 | 8
 ## Where the rider may step off, tried in this order (vehicle space: -x left, -z forward).
 @export var exit_offsets: Array[Vector3] = [Vector3(-0.85, 0.0, 0.1), Vector3(0.85, 0.0, 0.1), Vector3(0.0, 0.0, 1.5), Vector3(0.0, 0.0, -1.5)]
@@ -239,6 +242,32 @@ func cast_off(from: Player) -> void:
 
 func is_loose() -> bool:
 	return _loose
+
+
+## Knocked by something nearby (an explosion): it rolls on along its own heading by the part of `push` (m/s) that points
+## that way, and bounces up on its tyres (`hop`) with nobody having got off it.
+func nudge(push: Vector3, height: float) -> void:
+	if rider == null:
+		_loose = true
+		_settled = false
+		_use_parked_shapes(false)
+		collision_mask = ride_collision_mask
+		speed += push.dot(get_forward())
+	hop(height, 0.18 * height)
+
+
+## A bounce of the whole model (`height` m up and back with two smaller bounces; tilted by up to `tilt` radians).
+func hop(height: float, tilt: float) -> void:
+	var tween := create_tween()
+	var lean := Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)) * tilt
+	tween.set_parallel(true)
+	tween.tween_property(visual, "position:y", height, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(visual, "rotation", lean, 0.28)
+	tween.chain().tween_property(visual, "position:y", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.chain().tween_property(visual, "position:y", height * 0.25, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.chain().tween_property(visual, "position:y", 0.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(visual, "rotation", -lean * 0.3, 0.3)
+	tween.chain().tween_property(visual, "rotation", Vector3.ZERO, 0.3)
 
 
 ## Puts it back on the last good ground (out of the lake).

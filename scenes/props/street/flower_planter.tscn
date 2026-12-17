@@ -1,4 +1,5 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
+[ext_resource type="Script" path="res://scripts/props/breakable.gd" id="breakable_script"]
 
 [ext_resource type="PackedScene" path="res://assets/models/street/flower_planter.glb" id="1_model"]
 
@@ -14,3 +15,7 @@ size = Vector3(1.40, 0.62, 1.05)
 [node name="Collision1" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 0.31, 0.01)
 shape = SubResource("Box_0")
+
+[node name="Breakable" type="Node" parent="."]
+script = ExtResource("breakable_script")
+kind = &"bin"

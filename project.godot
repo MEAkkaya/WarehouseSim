@@ -21,6 +21,8 @@ GameState="*res://scripts/core/game_state.gd"
 Weather="*res://scripts/core/weather.gd"
 Career="*res://scripts/core/career.gd"
 Stats="*res://scripts/core/stats.gd"
+Achievements="*res://scripts/core/achievements.gd"
+Debris="*res://scripts/core/debris.gd"
 SaveGame="*res://scripts/core/save_game.gd"
 Quests="*res://scripts/core/quests.gd"
 Graphics="*res://scripts/core/graphics.gd"
@@ -144,6 +146,7 @@ eat={
 3d_physics/layer_2="player"
 3d_physics/layer_4="no_bikes"
 3d_physics/layer_5="ragdoll"
+3d_physics/layer_6="debris"
 
 [physics]
 

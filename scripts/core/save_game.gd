@@ -151,6 +151,7 @@ func load_game() -> bool:
 	Weather.load_save_data(data.get("weather", {}))
 	Career.load_save_data(data.get("career", {}))
 	Stats.load_save_data(data.get("stats", {}))
+	Achievements.load_save_data(data.get("achievements", {}))
 	Quests.load_save_data(data.get("quests", []))
 	CharacterRegistry.load_save_data(data.get("characters", {}))
 	pending_player = data.get("player", {})
@@ -235,6 +236,7 @@ func save() -> void:
 		"career": Career.get_save_data(),
 		"weather": Weather.get_save_data(),
 		"stats": Stats.get_save_data(),
+		"achievements": Achievements.get_save_data(),
 		"quests": Quests.get_save_data(),
 		"characters": CharacterRegistry.get_save_data(),
 	}

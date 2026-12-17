@@ -1,4 +1,4 @@
-[gd_scene load_steps=42 format=3]
+[gd_scene load_steps=43 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/register.glb" id="bk_register"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/pallet_2.glb" id="bk_pallet_2"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/sacks.glb" id="bk_sacks"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.74, 0.7, 0.64, 1)
@@ -422,3 +423,13 @@ omni_range = 6.6
 
 [node name="NameSign" parent="." instance=ExtResource("x_hardware")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.26, 5.503)
+
+[node name="Clerk" parent="Interior" instance=ExtResource("talker_scene")]
+transform = Transform3D(-1, 0, 3.5898e-09, 0, 1, 0, -3.5898e-09, 0, -1, 3.89, 0.02, 2.7)
+person_name = "Hank"
+role = "hardware clerk"
+shirt = Color(0.85, 0.55, 0.15, 1)
+pants = Color(0.2, 0.25, 0.35, 1)
+greeting = PackedStringArray("Looking for something to hit, hold or hang?", "Everything here is sold by the piece. Do not ask for a discount on a ladder.")
+small_talk = PackedStringArray("A ladder is the most underrated tool in town.", "A crowbar solves most problems. Not all of them. Most.", "Duct tape and rope. That is my whole business plan.")
+farewell = PackedStringArray("Measure twice. Cut once. Complain never.")

@@ -1,7 +1,7 @@
 [gd_scene load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
-[ext_resource type="Script" path="res://scripts/props/furniture_shop.gd" id="shop"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker"]
 [ext_resource type="PackedScene" path="res://assets/models/buildings/furniture_shell.glb" id="shell_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/furniture.glb" id="x_sign"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/bed.tscn" id="bed"]
@@ -200,8 +200,6 @@ door_name = "furniture store door"
 
 [node name="Counter" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.3, 0.02, -3.3)
-script = ExtResource("shop")
-prompt_text = "Furniture shop"
 
 [node name="Model" parent="Interior/Counter" instance=ExtResource("furniture_counter")]
 
@@ -300,3 +298,16 @@ omni_range = 6.6
 
 [node name="NameSign" parent="." instance=ExtResource("x_sign")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.26, 5.503)
+
+[node name="Clerk" parent="Interior" instance=ExtResource("talker")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 0.02, -4.25)
+person_name = "Marge"
+role = "furniture clerk"
+shirt = Color(0.78, 0.35, 0.32, 1)
+pants = Color(0.25, 0.2, 0.18, 1)
+greeting = PackedStringArray("Welcome to Home Sweet Home!", "Everything in here is built to last. Mostly.")
+small_talk = PackedStringArray("Business is slow. People keep sleeping on the floor to save money.", "Between us, the memory-foam bed is a bargain. The mattress remembers everything.", "A rug ties a room together. Any room. Even a bad one.")
+farewell = PackedStringArray("Come back when the floor gets too cold.")
+sells_furniture = true
+shop_title = "Furniture catalogue"
+shop_answer = "Show me the catalogue."

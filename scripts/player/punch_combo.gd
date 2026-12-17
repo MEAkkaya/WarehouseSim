@@ -117,4 +117,7 @@ func _land(attack: Dictionary) -> void:
 		best_distance = distance
 	if best != null:
 		best.take_hit(player.global_position, attack.damage, attack.knockdown)
+		Stats.add(&"punches_landed")
+		if attack.knockdown:
+			Stats.add(&"knockdowns")
 		player.add_shake(0.5 if attack.knockdown else 0.25, 0.2)

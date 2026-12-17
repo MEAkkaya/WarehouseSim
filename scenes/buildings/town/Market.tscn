@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/market_interior.glb" id="bk_market_interior"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/market_checkout.glb" id="bk_market_checkout"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/market_back_run.glb" id="bk_market_back_run"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.74, 0.7, 0.64, 1)
@@ -430,3 +431,13 @@ omni_range = 8.4
 
 [node name="NameSign" parent="." instance=ExtResource("x_market")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.26, 5.503)
+
+[node name="Cashier" parent="Interior" instance=ExtResource("talker_scene")]
+transform = Transform3D(-1, 0, 3.5898e-09, 0, 1, 0, -3.5898e-09, 0, -1, 4.2, 0.02, 2.3)
+person_name = "Gus"
+role = "cashier"
+shirt = Color(0.3, 0.6, 0.35, 1)
+pants = Color(0.25, 0.22, 0.2, 1)
+greeting = PackedStringArray("Morning! Take what you like and click it. I only watch.", "Fresh today. Mostly.")
+small_talk = PackedStringArray("A proper diet is three different meals. Your body only remembers the last three, so make them count.", "Soup keeps you going for hours. Do not tell the diner I said so.", "Tomatoes are good for you. I read it on a tomato.")
+farewell = PackedStringArray("Mind the bananas. Everyone does, eventually.")

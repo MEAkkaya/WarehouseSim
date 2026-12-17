@@ -360,6 +360,7 @@ func _drive_roll(delta: float) -> void:
 		_charge = move_toward(_charge, 1.0, delta / ollie_charge_seconds)
 	elif _jump_armed and (grounded or _air_time < 0.12):
 		_jump_armed = false
+		Stats.add(&"ollies")
 		_ollie(along)
 		return
 	velocity = along * speed

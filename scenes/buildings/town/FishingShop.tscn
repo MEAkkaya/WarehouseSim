@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/fishingshop_aquarium.glb" id="bk_fishingshop_aquarium"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/fishingshop_counter.glb" id="bk_fishingshop_counter"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/fishingshop_back_run.glb" id="bk_fishingshop_back_run"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.74, 0.7, 0.64, 1)
@@ -287,3 +288,13 @@ omni_range = 5.3999999999999995
 
 [node name="NameSign" parent="." instance=ExtResource("x_fishing")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 4.503)
+
+[node name="Shopkeeper" parent="Interior" instance=ExtResource("talker_scene")]
+transform = Transform3D(-1, 0, 3.5898e-09, 0, 1, 0, -3.5898e-09, 0, -1, 2.4, 0.02, 0.7)
+person_name = "Old Finn"
+role = "tackle shop"
+shirt = Color(0.25, 0.45, 0.55, 1)
+pants = Color(0.3, 0.28, 0.2, 1)
+greeting = PackedStringArray("Ahoy. A rod, some bait, and a lot of patience. That is all you need.", "Cast out, wait for the float to go under, then reel in.")
+small_talk = PackedStringArray("The lake gives you whatever it wants. Mostly boots.", "Fish are state property, you know. Do not ask me how that works.", "I have not caught anything in ten years. It is the peace I come for.")
+farewell = PackedStringArray("Tight lines.")

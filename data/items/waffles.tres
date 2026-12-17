@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/waffles.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"waffles"
+display_name = "Waffle Stack"
+edible = true
+energy_restore = 20.0
+health_restore = 5.0
+meal_hours = 8.0
+meal_health = 20.0
+meal_energy = 15.0
+size = 2
+weight = 0.35
+price = 9
+warehouse = false
+model = ExtResource("2_model")
+placeholder_size = Vector3(0.2, 0.09, 0.2)
+placeholder_color = Color(0.92, 0.72, 0.36, 1)
