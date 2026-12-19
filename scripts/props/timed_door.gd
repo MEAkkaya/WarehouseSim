@@ -27,6 +27,7 @@ var _is_open: bool = false
 var _closed_position: Vector3
 var _tween: Tween = null
 var _sign: Node3D = null
+var _known_closed: bool = false  ## the player tried it while the venue was shut: only then the prompt says "Locked" and the hours
 
 
 func get_hours() -> OpeningHours:
@@ -66,6 +67,8 @@ func can_interact(_who: Node) -> bool:
 func get_prompt(who: Node) -> String:
 	if get_hours().is_open_now() or _player_is_inside(who as Node3D):
 		return "Open the door (%s)" % venue_name
+	if not _known_closed:
+		return "Open the door (%s)" % venue_name
 	return "Locked - %s opens %s" % [venue_name, get_hours().describe()]
 
 
@@ -73,9 +76,16 @@ func interact(who: Node) -> void:
 	if get_hours().is_open_now() or _player_is_inside(who as Node3D):
 		_set_open(true)
 	else:
-		Cues.at(self, &"rattle", 2.0)   # (the prompt gives the hours)
+		Cues.at(self, &"rattle", 2.0)   # (the prompt now gives the hours)
 		Cues.shake(_sign, 0.06)
+		_known_closed = true
+		(who as Player).interactor.remember(self)
 	super(who)
+
+
+## The Interactor: the player walked away, so they do not know any more that it is shut.
+func forget() -> void:
+	_known_closed = false
 
 
 func _process(_delta: float) -> void:

@@ -8,6 +8,15 @@ extends RefCounted
 ## Bottom to top. (Same order as in the shader.)
 const LAYERS: Array[StringName] = [&"skin", &"face", &"hair", &"pants", &"shoes", &"shirt"]
 
+## The body types (which model is worn). The first is the default (old saves have no body).
+const BODIES: Array[StringName] = [&"male", &"female"]
+## Odds that a person made at random (a townsperson, a stranger) has the female body.
+const FEMALE_CHANCE := 0.5
+## Textures a person made AT RANDOM with the female body never get (the creator still offers everything): layer -> names.
+const FEMALE_SKIPS := {&"face": ["stubble"], &"hair": ["receding"]}
+
+## Which body model this person wears (one of BODIES).
+var body: StringName = &"male"
 ## layer -> texture name ("" = nothing is painted for this layer).
 var textures: Dictionary = {}
 ## layer -> tint Color (multiplied into the texture).
@@ -32,6 +41,7 @@ func set_color(layer: StringName, color: Color) -> void:
 
 func duplicate_look() -> CharacterLook:
 	var copy := CharacterLook.new()
+	copy.body = body
 	copy.textures = textures.duplicate()
 	copy.colors = colors.duplicate()
 	return copy
@@ -43,14 +53,14 @@ func equals(other: CharacterLook) -> bool:
 
 ## A text that is the same for two looks that look the same (the key of the material cache).
 func signature() -> String:
-	var parts: PackedStringArray = []
+	var parts: PackedStringArray = [String(body)]
 	for layer in LAYERS:
 		parts.append("%s=%s#%s" % [layer, get_texture(layer), get_color(layer).to_html(false)])
 	return "|".join(parts)
 
 
 func to_dict() -> Dictionary:
-	var out := {}
+	var out := {"body": String(body)}
 	for layer in LAYERS:
 		out[String(layer)] = {"tex": get_texture(layer), "color": get_color(layer).to_html(false)}
 	return out
@@ -58,6 +68,8 @@ func to_dict() -> Dictionary:
 
 static func from_dict(data: Dictionary) -> CharacterLook:
 	var look := CharacterLook.new()
+	var saved_body := StringName(String(data.get("body", "male")))
+	look.body = saved_body if saved_body in BODIES else BODIES[0]
 	for layer in LAYERS:
 		var entry: Variant = data.get(String(layer))
 		if entry is Dictionary:
@@ -79,16 +91,34 @@ func fill_missing() -> void:
 			colors[layer] = palette[0] if not palette.is_empty() else Color.WHITE
 
 
+## A female body swaps the textures that random women never get (see FEMALE_SKIPS) for another one of the layer.
+func avoid_female_skips(seed_value: int) -> void:
+	for layer: StringName in FEMALE_SKIPS:
+		if textures.get(layer, "") in FEMALE_SKIPS[layer]:
+			var allowed: Array[String] = []
+			for option in CharacterLibrary.options(layer, false):
+				if not (option in FEMALE_SKIPS[layer]):
+					allowed.append(option)
+			if not allowed.is_empty():
+				textures[layer] = allowed[absi(seed_value) % allowed.size()]
+
+
 ## A look picked at random from what the library has (the same `rng` seed always gives the same look).
 static func make_random(rng: RandomNumberGenerator) -> CharacterLook:
 	var look := CharacterLook.new()
+	var rolls: Dictionary = {}
 	for layer in LAYERS:
 		var options := CharacterLibrary.options(layer, false)   # (random people are never bald or barefoot... and never naked)
 		var palette := CharacterLibrary.palette(layer)
-		look.textures[layer] = "" if options.is_empty() else options[rng.randi() % options.size()]
+		rolls[layer] = rng.randi()
+		look.textures[layer] = "" if options.is_empty() else options[rolls[layer] % options.size()]
 		look.colors[layer] = Color.WHITE if palette.is_empty() else palette[rng.randi() % palette.size()]
 	# (a person's skin and face belong together: the face is not tinted, skin tones are the skin tint)
 	look.colors[&"face"] = Color.WHITE
+	# The body is rolled after everything else, so the skin and clothes of a given seed are what they always were.
+	if rng.randf() < FEMALE_CHANCE:
+		look.body = &"female"
+		look.avoid_female_skips(rolls[&"face"] + rolls[&"hair"])
 	return look
 
 

@@ -44,6 +44,7 @@ func _ready() -> void:
 	_build_scenery()
 	_build_street_furniture()
 	_build_roadside()
+	_build_roadsigns()
 	_build_border()
 	_build_landscape()
 
@@ -242,6 +243,16 @@ func _build_roadside() -> void:
 	add_child(roadside)
 	roadside.build()
 	print("TownBuilder: roadside ", roadside.get_counts())
+
+
+## Stop signs at the T-junctions and road-closed signs at the dead ends (RoadSigns).
+func _build_roadsigns() -> void:
+	var signs := RoadSigns.new()
+	signs.name = "RoadSigns"
+	signs.occupied = _occupied
+	add_child(signs)
+	signs.build()
+	print("TownBuilder: road signs ", signs.get_counts())
 
 
 ## Things already standing that the scatter and the street furniture must not grow through:

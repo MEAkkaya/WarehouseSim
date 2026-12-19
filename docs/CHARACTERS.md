@@ -56,12 +56,56 @@ the model enters the tree, as `WalkingNPC` does in `_enter_tree`), or call `Char
 
 ## Making your own look
 
-- **Character creator** (`scenes/ui/character_creator.tscn`, `scripts/ui/character_creator.gd`): a turnable 3D preview (drag to turn,
-  wheel or the Full body / Head buttons to zoom) and a row per layer with `<` `>` for the texture and colour swatches, plus Randomize, Reset,
-  Cancel and Done. **New Game** opens it before the world starts (Cancel goes back to the menu and starts nothing).
-- **The mirror** in your flat (`scenes/props/mirror_tall.tscn` on the west wall of the main room, `mirror_small.tscn` over the bathroom sink;
-  `scripts/props/mirror.gd`): look at it and press **E** ("Look in the mirror") to open the same creator over the world; Done applies the
-  new look to your body at once and saves. `CharacterCreator.open_overlay(host)` does it from anywhere.
+- **Character creator** (`scenes/ui/character_creator.tscn`, `scripts/ui/character_creator.gd`): a panel on the right with **tabs** on top
+  (`CharacterCreator.TABS`): **Body** (the body type `<` male / female `>`, skin, face), **Hair**, **Top** (shirt), **Bottom** (pants), **Shoes**.
+  Each tab shows its rows (`<` `>` for the texture and colour swatches); the page sits in a scroll box, so a small window (checked at
+  800x450) still reaches everything. Fixed around the tabs: Full body / Head buttons above, Randomize (keeps the body type), Reset, Cancel
+  and Done below. It always runs AT A MIRROR, over the real world:
+  - The camera leaves your eyes, you turn to the glass, and the camera glides (0.9 s) to a shot from behind your shoulder, so you see
+    yourself and your live reflection in the mirror; Full body / Head (or the wheel) moves the shot in. A soft light is switched on in
+    front of the glass for the time, so your face is not black in the reflection. Every choice is on your body at once.
+  - **Turning yourself round**: drag with the left mouse button anywhere off the panel (the side you see follows the mouse), or hold
+    **A / D** or the arrow keys; the wheel moves the shot in and out. The **Front** and **Back** buttons turn you to face the camera
+    (the mirror then shows your back) or the mirror. The camera stays put, you turn (`Player.set_look_yaw`); after Done you keep looking
+    the way you ended up.
+  - Done (or Cancel) hides the panel, glides the camera back into your eyes, gives the HUD back and the game goes on from the same spot.
+    Done is remembered (`CharacterRegistry`) and saved.
+  - **New Game** shows the loading screen (below), loads the world, puts you in your flat in front of the tall mirror (`HomeApartment/Flat3/Furniture/MirrorTall`,
+    1.25 m from the glass, facing it) and opens the creator there with nothing to cancel (Esc does nothing). You start as a random person
+    (random body, skin, clothes). `SaveGame.new_game` carries the request from the menu to `Player._ready`, which calls
+    `CharacterCreator.begin_new_game`.
+  - Without a mirror the creator is the old stand-alone screen (a turning 3D preview on a dark backdrop): nothing uses it any more.
+- **The mirrors** in your flat (`scenes/props/mirror_tall.tscn` on the west wall of the main room, `mirror_small.tscn` over the bathroom sink;
+  `scripts/props/mirror.gd`): look at one and press **E** ("Look in the mirror") to open the creator the same way
+  (`CharacterCreator.open_overlay(host, can_cancel, mirror)`).
+
+## The loading screen (2026-12-19)
+
+New Game and Continue (`scripts/ui/main_menu.gd`) call `LoadingScreen.start(tree, world_scene, wait_for_creator)` (`scripts/ui/loading_screen.gd`):
+an opaque cover with "Loading" and a bar, on the root window so it survives the scene change. It loads `world.tscn` on a background thread
+(the bar moves), changes the scene (building the town blocks the main thread for a few seconds, the bar then stands at 45%) and keeps the
+cover until the world STANDS: the player exists, `WarehouseSite.warm_up_done` (the black-screen warehouse warm-up of the start is over) and,
+for a new game, `CharacterCreator.active` (the creator is open at the mirror). Then it fades out in 0.5 s (never shown for less than 0.8 s;
+gives up after 90 s). `CharacterCreator.begin_new_game` itself waits for `warm_up_done` first, because the warm-up takes the camera and
+unfreezes the player when it ends. Tests that set `NO_WARMUP` get `warm_up_done = true` at once.
+
+## Body types (2026-12-19)
+
+`CharacterLook.body` is `male` or `female` (saved with the look; a save from before has none and means male). `HumanModel` wears
+`human_male.glb` or `human_female.glb` (same skeleton, same meshes, same atlas, so every clip and every layer fits both). Changing the body
+type of a body that is already standing (the mirror) swaps the model in place (`HumanModel.model_replaced` fires; the fishing rod's arms
+listen to it and attach to the new skeleton). A `model_scene` set on purpose on a HumanModel always wins over the body type.
+- **Random people** (town folk without a fixed name, strangers): 50% female (`CharacterLook.FEMALE_CHANCE`). The body is rolled after
+  everything else, so the skin and clothes of a given seed did not change. Random women never get the `stubble` face or the `receding`
+  hair (`FEMALE_SKIPS`; the creator still offers everything).
+- **Named people** get the body that goes with their name: `CharacterLibrary.FEMALE_NAMES` (any word of the name counts, "Nurse Odile") ->
+  female, everybody else male. It is applied by `Talker`, `WalkingNPC` (so the town folk, named from `TownFolk.FIRST_NAMES`) and the black
+  market dealer (always male). Supervisors are random. Add a name to `FEMALE_NAMES` when you add a woman.
+- Women now: Edith, Lena, Patty, Ines, Wren, Nora, Rosa, Marge, Nurse Odile, Coach Dee and the town folk Ada, Cleo, Edda, Hana, Nia, Pia,
+  Rhea, Tess, Uma, Xena, Bea, Dot, Fay, Isla, Jo, Mae.
+- Checked 2026-12-19 (14 mirrors in the town): with the player in the street, on the ground outside the flat's wall, or in the room with their back
+  to the glass, 0 mirrors render; looking at it, exactly 1. The idle mirrors cost a few arithmetic checks per frame (distance first, the wall
+  raycast only when the cheap checks pass) and the memory of their small SubViewport.
 - The mirror is a REAL reflection: a small SubViewport with a camera at the player's eye reflected across the glass and an off-axis
   frustum whose near plane is the glass (`assets/shaders/mirror.gdshader` shows it flipped). It only renders while you are within 7 m, in
   front of it, looking at it and it is not behind a wall (cost about 0.9 ms GPU when on, nothing when off). The mirror camera copies the
@@ -75,6 +119,22 @@ the model enters the tree, as `WalkingNPC` does in `_enter_tree`), or call `Char
 15 flat-colour models for the town (two mirrors, traffic light, fire hydrant, ATM, bus stop, mailbox, phone booth, gas station, pizzeria,
 pub, tobacco kiosk, theatre front, pigeon, street banner pole) are in `assets/models/`, listed in [MODELS.md](MODELS.md). They are not placed
 in the town yet and have no collision.
+
+## Slimmer body (`human_female.glb`, 2026-12-19)
+
+Same rig, same meshes, same atlas as the male: `assets/models/human_female.glb` only moves vertices (and the arm joints, see below), so every
+clip in `human_animations.res` and every texture layer works on it without changes. Compared with the male (`blender_scripts/femalize.py`):
+shoulders and upper chest about 30% narrower, waist about 25% narrower, hips about as wide as before, thighs and calves 15-25% slimmer, arms
+about 20% thinner, head 5% smaller. Height is unchanged (the player's capsule and the `model_height` check stay valid).
+
+- The arm chain (shoulder bone end, upper arm, lower arm, hand) is moved 4.5 cm towards the body together with the arm mesh, otherwise the arms
+  would hang away from the narrow torso. The shoulder bone keeps its original slope on purpose: with a different slope Godot's humanoid
+  retarget (`fix_silhouette`) re-fits the arm chain and the arms rise out of their poses. Hands end up 4-5 cm closer to the body in every
+  clip (checked idle, walk, run, guard, jabs, crouch walk); the other axes differ by about 1 cm.
+- The game picks it by `CharacterLook.body` (see "Body types" below); there is no need to set `model_scene`.
+- To retune: edit the tables at the top of `femalize.py` (`TORSO_X`, `ARM_THICK`, `ARM_DX`, `LEG_X`, ...) and run
+  `blender -b RAW/WarehouseSim/human_female.blend --python femalize.py -- out.blend out.glb`, then re-import in Godot. Your own
+  `human_female.blend` is not touched; the result is saved as `human_female_slim.blend`.
 
 ## Removed
 

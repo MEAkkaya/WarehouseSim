@@ -70,6 +70,12 @@ static func make(kind_name: StringName) -> Smashable:
 			s.resistance = 0.03
 			s.mass = 1.5
 			s.damage = 0.3
+		&"barrier":   # (the red and white road barricade: light, it goes over and skids)
+			s.min_speed = 2.5
+			s.resistance = 0.08
+			s.mass = 14.0
+			s.tip = true
+			s.damage = 1.5
 		&"bush":
 			s.min_speed = 2.2
 			s.resistance = 0.1

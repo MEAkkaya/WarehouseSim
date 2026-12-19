@@ -1,9 +1,13 @@
 [gd_scene format=4 uid="uid://df8ohnsqi3hv3"]
 
 [ext_resource type="Script" path="res://scripts/world/car_spots.gd" id="car_spots"]
+[ext_resource type="Script" path="res://scripts/props/breakable.gd" id="breakable_script"]
 [ext_resource type="Script" path="res://scripts/world/traffic.gd" id="traffic_script"]
 [ext_resource type="Script" path="res://scripts/world/town_folk.gd" id="town_folk_script"]
 [ext_resource type="Script" path="res://scripts/npc/pizza_cook.gd" id="pizza_cook"]
+[ext_resource type="Script" path="res://scripts/props/traffic_sign.gd" id="traffic_sign_script"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="item_data_script"]
+[ext_resource type="Resource" path="res://data/items/pizza.tres" id="pizza_item"]
 [ext_resource type="Script" path="res://scripts/world/car_zone.gd" id="car_zone"]
 [ext_resource type="Script" path="res://scripts/npc/car_dealer.gd" id="car_dealer"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene_dealer"]
@@ -112,7 +116,6 @@
 [ext_resource type="PackedScene" path="res://scenes/props/street/school_bus.tscn" id="st_school_bus"]
 [ext_resource type="PackedScene" path="res://scenes/props/street/seesaw.tscn" id="st_seesaw"]
 [ext_resource type="PackedScene" path="res://scenes/props/street/sign_speed_limit.tscn" id="st_sign_speed_limit"]
-[ext_resource type="PackedScene" path="res://scenes/props/street/sign_stop.tscn" id="st_sign_stop"]
 [ext_resource type="PackedScene" path="res://scenes/props/street/slide.tscn" id="st_slide"]
 [ext_resource type="PackedScene" path="res://scenes/props/street/swing_set.tscn" id="st_swing_set"]
 [ext_resource type="PackedScene" path="res://scenes/props/street/theatre_front.tscn" id="st_theatre_front"]
@@ -358,13 +361,6 @@ _data = {
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
 }
 point_count = 6
-
-[sub_resource type="Curve3D" id="Curve3D_footpath_east"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 138.3, 0, 125.8, 0, 0, 0, 0, 0, 0, 140, 0, 129.6, 0, 0, 0, 0, 0, 0, 141, 0, 134),
-"tilts": PackedFloat32Array(0, 0, 0)
-}
-point_count = 3
 
 [sub_resource type="Curve3D" id="Curve3D_footpath_west"]
 _data = {
@@ -806,18 +802,6 @@ curve = SubResource("Curve3D_town_marketlane")
 script = ExtResource("2_px3xn")
 lift = 0.022
 width = 6.0
-
-[node name="FootpathEast" type="Path3D" parent="Town/Roads"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
-curve = SubResource("Curve3D_footpath_east")
-script = ExtResource("2_px3xn")
-lift = 0.01
-width = 1.8
-dirt = true
-smoothing = 4.0
-sidewalks = false
-street_lamps = false
-center_line = false
 
 [node name="FootpathWest" type="Path3D" parent="Town/Roads"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
@@ -1407,6 +1391,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="Collision" type="CollisionShape3D" parent="Town/Buildings/Station/Barrier1" unique_id=2146315120]
 shape = SubResource("BoxShape3D_5xxq2")
 
+[node name="Breakable" type="Node" parent="Town/Buildings/Station/Barrier1"]
+script = ExtResource("breakable_script")
+kind = &"barrier"
+solid = NodePath(".")
+
 [node name="Barrier2" type="StaticBody3D" parent="Town/Buildings/Station" unique_id=1627244631]
 transform = Transform3D(-0.24253567, 0, -0.9701425, 0, 1, 0, 0.9701425, 0, -0.24253567, -16.977493, 0.69, -16.61369)
 
@@ -1415,6 +1404,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Town/Buildings/Station/Barrier2" unique_id=1165085223]
 shape = SubResource("BoxShape3D_mm73b")
+
+[node name="Breakable" type="Node" parent="Town/Buildings/Station/Barrier2"]
+script = ExtResource("breakable_script")
+kind = &"barrier"
+solid = NodePath(".")
 
 [node name="Barrier3" type="StaticBody3D" parent="Town/Buildings/Station" unique_id=1228064596]
 transform = Transform3D(-0.24253567, 0, -0.9701425, 0, 1, 0, 0.9701425, 0, -0.24253567, -13.096924, 0.69, 9.095086)
@@ -1425,6 +1419,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="Collision" type="CollisionShape3D" parent="Town/Buildings/Station/Barrier3" unique_id=1423721484]
 shape = SubResource("BoxShape3D_4l24f")
 
+[node name="Breakable" type="Node" parent="Town/Buildings/Station/Barrier3"]
+script = ExtResource("breakable_script")
+kind = &"barrier"
+solid = NodePath(".")
+
 [node name="Barrier4" type="StaticBody3D" parent="Town/Buildings/Station" unique_id=1409160119]
 transform = Transform3D(-0.24253567, 0, -0.9701425, 0, 1, 0, 0.9701425, 0, -0.24253567, -22.798347, 0.69, 6.66973)
 
@@ -1433,6 +1432,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Town/Buildings/Station/Barrier4" unique_id=1547564942]
 shape = SubResource("BoxShape3D_vbnnh")
+
+[node name="Breakable" type="Node" parent="Town/Buildings/Station/Barrier4"]
+script = ExtResource("breakable_script")
+kind = &"barrier"
+solid = NodePath(".")
 
 [node name="TrainCar" type="StaticBody3D" parent="Town/Buildings/Station" unique_id=577215786]
 transform = Transform3D(-0.24253567, 0, -0.9701425, 0, 1, 0, 0.9701425, 0, -0.24253567, 0, 2.29, 0)
@@ -1529,6 +1533,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.09, 77.5)
 [node name="Pier" parent="Town/Buildings/TownCentre" unique_id=795997380 instance=ExtResource("tb_pier")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, 0.09, 95)
 
+[node name="TrafficSigns" type="Node3D" parent="Town"]
+
+[node name="SchoolPedestrianNorth" type="Node3D" parent="Town/TrafficSigns"]
+transform = Transform3D(-0.85446, 0, -0.51952, 0, 1, 0, 0.51952, 0, -0.85446, 68.09, 0.09, 233.71)
+script = ExtResource("traffic_sign_script")
+kind = 3
+
+[node name="SchoolPedestrianSouth" type="Node3D" parent="Town/TrafficSigns"]
+transform = Transform3D(0.85446, 0, 0.51952, 0, 1, 0, -0.51952, 0, 0.85446, 56.47, 0.09, 282.83)
+script = ExtResource("traffic_sign_script")
+kind = 3
+
 [node name="Crossings" type="Node3D" parent="Town"]
 
 [node name="SchoolEntrance" type="Marker3D" parent="Town/Crossings" groups=["entrances"]]
@@ -1562,7 +1578,7 @@ script = ExtResource("crosswalk_script")
 transform = Transform3D(-0.32565, 0, -0.94549, 0, 1, 0, 0.94549, 0, -0.32565, 175.760, 0.09, 67.440)
 
 [node name="Pizzeria1" parent="Town/Props/Street/Big" instance=ExtResource("st_pizzeria")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 141, 0.09, 139.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0.09, 73.4)
 
 [node name="TheatreFront1" parent="Town/Props/Street/Big" instance=ExtResource("st_theatre_front")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.09, 214)
@@ -1579,47 +1595,59 @@ transform = Transform3D(-0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, -0.00000, 15
 [node name="TrafficLight2" parent="Town/Props/Street/Lights" instance=ExtResource("st_traffic_light")]
 transform = Transform3D(-0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, -0.00000, 153.200, 0.09, 45.500)
 
-[node name="SignStop1" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop1" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(-0.12408, 0, 0.99227, 0, 1, 0, -0.99227, 0, -0.12408, 5.050, 0.09, 86.480)
+script = ExtResource("traffic_sign_script")
 
 [node name="TrafficLight3" parent="Town/Props/Street/Lights" instance=ExtResource("st_traffic_light")]
 transform = Transform3D(-0.12408, 0, 0.99227, 0, 1, 0, -0.99227, 0, -0.12408, 5.850, 0.09, 96.060)
 
-[node name="SignStop2" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop2" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(-0.41041, 0, -0.91190, 0, 1, 0, 0.91190, 0, -0.41041, 123.440, 0.09, 108.970)
+script = ExtResource("traffic_sign_script")
 
 [node name="TrafficLight4" parent="Town/Props/Street/Lights" instance=ExtResource("st_traffic_light")]
 transform = Transform3D(-0.41041, 0, -0.91190, 0, 1, 0, 0.91190, 0, -0.41041, 127.750, 0.09, 100.380)
 
-[node name="SignStop3" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop3" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(0.98801, 0, -0.15438, 0, 1, 0, 0.15438, 0, 0.98801, 23.2, 0.09, 95.3)
+script = ExtResource("traffic_sign_script")
 
-[node name="SignStop4" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop4" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(0.97618, 0, -0.21696, 0, 1, 0, 0.21696, 0, 0.97618, 83.1, 0.09, 99.8)
+script = ExtResource("traffic_sign_script")
 
-[node name="SignStop5" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop5" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(0.17785, 0, -0.98406, 0, 1, 0, 0.98406, 0, 0.17785, -4.240, 0.09, 135.290)
+script = ExtResource("traffic_sign_script")
 
-[node name="SignStop6" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop6" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(-0.06236, 0, -0.99805, 0, 1, 0, 0.99805, 0, -0.06236, -5.960, 0.09, 87.990)
+script = ExtResource("traffic_sign_script")
 
-[node name="SignStop7" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop7" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(-0.97780, 0, -0.20953, 0, 1, 0, 0.20953, 0, -0.97780, -35.290, 0.09, 82.070)
+script = ExtResource("traffic_sign_script")
 
-[node name="SignStop8" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop8" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(-1.00000, 0, -0.00001, 0, 1, 0, 0.00001, 0, -1.00000, 92.650, 0.09, 92.750)
+script = ExtResource("traffic_sign_script")
 
-[node name="SignStop9" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop9" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(0.54114, 0, 0.84093, 0, 1, 0, -0.84093, 0, 0.54114, -15.850, 0.09, 171.630)
+script = ExtResource("traffic_sign_script")
 
-[node name="SignStop10" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop10" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(0.91038, 0, -0.41378, 0, 1, 0, 0.41378, 0, 0.91038, 117.980, 0.09, 177.350)
+script = ExtResource("traffic_sign_script")
 
-[node name="SignStop11" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop11" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(0.54072, 0, 0.84120, 0, 1, 0, -0.84120, 0, 0.54072, 80.520, 0.09, 136.020)
+script = ExtResource("traffic_sign_script")
 
-[node name="SignStop12" parent="Town/Props/Street/Signs" instance=ExtResource("st_sign_stop")]
+[node name="SignStop12" type="Node3D" parent="Town/Props/Street/Signs"]
 transform = Transform3D(-0.98058, 0, -0.19611, 0, 1, 0, 0.19611, 0, -0.98058, 106.320, 0.09, 173.790)
+script = ExtResource("traffic_sign_script")
 
 [node name="FireHydrant1" parent="Town/Props/Street/Hydrants" instance=ExtResource("st_fire_hydrant")]
 transform = Transform3D(0.95548, 0, -0.29504, 0, 1, 0, 0.29504, 0, 0.95548, 70.820, 0.09, 85.160)
@@ -3146,8 +3174,8 @@ person_name = "Vic"
 role = "car dealer"
 shirt = Color(0.15, 0.25, 0.45, 1)
 pants = Color(0.2, 0.2, 0.22, 1)
-greeting = PackedStringArray("Welcome to Vic's Autos! Every car here runs. Mostly.", "Take a look around. Test drives are free, and so is fixing them up afterwards.")
-small_talk = PackedStringArray("Park it in front of your door and it will be waiting for you when you come back out.", "Crash it, burn it, whatever. Walk through your front door and it is as good as new.")
+greeting = PackedStringArray("Welcome to Vic's Autos! Every car here runs. Mostly.", "Take a look around. Kick a tyre or two.")
+small_talk = PackedStringArray("Every car on this lot has a story. Most of them are true.", "Crash it, burn it, whatever. I have seen worse.")
 farewell = PackedStringArray("Drive safe. Or do not. I am not your mother.")
 shop_title = "Vic's Autos"
 
@@ -3155,19 +3183,22 @@ shop_title = "Vic's Autos"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.0, 0.09, 163.2)
 
 [node name="PizzaBikeSpot" type="Marker3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144.4, 0.12, 132.8)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7.4, 0.12, 77.0)
 
 [node name="PizzaCook" parent="Town" instance=ExtResource("talker_scene_dealer")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 141.9, 0.11, 142.2)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.4, 0.11, 70.9)
 script = ExtResource("pizza_cook")
 person_name = "Mario"
 role = "pizza cook"
 shirt = Color(0.85, 0.85, 0.82, 1)
 pants = Color(0.15, 0.15, 0.17, 1)
 greeting = PackedStringArray("Ciao! Pizza's fresh, the town is hungry and my delivery boy quit. Fancy a ride?")
-small_talk = PackedStringArray("The faster you ride, the bigger the tip. The slower, the smaller. Simple maths.", "Cold pizza is a crime. Do not commit it.")
+small_talk = PackedStringArray("Nobody ever complained about a pizza that came too early.", "Cold pizza is a crime. Do not commit it.")
 farewell = PackedStringArray("Ciao! Come back when you want to earn a little.")
+goods = Array[ExtResource("item_data_script")]([ExtResource("pizza_item")])
 shop_title = "Pizzeria"
+shop_answer = "A pizza, please."
+buy_stat = &"pizzeria_buys"
 
 [node name="TownFolk" type="Node" parent="."]
 script = ExtResource("town_folk_script")

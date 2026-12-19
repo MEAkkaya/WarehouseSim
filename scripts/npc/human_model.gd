@@ -25,9 +25,14 @@ extends Node3D
 signal action_finished(clip: StringName)
 ## Fires when an upper-body clip played with play_upper_action() has finished.
 signal upper_finished(clip: StringName)
+## Fires after the body model was swapped for the other body type (`apply_look` with another `CharacterLook.body`):
+## whatever was attached to the old skeleton is gone and must be attached again.
+signal model_replaced
 
 const LIBRARY := preload("res://assets/animations/human_animations.res")
 const DEFAULT_MODEL := preload("res://assets/models/human_male.glb")
+## The slimmer body (CharacterLook.body = female): same skeleton, meshes and atlas, so every clip and texture fits it.
+const FEMALE_MODEL := preload("res://assets/models/human_female.glb")
 ## Physics layer of the ragdoll bones (they only collide with the world, layer 1).
 const RAGDOLL_LAYER := 16
 ## Names of the mesh objects of a model split into parts: head and torso, and the arms (see `first_person`).
@@ -82,6 +87,8 @@ var skeleton: Skeleton3D = null
 var animations: AnimationPlayer = null
 ## The skin and clothes worn now (see `apply_look`). Set it before the model enters the tree to skip the registry.
 var look: CharacterLook = null
+## The scene the current model was made from (to tell whether a new look needs the other body model).
+var _scene_in_use: PackedScene = null
 
 var _model: Node3D = null
 var _upper: AnimationPlayer = null
@@ -120,24 +127,17 @@ var locomotion_enabled: bool = true
 var stride_speed: float = -1.0
 ## Floating in water: not on a floor, but not jumping either (until there is a swim clip, it idles or walks).
 var floating: bool = false
+## True: count as standing on the ground whatever the body says. For an owner that sets its position itself (it never calls
+## move_and_slide, so `is_on_floor()` is never true and the model would hang in its jump pose).
+var always_grounded: bool = false
 
 
 func _ready() -> void:
-	_model = model_scene.instantiate() as Node3D
-	add_child(_model)
-	_model.rotation.y = PI   # the glb faces +Z, people here look along -Z
-	skeleton = _model.find_child("GeneralSkeleton", true, false) as Skeleton3D
-	for node in _model.find_children("*", "MeshInstance3D", true, false):
-		var piece := node as MeshInstance3D
-		_meshes.append(piece)
-		if piece.name == UPPER_BODY_MESH:
-			_upper_body = piece
-		elif piece.name == ARMS_MESH:
-			_arm_mesh = piece
 	if character_id == &"":
 		character_id = StringName("node:" + str(get_path()))
-	apply_look(look if look != null else CharacterRegistry.look_for(character_id))
-	_update_view_meshes()
+	if look == null:
+		look = CharacterRegistry.look_for(character_id)
+	_build_model()
 	var low := INF
 	var high := -INF
 	for piece in _meshes:
@@ -146,6 +146,39 @@ func _ready() -> void:
 	var height := high - low
 	if absf(height - model_height) > 0.15:
 		push_warning("HumanModel: the model is %.2f m tall, expected %.2f m" % [height, model_height])
+	_last_position = global_position
+	_play(&"idle")
+	animations.seek(randf() * animations.current_animation_length)
+
+
+## Which scene this person wears: the female body for a look that has it, unless `model_scene` was changed from the default
+## (a model set on purpose always wins).
+func _scene_for(for_look: CharacterLook) -> PackedScene:
+	if model_scene == DEFAULT_MODEL and for_look != null and for_look.body == &"female":
+		return FEMALE_MODEL
+	return model_scene
+
+
+## Builds the body: the model, its meshes, the dressed material, and the two animation players. Also used to swap the
+## body type later (see `apply_look`).
+func _build_model() -> void:
+	_scene_in_use = _scene_for(look)
+	_model = _scene_in_use.instantiate() as Node3D
+	add_child(_model)
+	_model.rotation.y = PI   # the glb faces +Z, people here look along -Z
+	skeleton = _model.find_child("GeneralSkeleton", true, false) as Skeleton3D
+	_meshes.clear()
+	_upper_body = null
+	_arm_mesh = null
+	for node in _model.find_children("*", "MeshInstance3D", true, false):
+		var piece := node as MeshInstance3D
+		_meshes.append(piece)
+		if piece.name == UPPER_BODY_MESH:
+			_upper_body = piece
+		elif piece.name == ARMS_MESH:
+			_arm_mesh = piece
+	_dress(false)
+	_update_view_meshes()
 	animations = AnimationPlayer.new()
 	_model.add_child(animations)
 	animations.root_node = animations.get_path_to(_model)
@@ -159,9 +192,27 @@ func _ready() -> void:
 	_fades = AnimationLibrary.new()
 	_upper.add_animation_library(&"fade", _fades)
 	_upper.animation_finished.connect(_on_upper_finished)
-	_last_position = global_position
+
+
+## Throws the body away and builds it again for the other body type. Whatever the owner attached to the old skeleton is gone
+## (`model_replaced` tells it to attach again); the pose starts over (idle).
+func _swap_model(unique: bool) -> void:
+	if _ragdoll_active():
+		_dress(unique)   # (never in the middle of a fall: the old body wears the new clothes, the swap waits for the next change)
+		return
+	_model.queue_free()
+	remove_child(_model)
+	_ragdoll = null
+	_bodies.clear()
+	_upper_bones.clear()
+	_acting = false
+	_current = &""
+	_upper_state = UpperState.NONE
+	_guarding = false
+	_build_model()
+	_dress(unique)
 	_play(&"idle")
-	animations.seek(randf() * animations.current_animation_length)
+	model_replaced.emit()
 
 
 func _process(delta: float) -> void:
@@ -174,7 +225,7 @@ func _process(delta: float) -> void:
 	var on_floor := true
 	if parent_body != null:
 		_speed = stride_speed if stride_speed >= 0.0 else Vector2(parent_body.velocity.x, parent_body.velocity.z).length()
-		on_floor = parent_body.is_on_floor() or floating
+		on_floor = parent_body.is_on_floor() or floating or always_grounded
 	else:
 		_speed = (global_position - _last_position).length() / delta
 	_last_position = global_position
@@ -321,8 +372,16 @@ func _draw_or_shadow_only(piece: MeshInstance3D, shadow_only: bool) -> void:
 
 ## Dresses the body in this look (every mesh of the model shares one material: the layers of the shared UV atlas).
 ## `unique` = a material of its own that the caller changes later with `CharacterMaterials.apply` (a creator's preview).
+## A look with the other body type swaps the model (see `_swap_model`).
 func apply_look(new_look: CharacterLook, unique: bool = false) -> void:
 	look = new_look
+	if _model != null and _scene_for(look) != _scene_in_use:
+		_swap_model(unique)
+	else:
+		_dress(unique)
+
+
+func _dress(unique: bool) -> void:
 	var material := CharacterMaterials.make_unique(look) if unique else CharacterMaterials.get_material(look)
 	for piece in _meshes:
 		piece.material_override = material
@@ -665,14 +724,24 @@ func _ragdoll_active() -> bool:
 
 
 ## The body goes limp. `impulse` (world, kg m/s) is given to the whole body, for a hit.
-func start_ragdoll(impulse: Vector3 = Vector3.ZERO) -> void:
+func start_ragdoll(impulse: Vector3 = Vector3.ZERO, ignore: Array[RID] = []) -> void:
 	if _ragdoll == null:
 		_build_ragdoll()
 	animations.active = false
 	_upper.active = false
+	_ignored = ignore   # (a car that hit them: the body flies over it instead of being carried inside it)
+	for body: PhysicalBone3D in _bodies.values():
+		for other in ignore:
+			PhysicsServer3D.body_add_collision_exception(body.get_rid(), other)
 	_ragdoll.physical_bones_start_simulation()
 	for body: PhysicalBone3D in _bodies.values():
 		body.apply_central_impulse(impulse * body.mass / 40.0)
+
+
+## Adds `velocity` (m/s) to every bone of the ragdoll that is lying / flying now.
+func add_ragdoll_velocity(velocity: Vector3) -> void:
+	for body: PhysicalBone3D in _bodies.values():
+		body.linear_velocity += velocity
 
 
 ## Back to animating (the pose snaps to the animation).

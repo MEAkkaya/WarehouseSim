@@ -81,7 +81,16 @@ func can_interact(who: Node) -> bool:
 
 func interact(who: Node) -> void:
 	super(who)
-	CharacterCreator.open_overlay(get_tree().current_scene)
+	CharacterCreator.open_overlay(get_tree().current_scene, true, self)
+
+
+## The middle of the glass in the world, and the way it faces (out of the wall): where the creator's camera looks.
+func get_glass_centre() -> Vector3:
+	return _glass.global_transform * _glass_centre if _glass != null else global_position + Vector3.UP * 0.85
+
+
+func get_glass_normal() -> Vector3:
+	return global_basis.z.normalized()
 
 
 func _process(_delta: float) -> void:

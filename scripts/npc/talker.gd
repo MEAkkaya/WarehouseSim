@@ -50,6 +50,9 @@ var _rest_yaw: float = 0.0
 var _head_look: LookAtModifier3D = null
 var _head_target: Node3D = null
 var _combatant: Combatant = null
+## A subclass sets this from an answer that settles things (a job given): the conversation ends right after it, with no
+## "anything else?".
+var _end_conversation: bool = false
 
 
 ## (Before the model's own _ready, which dresses it.)
@@ -57,6 +60,7 @@ func _enter_tree() -> void:
 	_model = $Model as HumanModel
 	var id := StringName("npc:" + person_name)
 	CharacterRegistry.ensure_uniform(id, shirt, pants)
+	CharacterRegistry.set_body(id, CharacterLibrary.body_for_name(person_name))
 	_model.character_id = id
 
 
@@ -197,6 +201,9 @@ func _converse(player: Player, dialogue: DialogueBox) -> void:
 					return
 			return
 		await actions[pick].call()
+		if _end_conversation:
+			_end_conversation = false
+			return
 
 
 ## What is said above the answers.

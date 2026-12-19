@@ -15,8 +15,9 @@ extends MeshInstance3D
 ## It is one generated mesh, built to be cheap:
 ##   - a RING of vertices round the border: closely spaced rows where the cliff is (so the face
 ##     is really steep), further and further apart out to the mountains (`reach`),
-##   - quads that would be flat are skipped (the town's ground slab is already there), except the meadow between the
-##     border wall and the hills, which has no slab and is drawn as a flat green skirt,
+##   - quads that would be flat are skipped: the town's ground slab reaches far beyond the border (hundreds of metres) and is the
+##     meadow between the border wall and the hills. (A pale flat skirt used to be drawn there at the slab's own height: the two
+##     surfaces fought and the ground flickered with pale patches along the whole border.)
 ##   - no collision (the invisible border walls keep you inside), and no shadows.
 ## Distance fog melts the far peaks into the sky. Green near the town, dark green on the
 ## plateau, bare rock on the cliff face and high up, snow on the peaks.
@@ -67,8 +68,10 @@ var inner: Rect2 = Rect2(-60, -95, 420, 395)
 
 ## The light the relief shading comes from (north-west and high).
 const RELIEF_LIGHT := Vector3(-0.5, 0.7, -0.5)
-## Height of the meadow skirt (the same as the ground slab's top).
-const MEADOW_LIFT := 0.05
+## The meadow is the ground slab itself: nothing is drawn level with it (that flickers), the hills simply rise out from under it.
+const MEADOW_LIFT := 0.0
+## A quad whose corners are all lower than this above the terrain's zero (BASE_Y is 5 cm under the slab's top) is under the slab: not drawn.
+const FLAT_BELOW := 0.06
 
 var _noise := FastNoiseLite.new()
 var _cliff_noise := FastNoiseLite.new()
@@ -152,7 +155,7 @@ func height_at(x: float, z: float) -> float:
 	var peak := lerpf(valley_height, max_height, mountain_amount(x, z))
 	var h := ramp * ramp * peak * (0.25 + 0.55 * n * n + 0.35 * ridges * n) + ramp * n * 5.0
 	h = maxf(h, _cliff(x, z, d, cliff_width_at(at)))
-	h = maxf(h, MEADOW_LIFT * (1.0 - smoothstep(0.0, 3.0, d)))   # (the meadow skirt lies level with the town's ground)
+	h = maxf(h, MEADOW_LIFT * (1.0 - smoothstep(0.0, 3.0, d)))
 	# The back slope: past the crest the land sinks into the ground and is never drawn.
 	var sink := smoothstep(reach - back_slope, reach, d)
 	return h * (1.0 - sink) - sink * 4.0
@@ -232,15 +235,12 @@ func _build_mesh() -> ArrayMesh:
 	heights.resize(column_count * row_count)
 	var points: Array[Vector2] = []
 	points.resize(column_count * row_count)
-	var row_distance := PackedFloat32Array()   # the distance of every vertex from the border
-	row_distance.resize(column_count * row_count)
 	for c in column_count:
 		var meadow := meadow_at(columns[c].base as Vector2)
 		for r in row_count:
 			var away := 0.0 if r == 0 else (meadow * 0.5 if r == 1 else meadow + ROW_DISTANCES[r - 2])
 			var p: Vector2 = (columns[c].base as Vector2) + (columns[c].normal as Vector2) * away
 			points[c * row_count + r] = p
-			row_distance[c * row_count + r] = away
 			heights[c * row_count + r] = height_at(p.x, p.y)
 	# Only the vertices of quads that are actually drawn become part of the mesh.
 	var used := {}
@@ -255,9 +255,7 @@ func _build_mesh() -> ArrayMesh:
 			var highest := -INF
 			for id: int in corner_ids:
 				highest = maxf(highest, heights[id])
-			# (the meadow is flat but has no slab under it: drawn; a quad squeezed to nothing by a zero meadow: not)
-			var in_meadow: bool = r < 2 and row_distance[corner_ids[2]] - row_distance[corner_ids[0]] > 0.01
-			if highest < 0.3 and not in_meadow:
+			if highest < FLAT_BELOW:   # (the slab hides it)
 				continue  # flat or sunk: nothing to see
 			for id: int in corner_ids:
 				if not used.has(id):

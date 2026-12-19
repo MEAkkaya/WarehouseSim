@@ -92,11 +92,18 @@ func setup(p_player: Player) -> void:
 	line_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(line_instance)
 	_make_water_effects()
+	_attach_arms()
+	player.body.model_replaced.connect(_attach_arms)   # (a new body type from the mirror: new skeleton, new arms)
+	_hide_all()
+
+
+## The arms that hold the rod are a child of the body's skeleton.
+func _attach_arms() -> void:
+	var was_active := _arms != null and _arms.active
 	_arms = ArmIK.new()
 	_arms.body = player.body
-	_arms.active = false
+	_arms.active = was_active
 	player.body.skeleton.add_child(_arms)
-	_hide_all()
 
 
 ## The dark shape that swims up to the float, and the drops it throws up on the way.

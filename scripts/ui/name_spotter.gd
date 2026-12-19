@@ -24,8 +24,8 @@ func _physics_process(_delta: float) -> void:
 func _spot() -> String:
 	var camera := get_viewport().get_camera_3d()
 	var player := get_tree().get_first_node_in_group("players") as CollisionObject3D
-	if camera == null or player == null:
-		return ""
+	if camera == null or player == null or player.get("vehicle") != null:
+		return ""   # (from a seat in a car you read no names)
 	var eye := camera.global_position
 	var aim := -camera.global_basis.z
 	var best: Node3D = null

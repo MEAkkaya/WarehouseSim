@@ -19,6 +19,9 @@ const REPAIR_DISTANCE := 90.0
 const BLAST_RADIUS := 12.0
 const FIRE_SECONDS := 14.0
 const SOOT := Color(0.07, 0.065, 0.06)
+## The engine bay tub: its top sits this far below the hood line, and it reaches this far below the front box.
+const TUB_BELOW_TOP := 0.14
+const TUB_DEEPER := 0.1
 
 @export var max_health: float = 100.0
 
@@ -245,18 +248,34 @@ func _tear_off_hood(push_dir: Vector3) -> void:
 	_show_engine_bay()
 
 
+## The body has no inside (it is a single-sided shell), so with the hood gone you would look through the fenders at the world
+## behind. The engine bay is a closed tub whose inside faces show (a box with flipped faces): every line of sight into the
+## opening, from outside or from the seat, ends on a dark wall. An engine block sits in it.
 func _show_engine_bay() -> void:
 	if _bay == null:
 		_bay = MeshInstance3D.new()
-		var plate := BoxMesh.new()
-		plate.size = Vector3(_front_box.size.x * 0.8, 0.05, _front_box.size.z * 0.85)
+		var tub := BoxMesh.new()
+		tub.size = Vector3(_front_box.size.x * 0.8, _front_box.size.y + TUB_DEEPER - TUB_BELOW_TOP, _front_box.size.z * 0.96)
+		tub.flip_faces = true
 		var dark := StandardMaterial3D.new()
-		dark.albedo_color = Color(0.05, 0.05, 0.05)
+		dark.albedo_color = Color(0.06, 0.06, 0.065)
 		dark.roughness = 0.9
-		plate.material = dark
-		_bay.mesh = plate
+		tub.material = dark
+		_bay.mesh = tub
+		_bay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_chassis.add_child(_bay)
-	_bay.position = Vector3(_front_box.get_center().x, _front_box.end.y - 0.2, _front_box.get_center().z)
+		var engine := MeshInstance3D.new()
+		var block := BoxMesh.new()
+		block.size = Vector3(_front_box.size.x * 0.5, 0.32, _front_box.size.z * 0.5)
+		var metal := StandardMaterial3D.new()
+		metal.albedo_color = Color(0.16, 0.16, 0.17)
+		metal.roughness = 0.6
+		metal.metallic = 0.4
+		block.material = metal
+		engine.mesh = block
+		engine.position = Vector3(0.0, -(_bay.mesh as BoxMesh).size.y * 0.5 + 0.2, 0.0)
+		_bay.add_child(engine)
+	_bay.position = _front_box.get_center() + Vector3(0.0, (TUB_BELOW_TOP + TUB_DEEPER) * -0.5 + TUB_DEEPER, 0.0)
 	_bay.visible = true
 
 

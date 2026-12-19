@@ -1,10 +1,10 @@
 extends Control
 ## The main menu: the first scene the game shows. Continue loads the saved game, New Game
 ## starts a fresh one (asking first if there is a save), Settings opens the settings
-## panel, Exit closes the game. New Game first opens the character creator. (A placeholder menu - it will be redesigned later.)
+## panel, Exit closes the game. New Game starts the world at home, in front of the mirror, where you make your character
+## (CharacterCreator.begin_new_game). (A placeholder menu - it will be redesigned later.)
 
 const WORLD_SCENE := "res://scenes/levels/world.tscn"
-const CREATOR_SCENE := "res://scenes/ui/character_creator.tscn"
 
 @onready var _column: Control = $Center/Column
 @onready var _continue_button: Button = $Center/Column/ContinueButton
@@ -14,7 +14,7 @@ const CREATOR_SCENE := "res://scenes/ui/character_creator.tscn"
 
 var _settings: SettingsMenu = null
 var _confirm: ConfirmationDialog = null
-var _creator: CharacterCreator = null
+var _starting: bool = false   # (a game is loading: the buttons do nothing any more)
 
 
 func _ready() -> void:
@@ -40,10 +40,13 @@ func _ready() -> void:
 
 
 func _on_continue_pressed() -> void:
+	if _starting:
+		return
 	GameState.reset()
 	if SaveGame.load_game():
 		SaveGame.active = true
-		get_tree().change_scene_to_file(WORLD_SCENE)
+		_starting = true
+		LoadingScreen.start(get_tree(), WORLD_SCENE, false)
 	else:
 		_continue_button.disabled = true
 
@@ -56,35 +59,18 @@ func _on_new_game_pressed() -> void:
 
 
 func _start_new_game() -> void:
+	if _starting:
+		return
+	_starting = true
 	GameState.reset()  # a fresh game: no money, Monday, 08:00 (and nobody remembers how anybody looks)
-	_open_creator()
-
-
-## The first step of a new game: make your character. Cancel comes back here, nothing has started.
-func _open_creator() -> void:
+	# You start as somebody picked at random (and change it in the mirror at home).
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_creator = (load(CREATOR_SCENE) as PackedScene).instantiate() as CharacterCreator
-	_creator.setup(CharacterLook.make_random(rng), true)   # (a random person to start from)
-	_creator.finished.connect(_on_creator_finished)
-	_creator.cancelled.connect(_on_creator_cancelled)
-	_column.get_parent().visible = false
-	add_child(_creator)
-
-
-func _on_creator_finished(look: CharacterLook) -> void:
-	CharacterRegistry.set_look(CharacterRegistry.PLAYER_ID, look)
+	CharacterRegistry.set_look(CharacterRegistry.PLAYER_ID, CharacterLook.make_random(rng))
 	SaveGame.pending_player = {}
+	SaveGame.new_game = true
 	SaveGame.active = true
-	SaveGame.save()
-	get_tree().change_scene_to_file(WORLD_SCENE)
-
-
-func _on_creator_cancelled() -> void:
-	_creator.queue_free()
-	_creator = null
-	_column.get_parent().visible = true
-	_new_button.grab_focus()
+	LoadingScreen.start(get_tree(), WORLD_SCENE, true)   # (the cover stays until the creator is open at the mirror)
 
 
 func _open_settings() -> void:

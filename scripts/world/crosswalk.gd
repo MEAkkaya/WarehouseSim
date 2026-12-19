@@ -13,7 +13,6 @@ extends Node3D
 ## Height of the road surface under the stripes.
 @export var surface_y: float = 0.102
 
-const SIGN_SCENE := "res://scenes/props/street/sign_crossing.tscn"
 const STRIPE_WIDTH := 0.55
 const STRIPE_GAP := 0.5
 const LANDING_TOP := 0.177        # as high as the sidewalks (8.7 cm above the ground)
@@ -92,12 +91,11 @@ func _build_landing(side: float) -> void:
 
 
 func _build_sign(side: float) -> void:
-	var scene := load(SIGN_SCENE) as PackedScene
-	if scene == null:
-		return
-	var sign_node := scene.instantiate() as Node3D
+	var sign_node := TrafficSign.new()
+	sign_node.kind = TrafficSign.Kind.PEDESTRIAN
 	sign_node.name = "Sign" + ("East" if side > 0.0 else "West")
-	# beside the landing, on the far corner from the stripes, facing the traffic that arrives along +z / -z
-	sign_node.position = Vector3(side * (road_width * 0.5 + 0.9), LANDING_TOP - GROUND_TOP, crossing_length * 0.5 + 0.8)
-	sign_node.rotation.y = PI * 0.5 * side
+	# beside the landing on the drivers' right, a little before the stripes: east side for the traffic that comes along -z (from the
+	# +z end), west side for the traffic that comes along +z; the face looks at them
+	sign_node.position = Vector3(side * (road_width * 0.5 + 0.9), LANDING_TOP - GROUND_TOP, side * (crossing_length * 0.5 + 0.8))
+	sign_node.rotation.y = 0.0 if side > 0.0 else PI
 	add_child(sign_node)

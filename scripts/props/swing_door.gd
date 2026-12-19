@@ -45,6 +45,7 @@ var _is_open: bool = false
 var _swing: float = 0.0          ## the current angle in degrees (0 = shut)
 var _rest_basis: Basis
 var _tween: Tween = null
+var _known_locked: bool = false  ## the player tried it: only then does the prompt say "Locked" (forgotten when they walk away)
 
 
 func _ready() -> void:
@@ -77,7 +78,7 @@ func _add_leaf() -> void:
 
 
 func get_prompt(_who: Node) -> String:
-	if locked:
+	if locked and _known_locked:
 		return "%s (%s)" % [locked_text, door_name]
 	return ("Close the %s" if _is_open else "Open the %s") % door_name
 
@@ -86,6 +87,8 @@ func interact(who: Node) -> void:
 	if locked:
 		_rattle()
 		Cues.at(self, &"rattle", 2.0)
+		_known_locked = true
+		(who as Player).interactor.remember(self)
 	elif _is_open:
 		_set_open(false, 1.0)
 	else:
@@ -94,6 +97,11 @@ func interact(who: Node) -> void:
 		var side := (who as Node3D).global_position - global_position
 		_set_open(true, 1.0 if side.dot(normal) > 0.0 else -1.0)
 	super(who)
+
+
+## The Interactor: the player walked away, so they do not know any more that it is locked.
+func forget() -> void:
+	_known_locked = false
 
 
 func is_open() -> bool:

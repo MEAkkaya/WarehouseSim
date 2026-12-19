@@ -302,6 +302,16 @@ func _process(delta: float) -> void:
 	_hit_by_cars(delta)
 
 
+## How fast a person hit by `car` leaves it: with its speed ahead of it, up, and a little to the side they were nearest to,
+## so they slide off the nose instead of riding on it.
+func _thrown_by(car: Vehicle, body: Node3D) -> Vector3:
+	var heading := car.get_forward() * car.speed
+	var right := car.get_forward().cross(Vector3.UP)
+	var rel := body.global_position - car.global_position
+	var side := -1.0 if rel.dot(right) < 0.0 else 1.0
+	return heading * 0.95 + right * side * 2.5 + Vector3.UP * clampf(1.8 + absf(car.speed) * 0.15, 2.5, 4.5)
+
+
 ## A moving car that touches a person throws them down. The ambulance comes.
 func _hit_by_cars(delta: float) -> void:
 	_vehicle_wait -= delta
@@ -319,7 +329,7 @@ func _hit_by_cars(delta: float) -> void:
 				continue
 			var flat := Vector2(car.global_position.x - body.global_position.x, car.global_position.z - body.global_position.z)
 			if flat.length() < 2.3:
-				body.blast(car.global_position, clampf(absf(car.speed) * 0.9, 4.0, 14.0))
+				body.blast(car.global_position, clampf(absf(car.speed) * 0.9, 4.0, 14.0), [car.get_rid()], _thrown_by(car, body))
 				Stats.add(&"pedestrians_hit")
 				Traffic.call_ambulance(body.global_position)
 				break

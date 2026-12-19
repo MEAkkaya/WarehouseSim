@@ -20,6 +20,7 @@ var _next_restock: float = 0.0
 ## (Before the model's own _ready, which dresses it: a green jacket.)
 func _enter_tree() -> void:
 	CharacterRegistry.ensure_uniform(&"black_market", Color(0.15, 0.3, 0.2), Color(0.08, 0.08, 0.1))
+	CharacterRegistry.set_body(&"black_market", &"male")
 	($Model as HumanModel).character_id = &"black_market"
 
 

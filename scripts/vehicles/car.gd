@@ -48,6 +48,17 @@ extends Vehicle
 @export var foot_height: float = 0.33
 
 const STEERING_RATIO := 6.0
+## A car you do not own is locked. Once you have tried the door you may hold E this long to break in, and then hold W this long
+## to hot-wire the engine.
+const BREAK_SECONDS := 1.6
+const HOTWIRE_SECONDS := 2.2
+
+## Nothing saved: a car you broke into stays open and started until the world is loaded again.
+var door_broken: bool = false
+var hot_wired: bool = false
+var engine_on: bool = true       ## false while you sit in a car you have not hot-wired yet
+var _known_locked: bool = false  ## the player tried the door (forgotten when they walk away, see Interactor.remember)
+var _hotwire: float = 0.0
 
 var _steer: float = 0.0          # front wheels, radians, positive = right
 var _yaw_rate: float = 0.0
@@ -138,9 +149,14 @@ func restore() -> void:
 	_on_recovered()
 
 
-## A burnt-out wreck cannot be driven.
+## A burnt-out wreck cannot be driven, and nobody takes a car somebody else is driving.
 func can_interact(who: Node) -> bool:
-	return not _damage.wrecked and super(who)
+	return not _damage.wrecked and not ai_driven and super(who)
+
+
+## Cars you do not own are locked until you break in.
+func is_locked() -> bool:
+	return not door_broken and not Garage.is_owned_car(self)
 
 
 func get_prompt(who: Node) -> String:
@@ -148,11 +164,44 @@ func get_prompt(who: Node) -> String:
 		return "Drag the %s out" % display_name
 	if (who as Player).held != null:
 		return "Drive the %s (put the box down first)" % display_name
+	if _known_locked and is_locked():
+		return "Locked - break the door"
 	return "Drive the %s" % display_name
+
+
+## Trying the door of a locked car tells you it is locked (see Interactor.remember); until then it looks like any other car.
+func interact(who: Node) -> void:
+	if get_no_ride_place() == &"" and is_locked():
+		_known_locked = true
+		(who as Player).interactor.remember(self)
+		Cues.at(self, &"car_locked", 2.0)
+		return
+	super(who)
+
+
+## How long E must be held for this (0 = a tap does it). See Player: once you know the car is locked, breaking the door is a hold.
+func get_hold_time(_who: Node) -> float:
+	return BREAK_SECONDS if _known_locked and is_locked() and get_no_ride_place() == &"" else 0.0
+
+
+## The hold is over: the door is broken and you get in.
+func hold_done(who: Node) -> void:
+	door_broken = true
+	_known_locked = false
+	Cues.at(self, &"car_break_in", 4.0)
+	(who as Player).enter_vehicle(self)
+
+
+## The Interactor: the player walked away, so they do not know any more that it is locked.
+func forget() -> void:
+	_known_locked = false
 
 
 # ------------------------------------------------------------------------------------------ driving
 func _drive(delta: float) -> void:
+	if not engine_on:
+		_hot_wire(delta)
+		throttle = 0.0   # (the pedal does nothing until the engine runs)
 	var grip := 1.0 - rain_grip_loss * Weather.rain
 	var forward := get_forward()
 	var right := forward.cross(Vector3.UP)
@@ -211,6 +260,21 @@ func _drive(delta: float) -> void:
 	move_and_slide()
 	_feel_impacts(before, delta)
 	speed = Vector3(velocity.x, 0.0, velocity.z).dot(get_forward())
+
+
+## Holding W with a stranger's car under you: the wires are twisted together, then the engine starts.
+func _hot_wire(delta: float) -> void:
+	if throttle > 0.0:
+		_hotwire += delta
+	else:
+		_hotwire = maxf(_hotwire - delta * 2.0, 0.0)
+	if _hotwire >= HOTWIRE_SECONDS:
+		_hotwire = 0.0
+		engine_on = true
+		hot_wired = true
+		Cues.at(self, &"car_start", 2.0)
+	if is_instance_valid(rider):
+		rider.hud.set_hold_progress(_hotwire / HOTWIRE_SECONDS if _hotwire > 0.0 else -1.0)
 
 
 ## Something got in the way this frame: street props break, anything solid shakes the car and dents it. The DRIVER is never hurt.
@@ -298,7 +362,7 @@ func animate(delta: float) -> void:
 	# red and blue take turns
 	_flash = fmod(_flash + delta, 0.5)
 	for material in _beacons:
-		material.emission_enabled = (rider != null or ai_driven) and (_flash < 0.25) == material.resource_name.contains("_red")
+		material.emission_enabled = ((rider != null and engine_on) or ai_driven) and (_flash < 0.25) == material.resource_name.contains("_red")
 	_update_engine_sound()
 
 
@@ -325,7 +389,7 @@ func _update_slide(_delta: float) -> void:
 func _update_engine_sound() -> void:
 	if _engine_voice.stream == null:
 		return
-	if rider == null:
+	if rider == null or not engine_on:
 		_engine_voice.stop()
 		return
 	var effort := clampf(absf(speed) / max_speed, 0.0, 1.0)
@@ -341,6 +405,8 @@ func _process(delta: float) -> void:
 
 
 func _on_mounted() -> void:
+	engine_on = hot_wired or Garage.is_owned_car(self)
+	_hotwire = 0.0
 	_steer = 0.0
 	_last_speed = 0.0
 	Cues.at(self, &"car_door")
@@ -366,7 +432,7 @@ func _make_headlights() -> void:
 
 func _update_headlights() -> void:
 	var dark := GameState.get_sun_height() < 0.22 or Weather.rain > 0.3 or Weather.fog > 0.3
-	var on := (rider != null or ai_driven) and not _damage.wrecked
+	var on := ((rider != null and engine_on) or ai_driven) and not _damage.wrecked
 	_lights_on = on
 	for material in _light_materials:
 		material.emission_enabled = on
@@ -376,6 +442,10 @@ func _update_headlights() -> void:
 
 
 func _on_dismounted() -> void:
+	_hotwire = 0.0
+	var player := get_tree().get_first_node_in_group("players") as Player
+	if player != null:
+		player.hud.set_hold_progress(-1.0)
 	_braking = false
 	_sliding = false
 	for smoke in _slide_smoke:
@@ -421,7 +491,7 @@ func get_view_fov_boost() -> float:
 func get_hints() -> PackedStringArray:
 	return PackedStringArray([
 		"%d km/h%s" % [roundi(absf(speed) * 3.6), "  (wet road)" if Weather.rain > 0.3 else ""],
-		"[W] Drive",
+		"[W] Drive" if engine_on else "[Hold W] Hot-wire",
 		"[S] Brake, then reverse",
 		"[A] [D] Steer",
 		"[Space] Handbrake",

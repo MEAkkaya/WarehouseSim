@@ -190,3 +190,6 @@ makes any item heal.
 - **Pizzeria** (`Pizzeria1`, (141, 139.7)) now faces NORTH and is a walk-in building (`scenes/buildings/town/Pizzeria.tscn`). `PizzaBikeSpot` is (144.4, 132.8) in front of its door, Mario (`PizzaCook`) stands behind the counter at (141.9, 142.2).
 - **Crossing** over the highway at (130.6, 123.5) with footpaths to the pizzeria door and to HighStreet (see SYSTEMS.md).
 - **MarketLane**: new street (-16, 240) -> (-16, 286), T-junctions on PlazaStreet and the highway. West side: Cafe1 (-28, 252), Laundromat1 (-28, 262), CornerShop1 (-28.5, 273); east side: LibrarySmall1 (-0.5, 255).
+
+## Changes, 2026-12-19 (pizzeria moved)
+- **Pizzeria** (`Pizzeria1`) moved to the grass lot west of the sports shop's junction, (-12.5, 73.4), facing SOUTH onto the road. `PizzaBikeSpot` (-7.4, 77.0) beside the door, Mario (`PizzaCook`) behind the counter at (-13.4, 70.9). The map icon follows the node. The old spot east of the highway is empty; the crossing stays, `FootpathEast` was removed.

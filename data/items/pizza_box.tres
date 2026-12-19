@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/pizza_box.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"pizza_box"
+display_name = "Pizza Box"
+size = 4
+weight = 0.5
+price = 0
+warehouse = false
+model = ExtResource("2_model")
+placeholder_size = Vector3(0.37, 0.05, 0.37)
+placeholder_color = Color(0.8, 0.64, 0.42, 1)

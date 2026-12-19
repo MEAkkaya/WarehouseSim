@@ -42,6 +42,8 @@ var _player: Player = null
 var _loading: bool = false
 ## True during the warm-up at the start of the game (see _warm_up).
 var _warming_up: bool = false
+## True once the start-up warm-up is over (or skipped): the world is ready to be shown (the loading screen waits for it).
+var warm_up_done: bool = false
 ## True while the old interior is being taken apart (a new one waits for that).
 var _destroying: bool = false
 ## Interior nodes that are made but not yet added to the building (see _load_interior).
@@ -66,7 +68,9 @@ func _ready() -> void:
 	GameState.passed_out.connect(_on_passed_out)
 	Career.caught.connect(_on_caught)
 	GameState.knocked_out.connect(_on_knocked_out)
-	if not OS.has_environment("NO_WARMUP"):
+	if OS.has_environment("NO_WARMUP"):
+		warm_up_done = true
+	else:
 		_warm_up.call_deferred()
 
 
@@ -79,6 +83,7 @@ func _ready() -> void:
 func _warm_up() -> void:
 	var player := get_tree().get_first_node_in_group("players") as Player
 	if player == null or interior != null or _loading or _destroying or _in_lobby or _in_work:
+		warm_up_done = true
 		return
 	_warming_up = true
 	player.frozen = true
@@ -110,6 +115,7 @@ func _warm_up() -> void:
 	camera.queue_free()
 	player.camera.make_current()
 	_warming_up = false
+	warm_up_done = true
 	player.hud.fade_to(0.0, 0.6)
 	player.frozen = false
 	call_deferred("_sync")  # nobody is here: the warm-up warehouse goes away again

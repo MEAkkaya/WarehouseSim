@@ -19,15 +19,26 @@ var _blasted: bool = false
 var _combatant: Combatant = null
 var _returning: bool = false
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _last_spot: Vector3 = Vector3.ZERO
+var _stride: float = 0.0
+var _ground_probe: float = 0.0
 
 
 ## (Before the model's own _ready, which dresses it: the name is known by then.)
 func _enter_tree() -> void:
-	($Model as HumanModel).character_id = StringName("npc:" + employee_name)
+	var id := StringName("npc:" + employee_name)
+	CharacterRegistry.set_body(id, CharacterLibrary.body_for_name(employee_name))
+	($Model as HumanModel).character_id = id
 
 
 func _ready() -> void:
 	add_to_group("named")
+	# They are moved by setting their position (the day / the route), not by physics: so the model must not read the body's
+	# velocity or floor contact (it would stand in its jump pose, floating) but how fast they really move.
+	var model := $Model as HumanModel
+	model.always_grounded = true
+	model.stride_speed = 0.0
+	_last_spot = global_position
 	collision_layer = Combatant.PEOPLE_LAYER
 	collision_mask = 1 | 2 | Combatant.PEOPLE_LAYER   # the ground and walls, the player, other people
 	_combatant = Combatant.new()
@@ -50,8 +61,9 @@ func get_health() -> float:
 	return _combatant.health
 
 
-## Flung by an explosion or a car: a ragdoll for a few seconds, then they get up.
-func blast(from: Vector3, force: float) -> void:
+## Flung by an explosion or a car: a ragdoll for a few seconds, then they get up. `ignore` are bodies they pass through (the
+## car that hit them) and `carry` is extra speed (m/s) for the whole body: with the car's speed they fly ahead of it.
+func blast(from: Vector3, force: float, ignore: Array[RID] = [], carry: Vector3 = Vector3.ZERO) -> void:
 	if _blasted or _combatant.down:
 		return
 	_blasted = true
@@ -60,7 +72,9 @@ func blast(from: Vector3, force: float) -> void:
 	away = away.normalized() if away.length() > 0.01 else Vector3.FORWARD
 	var model := $Model as HumanModel
 	$CollisionShape3D.set_deferred("disabled", true)
-	model.start_ragdoll(away * force + Vector3.UP * force * 0.45)
+	model.start_ragdoll(away * force + Vector3.UP * force * 0.45, ignore)
+	if carry != Vector3.ZERO:
+		model.add_ragdoll_velocity(carry)
 	await get_tree().create_timer(6.0).timeout
 	if _combatant.down:
 		return
@@ -87,13 +101,42 @@ func follow_schedule(target: Vector3, heading: Vector2, delta: float) -> void:
 			move_and_slide()
 			rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), clampf(8.0 * delta, 0.0, 1.0))
 			return
-	global_position = target
+	var keep_height := global_position.y
+	global_position = Vector3(target.x, keep_height if keep_height > 0.0 else target.y, target.z)
+	_snap_to_ground(delta)
 	if heading.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-heading.x, -heading.y), clampf(8.0 * delta, 0.0, 1.0))
 
 
+## How fast they really move over the ground (smoothed), for the walk / idle animation of the model.
+func _track_stride(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	var moved := Vector2(global_position.x - _last_spot.x, global_position.z - _last_spot.z).length()
+	_last_spot = global_position
+	var speed := moved / delta
+	if speed > 8.0:                      # (a jump to somewhere else, not a walk)
+		speed = 0.0
+	_stride = lerpf(_stride, speed, clampf(delta * 8.0, 0.0, 1.0))
+	($Model as HumanModel).stride_speed = _stride if _stride > 0.12 else 0.0
+
+
+## Puts the feet on whatever they walk on (the pavement is a little higher than the road), a few times a second.
+func _snap_to_ground(delta: float) -> void:
+	_ground_probe -= delta
+	if _ground_probe > 0.0:
+		return
+	_ground_probe = 0.2
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3(0.0, 0.6, 0.0), global_position + Vector3(0.0, -0.6, 0.0), 1)
+	query.exclude = [get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty() and (hit.position as Vector3).y < 0.4:    # (the pavement or the road, not a car roof or a prop)
+		global_position.y = move_toward(global_position.y, (hit.position as Vector3).y, 0.25)
+
+
 ## The coworkers' loop (town people have no route: TownFolk moves them).
 func _process(delta: float) -> void:
+	_track_stride(delta)
 	if route.is_empty() or is_busy():
 		return
 	if _pause_left > 0.0:

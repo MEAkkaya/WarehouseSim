@@ -57,6 +57,7 @@ func _ready() -> void:
 	_build_quest_log()
 	_build_conversation_ui()
 	_build_throw_bar()
+	_build_hold_bar()
 	_build_hint_panel()
 	_build_carry_panel()
 	# Health, energy and the shift come from the global GameState.
@@ -646,6 +647,38 @@ func _build_throw_bar() -> void:
 	_throw_bar.add_theme_stylebox_override("fill", fill)
 	_throw_bar.visible = false
 	$Root.add_child(_throw_bar)
+
+
+var _hold_bar: ProgressBar
+
+
+## The bar under the crosshair while you hold E (breaking into a car) or W (hot-wiring it).
+func _build_hold_bar() -> void:
+	_hold_bar = ProgressBar.new()
+	_hold_bar.show_percentage = false
+	_hold_bar.max_value = 1.0
+	_hold_bar.set_anchors_preset(Control.PRESET_CENTER)
+	_hold_bar.offset_left = -70.0
+	_hold_bar.offset_right = 70.0
+	_hold_bar.offset_top = 110.0
+	_hold_bar.offset_bottom = 124.0
+	_hold_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0, 0, 0, 0.55)
+	back.set_corner_radius_all(3)
+	_hold_bar.add_theme_stylebox_override("background", back)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.9, 0.9, 0.9)
+	fill.set_corner_radius_all(3)
+	_hold_bar.add_theme_stylebox_override("fill", fill)
+	_hold_bar.visible = false
+	$Root.add_child(_hold_bar)
+
+
+## How far a hold has come (0..1); a negative value hides the bar.
+func set_hold_progress(fraction: float) -> void:
+	_hold_bar.visible = fraction >= 0.0
+	_hold_bar.value = maxf(fraction, 0.0)
 
 
 ## How hard the throw is charged (0..1); a negative value hides the bar.

@@ -121,6 +121,10 @@ var _hand_entry: InventoryEntry = null
 var _hand_visual: Node3D = null
 var _last_use_prompt: String = ""
 var _charging_throw: bool = false
+## Holding E on something that wants a hold (a locked car): what, how long it takes, how long it has been held.
+var _hold_target: Node = null
+var _hold_seconds: float = 1.0
+var _hold_time: float = 0.0
 var _throw_charge: float = 0.0
 
 # Look angles in radians, updated straight from mouse events.
@@ -339,6 +343,9 @@ func _ready() -> void:
 		apply_save_data(saved)
 	# ...and the vehicles you pocket are where the save left them (once the whole world is ready).
 	SaveGame.restore_item_vehicles.call_deferred(get_parent())
+	# "New Game": you start at home, in front of the mirror, making your character.
+	if SaveGame.take_new_game():
+		CharacterCreator.begin_new_game.call_deferred(self)
 
 
 # `_process` runs once per rendered frame (200 Hz on a 200 Hz monitor).
@@ -574,7 +581,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var limit := deg_to_rad(max_pitch_degrees)
 		_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -limit, limit)
 	elif event.is_action_pressed("activate") and interactor.wants(event):  # E on a door, a vehicle, a person...
-		interactor.try_interact()
+		if not _begin_hold():
+			interactor.try_interact()
 	elif event.is_action_pressed("interact"):  # left mouse button
 		if punch.guarding:
 			punch.request()   # the guard is up (right button held): the click is a jab, not an interaction
@@ -618,6 +626,41 @@ func _unhandled_input(event: InputEvent) -> void:
 			inventory.select(event.physical_keycode - KEY_1)  # number keys 1..n
 		else:
 			_hotbar_locked_notice()
+
+
+## What you aim at wants E held (`get_hold_time`, `hold_done`): start the hold. False = it is an ordinary press.
+func _begin_hold() -> bool:
+	var target := interactor.focused
+	if not is_instance_valid(target) or not target.has_method("get_hold_time"):
+		return false
+	var seconds: float = target.get_hold_time(self)
+	if seconds <= 0.0:
+		return false
+	_hold_target = target
+	_hold_seconds = seconds
+	_hold_time = 0.0
+	return true
+
+
+func _cancel_hold() -> void:
+	_hold_target = null
+	hud.set_hold_progress(-1.0)
+
+
+## While E is held on the thing you aim at the bar under the crosshair fills; full, `hold_done(self)` is called.
+func _tick_hold(delta: float) -> void:
+	if _hold_target == null:
+		return
+	if not is_instance_valid(_hold_target) or interactor.focused != _hold_target or frozen or busy \
+			or not Input.is_action_pressed("activate"):
+		_cancel_hold()
+		return
+	_hold_time += delta
+	hud.set_hold_progress(_hold_time / _hold_seconds)
+	if _hold_time >= _hold_seconds:
+		var target := _hold_target
+		_cancel_hold()
+		target.call(&"hold_done", self)
 
 
 ## Z: the equipment slots take the hotbar's place, and back.
@@ -954,6 +997,11 @@ func use_selected_item() -> void:
 ## Which way you look (radians about the up axis).
 func get_look_yaw() -> float:
 	return _yaw
+
+
+## Turns to face this direction at once (yaw 0 = looking along -Z). The character creator turns you round with it.
+func set_look_yaw(yaw: float) -> void:
+	_yaw = yaw
 
 
 ## Turns the camera towards `point` over `seconds` (the caught scene). `await` it.
@@ -1380,6 +1428,8 @@ func enter_vehicle(target: Vehicle) -> void:
 	_view_heading = vehicle.rotation.y
 	_follow_ease = 1.0
 	interactor.add_exception(vehicle)
+	interactor.enabled = false   # (nothing out there can be used from a seat: no prompts, no names, no ray)
+	_cancel_hold()
 	body.top_level = true
 	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	body.begin_seated()
@@ -1861,7 +1911,7 @@ func toggle_view() -> void:
 ## From outside you see your whole body (and you cannot reach for things).
 func _apply_view_mode() -> void:
 	body.first_person = not third_person
-	interactor.enabled = not third_person
+	interactor.enabled = not third_person and vehicle == null
 
 
 ## One physics frame on a vehicle.
@@ -2135,6 +2185,7 @@ func _physics_process(delta: float) -> void:
 		return
 	# Turn the body to match where we look, so "forward" below follows the camera.
 	rotation.y = _yaw
+	_tick_hold(delta)
 	_update_use_prompt()
 	_update_water(delta)
 	_update_crouch()

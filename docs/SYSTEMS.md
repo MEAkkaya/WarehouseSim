@@ -467,8 +467,9 @@ one node under the scene, a pool of 180 Decals, each fades over its last 10 s an
 **Not there yet**: people are not solid (you drive through them), no traffic, no fuel, headlights glow but do not light the road.
 
 ## People's skin and clothes, the creator and the mirror
-Everybody is one model with LAYERED textures on one UV atlas; looks are remembered per person and saved. New Game opens the character creator, the mirror in
-your flat reopens it. Full description: [CHARACTERS.md](CHARACTERS.md). (The first-person body parts that only a mirror shows are on visual layer 4,
+Everybody is one of two bodies (male / female, same rig) with LAYERED textures on one UV atlas; looks are remembered per person and saved. New Game
+starts the world at home in front of the tall mirror, with the character creator open over it (the camera glides to a shot over your shoulder, Done glides
+back into your eyes and the game goes on from the same spot, behind a loading screen until the world stands); the mirrors in your flat reopen it the same way. Full description: [CHARACTERS.md](CHARACTERS.md). (The first-person body parts that only a mirror shows are on visual layer 4,
 `HumanModel.MIRROR_LAYER`; cameras that should not show them leave that layer out of their `cull_mask`.)
 
 ## Apartments and the gambling flat
@@ -537,7 +538,7 @@ The player code is under "sitting" in player.gd (the body uses the same posing a
 (panelled, cottage, shop glass, half glass, steel). With `style` = Auto each door picks a look and a paint colour from where it
 stands: wide doors (1.2 m or more) get shop styles, narrow ones home styles. Set `style` / `paint` to choose yourself. E opens and E again closes; it swings away from you
 and shuts itself when you walk more than 9 m away. The node's origin is the HINGE (bottom of the hinge edge), the leaf runs along +x.
-Exports: `door_size`, `style`, `paint`, `locked`, `locked_text`, `open_angle`, `door_name`. A locked door shows "Locked (door of flat 4)" and rattles when tried. Scenes:
+Exports: `door_size`, `style`, `paint`, `locked`, `locked_text`, `open_angle`, `door_name`. A locked door says "Open the door of flat 4" until you try it, then "Locked (door of flat 4)" (see "What the player knows"); it rattles when tried. Scenes:
 `scenes/props/flat_door.tscn` (0.95 x 2.05, unlocked) and `shop_door.tscn` (1.3 x 2.1, locked: the shops are empty). The American house has a front and a back
 door, the apartment block a front door, the bathroom door and flat 3's door (all open) and five locked flat doors.
 
@@ -814,6 +815,10 @@ collision box.
 - **Landscape outline** (`landscape.gd`): the border is no square any more. `meadow_at(p)` (0-42 m of flat meadow between the invisible wall and the hill foot, from noise) and `cliff_width_at(p)` (5-42 m)
   make the hills wander in and out; the meadow carries a wood (HillForest) that hides the invisible wall; slopes get baked relief shading and more rock (`relief_shading`, `max_meadow`, `max_cliff_width`).
   At the tunnel portals the meadow is 0 so the cliff stays right behind them (`_tunnel_free`). BOUNDS did not change.
+  **Flicker fix (2026-12-19):** the ground slab reaches hundreds of metres past the border, so the meadow IS the slab. The landscape used to draw a pale flat
+  skirt there at exactly the slab's height (`MEADOW_LIFT` 0.05 on a base 0.05 under it): two coplanar surfaces z-fought and pale patches flickered along the whole border.
+  Now nothing is drawn level with the slab (`MEADOW_LIFT` 0, the skirt quads are gone) and a hill quad is drawn as soon as it rises above the slab (`FLAT_BELOW` 0.06 instead of 0.3),
+  which also removed the stepped edge where the hills met the grass.
 
 ## Traffic, the ambulance and the people of the town
 - `RoadNet` (scripts/world/road_net.gd): the roads (TownLayout.ROADS, not the farm tracks) as an `AStar2D` graph; roads join where one ends on another.
@@ -833,8 +838,19 @@ collision box.
   the diner, the pub, a jog, a visit to a neighbour, church on Sundays). Where somebody is follows from the clock, so only people within 75 m get a body
   (`WalkingNPC` + `HumanModel`); walking is along the pavements (`RoadNet`). A moving car that touches a person knocks them down (ragdoll, up again after 6 s).
 - **Pizza delivery** (`PizzaCook`, Mario next to the pizzeria): "I'll deliver some pizzas" puts a bicycle in front of the place and gives an order for a
-  person of the town: base price `10 + distance x 0.1`, time `distance x 1.35 / 5.2 m/s + 25 s`. A column of light shows the door and the quest log shows
-  the time left. Each second late takes 1 % off the base price, each second early adds a 1 % tip. Afterwards ride back to Mario for the next order.
+  person of the town: base price `10 + distance x 0.1`, time `distance x 1.35 / 5.2 m/s + 25 s`. A column of light shows the door. Each second late takes 1 % off the base price, each second early adds a 1 % tip. Mario no longer
+  recites the rules or the price. Afterwards ride back to Mario for the next order.
+  **Box and failing**: taking an order puts a closed pizza box (`pizza_box`, `data/items/pizza_box.tres`) in your hotbar (a full hotbar: no order) and the
+  conversation ends right away (a subclass sets `Talker._end_conversation` from an answer to do that). Handing the order over takes the box and needs it:
+  without it nothing is delivered. 100 seconds late the pay is down to 0 %, the box is taken out of your hands, the beacon and guide go and the order is
+  failed (`PizzaCook._fail`, sound hook `pizza_failed`); Mario has the next one when you come back. Giving the order up does the same.
+  **Buying**: Mario also sells the whole pizza (`pizza`, $16, a meal: +30 max health, +15 max energy for 8 h, heals 12) through his shop container
+  ("A pizza, please.").
+  **Delivery guide** (`scripts/ui/delivery_guide.gd`, `DeliveryGuide`, a child of `PizzaCook`): the clock at the top middle of the screen (green while
+  early, red with a minus sign when late), under it what the order pays if handed over this second (updates every second) and the distance. A 3D arrow
+  (`assets/models/props/nav_arrow.glb`, made by `nav_arrow.py`) floats under the clock, drawn on top of everything, and points straight at the target in the
+  world like in the old driving games (NOT along the roads). On the way back it turns green, points at Mario and only the distance shows.
+  The job owns the numbers (`PizzaCook._pay_for`) and calls `show_order` / `show_return` / `update_order` / `hide_guide`, so another timed job can reuse it.
 
 ## Ambulance, parking and the apartment loop
 - `scenes/vehicles/car_ambulance.tscn`: a driveable car like the sedan and SUV (model: `ambulance.py`); its beacons flash while you drive.
@@ -854,6 +870,8 @@ for 7 s, sparks and glass off lamps, wood / plastic chips, green leaves) and the
 in its place, `broken = false`); at most 36 are loose at once (the oldest is put back first).
 - Props in the scene get a `Breakable` child node (scripts/props/breakable.gd; `kind`, and `solid` = the node that holds the collision, `Body`
   by default, "." for the bench and bin): it builds the Smashable from the prop's own meshes and shapes. A new prop = instance it, add `Breakable`.
+- **Road barricades** (kind `barrier`: breaks from 2.5 m/s, light, tips over): the red and white ones `RoadSide` puts across dead ends (their solid child is named `Body`, a
+  `Breakable` is added in code) and the four at the train station (`Town/Buildings/Station/Barrier1..4` in world.tscn, `Breakable` with `solid` = "."). Tested at 12 m/s: both break and the car drives on (health 98 / 94.5 after).
 - Generated things: street lamps (`StreetFurniture._add_lamp_colliders`, a thin post collider per lamp, none before) and bushes
   (`TownScenery._add_bush_colliders`, a 0.3 x 0.6 m trunk box per bush: it blocks you and the car, but a hard hit smashes it) have the same
   Smashables, hidden by zero-scaling their multimesh instance.
@@ -868,5 +886,72 @@ in its place, `broken = false`); at most 36 are loose at once (the oldest is put
 - **Not done yet, still one box**: train station, gas station shop, theatre, school, motel, corner shop (its door is on a chamfered corner), the factory and the farm barn. They need their models changed (inner walls and a doorway) the same way.
 - **Doors never face a guard rail**: `RoadSide` keeps 9 m of rail clear around every entrance (`BuildingShell` doors, plus any Marker3D in the group "entrances", e.g. `Town/Crossings/SchoolEntrance`).
 - **MarketLane** (new road `Town/Roads/MarketLane`, from PlazaStreet near (-16, 240) south to the highway): the cafe, the laundromat and the corner shop stand on its west side, the small library on its east side, all facing the street (they used to face the highway). The fire station and the school still face the highway; their rails are open in front of the doors.
-- **Pedestrian crossing** (`Town/Crossings/Crosswalk1`, script `scripts/world/crosswalk.gd`): zebra stripes over the highway at about (130.6, 123.5), a paved landing and a crossing sign on each side. The node is in the group "crossings"; `RoadSide` leaves 11 m of rail open around it. Two dirt footpaths (`FootpathEast`, `FootpathWest`, left out of `RoadNet`) lead from the landings to the pizzeria's door and to HighStreet. The pizzeria now faces north (towards the crossing) instead of the highway.
+- **Pedestrian crossing** (`Town/Crossings/Crosswalk1`, script `scripts/world/crosswalk.gd`): zebra stripes over the highway at about (130.6, 123.5), a paved landing and a crossing sign on each side. The node is in the group "crossings"; `RoadSide` leaves 11 m of rail open around it. The dirt footpath `FootpathWest` (left out of `RoadNet`) leads from the west landing to HighStreet. `FootpathEast` was removed when the pizzeria moved (the crossing stays for a later east neighbourhood).
 - Also fixed: `CarDamage._tear_off_hood` set the material on the wrong surface index (an error when a car lost its hood).
+
+## Traffic signs (TrafficSign, RoadSigns)
+- `assets/models/props/trafficsigns.glb` (made in Blender by you, source `RAW/WarehouseSim/trafficsigns.blend`) has nine signs with pole and textures:
+  stop, no entry, no parking, pedestrian, road closed, go ahead, go left, go right, turn left or right. `scripts/props/traffic_sign.gd` (`TrafficSign`, a
+  Node3D, tool script) shows ONE of them by its `kind` (a drop-down): the origin of the node is the foot of the pole, the face looks along +Z. It adds a thin
+  pole collider and a `Breakable` (kind "sign"), so a car at speed knocks it over like any street sign. Put one in the world as a Node3D with this script
+  (see Town/TrafficSigns, the two pedestrian signs before the school) and turn it so that +Z points at the drivers.
+- `scripts/world/road_signs.gd` (`RoadSigns`, made after RoadSide when the game starts, from the roads): a STOP sign on the drivers' right at every road
+  that ends on another road (T-junction; not at tunnels, in the warehouse grounds, for tracks/paths/driveways or where a road just continues another),
+  a ROAD CLOSED sign 5.5 m before every dead-end barrier, a NO ENTRY sign where a driveway named `Driveway...Out` meets the road (the gas station exit).
+  Signs inside a building footprint or closer than 10 m to another sign (hand-placed ones count: every TrafficSign is in the group `traffic_signs`) are
+  skipped. Currently 6 stop, 2 road closed, 1 no entry next to the hand-placed ones.
+- The old street signs were replaced (2026-12-19): the 12 `SignStop*` nodes in Town/Props/Street/Signs are now `TrafficSign` STOP nodes at the same spots
+  and turns, and the zebra crossing (`Crosswalk`) uses the new pedestrian sign, one on each side on the drivers' right, facing the oncoming traffic. The two
+  speed limit signs (`sign_speed_limit.tscn`) stay: the new pack has no speed limit. `sign_stop.tscn`, `sign_crossing.tscn` are no longer used.
+- The models are drawn lying flat and stood up by a 90 degree turn in the glb, so `TrafficSign` takes the bounds AFTER that turn to put the foot of the pole
+  on the ground (the first version took them before it and sank every sign about 1.1 m). `Debug check`: every TrafficSign has its lowest mesh point at its y.
+- Not used yet: no parking, go ahead, go left, go right, turn left or right. Place them by hand as TrafficSign nodes.
+
+## Town folk walk and stand properly (2026-12-19)
+- The walkers (`WalkingNPC`) are moved by setting their position, never by physics, so the model (`HumanModel`) never saw a floor contact or a velocity and
+  played its jump pose all the time: they floated with arms out. Now `WalkingNPC` measures how fast it really moves over the ground (smoothed, every frame)
+  and gives it to the model as `stride_speed`, so the model picks idle / walk / run and scales the walk to the speed. `HumanModel.always_grounded` (new) makes the
+  model count them as standing. Both work for the coworkers' loop too.
+- Their feet are put on whatever they stand on with a short ray down five times a second (road 0.09, pavement 0.18), only hits below 0.4 m count.
+
+## What the player knows: prompts that learn (2026-12-19)
+- A prompt must not give away what you cannot know. A locked flat door, a shut venue (`TimedDoor`) and a car you do not own all show their STANDARD text
+  ("Open the door of flat 1", "Open the door (the Club)", "Drive the SUV") until you try them. Trying tells you: the prompt changes ("Locked (door of flat 1)",
+  "Locked - the Club opens Fri-Sun ...", "Locked - break the door").
+- Nothing is saved. The thing calls `player.interactor.remember(self)`; the `Interactor` checks every 0.4 s and, once you are more than `FORGET_DISTANCE` (5 m)
+  away, calls the thing's `forget()`: the standard text is back until you try again. New things that hide a condition do the same: a `_known_...` flag, set in
+  `interact`, cleared in `forget()`.
+- **Holds:** a target that has `get_hold_time(who)` (seconds, 0 = a plain press) and `hold_done(who)` is held with E: `Player._begin_hold` / `_tick_hold` fill
+  the bar under the crosshair (`Hud.set_hold_progress`, a negative value hides it) and call `hold_done` when it is full. Letting go, looking away or being
+  busy cancels it.
+
+## Locked cars: break in and hot-wire (`Car`)
+- A car you do not own (`Garage.is_owned_car` false and `door_broken` false) is locked: the town's parked cars, the ambulance... Owned cars are never locked and
+  start at once. Cars driven by the traffic (`ai_driven`) cannot be used at all (no prompt).
+- E on a locked car: it looks like any car ("Drive the SUV"), the press tells you it is locked (`car_locked` sound) and from then on the prompt is
+  "Locked - break the door". **Hold E** for `Car.BREAK_SECONDS` (1.6 s) breaks the door (`car_break_in`) and you get in.
+- In a car you have not started the engine is off: no power, no engine sound, no lights, and the hint says "[Hold W] Hot-wire". **Hold W** for
+  `HOTWIRE_SECONDS` (2.2 s; the bar shows it and drains when you let go) starts it (`car_start`). `Car.door_broken` / `hot_wired` stay on the car until the world is loaded
+  again (nothing is saved); getting out and back in does not lock it again.
+
+## The crosshair while you ride, the engine bay and pedestrians that are hit (2026-12-19)
+- Sitting in a vehicle switches the `Interactor` off (`Player.enter_vehicle`, `_apply_view_mode`) and the `NameSpotter` shows nothing: no prompts, names or
+  rays from a seat (and it saves the per-frame ray and the name search).
+- The torn-off hood used to leave the single-sided body open, so you looked through the fenders at the world. The bay is now a closed tub with its INSIDE faces
+  showing (`CarDamage._show_engine_bay`: a `BoxMesh` with `flip_faces`, plus an engine block). Checked on the sedan and the SUV from outside, from low angles and from the driver's seat.
+- A person hit by a car (`TownFolk._hit_by_cars`) used to ride on the nose: the ragdoll bones collided with the car's body, which only moves by `move_and_slide`
+  and never pushes. `WalkingNPC.blast(from, force, ignore, carry)` now makes the ragdoll pass through that car (`HumanModel.start_ragdoll(impulse, ignore)`
+  with collision exceptions, removed again when they get up) and gives it the car's speed, up and sideways (`TownFolk._thrown_by`), so they fly ahead and off to the side.
+  Test: at 12 m/s the hips were inside the car's box for 194 of 226 frames before and 12 after.
+
+## Start-up time (measured 2026-12-19, 1280x720, this PC)
+- The world is generated EVERY time it loads; nothing of it is cached between launches. Only the scene file's read from disk (about 1.1 s, with a progress bar
+  on the loading screen) is a first-launch cost; later loads in the same run read it from memory.
+- Adding the scene to the tree runs every `_ready`: the Town buildings, `TownBuilder` (lakes, scenery, street furniture, road signs, the landscape and hill
+  forest) and the rest. Before: 3.6-3.8 s. The traffic signs were a big part: each one took the whole 9-sign model apart (about 25 ms each, 0.65 s together).
+  `TrafficSign` now cuts each kind out once and copies it (`_template`): 1.5-2.0 s now. What is left in `TownBuilder`: the landscape (0.55 s), the
+  scenery (0.2 s), the lakes (0.07 s). The Town node itself: 0.3-0.5 s.
+- The warehouse: the interior is built once behind the loading screen and thrown away (`WarehouseSite._warm_up`, about 30,000 nodes) so that the first real
+  entry does not hitch on shader compiles: 1.3 s at the first start, 0.6-0.7 s later. The shell, hall decor, loading yard and lights that are always in the
+  scene cost about 0.15 s more. It can be skipped with the `NO_WARMUP` environment variable (the tests do) but the first entry then stutters.
+

@@ -23,9 +23,22 @@ const CLOTH_COLORS: Array[Color] = [
 const SHOE_COLORS: Array[Color] = [
 	Color("e8e4da"), Color("1d1d20"), Color("5c4030"), Color("8a2d1b"), Color("2f4f8a"), Color("b8b8b8")]
 
+## First names that get the female body (everybody else the male one): town folk are named from a list, the shopkeepers by hand.
+## Any word of a name counts, so "Nurse Odile" and "Coach Dee" work.
+const FEMALE_NAMES: PackedStringArray = ["Ada", "Cleo", "Edda", "Hana", "Lena", "Nia", "Pia", "Rhea", "Tess", "Uma", "Xena", "Bea",
+		"Dot", "Fay", "Isla", "Jo", "Mae", "Wren", "Rosa", "Patty", "Nora", "Marge", "Ines", "Edith", "Odile", "Dee"]
+
 static var _options: Dictionary = {}    # layer -> Array[String]
 static var _textures: Dictionary = {}   # "layer/name" -> Texture2D
 static var _flat: Dictionary = {}       # "solid" or "clear" -> Texture2D
+
+
+## The body type that goes with a person's name (see FEMALE_NAMES).
+static func body_for_name(person_name: String) -> StringName:
+	for word in person_name.split(" ", false):
+		if word in FEMALE_NAMES:
+			return &"female"
+	return &"male"
 
 
 ## The texture names of a layer, sorted. With `with_none` (the creator) the optional layers start with "" (= none).

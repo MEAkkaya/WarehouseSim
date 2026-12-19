@@ -27,9 +27,39 @@ var user: Node = null
 var focused: Node3D = null
 var _highlighted: Node3D = null
 var _last_prompt: String = ""
+var _learned: Array[Node] = []
+var _forget_wait: float = 0.0
+
+## Walk further than this from something you found out about (a locked door) and you forget: it shows its standard text again.
+const FORGET_DISTANCE := 5.0
 
 
-func _physics_process(_delta: float) -> void:
+## A door, a car... tells the Interactor what the player has just found out ("it is locked"). The prompt then shows what
+## they know; once they walk away (`FORGET_DISTANCE`) the thing is asked to `forget()` and shows its standard text again.
+## Nothing is saved: it is only what the player knows right now.
+func remember(node: Node) -> void:
+	if not _learned.has(node):
+		_learned.append(node)
+
+
+func _forget_far(delta: float) -> void:
+	_forget_wait -= delta
+	if _forget_wait > 0.0 or _learned.is_empty():
+		return
+	_forget_wait = 0.4
+	var here := (user as Node3D).global_position
+	for node in _learned.duplicate():
+		var spot := node as Node3D
+		if not is_instance_valid(spot):
+			_learned.erase(node)
+		elif spot.global_position.distance_to(here) > FORGET_DISTANCE:
+			_learned.erase(node)
+			spot.call(&"forget")
+
+
+func _physics_process(delta: float) -> void:
+	if user != null:
+		_forget_far(delta)
 	# RayCast3D updates itself every physics frame; we just read the result.
 	var target: Node3D = null
 	if is_colliding():

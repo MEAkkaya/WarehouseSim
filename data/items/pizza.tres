@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/pizza.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"pizza"
+display_name = "Mario's Pizza"
+edible = true
+energy_restore = 20.0
+health_restore = 12.0
+meal_hours = 8.0
+meal_health = 30.0
+meal_energy = 15.0
+size = 3
+weight = 0.8
+price = 16
+warehouse = false
+model = ExtResource("2_model")
+placeholder_size = Vector3(0.34, 0.04, 0.34)
+placeholder_color = Color(0.95, 0.8, 0.38, 1)

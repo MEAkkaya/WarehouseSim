@@ -159,7 +159,7 @@ func _build_barriers() -> void:
 
 
 ## A road end that nothing joins: not on another road, not in the warehouse grounds, not at a tunnel.
-func _end_is_free(tip: Vector2, own: int) -> bool:
+static func _end_is_free(tip: Vector2, own: int) -> bool:
 	for j in TownLayout.ROADS.size():
 		if j != own:
 			var other: Dictionary = TownLayout.ROADS[j]
@@ -176,6 +176,7 @@ func _end_is_free(tip: Vector2, own: int) -> bool:
 
 func _add_barrier_collision(barrier: Node3D) -> void:
 	var body := StaticBody3D.new()
+	body.name = "Body"
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(BARRIER_WIDTH, 1.1, 0.5)
@@ -183,6 +184,9 @@ func _add_barrier_collision(barrier: Node3D) -> void:
 	shape.position = Vector3(0.0, 0.55, 0.0)
 	body.add_child(shape)
 	barrier.add_child(body)
+	var breakable := Breakable.new()   # (a car at speed breaks it: see Smashable `barrier`)
+	breakable.kind = &"barrier"
+	barrier.add_child(breakable)
 
 
 # ---- Helpers -----------------------------------------------------------------------------

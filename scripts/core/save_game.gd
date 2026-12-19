@@ -35,6 +35,9 @@ var active: bool = false:
 		if is_inside_tree():
 			get_tree().auto_accept_quit = not value
 
+## True from "New Game" until the world has started: the player wakes up in front of the mirror at home and makes the
+## character there (see CharacterCreator.begin_new_game).
+var new_game: bool = false
 ## The player's saved position and hotbar, waiting for the Player node of the world scene
 ## to pick them up (Player._ready calls take_pending_player()).
 var pending_player: Dictionary = {}
@@ -164,6 +167,13 @@ func load_game() -> bool:
 		pocketable = null
 	pending_item_vehicles = pocketable if pocketable is Array else null
 	return true
+
+
+## The Player calls this when the world starts: is this a new game that still has to make its character? (once)
+func take_new_game() -> bool:
+	var was := new_game
+	new_game = false
+	return was
 
 
 ## The Player calls this when the world starts: its saved position and hotbar (once).

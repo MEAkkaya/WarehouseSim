@@ -29,6 +29,15 @@ static func ensure_uniform(id: StringName, shirt: Color, pants: Color) -> void:
 	_looks[String(id)] = look
 
 
+## Gives this person a body type (a look is made for them first if they have none): named people get the body that goes with
+## their name (CharacterLibrary.body_for_name). The skin and clothes stay as they are.
+static func set_body(id: StringName, body: StringName) -> void:
+	var look := look_for(id)
+	look.body = body
+	if body == &"female":
+		look.avoid_female_skips(hash(String(id)))
+
+
 static func set_look(id: StringName, look: CharacterLook) -> void:
 	_looks[String(id)] = look.duplicate_look()
 
