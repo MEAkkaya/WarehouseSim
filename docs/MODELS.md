@@ -31,6 +31,10 @@ Objects are exported from Blender rather than assembled from Godot primitives. S
 
 | Models | Made by | What |
 |---|---|---|
+| `assets/models/vehicles/car_hatch.glb`, `car_coupe.glb`, `car_wheel_hatch.glb` | `cars_extra.py` (uses `cars.car()`) | the dealer's hatchback and sports coupe |
+| `assets/models/vehicles/car_truck.glb`, `car_wheel_truck.glb` | `cars_truck.py` | the highway box truck (cab from the SUV generator + a cargo box) |
+| `assets/models/items/fish_*.glb` | `items.py` (`ITEMS_ONLY=fish_perch,...`) | the four fish |
+| `assets/models/seasonal/*.glb` | `seasonal.py` | snowman, Christmas tree, gift, pumpkin, bat, balloons, heart |
 | `assets/models/signs/` | `signs.py` + `signkit.py` (fonts in `RAW/WarehouseSim/fonts/`) | named shop signs, warehouse posters, plates, the small `PaperLabel` tag |
 | `assets/models/baked/` (from scenes) | `dump_primitives.gd` -> `box2model.py plan` -> `bake.py` -> `box2model.py apply` | furniture and props that were boxes in the .tscn files; single boxes got a modelled version from `propkit.py` |
 | `assets/models/baked/` (from code) | `codeprops.py` -> `bake.py` | ATM, gambling machines, lockers, vending machines, dock doors, robot arm, street lamp, pole, event props... |
@@ -298,3 +302,18 @@ The same day in the fill buildings (`civic.py`, `misc.py`, `sheds.py`): the comm
 In the town itself (`world.tscn`, `central_park.tscn`) nothing solid stands inside a building any more: 16 trees removed, the cafe and laundromat moved apart from the corner shop, the small barber shop, bakery, furniture stall, dumpster, trash collector and school bus shifted, park trees pulled in from the apartment walls.
 
 Left as they are (hidden, nothing to see): furniture feet sunk a few mm into floors, glass and fittings set into wall or frame thickness, the parts of an imported model that overlap each other by less than a few mm.
+
+## Roadside (2026-12-18)
+| file | script | what |
+|---|---|---|
+| `assets/models/props/road_barrier.glb` | `roadside.py` | 3.1 m striped barrier (red/white slats, amber lamps, skids), front = -Y; `RoadSide` puts it across dead-end roads |
+| `assets/models/props/guard_rail.glb` | `roadside.py` | one 4 m piece of steel guard rail on a post (beam with two ridges, a reflector), the road side = -Y; `RoadSide` repeats it with a MultiMesh |
+Map icons (`assets/icons/map/*.svg`, 37 white-on-colour drawings) are original; replace one by dropping a PNG of the same name next to it.
+
+## Walk-in shells and interior props (2026-12-18)
+| File | Script | What |
+|---|---|---|
+| `assets/models/buildings/pizzeria_shell.glb` | `pizzeria.py` | Mario's Pizza, 8.4 x 9 m, front -Y, 1.3 m doorway in the middle (no door leaf: `SwingDoor` in the scene), striped awning, chimney, inner walls, floor and ceiling |
+| `assets/models/signs/pizzeria.glb` | `signs.py` | "Mario's Pizza" sign (arch, script lettering) |
+| `cafe.glb`, `diner_small.glb`, `library_small.glb`, `auto_repair.glb`, `fire_station.glb` | `cafe.py`, `shops_misc.py`, `civic.py`, `garages.py`, `fire_station.py` | re-exported with a real doorway instead of the blind door niche, plus inner walls, floor and ceiling (`interior.room`) |
+| (helper) | `interior.py` | `room(M, W, D, H, T, front=[(s0, s1, height)])`; matching Godot side is `BuildingShell` |

@@ -9,7 +9,7 @@ belt). Which is which: a class returning `&"interact"` from `get_use_action()` i
 **Right click (hold)** throws it - the longer you hold, the harder (a bar fills under the crosshair and the item in your
 hand shakes more), **E** (aiming at nothing you can use with E) eat the selected edible item (takes 3 s, you cannot move meanwhile, and a supervisor who sees it catches you), **B** stick a bill from the hotbar
 on the box you aim at or carry (the selected bill, else the first one), **F** close/open the carried box, **R** take the last item out of the box you look at or carry (it must be open), **T** take the bill off
-that box (it goes to your hotbar, so you can stick it on another box), **Q** put down (also gets off the bike), **V** first / third person while riding (riding controls: "Vehicles and the bicycle"), 1-5 / wheel select hotbar, **Z** hotbar <-> equipment ("Equipment" below), **Esc** phone.
+that box (it goes to your hotbar, so you can stick it on another box), **Q** put down (also gets off the bike), **V** first / third person while riding (riding controls: "Vehicles and the bicycle"), 1-5 / wheel select hotbar, **Z** hotbar <-> equipment ("Equipment" below), **Esc** phone, **M** the phone with the navigation app already open (M again puts it away).
 While you carry a box the hotbar is locked (greyed out; no selecting, eating or throwing - boxes are never thrown): **Left click** puts the
 box down (unless you aim at something usable, e.g. the belt), **Q** does too.
 
@@ -565,10 +565,14 @@ a temporary SubViewport shares the game world, a camera looks straight down at e
 camera high above everything would see nothing at the corners), drawn unshaded with no fog or sky so it looks the same at any time of day; the tiles are stitched into a 2560 px image. The picture (`MAP_RECT`) is the town plus about 90 m of the cliff-top forest round it, and the view always fills the control
 with it and cannot be dragged past its edge, so the end of the world never shows as an empty strip (the old square view left dark-green bars at the sides).
 The camera must not use physics interpolation (the project turns it on): it would glide between the tiles and the picture would not fit together.
-It is never refreshed (a new scene = a new map); only the player's arrow, labels and venue dots are redrawn, and only when the player moves or turns. While the picture is
+It is never refreshed (a new scene = a new map); only the player's arrow, the area names and the place icons are redrawn, and only when the player moves or turns. While the picture is
 being taken the old drawn schematic (from `TownLayout`) is shown. Tuning: `TILES`, `IMAGE_WIDTH`, `CAMERA_HEIGHT`, `ZOOM_MIN/MAX/STEP` at the top of the script.
 **Zoom and move**: mouse wheel over the map zooms about the cursor (x1 to x6), dragging with the left button moves the view, and the bar has `-`, `+`, `Me` (zoom in on you), `All` (the whole town)
-and `Back`. More place names appear when zoomed in (`_label(text, world, min_zoom)`), and there is a scale bar.
+and `Back`. There is a scale bar and no legend text. `MAP_RECT` is `Rect2(-150, -185, 600, 575)`: the town plus 90 m all round (so the new hills show).
+**Place icons** (`scripts/ui/map_places.gd`, `MapPlaces.LIST`, about 41 places): a round coloured badge with a white drawing (`assets/icons/map/<id>.svg`, 37 original icons; drop a
+`<id>.png` next to one to replace it). Each place has a zoom level at which it appears (1.0 = the main ones: warehouse, flat, clinic, pizzeria, car dealer, station, gas station, bank, police,
+diner, theatre, gambling flat, pier, church, farm, school, fire station, tunnels...; 1.7 shops and parks; 2.2 small things), and names a scene node or a fixed spot (`resolve()` skips nodes
+that do not exist, so a removed building just loses its icon). Badges that would overlap are left out in list order. The name shows when the mouse hovers over a badge. Add a place = one line in `LIST` (+ an icon).
 
 **Sideways (landscape) phone** (`scripts/ui/phone.gd`): a page with the meta `landscape` (`page.set_meta("landscape", true)`) makes the phone turn. Opening it plays a quarter turn
 (`TURN_SECONDS`): the upright phone rotates counter-clockwise, grows and moves to the middle of the screen, then the wide layout takes over (HEIGHT x WIDTH times a scale that fills about
@@ -723,9 +727,11 @@ Works like Minecraft's: cast, wait, and click when the float is pulled under. Th
 - Code: `Fishing` (scripts/fishing/fishing.gd, a child node of the player) draws the rod, line, float, shadow and spray and
   poses the arms. Tuning: its inspector groups "Casting", "Biting" and "Holding" (where the rod and shoulders sit in front of
   the eyes; the arms are IK on top of the clips, `ArmIK` + `RiderIK.hold`).
-- **Catches:** only trash for now. `FishingCatches.TABLE` (odds and heaviness per item) + `data/items/trash_*.tres` (`ItemData.trash`,
-  `price` = what the bin pays): cans, bottle, newspaper $1; boot $2; trash bag $3; tyre $4; duck $5; battery $6; phone $8; watch $25.
-  A new catch = a new item plus a line in the table.
+- **Catches, four tiers:** common, rare, epic, legendary (`FishingCatches.TIER_ODDS` 64 / 25 / 9 / 2 %). Each tier has ONE fish and ONE trash
+  item, 50:50: common perch / tin can, rare trout / boot, epic carp / old phone, legendary koi / watch (`data/items/fish_*.tres`, models
+  `assets/models/items/fish_*.glb`; the bin pays for all of them: perch $6, trout $16, carp $45, koi $140). Rain adds a little luck.
+- **Rods** (`ItemData.rod_tier`) shift the odds towards rarer tiers a little (`ROD_SHIFT`): the Old Rod $45, Angler's Rod $120, Master Rod $320,
+  Legendary Rod $800, all at Old Finn's (a `Talker` with `goods`). A legendary catch goes from ~1.9 % with the first rod to ~4.8 % with the best.
 - **Trash collection** (`scenes/props/trash_collector.tscn`, `Town/Props/TrashCollector`, left of the fishing shop door): click it to hand
   in all the trash in your hotbar, or throw / drop a piece into the bin.
 - The rod in your hands is `scenes/props/fishing_rod_view.tscn` (the model plus a `Grip` marker; `FishingRodView` bends it from the
@@ -753,22 +759,82 @@ collision box.
   the selected hotbar item, the fishing rod); in third person and while thrown all three parts (`upperbody`, `arms`,
   `lowerbody`). What you hold is drawn only once the view is really back in your eyes (`Player.hands_in_view()`: not while
   riding, thrown, getting up or flying back from an outside view), and the body stays whole during that flight back.
-- The target is the nearest `Fighter` (group "fighters") within 1.8 m and 55 degrees in front of you. `Fighter` (scenes/npc/fighter.tscn,
+- **Everybody can be fought** (`Combatant`, scripts/npc/combatant.gd, a child of every `WalkingNPC` and every `Talker`): people have a solid capsule body
+  (layer 64 `Combatant.PEOPLE_LAYER`, the player's mask includes it; cars still only knock the walkers down by distance) and 60 health. A punch shoves them, makes them ANGRY
+  (`set_guard(true)`: they raise their fists) and they chase you at 2.7 m/s and jab back (6 damage, halved while your guard is up, `Player.take_punch`). Shopkeepers and other
+  talkers fight from their post (`mobile = false`) and refuse to talk while angry. They calm down when you are 32 m away, in a vehicle or down. At 0 health they ragdoll
+  (an ambulance comes), count as `fights_won` and get up again after 25 s. If YOU reach 0 health in a fight you are knocked out like at the warehouse (`GameState.knocked_out`, clinic).
+- The target is the nearest `Fighter` (group "fighters", `Fighter` and `Combatant` alike) within 1.8 m and 55 degrees in front of you. `Fighter` (scenes/npc/fighter.tscn,
   60 health): a jab shoves it, a knock-down (no attack knocks down right now, the old hook is gone) plays `knocked_down`, it lies 0.6 s, then `HumanModel.align_for_stand_up()` moves it so
   `standing_up` starts where the body lies and it gets up. Health 0 = ragdoll; it gets up again at its start spot after 25 s (`revive_seconds`).
-- Four dummies stand on the entrance street (world.tscn `Fighters`: z 88-96, x -2..2); two of them wander.
-- Not done yet: the dummies do not hit back, the player cannot be hit, no kick (the clip `kick_left` is in the library), no hit sounds.
+- The four practice dummies were removed from the world (the `Fighter` scene and script stay for later opponents).
+- Not done yet: no kick (the clip `kick_left` is in the library), no hit sounds.
 
 ## Energy and meals (GameState)
 - **Energy is stamina.** Sprinting, jumping, swimming, punching, throwing, carrying while sprinting, fast pedalling, wheelies, bunny hops,
   ollies and skate pushes use it (`Player.*_ENERGY`, `Vehicle.exertion`). Sprinting empties a full bar in about 12 s. It refills 1.5 s after
   you stop. Run it to zero and you are winded: nothing strenuous until a quarter is back.
-- **Tiredness** builds with the hours (faster on shift and with exertion) and takes the top off the energy bar (the dark segment). Only sleep
-  (and a little a well) removes it.
+- **Tiredness** builds only with the hours (`TIRED_PER_ENERGY` is 0: effort no longer tires you; `TIRED_SHARE` 0.3 is how much of the bar it can
+  take at most) and takes the top off the energy bar (the dark segment). Sleep removes it.
+- **Food is optional.** Not eating never damages anything; a meal is a reward (more max health / energy, faster recovery). See `no-punishing-economy`:
+  there are no bills, rent or repair fees anywhere. Fun first, like the old GTA games.
 - **Meals:** the last three things you ate are active, each for some in-game hours: more max health, more max energy, faster recovery,
   slow healing, staying awake. Eating the same thing again restarts it. The HUD shows the three slots with the hours left. Drinks and pills
   also give a little energy at once; medicine only heals.
 - There is no money goal any more: the bank app just shows your balance.
+
+## The calendar and the seasons (`Calendar` autoload, `SeasonalDecor`)
+- 4 seasons of 30 days = a 120-day year. The game starts on day 2 of spring (year 1). `Calendar.get_date_text()`, `get_year()`, `get_season()`,
+  `get_holidays()`, `has_theme(&"snow")`. It follows `GameState.day`; the phone has a **Calendar** app (month grid, today ringed, holidays coloured).
+- Holidays (`Calendar.HOLIDAYS`): Valentine's week (spring 10-14), summer festival (14-16), Halloween week (autumn 24-30), winter (all 30 days: snow),
+  Christmas (winter 18-28, peak 25).
+- `scripts/world/seasonal_decor.gd` (node `SeasonalDecor` in world.tscn) builds the themes from `assets/models/seasonal/*.glb` (Blender: `seasonal.py`):
+  snow (white ground tint, snowfall round the camera, off indoors, a snowman), a Christmas tree with gifts, pumpkins and circling bats,
+  Valentine balloons and hearts, festival balloons. Everything is removed again when the theme ends.
+
+## Cars you own, Vic's Autos and the reset (`Garage` autoload, `CarSpots`, `CarDealer`)
+- **Dealer:** Vic (`scripts/npc/car_dealer.gd`, a `Talker`) beside the car park sells `Garage.MODELS`: hatchbacks (yellow, mint), sedans (blue, black),
+  an SUV and a sports coupe. A new hatchback and coupe were made for this (`cars_extra.py`, `scenes/vehicles/car_hatch.tscn`, `car_coupe.tscn`; the
+  coupe is fast). A bought car appears in the first free bay of the car park (the `Autopark1..8` markers under `Town/CarSpots`).
+- **Active car:** the owned car you drove last (`Garage.on_driven`, called by `Player.enter_vehicle`). Saved with the game (`garage`).
+- **The reset:** walking into your flat (`CarZone` named HomeZone) or the warehouse lobby calls `Garage.enter_building(place)`: the active car is made whole
+  (dents, fire, wreck) and put at `CarSpots/Home` (the loop road in front of the flat) or `CarSpots/Warehouse`; every other wrecked car is
+  repaired where it stands; all smashed street props come back (`Debris.reset_all`) and loose debris and tyre marks are freed (memory). Repairs
+  cost nothing.
+- `Vehicle.transient` marks cars made for a moment (traffic, ambulance, pizza bike): not saved, not the Garage's.
+
+## Road sides, driveways and the outline of the world
+- **`RoadSide`** (scripts/world/road_side.gd, built by TownBuilder): a **guard rail** along both sides of every road with `TownRoad.guard_rails` (only MainRoad, the highway, which has no sidewalks):
+  `assets/models/props/guard_rail.glb` (4 m pieces, MultiMesh) and one trimesh wall so cars stay on the road; left out where another road joins, near the tunnels, the railway and the lakes. A **road barrier**
+  (`road_barrier.glb`: striped slats, amber lamps, solid) is put across every road that ends in the open (EntranceStreet's end is now PlazaStreet, so NorthLane and OrchardLane and PlazaStreet's end get one);
+  not at junctions, tunnels, the warehouse grounds, dirt tracks or roads named `Driveway*`. Roads whose name starts with `Driveway` (the two gas station lanes) are no part of `RoadNet`, so no traffic drives into them.
+- Roads changed: IndustrialRoad is one clean line from the entrance street (x 0) to the highway and has sidewalks; HillCourt now ends on the highway; **PlazaStreet** (new) continues the entrance street
+  south through the open land (the dead end is gone) with the **theatre** and the **furniture store** along it, far from the industrial zone; the **gas station** moved 7 m east and has an asphalt
+  entry and exit lane (`DrivewayGasIn`, `DrivewayGasOut`).
+- **Landscape outline** (`landscape.gd`): the border is no square any more. `meadow_at(p)` (0-42 m of flat meadow between the invisible wall and the hill foot, from noise) and `cliff_width_at(p)` (5-42 m)
+  make the hills wander in and out; the meadow carries a wood (HillForest) that hides the invisible wall; slopes get baked relief shading and more rock (`relief_shading`, `max_meadow`, `max_cliff_width`).
+  At the tunnel portals the meadow is 0 so the cliff stays right behind them (`_tunnel_free`). BOUNDS did not change.
+
+## Traffic, the ambulance and the people of the town
+- `RoadNet` (scripts/world/road_net.gd): the roads (TownLayout.ROADS, not the farm tracks) as an `AStar2D` graph; roads join where one ends on another.
+  `find_path`, `nearest_on_road`, `shifted` (right-hand lane or pavement offset).
+- `CarDriver` (scripts/vehicles/car_driver.gd): drives any `Car` along a path by pressing the same controls (throttle, steering, `simulate`), so the car
+  crashes, dents and burns like yours. Something in the way (a car, the player, debris, a person on foot) gets a random reaction: brake and wait
+  (62 %), swerve with a reflex (26 %) or carry on regardless (12 %). The ambulance never brakes politely (`emergency`).
+- `Traffic` (scripts/world/traffic.gd, node `Traffic`): up to 7 cars at a time (fewer at night), made out of sight (70 m from the player) and
+  removed when the trip is over: from a tunnel to a street (they park, wait, vanish), from a street out through a tunnel, or from one street to
+  another. Rarely a **truck** (`car_truck.tscn`, `cars_truck.py`) drives the main road from one tunnel to the other and never turns into town. Cars
+  have headlights on at night and in rain/fog. The traffic ignores the invisible border walls (the tunnels sit right at them) and cannot be entered.
+- **Ambulance:** `Traffic.call_ambulance(position)` (a car exploded: `CarDamage.explode`; somebody was downed: `WarehouseSite._wake_in_clinic`; a car hit
+  a person) sends `car_ambulance.tscn` from the clinic to the nearest road point, waits 22 s with its beacons flashing and drives back. One at a time,
+  at least 60 s apart.
+- `TownFolk` (scripts/world/town_folk.gd): one person per house and 6 per apartment block (66 now). Each morning every person plans a day as a list
+  of timed legs: stay home (25 %), go to work in a shop (1 in 4, in the daytime, inside and unseen) or do 1-3 simple things (shopping, the park, the pier,
+  the diner, the pub, a jog, a visit to a neighbour, church on Sundays). Where somebody is follows from the clock, so only people within 75 m get a body
+  (`WalkingNPC` + `HumanModel`); walking is along the pavements (`RoadNet`). A moving car that touches a person knocks them down (ragdoll, up again after 6 s).
+- **Pizza delivery** (`PizzaCook`, Mario next to the pizzeria): "I'll deliver some pizzas" puts a bicycle in front of the place and gives an order for a
+  person of the town: base price `10 + distance x 0.1`, time `distance x 1.35 / 5.2 m/s + 25 s`. A column of light shows the door and the quest log shows
+  the time left. Each second late takes 1 % off the base price, each second early adds a 1 % tip. Afterwards ride back to Mario for the next order.
 
 ## Ambulance, parking and the apartment loop
 - `scenes/vehicles/car_ambulance.tscn`: a driveable car like the sedan and SUV (model: `ambulance.py`); its beacons flash while you drive.
@@ -793,3 +859,14 @@ in its place, `broken = false`); at most 36 are loose at once (the oldest is put
   Smashables, hidden by zero-scaling their multimesh instance.
 - `Fx` (scripts/core/fx.gd) makes the CPUParticles3D puffs for all of this (`Fx.make(options)`, `Fx.burst`, `Fx.dust`).
 - Only cars smash things; walking and the bicycle just bump into them (the bench keeps its seat interaction until broken).
+
+## Walk-in buildings: real walls, interiors, entrances (BuildingShell, InteriorProp, Crosswalk)
+- **No more single-box collision for places you walk into.** `BuildingShell` (`scripts/world/building_shell.gd`, a node you give `size`, `height`, `thickness` and a list of `doors` = (x, width, height) in the front wall) builds the real collision: the back and side walls, the front wall in pieces between the doorways, a lintel over each doorway and a roof slab. It also lays a few warm ceiling lights (`light_area`, `light_height`) and drops an "entrances" marker at every door. Local frame: origin = middle of the footprint on the floor, front = +z (the Blender shells' frame). Nothing it builds is saved in the scene.
+- **`InteriorProp`** (`scripts/props/interior_prop.gd`): `model_path` (+ `scale_factor`, `solid`, `collider_fit`, `lift`) puts a model on the floor with its middle over the origin and one fitted box collider. Interiors in the scenes are just rows of these (counter, kitchen, tables and chairs, shelves, lockers...), so you can move or swap them in the editor; the decoration comes later.
+- **Blender side**: `blender_scripts/interior.py` (`room(M, W, D, H, T, front=[(s0, s1, h)])`) adds the inner wall faces with the doorways cut through, floor and ceiling to a `bld_lib` building; use an opening of kind `'hole'` for each doorway in the wall script. The scripts `pizzeria.py` (new `pizzeria_shell`), `cafe.py`, `shops_misc.py` (small diner), `civic.py` (small library), `garages.py` (auto repair), `fire_station.py` were changed this way. Re-export, run `godot --headless --import`.
+- **Walk-in now** (door you open with a click, interior with the things the place needs, collision = its walls): Mario's Pizza (counter, kitchen row, tables, Mario behind the counter), the cafe (barista sells coffee, croissants, donuts), the small diner (cook sells burgers, fries, shakes, soda), the small library (shelf rows, reading tables, librarian; the portico deck, step and columns are solid too), the auto repair (a car in the bay, lockers, crates, Gus sells batteries, tape, paint), the fire station (lockers, kitchen, mess table, the chief). Test: a capsule walks through every door and is blocked beside it (all six pass).
+- **Not done yet, still one box**: train station, gas station shop, theatre, school, motel, corner shop (its door is on a chamfered corner), the factory and the farm barn. They need their models changed (inner walls and a doorway) the same way.
+- **Doors never face a guard rail**: `RoadSide` keeps 9 m of rail clear around every entrance (`BuildingShell` doors, plus any Marker3D in the group "entrances", e.g. `Town/Crossings/SchoolEntrance`).
+- **MarketLane** (new road `Town/Roads/MarketLane`, from PlazaStreet near (-16, 240) south to the highway): the cafe, the laundromat and the corner shop stand on its west side, the small library on its east side, all facing the street (they used to face the highway). The fire station and the school still face the highway; their rails are open in front of the doors.
+- **Pedestrian crossing** (`Town/Crossings/Crosswalk1`, script `scripts/world/crosswalk.gd`): zebra stripes over the highway at about (130.6, 123.5), a paved landing and a crossing sign on each side. The node is in the group "crossings"; `RoadSide` leaves 11 m of rail open around it. Two dirt footpaths (`FootpathEast`, `FootpathWest`, left out of `RoadNet`) lead from the landings to the pizzeria's door and to HighStreet. The pizzeria now faces north (towards the crossing) instead of the highway.
+- Also fixed: `CarDamage._tear_off_hood` set the material on the wrong surface index (an error when a car lost its hood).

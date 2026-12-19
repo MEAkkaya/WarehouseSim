@@ -152,6 +152,7 @@ func load_game() -> bool:
 	Career.load_save_data(data.get("career", {}))
 	Stats.load_save_data(data.get("stats", {}))
 	Achievements.load_save_data(data.get("achievements", {}))
+	Garage.load_save_data(data.get("garage", {}))
 	Quests.load_save_data(data.get("quests", []))
 	CharacterRegistry.load_save_data(data.get("characters", {}))
 	pending_player = data.get("player", {})
@@ -237,6 +238,7 @@ func save() -> void:
 		"weather": Weather.get_save_data(),
 		"stats": Stats.get_save_data(),
 		"achievements": Achievements.get_save_data(),
+		"garage": Garage.get_save_data(),
 		"quests": Quests.get_save_data(),
 		"characters": CharacterRegistry.get_save_data(),
 	}
@@ -247,6 +249,8 @@ func save() -> void:
 	var pocketable: Array = []
 	for node in get_tree().get_nodes_in_group("vehicles"):
 		var vehicle := node as Vehicle
+		if vehicle.transient:
+			continue
 		if vehicle.item_id != &"":   # (these come and go: listed, not looked up by name)
 			pocketable.append({"item": String(vehicle.item_id), "at": vehicle.get_save_data()})
 		else:

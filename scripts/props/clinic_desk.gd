@@ -3,7 +3,6 @@ extends Interactable
 ## The reception of the town clinic: pay for treatment and get all your health back. (Waking up here after
 ## fainting is free: see WarehouseSite and the "wake_spot" marker in the clinic.) Front = +z.
 
-@export var price: int = 25
 @export var size: Vector3 = Vector3(2.4, 1.05, 0.7)
 
 
@@ -21,7 +20,7 @@ func can_interact(who: Node) -> bool:
 func get_prompt(_who: Node) -> String:
 	if GameState.health >= GameState.max_health - 0.5:
 		return "Reception: you are in perfect health"
-	return "Get treated - $%d (full health)" % price
+	return "Get treated - $%d (a fifth of your money, full health)" % GameState.get_treatment_price()
 
 
 func interact(who: Node) -> void:
@@ -29,9 +28,9 @@ func interact(who: Node) -> void:
 	if GameState.health >= GameState.max_health - 0.5:
 		Cues.say(self, "\"You look fine to me.\"", 1.9)
 		return
-	if not GameState.spend_money(price):
+	var price := GameState.get_treatment_price()
+	if price > 0 and not GameState.spend_money(price):
 		player.hud.deny()
-		Cues.say(self, "\"That will be $%d. Come back when you have it.\"" % price, 1.9)
 		return
 	GameState.heal(GameState.max_health)
 	Stats.add(&"treatments")

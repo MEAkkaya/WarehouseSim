@@ -132,6 +132,8 @@ func _on_zone_changed(body: Node3D, is_lobby: bool, inside: bool) -> void:
 	_player = body as Player
 	if is_lobby:
 		_in_lobby = inside
+		if inside:
+			Garage.enter_building(&"warehouse")
 		if inside and _player.vehicle != null and not _player.vehicle.allowed_at_work:
 			_player.exit_vehicle(true)  # (the barrier outside normally stops bikes before this)
 		if inside and Career.is_banned():
@@ -372,6 +374,7 @@ var _knocked_out_busy: bool = false
 ## Whoever faints or is knocked out wakes up in the town clinic, in the bed marked by the "wake_spot" node
 ## (without a clinic they wake up at `wake_position`, outside the warehouse).
 func _wake_in_clinic(player: Player) -> void:
+	Traffic.call_ambulance(player.global_position)   # (somebody was downed: the ambulance comes to the spot)
 	var spot := get_tree().get_first_node_in_group("wake_spot") as Node3D
 	if spot != null:
 		player.teleport_to(spot.global_position, spot.global_rotation.y)
@@ -382,7 +385,7 @@ func _wake_in_clinic(player: Player) -> void:
 ## Something at work knocked the player out (wrecking ball, burning floor...): they
 ## wake up outside after an hour, with half pay.
 func _on_knocked_out(_reason: String) -> void:
-	if _player == null or _knocked_out_busy or not GameState.on_shift:
+	if _player == null or _knocked_out_busy:
 		return
 	_knocked_out_busy = true
 	var player := _player
@@ -391,7 +394,8 @@ func _on_knocked_out(_reason: String) -> void:
 	player.start_activity_cancel()
 	await player.fall_over(0.9)   # the camera drops to the floor and tips onto its side
 	await player.hud.fade_to(1.0, 0.8)
-	GameState.shift_pay_factor = GameState.PASSED_OUT_PAY_FACTOR
+	if GameState.on_shift:
+		GameState.shift_pay_factor = GameState.PASSED_OUT_PAY_FACTOR   # (half pay for that shift)
 	_wake_in_clinic(player)
 	GameState.advance_hours(1.0)
 	# Some knock-outs (the wrecking ball, the burning floor) leave you almost dead.

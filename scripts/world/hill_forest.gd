@@ -8,7 +8,8 @@ extends Node3D
 ##     about 480), visible out to `far_range`.
 ## The two overlap a little and cross-fade, so nothing pops. The trees stand on the slopes
 ## between `min_height` and the tree line (`tree_line`), thinning out towards it, and keep off
-## steep rock and off the tunnels' entrances. They have no collision (the hills cannot be
+## steep rock and off the tunnels' entrances. Where the hills stand back from the border wall, the open meadow in between
+## (Landscape.meadow_at) is planted too, densest by the wall, so the invisible wall always stands in a wood. They have no collision (the hills cannot be
 ## reached: the invisible border walls keep you in the town).
 
 const MODEL := "res://assets/models/tree2.glb"
@@ -75,17 +76,25 @@ func build() -> void:
 ## The transform of the tree planted at `p`, or IDENTITY when none grows there.
 func _tree_at(p: Vector2) -> Transform3D:
 	var h := landscape.height_at(p.x, p.y)
-	if h < min_height or h > tree_line:
-		return Transform3D.IDENTITY
-	# thinner and thinner towards the tree line
-	if _rng.randf() > 1.0 - smoothstep(tree_line - 22.0, tree_line, h):
-		return Transform3D.IDENTITY
-	# not on steep rock
-	var step := 3.0
-	var slope := Vector2(landscape.height_at(p.x + step, p.y) - landscape.height_at(p.x - step, p.y),
-			landscape.height_at(p.x, p.y + step) - landscape.height_at(p.x, p.y - step)).length() / (2.0 * step)
-	if slope > 1.1:
-		return Transform3D.IDENTITY
+	# On the open meadow between the border wall and the hills there is a wood that hides the wall: dense near it, thinner further out
+	var meadow := landscape.meadow_at(p)
+	var outside := landscape.distance_outside(p)
+	var in_meadow := meadow > 6.0 and outside < meadow - 2.0
+	if in_meadow:
+		if _rng.randf() > 0.8 - 0.5 * outside / meadow:
+			return Transform3D.IDENTITY
+	else:
+		if h < min_height or h > tree_line:
+			return Transform3D.IDENTITY
+		# thinner and thinner towards the tree line
+		if _rng.randf() > 1.0 - smoothstep(tree_line - 22.0, tree_line, h):
+			return Transform3D.IDENTITY
+		# not on steep rock
+		var step := 3.0
+		var slope := Vector2(landscape.height_at(p.x + step, p.y) - landscape.height_at(p.x - step, p.y),
+				landscape.height_at(p.x, p.y + step) - landscape.height_at(p.x, p.y - step)).length() / (2.0 * step)
+		if slope > 1.1 or _rng.randf() > 1.0 - smoothstep(0.35, 1.1, slope):   # (fewer and fewer trees on the stony slopes)
+			return Transform3D.IDENTITY
 	# not in front of a tunnel (the portal and its roof stand there)
 	for tunnel in TownLayout.TUNNELS:
 		var rel := p - (tunnel.spot as Vector2)

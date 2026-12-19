@@ -292,6 +292,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
 	add_to_group("players")
+	collision_mask |= Combatant.PEOPLE_LAYER   # people are solid
 	GameSettings.load_settings()
 	mouse_sensitivity = GameSettings.mouse_sensitivity
 	inventory = Inventory.new(hotbar_size)
@@ -697,7 +698,7 @@ func _refresh_carry_hud(_unused: Variant = null) -> void:
 func _refresh_hand_item() -> void:
 	var entry := inventory.get_selected()
 	var wanted: InventoryEntry = null
-	if entry != null and entry.kind == InventoryEntry.Kind.ITEM and carried == null and entry.item.id != Fishing.ROD_ID:
+	if entry != null and entry.kind == InventoryEntry.Kind.ITEM and carried == null and entry.item.rod_tier < 0:
 		wanted = entry   # (the fishing rod is held with both hands instead, see Fishing)
 	if wanted == _hand_entry:
 		return
@@ -1342,6 +1343,9 @@ func get_carry_speed_factor() -> float:
 func enter_vehicle(target: Vehicle) -> void:
 	if vehicle != null or target.rider != null or GameState.on_shift or frozen or throw_state != Throw.NONE:
 		return
+	if target.ai_driven:
+		return   # (the town's traffic is not yours to take)
+	Garage.on_driven(target)
 	if held != null:
 		hud.deny()
 		return
@@ -1587,6 +1591,21 @@ func hurt_in_crash(amount: float) -> void:
 		GameState.damage(hurt)
 	add_shake(clampf(amount * 0.09, 0.3, 1.6), 0.6)
 	hud.flash_hurt(clampf(amount * 0.03, 0.15, 0.45), 0.5)
+
+
+## Somebody punched you (an angry person, see Combatant): costs health (a raised guard halves it), shakes the view and a
+## little red flash. At 0 you are knocked out and wake up in the clinic.
+func take_punch(_from: Vector3, amount: float) -> void:
+	if GameState.health <= 0.0:
+		return
+	var hurt := amount * (0.5 if punch != null and punch.guarding else 1.0)
+	GameState.damage(hurt)
+	add_shake(clampf(hurt * 0.07, 0.2, 0.8), 0.25)
+	hud.flash_hurt(clampf(hurt * 0.04, 0.1, 0.35), 0.4)
+	Stats.add(&"punches_taken")
+	if GameState.health <= 0.0:
+		GameState.knockout_health = 10.0
+		GameState.knocked_out.emit("lost a fight")
 
 
 ## The vehicle hit something hard: `impact` is the speed into it, `launch` and `spin` how you leave the saddle.

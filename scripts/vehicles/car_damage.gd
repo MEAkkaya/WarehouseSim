@@ -55,6 +55,10 @@ func attach_to(car: Car, chassis: Node3D) -> void:
 		_front_box = AABB(Vector3(-0.9, 0.4, -2.2), Vector3(1.8, 0.5, 1.3))
 
 
+func get_front_box() -> AABB:
+	return _front_box
+
+
 ## The car's own paint materials (they turn black with soot).
 func register_paint(material: StandardMaterial3D) -> void:
 	_paints.append({"material": material, "base": material.albedo_color})
@@ -230,7 +234,7 @@ func _tear_off_hood(push_dir: Vector3) -> void:
 			var material: Material = (part.node as MeshInstance3D).get_surface_override_material(s)
 			if material == null:
 				material = entry.material
-			piece.surface_set_material(s, material)
+			piece.surface_set_material(0, material)   # the piece has just the one surface
 			var world := (part.node as MeshInstance3D).global_transform * Transform3D(Basis.IDENTITY, local_middle)
 			var heading := -push_dir
 			var launch := Vector3(heading.x, 0.0, heading.z).normalized() * 3.0 + Vector3.UP * 5.5 + _car.velocity * 0.6
@@ -375,6 +379,7 @@ func explode() -> void:
 	_fuse = -1.0
 	_wreck_time = 0.0
 	Stats.add(&"cars_exploded")
+	Traffic.call_ambulance(_car.global_position)
 	var at := _car.global_position + Vector3.UP * 0.9
 	Fx.burst(_car, at, {"amount": 90, "lifetime": 1.1, "speed": [3.0, 9.0], "spread": 180.0, "size": 0.75, "radius": 0.5, "glow": true,
 			"gravity": Vector3(0.0, 1.0, 0.0), "damping": [1.0, 2.0], "color": Color(1.0, 0.6, 0.12, 1.0), "to_color": Color(0.6, 0.05, 0.0, 0.0)})

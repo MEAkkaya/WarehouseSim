@@ -1,0 +1,104 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/car.gd" id="car"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/car_truck.glb" id="body"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/car_wheel_truck.glb" id="wheel"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/car_steering_wheel.glb" id="steer"]
+
+[sub_resource type="BoxShape3D" id="BoxFront"]
+size = Vector3(2.3, 0.85, 1.0)
+
+[sub_resource type="BoxShape3D" id="BoxCabin"]
+size = Vector3(2.3, 1.9, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxRear"]
+size = Vector3(2.3, 2.2, 4.3)
+
+[sub_resource type="SphereShape3D" id="Ball"]
+radius = 0.52
+
+[node name="Truck" type="CharacterBody3D"]
+floor_snap_length = 0.3
+script = ExtResource("car")
+display_name = "delivery truck"
+chase_distance = 8.5
+chase_height = 2.6
+chase_view = true
+view_follow = 14.0
+chase_follow = 5.0
+exit_offsets = Array[Vector3]([Vector3(-1.85, 0, -2.0), Vector3(1.85, 0, -2.0), Vector3(0, 0, 4.5), Vector3(0, 0, -4.5)])
+driver_hips = Vector3(-0.55, 1.1, -1.7)
+foot_height = 0.52
+wheel_radius = 0.52
+wheelbase = 5.0
+max_speed = 19.0
+acceleration = 3.6
+turn_grip = 6.0
+lean_degrees = 2.5
+max_steer_degrees = 28.0
+fast_steer_degrees = 7.0
+mass = 4.0
+
+[node name="CollisionFront" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, -3.3)
+shape = SubResource("BoxFront")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -1.85)
+shape = SubResource("BoxCabin")
+
+[node name="CollisionRear" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 1.6)
+shape = SubResource("BoxRear")
+
+[node name="TyreFL" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.52, -2.45)
+shape = SubResource("Ball")
+
+[node name="TyreFR" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.52, -2.45)
+shape = SubResource("Ball")
+
+[node name="TyreRL" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.52, 2.55)
+shape = SubResource("Ball")
+
+[node name="TyreRR" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.52, 2.55)
+shape = SubResource("Ball")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Chassis" type="Node3D" parent="Visual"]
+
+[node name="Model" parent="Visual/Chassis" instance=ExtResource("body")]
+
+[node name="SteeringWheel" type="Node3D" parent="Visual/Chassis"]
+transform = Transform3D(1, 0, 0, 0, 0.8, 0.6, 0, -0.6, 0.8, -0.55, 1.45, -2.2)
+
+[node name="Spin" type="Node3D" parent="Visual/Chassis/SteeringWheel"]
+
+[node name="Model" parent="Visual/Chassis/SteeringWheel/Spin" instance=ExtResource("steer")]
+
+[node name="WheelFL" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.52, -2.45)
+
+[node name="Model" parent="Visual/WheelFL" instance=ExtResource("wheel")]
+
+[node name="WheelFR" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.52, -2.45)
+
+[node name="Model" parent="Visual/WheelFR" instance=ExtResource("wheel")]
+
+[node name="WheelRL" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.52, 2.55)
+
+[node name="Model" parent="Visual/WheelRL" instance=ExtResource("wheel")]
+
+[node name="WheelRR" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.52, 2.55)
+
+[node name="Model" parent="Visual/WheelRR" instance=ExtResource("wheel")]
+
+[node name="Eye" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 2.1, -1.75)

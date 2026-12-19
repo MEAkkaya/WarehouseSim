@@ -26,7 +26,7 @@ static var GAMBLING_SPOT := Vector2(41.7, 130.0)
 static var STATION_SPOT := Vector2(121.5, 108)
 
 ## ---- Filled by scan() from the nodes of the scene ----------------------------------
-## Roads: {name, width, points (PackedVector2Array), lift, lamps, poles, parking, center_line} (TownRoad nodes of kind ROAD).
+## Roads: {name, width, points (PackedVector2Array), lift, lamps, poles, parking, center_line, dirt, guard} (TownRoad nodes of kind ROAD).
 static var ROADS: Array[Dictionary] = []
 ## The tunnel portals (the nodes under Town/Tunnels): {spot (x, z of the portal), dir (x, z, the way
 ## the tunnel runs, away from the town)}.
@@ -90,7 +90,7 @@ static func scan(town: Node) -> void:
 			else:
 				ROADS.append({"name": String(road.name), "width": road.width, "points": line, "lift": road.lift,
 						"lamps": road.street_lamps, "poles": road.utility_poles, "parking": road.parking,
-						"center_line": road.center_line})
+						"center_line": road.center_line, "dirt": road.dirt, "guard": road.guard_rails})
 	var lakes := town.get_node_or_null("Lakes")
 	if lakes != null:
 		for node in lakes.get_children():

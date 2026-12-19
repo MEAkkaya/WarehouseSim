@@ -59,6 +59,10 @@ signal rider_changed(rider: Player)
 @onready var visual: Node3D = $Visual
 
 var rider: Player = null
+## Driven by a CarDriver (the town traffic): it moves itself, so it does not park.
+var ai_driven: bool = false
+## Made by the traffic / the ambulance for a while: not saved, nothing you own (the Garage and SaveGame skip it).
+var transient: bool = false
 ## True: made from an item (put down, thrown, or restored from a save), not part of the world scene.
 var from_item: bool = false
 ## The controls, set by the rider: throttle -1 (brake / back) .. 1, steer_input -1 (left) .. 1 (right).
@@ -244,6 +248,12 @@ func is_loose() -> bool:
 	return _loose
 
 
+## Puts it at `xf` standing still (the active car coming back to the door, a traffic car at its start).
+func place_at(xf: Transform3D) -> void:
+	_dry_spot = xf
+	recover()
+
+
 ## Knocked by something nearby (an explosion): it rolls on along its own heading by the part of `push` (m/s) that points
 ## that way, and bounces up on its tyres (`hop`) with nobody having got off it.
 func nudge(push: Vector3, height: float) -> void:
@@ -303,7 +313,7 @@ func simulate(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if rider == null:
+	if rider == null and not ai_driven:
 		_park(delta)
 
 

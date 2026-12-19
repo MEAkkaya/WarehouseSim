@@ -6,6 +6,7 @@ drawn by `scripts/ui/phone.gd`.
 
 | App | Lucide icon |
 |---|---|
+| calendar | calendar |
 | bank | landmark |
 | map | map |
 | notices | bell |

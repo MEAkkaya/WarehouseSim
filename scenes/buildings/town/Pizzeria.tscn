@@ -1,0 +1,147 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/pizzeria_shell.glb" id="r1"]
+[ext_resource type="Script" path="res://scripts/world/building_shell.gd" id="r2"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/pizzeria.glb" id="r3"]
+[ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="r4"]
+[ext_resource type="Script" path="res://scripts/props/interior_prop.gd" id="r5"]
+
+[node name="Pizzeria" type="Node3D"]
+
+[node name="Shell" parent="." instance=ExtResource("r1")]
+
+[node name="Walls" type="Node3D" parent="."]
+script = ExtResource("r2")
+size = Vector2(8.4, 9)
+height = 3.5
+doors = Array[Vector3]([Vector3(0, 1.3, 2.2)])
+
+[node name="NameSign" parent="." instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.26, 4.503)
+
+[node name="FrontDoor" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0, 4.35)
+script = ExtResource("r4")
+door_size = Vector2(1.3, 2.1)
+door_name = "pizzeria door"
+
+[node name="Interior" type="Node3D" parent="."]
+
+[node name="Oven" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0, -3.85)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/stove.glb"
+scale_factor = 1.15
+
+[node name="OvenGrill" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -3.8)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/grill.glb"
+
+[node name="PrepTable" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -3.85)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/prep_unit.glb"
+
+[node name="Fridge" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -3.85)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/fridge.glb"
+
+[node name="DisplayFridge" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -3.75)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/display_fridge.glb"
+scale_factor = 0.9
+
+[node name="CounterA" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, -1.5)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/market_checkout.glb"
+
+[node name="CounterB" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0, -1.5)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/market_checkout.glb"
+
+[node name="Register" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.9, 0, -1.5)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/register.glb"
+solid = false
+lift = 1.1
+
+[node name="Table1" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 2)
+script = ExtResource("r5")
+model_path = "res://assets/models/table.glb"
+scale_factor = 0.42
+
+[node name="Chair1A" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.35, 0, 2)
+script = ExtResource("r5")
+model_path = "res://assets/models/chair.glb"
+scale_factor = 0.42
+collider_fit = 0.7
+
+[node name="Chair1B" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.65, 0, 2)
+script = ExtResource("r5")
+model_path = "res://assets/models/chair.glb"
+scale_factor = 0.42
+collider_fit = 0.7
+
+[node name="Table2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 2)
+script = ExtResource("r5")
+model_path = "res://assets/models/table.glb"
+scale_factor = 0.42
+
+[node name="Chair2A" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.65, 0, 2)
+script = ExtResource("r5")
+model_path = "res://assets/models/chair.glb"
+scale_factor = 0.42
+collider_fit = 0.7
+
+[node name="Chair2B" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.35, 0, 2)
+script = ExtResource("r5")
+model_path = "res://assets/models/chair.glb"
+scale_factor = 0.42
+collider_fit = 0.7
+
+[node name="Table3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0.2)
+script = ExtResource("r5")
+model_path = "res://assets/models/table.glb"
+scale_factor = 0.42
+
+[node name="Chair3A" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.35, 0, 0.2)
+script = ExtResource("r5")
+model_path = "res://assets/models/chair.glb"
+scale_factor = 0.42
+collider_fit = 0.7
+
+[node name="Chair3B" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.65, 0, 0.2)
+script = ExtResource("r5")
+model_path = "res://assets/models/chair.glb"
+scale_factor = 0.42
+collider_fit = 0.7
+
+[node name="WaitingBench" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.5, 0, 0.6)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/lobby_bench.glb"
+
+[node name="Plant" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 3.7)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/pot_plant.glb"
+
+[node name="Vending" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.4, 0, 2.2)
+script = ExtResource("r5")
+model_path = "res://assets/models/baked/vending.glb"

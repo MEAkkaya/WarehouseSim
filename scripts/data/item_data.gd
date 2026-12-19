@@ -41,6 +41,8 @@ extends Resource
 @export var warehouse: bool = true
 ## Junk fished out of the lakes: the trash collection bin by the fishing shop pays `price` for it.
 @export var trash: bool = false
+## A fishing rod: 0 common, 1 rare, 2 epic, 3 legendary (better rods make rarer catches a little likelier). -1 = not a rod.
+@export var rod_tier: int = -1
 ## Optional real model (one model = one item). It is centred and stood on its feet
 ## automatically, so the model's own origin does not matter.
 ## Leave empty to use the placeholder cuboid below.
@@ -163,6 +165,8 @@ func _create_model_visual() -> Node3D:
 ## What eating it does, for prompts and price tags: "+25 health, +10 energy, 6 h".
 func get_effect_text() -> String:
 	var parts: PackedStringArray = []
+	if rod_tier > 0:
+		parts.append("rarer catches")
 	if meal_health > 0.0:
 		parts.append("+%d health" % roundi(meal_health))
 	if meal_energy > 0.0:

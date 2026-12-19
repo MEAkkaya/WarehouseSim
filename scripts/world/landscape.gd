@@ -6,10 +6,17 @@ extends MeshInstance3D
 ## starts a metre or two behind the invisible walls and rises about 30-50 m within a few metres,
 ## with a meandering lip and rock strata painted on the face. The tunnels are cut into it.
 ##
+## The outline is NOT a clean square: the foot of the hills lies a different distance behind the border wall all the way
+## round (`meadow_at`: from nothing up to `max_meadow` metres of open meadow, left alone near the tunnels, which are cut
+## into the cliff), and the rise is steep in some places (a sheer cliff) and gentler in others (`cliff_width_at`: a rocky
+## slope you can see from above). The vertex colours carry a little baked relief shading (a light from the north-west),
+## so the hills read as hills in the top-down map as well.
+##
 ## It is one generated mesh, built to be cheap:
 ##   - a RING of vertices round the border: closely spaced rows where the cliff is (so the face
 ##     is really steep), further and further apart out to the mountains (`reach`),
-##   - quads that would be flat are skipped (the town's ground slab is already there),
+##   - quads that would be flat are skipped (the town's ground slab is already there), except the meadow between the
+##     border wall and the hills, which has no slab and is drawn as a flat green skirt,
 ##   - no collision (the invisible border walls keep you inside), and no shadows.
 ## Distance fog melts the far peaks into the sky. Green near the town, dark green on the
 ## plateau, bare rock on the cliff face and high up, snow on the peaks.
@@ -50,9 +57,22 @@ var inner: Rect2 = Rect2(-60, -95, 420, 395)
 @export var cliff_width: float = 5.0
 ## The plateau falls away gently from this far behind the cliff to `plateau_end`.
 @export var plateau_end: float = 170.0
+@export_group("Outline")
+## The most open meadow (metres) that can lie between the border wall and the foot of the hills.
+@export var max_meadow: float = 42.0
+## The widest rise of the cliff (metres): the gentlest rocky slopes.
+@export var max_cliff_width: float = 42.0
+## Strength of the baked relief shading (0 = none).
+@export var relief_shading: float = 0.4
+
+## The light the relief shading comes from (north-west and high).
+const RELIEF_LIGHT := Vector3(-0.5, 0.7, -0.5)
+## Height of the meadow skirt (the same as the ground slab's top).
+const MEADOW_LIFT := 0.05
 
 var _noise := FastNoiseLite.new()
 var _cliff_noise := FastNoiseLite.new()
+var _shape_noise := FastNoiseLite.new()
 
 
 func _ready() -> void:
@@ -66,6 +86,11 @@ func _ready() -> void:
 	_cliff_noise.fractal_type = FastNoiseLite.FRACTAL_FBM
 	_cliff_noise.fractal_octaves = 3
 	_cliff_noise.frequency = 0.012
+	_shape_noise.seed = noise_seed + 23
+	_shape_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_shape_noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+	_shape_noise.fractal_octaves = 2
+	_shape_noise.frequency = 0.0075
 	mesh = _build_mesh()
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
@@ -82,6 +107,33 @@ func distance_outside(p: Vector2) -> float:
 	return Vector2(dx, dy).length()
 
 
+## The nearest point of the border (the playable rectangle's edge) to `p`.
+func _border_point(p: Vector2) -> Vector2:
+	return p.clamp(inner.position, inner.end)
+
+
+## 0 at a tunnel portal (the cliff must stand right behind it), 1 once you are 90 m along the border from one.
+func _tunnel_free(q: Vector2) -> float:
+	var nearest := INF
+	for tunnel in TownLayout.TUNNELS:
+		nearest = minf(nearest, q.distance_to(tunnel.spot as Vector2))
+	return smoothstep(25.0, 90.0, nearest)
+
+
+## Metres of open meadow between the border wall and the foot of the hills at the part of the border nearest to `p`.
+func meadow_at(p: Vector2) -> float:
+	var q := _border_point(p)
+	var n := _shape_noise.get_noise_2d(q.x, q.y) * 0.5 + 0.5
+	return max_meadow * smoothstep(0.42, 0.74, n) * _tunnel_free(q)
+
+
+## How many metres the cliff takes to rise (small = sheer, large = a rocky slope), at the part of the border nearest to `p`.
+func cliff_width_at(p: Vector2) -> float:
+	var q := _border_point(p)
+	var n := _shape_noise.get_noise_2d(q.x + 700.0, q.y - 300.0) * 0.5 + 0.5
+	return lerpf(cliff_width, max_cliff_width, smoothstep(0.35, 0.75, n) * _tunnel_free(q))
+
+
 ## 0..1: is there a mountain range in this direction (seen from the middle of the town)?
 func mountain_amount(x: float, z: float) -> float:
 	var angle := atan2(z - inner.get_center().y, x - inner.get_center().x)
@@ -91,13 +143,16 @@ func mountain_amount(x: float, z: float) -> float:
 
 ## Terrain height above the town's ground at world (x, z). Negative = hidden below it.
 func height_at(x: float, z: float) -> float:
-	var d := distance_outside(Vector2(x, z))
+	var at := Vector2(x, z)
+	# d: metres beyond the FOOT of the hills (negative on the meadow between them and the border wall)
+	var d := distance_outside(at) - meadow_at(at)
 	var ramp := smoothstep(6.0, ramp_distance, d)
 	var n := _noise.get_noise_2d(x, z) * 0.5 + 0.5            # 0..1
 	var ridges := 1.0 - absf(_noise.get_noise_2d(x * 1.7 + 300.0, z * 1.7))  # sharp crests
 	var peak := lerpf(valley_height, max_height, mountain_amount(x, z))
 	var h := ramp * ramp * peak * (0.25 + 0.55 * n * n + 0.35 * ridges * n) + ramp * n * 5.0
-	h = maxf(h, _cliff(x, z, d))
+	h = maxf(h, _cliff(x, z, d, cliff_width_at(at)))
+	h = maxf(h, MEADOW_LIFT * (1.0 - smoothstep(0.0, 3.0, d)))   # (the meadow skirt lies level with the town's ground)
 	# The back slope: past the crest the land sinks into the ground and is never drawn.
 	var sink := smoothstep(reach - back_slope, reach, d)
 	return h * (1.0 - sink) - sink * 4.0
@@ -105,9 +160,9 @@ func height_at(x: float, z: float) -> float:
 
 ## The cliff and the plateau on top of it: 0 at the border, then a steep face, then a plateau
 ## that rolls a little and falls away gently far behind the cliff.
-func _cliff(x: float, z: float, d: float) -> float:
+func _cliff(x: float, z: float, d: float, width: float) -> float:
 	var edge := cliff_start + _cliff_noise.get_noise_2d(x * 2.5, z * 2.5) * cliff_jitter   # the lip meanders
-	var face := smoothstep(edge, edge + cliff_width, d)
+	var face := smoothstep(edge, edge + width, d)
 	if face <= 0.0:
 		return 0.0
 	var n := _cliff_noise.get_noise_2d(x, z) * 0.5 + 0.5
@@ -123,7 +178,9 @@ func _color_at(height: float, slope: float, x: float, z: float) -> Color:
 	var rock := Color(0.4, 0.36, 0.32)
 	var snow := Color(0.93, 0.94, 0.96)
 	var color := grass.lerp(forest, smoothstep(0.5, 7.0, height))
-	var steep := smoothstep(0.45, 0.75, slope)
+	# (bare rock from about 35 degrees up, in patches: a rocky hillside seen from above, not just a thin grey rim)
+	var patchy := _cliff_noise.get_noise_2d(x * 0.9 + 40.0, z * 0.9 - 80.0) * 0.12
+	var steep := smoothstep(0.2, 0.5, slope + patchy)
 	# rock: horizontal strata, vertical streaks along the wall, darker at the foot
 	var strata := 0.84 + 0.16 * sin(height * 2.1 + _cliff_noise.get_noise_2d(x * 4.0, z * 4.0) * 7.0)
 	var streaks := 0.82 + 0.36 * (_cliff_noise.get_noise_2d(x * 1.6 + 70.0, z * 1.6) * 0.5 + 0.5)
@@ -170,15 +227,20 @@ func _ring_columns() -> Array[Dictionary]:
 func _build_mesh() -> ArrayMesh:
 	var columns := _ring_columns()
 	var column_count := columns.size()
-	var row_count := ROW_DISTANCES.size()
+	var row_count := ROW_DISTANCES.size() + 2   # (two extra rows span the meadow, the rest start at the foot of the hills)
 	var heights := PackedFloat32Array()
 	heights.resize(column_count * row_count)
 	var points: Array[Vector2] = []
 	points.resize(column_count * row_count)
+	var row_distance := PackedFloat32Array()   # the distance of every vertex from the border
+	row_distance.resize(column_count * row_count)
 	for c in column_count:
+		var meadow := meadow_at(columns[c].base as Vector2)
 		for r in row_count:
-			var p: Vector2 = (columns[c].base as Vector2) + (columns[c].normal as Vector2) * ROW_DISTANCES[r]
+			var away := 0.0 if r == 0 else (meadow * 0.5 if r == 1 else meadow + ROW_DISTANCES[r - 2])
+			var p: Vector2 = (columns[c].base as Vector2) + (columns[c].normal as Vector2) * away
 			points[c * row_count + r] = p
+			row_distance[c * row_count + r] = away
 			heights[c * row_count + r] = height_at(p.x, p.y)
 	# Only the vertices of quads that are actually drawn become part of the mesh.
 	var used := {}
@@ -193,7 +255,9 @@ func _build_mesh() -> ArrayMesh:
 			var highest := -INF
 			for id: int in corner_ids:
 				highest = maxf(highest, heights[id])
-			if highest < 0.3:
+			# (the meadow is flat but has no slab under it: drawn; a quad squeezed to nothing by a zero meadow: not)
+			var in_meadow: bool = r < 2 and row_distance[corner_ids[2]] - row_distance[corner_ids[0]] > 0.01
+			if highest < 0.3 and not in_meadow:
 				continue  # flat or sunk: nothing to see
 			for id: int in corner_ids:
 				if not used.has(id):
@@ -205,7 +269,10 @@ func _build_mesh() -> ArrayMesh:
 							height_at(p.x, p.y - step) - height_at(p.x, p.y + step)).normalized()
 					vertices.append(Vector3(p.x, BASE_Y + heights[id], p.y))
 					normals.append(normal)
-					colors.append(_color_at(heights[id], 1.0 - normal.y, p.x, p.y))
+					var color := _color_at(heights[id], 1.0 - normal.y, p.x, p.y)
+					var light := RELIEF_LIGHT.normalized()
+					var shade := clampf(1.0 + relief_shading * (normal.dot(light) - light.y), 0.6, 1.25)
+					colors.append(Color(color.r * shade, color.g * shade, color.b * shade, 1.0))
 			# (clockwise seen from above: Godot's front side)
 			indices.append_array([used[corner_ids[0]], used[corner_ids[2]], used[corner_ids[1]],
 					used[corner_ids[1]], used[corner_ids[2]], used[corner_ids[3]]])

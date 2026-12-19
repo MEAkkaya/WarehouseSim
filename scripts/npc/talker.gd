@@ -49,6 +49,7 @@ var _talking_to: Player = null
 var _rest_yaw: float = 0.0
 var _head_look: LookAtModifier3D = null
 var _head_target: Node3D = null
+var _combatant: Combatant = null
 
 
 ## (Before the model's own _ready, which dresses it.)
@@ -64,6 +65,11 @@ func _ready() -> void:
 	add_to_group("talkers")
 	_rest_yaw = rotation.y
 	_setup_head_look()
+	# They can be punched like anybody: they fight back from where they stand (they never leave their post).
+	_combatant = Combatant.new()
+	_combatant.name = "Combatant"
+	_combatant.mobile = false
+	add_child(_combatant)
 
 
 ## The head follows the player's eyes while talking: a LookAtModifier3D on the head bone, blended in and out with `influence`.
@@ -111,7 +117,7 @@ func get_character_name() -> String:
 
 func can_interact(who: Node) -> bool:
 	var player := who as Player
-	return not player.busy and not player.frozen and not player.hud.dialogue.is_open
+	return not player.busy and not player.frozen and not player.hud.dialogue.is_open and not _combatant.is_busy()
 
 
 func get_prompt(_who: Node) -> String:

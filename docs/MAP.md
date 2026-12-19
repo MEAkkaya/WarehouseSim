@@ -125,6 +125,13 @@ The neighbourhood was redone as an organic small town (the old grid of straight 
   Big ones: gas station, theatre front, pizzeria and tobacco kiosk are placed with the street props; the two warehouse sheds, storage units and silo cluster went to `Town/Buildings/FillTown`.
 - Not changed: the warehouse and industrial area, the shops column along the entrance street, the west park, the diner, the station, lakes, fields, tunnels.
 
+## Changes, 2026-12-18
+- **PlazaStreet** (new road, `Town/Roads/PlazaStreet`) continues EntranceStreet from its old dead end (-54, 186) south and east through the open land to (32, 238). The **theatre** (`TheatreFront1`, now (-20, 214)) and the
+  **furniture store** (`FurnitureStore`, now (6, 228)) stand on its north side, facing south. They used to stand right at the industrial zone.
+- IndustrialRoad: one line (0, 40) to (160, 40), with sidewalks. HillCourt reaches the highway at (143, 79.5). The highway has guard rails, dead ends get road barriers (see SYSTEMS.md, "Road sides").
+- **Gas station** (`GasStation1`) moved to (175.8, 67.4) so the two asphalt driveways (`DrivewayGasIn` / `DrivewayGasOut`, roads named `Driveway*`) fit between it and the highway.
+- The odd green field `Field6` in the south-west was removed.
+
 ## Changes, 2026-12-16
 - **Furniture store** (`Town/Buildings/TownCentre/FurnitureStore`, EntranceStreet side): a building you walk into, with the
   furniture counter inside; it replaces the open-air furniture stall.
@@ -178,3 +185,8 @@ makes any item heal.
 - **Flicker**: each road has its own `lift` (0.010 to 0.030 above the ground) and its pieces are staggered by 0.6 mm, so overlapping roads and bends do not shimmer; the pier end deck and the park paths
   were raised by 1.5 to 3 mm. What is left in a scan (about 260 pairs) is hidden or interior: bottoms of walls on the ground, furniture against walls, floor slabs inside the houses.
 - To place another building: instance its wrapper scene under `Town/Buildings/<group>`, y = 0.09; the vegetation and sidewalks avoid every mesh there. Rotation about Y is `yaw`; local +Z is the front.
+
+## Changes, 2026-12-18 (walk-in buildings)
+- **Pizzeria** (`Pizzeria1`, (141, 139.7)) now faces NORTH and is a walk-in building (`scenes/buildings/town/Pizzeria.tscn`). `PizzaBikeSpot` is (144.4, 132.8) in front of its door, Mario (`PizzaCook`) stands behind the counter at (141.9, 142.2).
+- **Crossing** over the highway at (130.6, 123.5) with footpaths to the pizzeria door and to HighStreet (see SYSTEMS.md).
+- **MarketLane**: new street (-16, 240) -> (-16, 286), T-junctions on PlazaStreet and the highway. West side: Cafe1 (-28, 252), Laundromat1 (-28, 262), CornerShop1 (-28.5, 273); east side: LibrarySmall1 (-0.5, 255).

@@ -7,6 +7,9 @@ extends Control
 ##
 ## You can ZOOM (mouse wheel over the map, `zoom_in` / `zoom_out`) and MOVE the view (drag with the
 ## left mouse button). The map app opens in the phone's sideways (landscape) mode to have room for it.
+## The important places are ICONS (see MapPlaces: a round badge with a symbol); there is no text on the map except the
+## names of the big areas. Point at an icon to see its name. More icons show as you zoom in, and icons that would overlap
+## give way to the more important ones.
 ##
 ## How the picture is made: a temporary SubViewport that shares the game's 3D world gets an
 ## orthographic camera looking straight down. Everything has a visibility range (the buildings and
@@ -28,10 +31,14 @@ var _drawn_pose := Vector3(INF, INF, INF)
 var _zoom: float = 1.0
 var _centre := Vector2.ZERO        ## the world point in the middle of the view
 var _dragging: bool = false
+var _places: Array[Dictionary] = []     ## MapPlaces.resolve: the icons and where they are
+var _icons: Dictionary = {}              ## icon id -> Texture2D (or null when the file is missing)
+var _icon_boxes: Array[Dictionary] = []  ## the icons drawn last time: {rect, name}, for pointing at them
+var _hover: int = -1                     ## index into _icon_boxes of the icon under the mouse
 
-## The part of the world in the picture: the town and some of the cliffs and woods round it. It is wider than tall,
-## like the phone's sideways screen, so at zoom 1 the whole town is in view with scenery left and right.
-const MAP_RECT := Rect2(-150, -112.5, 600, 430)
+## The part of the world in the picture: the town (TownLayout.BOUNDS) and 90 m of the meadows, woods and hills round it. At zoom 1
+## the phone's wide screen shows the whole width, with the town in the middle; drag up or down to see the hills north and south.
+const MAP_RECT := Rect2(-150, -185, 600, 575)
 ## The picture is cut into TILES x TILES pieces; the whole image is IMAGE_WIDTH pixels wide.
 const TILES := 4
 const IMAGE_WIDTH := 2560
@@ -43,6 +50,9 @@ const ZOOM_MAX := 6.0
 const ZOOM_STEP := 1.25
 ## How much closer "Me" zooms in on the player.
 const ME_ZOOM := 3.0
+
+## The icon files (a .png of the same name is used when there is one).
+const ICON_FOLDER := "res://assets/icons/map/"
 
 const GROUND_COLOR := Color(0.36, 0.52, 0.32)
 const ROAD_COLOR := Color(0.86, 0.86, 0.88)
@@ -124,11 +134,22 @@ func _gui_input(event: InputEvent) -> void:
 		elif button.button_index == MOUSE_BUTTON_LEFT:
 			_dragging = button.pressed
 			accept_event()
-	elif event is InputEventMouseMotion and _dragging:
-		_centre -= (event as InputEventMouseMotion).relative / _scale()
-		_clamp_centre()
-		queue_redraw()
-		accept_event()
+	elif event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		if _dragging:
+			_centre -= motion.relative / _scale()
+			_clamp_centre()
+			queue_redraw()
+			accept_event()
+		else:
+			var found := -1
+			for i in _icon_boxes.size():
+				if (_icon_boxes[i].rect as Rect2).has_point(motion.position):
+					found = i
+					break
+			if found != _hover:
+				_hover = found
+				queue_redraw()
 
 
 ## Redraw only when something changed: the player moved or turned, or the picture arrived.
@@ -149,6 +170,9 @@ func has_snapshot() -> bool:
 
 ## Takes the top-down picture (once). Safe to call every time the map opens.
 func ensure_snapshot() -> void:
+	if _places.is_empty() and get_tree().current_scene != null:
+		_places = MapPlaces.resolve(get_tree().current_scene)
+		queue_redraw()
 	if _snapshot != null or _capturing:
 		return
 	_capturing = true
@@ -258,44 +282,68 @@ func _draw() -> void:
 	else:
 		_draw_schematic(s)
 		_text("Loading map...", Vector2(8, size.y - 8), Color.WHITE)
-	# Places (the markers keep their size while zooming)
-	draw_circle(_to_map(Vector2(0, 12)), 3.0 + _zoom * 0.4, Color(1.0, 0.85, 0.2))
-	_label("Warehouse", Vector2(0, -34))
-	# The gambling flat (opening hours: see the Places app).
-	draw_circle(_to_map(TownLayout.GAMBLING_SPOT), 2.6 + _zoom * 0.4, Color(1.0, 0.25, 0.3))
+	# The big areas (the only text on the map)
 	_label("Industrial", Vector2(30, -80))
 	_label("Neighbourhood", Vector2(36, 150), 1.0, true)
-	_label("Station", TownLayout.STATION_SPOT + Vector2(-12, -6))
 	_label("Lakes", Vector2(195, 175))
 	_label("Farmland", Vector2(250, 20))
-	# more names appear when zoomed in
-	_label("Central park", Vector2(51.0, 116.5), 2.0)
-	_label("Home", Vector2(33.5, 126.5), 2.0)
-	_label("Back room (flat)", TownLayout.GAMBLING_SPOT + Vector2(0, 8), 2.0)
-	_label("West park", Vector2(-46, 100), 2.0)
-	_label("Diner", Vector2(104.5, 138), 2.0)
-	_label("Police", Vector2(34, 68), 2.0)
-	# the main street and the other new buildings (names show when zoomed in)
-	_label("Bank", Vector2(-14, 102), 2.5)
-	_label("Library", Vector2(-13, 118.5), 2.5)
-	_label("Pharmacy", Vector2(11, 102), 2.5)
-	_label("Bakery", Vector2(11, 111), 3.0)
-	_label("Barber", Vector2(11, 120), 3.0)
-	_label("Pub", Vector2(13, 132), 3.0)
-	_label("Post office", Vector2(10.5, 143), 3.0)
-	_label("Church", Vector2(75, 72), 2.5)
-	_label("Clinic", Vector2(10.5, 159), 2.0)
-	_label("Market", Vector2(50, 75), 2.5)
-	_label("Hardware", Vector2(64.5, 75), 2.5)
-	_label("Fishing", Vector2(176, 84), 2.0)
-	_label("Well", Vector2(276, 93.5), 3.0)
-	_label("Suburb", Vector2(51, 150), 2.0)
+	_draw_places()
 	# North marker
 	_text("N", Vector2(size.x - 14, 14), Color.WHITE)
 	_draw_scale_bar()
 	# You
 	if player != null:
 		_draw_player()
+
+
+## The icons (they keep their size on screen while you zoom; a few more show with every zoom step).
+func _draw_places() -> void:
+	_icon_boxes.clear()
+	var diameter := clampf(21.0 + _zoom * 2.0, 23.0, 34.0)
+	var taken: Array[Rect2] = []
+	var screen := Rect2(Vector2.ZERO, size).grow(diameter)
+	for place in _places:
+		if _zoom < float(place.zoom):
+			continue
+		var centre := _to_map(place.at as Vector2)
+		if not screen.has_point(centre):
+			continue
+		var box := Rect2(centre - Vector2.ONE * diameter * 0.5, Vector2.ONE * diameter)
+		var clash := false
+		for other in taken:
+			if other.grow(1.5).intersects(box):
+				clash = true
+				break
+		if clash:
+			continue
+		taken.append(box)
+		_icon_boxes.append({"rect": box, "name": place.name})
+		draw_circle(centre + Vector2(0.0, 1.3), diameter * 0.5 + 1.3, Color(0.0, 0.0, 0.0, 0.4))
+		draw_circle(centre, diameter * 0.5, place.color as Color)
+		draw_arc(centre, diameter * 0.5, 0.0, TAU, 28, Color.WHITE, 1.5, true)
+		var texture := _icon(String(place.icon))
+		if texture != null:
+			draw_texture_rect(texture, box.grow(-diameter * 0.17), false)
+	if _hover >= 0 and _hover < _icon_boxes.size():
+		var box: Rect2 = _icon_boxes[_hover].rect
+		var font := ThemeDB.fallback_font
+		var label: String = _icon_boxes[_hover].name
+		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		var at := Vector2(clampf(box.get_center().x - width * 0.5, 4.0, size.x - width - 4.0), box.position.y - 8.0)
+		draw_rect(Rect2(at + Vector2(-5.0, -14.0), Vector2(width + 10.0, 20.0)), Color(0.05, 0.07, 0.1, 0.85))
+		draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+
+
+## The picture of an icon: `assets/icons/map/<id>.png` if it exists, else `<id>.svg`. Null when there is none.
+func _icon(id: String) -> Texture2D:
+	if not _icons.has(id):
+		var texture: Texture2D = null
+		for extension in [".png", ".svg"]:
+			if ResourceLoader.exists(ICON_FOLDER + id + extension):
+				texture = load(ICON_FOLDER + id + extension) as Texture2D
+				break
+		_icons[id] = texture
+	return _icons[id]
 
 
 ## The drawn map from the layout data, shown while the real picture is being taken.

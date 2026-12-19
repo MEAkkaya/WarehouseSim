@@ -12,7 +12,7 @@ extends Node3D
 
 enum State { OFF, READY, CAST, FLOAT, BITE, GROUND, REEL }
 
-const ROD_ID := &"fishing_rod"
+const ROD_ID := &"fishing_rod"   ## (the plain rod; every rod has `ItemData.rod_tier` 0 or more)
 const ROD_SCENE := preload("res://scenes/props/fishing_rod_view.tscn")
 const BOBBER_SCENE := preload("res://scenes/props/bobber.tscn")
 const WIND_UP_SECONDS := 0.16      ## the rod goes back before the float leaves
@@ -234,7 +234,7 @@ func _process(delta: float) -> void:
 
 func _may_hold() -> bool:
 	var entry := player.inventory.get_selected()
-	return entry != null and entry.kind == InventoryEntry.Kind.ITEM and entry.item.id == ROD_ID \
+	return entry != null and entry.kind == InventoryEntry.Kind.ITEM and entry.item.rod_tier >= 0 \
 			and player.carried == null and player.hands_in_view() and player.faint_blend < 0.05 \
 			and not player.swimming and not player.busy
 
@@ -381,8 +381,16 @@ func _hide_wake() -> void:
 	_spray.emitting = false
 
 
+## The tier of the rod in your hands.
+func _rod_tier() -> int:
+	var entry := player.inventory.get_selected()
+	if entry != null and entry.kind == InventoryEntry.Kind.ITEM:
+		return maxi(entry.item.rod_tier, 0)
+	return 0
+
+
 func _bite() -> void:
-	_catch = FishingCatches.roll(0.35 * Weather.rain)
+	_catch = FishingCatches.roll(_rod_tier(), 0.35 * Weather.rain)
 	_hide_wake()
 	_enter(State.BITE)
 	Water.splash(self, _spot, 0.7)

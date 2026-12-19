@@ -60,6 +60,8 @@ var _pose := RiderPose.new()
 var _engine_voice: AudioStreamPlayer3D = null
 var _brake_materials: Array[StandardMaterial3D] = []
 var _light_materials: Array[StandardMaterial3D] = []
+var _headlights: Array[SpotLight3D] = []
+var _lights_on: bool = false
 var _beacons: Array[StandardMaterial3D] = []   # flash while someone drives (the ambulance)
 var _flash: float = 0.0
 var _damage: CarDamage = null
@@ -83,6 +85,7 @@ func _ready() -> void:
 	add_child(_damage)
 	_damage.attach_to(self, _chassis)
 	_prepare_materials()
+	_make_headlights()
 	for wheel in _rear_wheels:
 		var smoke := Fx.make({"one_shot": false, "amount": 22, "lifetime": 0.9, "direction": Vector3.UP, "spread": 35.0, "speed": [0.4, 1.2],
 				"gravity": Vector3(0.0, 0.4, 0.0), "size": 0.5, "grow": true, "radius": 0.12, "damping": [0.3, 0.8], "color": Color(0.86, 0.86, 0.86, 0.4)})
@@ -125,6 +128,16 @@ func _prepare_materials() -> void:
 
 
 # ------------------------------------------------------------------------------------------ interaction
+func is_wrecked() -> bool:
+	return _damage.wrecked or (_damage.health < _damage.max_health * 0.5 and _damage.hood_gone)
+
+
+## A whole car again: dents, smoke, fire, soot gone.
+func restore() -> void:
+	_damage.repair()
+	_on_recovered()
+
+
 ## A burnt-out wreck cannot be driven.
 func can_interact(who: Node) -> bool:
 	return not _damage.wrecked and super(who)
@@ -281,12 +294,11 @@ func animate(delta: float) -> void:
 	_chassis.rotation = Vector3(_lean.x, 0.0, _lean.y)
 	for material in _brake_materials:
 		material.emission_enabled = _braking
-	for material in _light_materials:
-		material.emission_enabled = rider != null
+	_update_headlights()
 	# red and blue take turns
 	_flash = fmod(_flash + delta, 0.5)
 	for material in _beacons:
-		material.emission_enabled = rider != null and (_flash < 0.25) == material.resource_name.contains("_red")
+		material.emission_enabled = (rider != null or ai_driven) and (_flash < 0.25) == material.resource_name.contains("_red")
 	_update_engine_sound()
 
 
@@ -298,7 +310,7 @@ func _update_slide(_delta: float) -> void:
 	if not active:
 		_last_mark = [Vector3.INF, Vector3.INF]
 		return
-	if _marks == null:
+	if not is_instance_valid(_marks):
 		_marks = TyreMarks.fetch(self)
 	var heading := Vector3(velocity.x, 0.0, velocity.z)
 	for i in _rear_wheels.size():
@@ -334,6 +346,35 @@ func _on_mounted() -> void:
 	Cues.at(self, &"car_door")
 
 
+## Two spot lights at the nose (a car in the dark, in rain or in fog that somebody drives lights up the road).
+func _make_headlights() -> void:
+	var box := _damage.get_front_box()
+	for side in [-1.0, 1.0]:
+		var light := SpotLight3D.new()
+		light.spot_range = 26.0
+		light.spot_angle = 34.0
+		light.spot_attenuation = 0.8
+		light.light_energy = 3.2
+		light.light_color = Color(1.0, 0.95, 0.8)
+		light.shadow_enabled = false
+		light.visible = false
+		light.position = Vector3(box.get_center().x + side * box.size.x * 0.32, box.get_center().y, box.position.z - 0.05)
+		light.rotation_degrees = Vector3(-4.0, 0.0, 0.0)
+		_chassis.add_child(light)
+		_headlights.append(light)
+
+
+func _update_headlights() -> void:
+	var dark := GameState.get_sun_height() < 0.22 or Weather.rain > 0.3 or Weather.fog > 0.3
+	var on := (rider != null or ai_driven) and not _damage.wrecked
+	_lights_on = on
+	for material in _light_materials:
+		material.emission_enabled = on
+	var lit := on and dark
+	for light in _headlights:
+		light.visible = lit
+
+
 func _on_dismounted() -> void:
 	_braking = false
 	_sliding = false
@@ -341,6 +382,8 @@ func _on_dismounted() -> void:
 		smoke.emitting = false
 	for material in _light_materials:
 		material.emission_enabled = false
+	for light in _headlights:
+		light.visible = false
 	for material in _brake_materials:
 		material.emission_enabled = false
 	for material in _beacons:

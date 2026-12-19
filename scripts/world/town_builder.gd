@@ -43,6 +43,7 @@ func _ready() -> void:
 	_build_ground()
 	_build_scenery()
 	_build_street_furniture()
+	_build_roadside()
 	_build_border()
 	_build_landscape()
 
@@ -232,6 +233,15 @@ func _build_street_furniture() -> void:
 	add_child(furniture)
 	furniture.build()
 	print("TownBuilder: street furniture ", furniture.get_counts())
+
+
+## Guard rails along the roads that ask for them and barriers where a road simply stops (RoadSide).
+func _build_roadside() -> void:
+	var roadside := RoadSide.new()
+	roadside.name = "RoadSide"
+	add_child(roadside)
+	roadside.build()
+	print("TownBuilder: roadside ", roadside.get_counts())
 
 
 ## Things already standing that the scatter and the street furniture must not grow through:

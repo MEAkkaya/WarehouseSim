@@ -57,6 +57,8 @@ enum Kind { ROAD, RAIL }
 @export var utility_poles: bool = false
 ## A dashed line down the middle.
 @export var center_line: bool = true
+## Steel guard rails along both sides (for a road without sidewalks, like the highway). RoadSide builds them.
+@export var guard_rails: bool = false
 ## Painted parking bays at the edge of the road (left / right when walking along the road
 ## from its first point to its last).
 @export_enum("None", "Left", "Right", "Both") var parking: int = 0

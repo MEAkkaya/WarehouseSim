@@ -34,7 +34,7 @@ func get_prompt(who: Node) -> String:
 	var player := who as Player
 	var slots := _trash_slots(player)
 	if slots.is_empty():
-		return "Trash collection - bring what you fish out of the lake"
+		return "Collection - sell what you fish out of the lake"
 	var worth := 0
 	for i in slots:
 		worth += player.inventory.slots[i].item.price

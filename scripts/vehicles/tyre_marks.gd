@@ -28,6 +28,14 @@ static func fetch(from: Node) -> TyreMarks:
 	return found
 
 
+## Wipes every mark (and frees the decals).
+static func clear_all(from: Node) -> void:
+	var scene := from.get_tree().current_scene
+	var found := scene.get_node_or_null("TyreMarks") as TyreMarks
+	if found != null:
+		found.queue_free()
+
+
 ## One stroke: `at` on the ground, along `heading` (a flat direction), `length` metres long. `strength` 0..1 is how black.
 func stamp(at: Vector3, heading: Vector3, width: float, length: float, strength: float) -> void:
 	if heading.length() < 0.01:

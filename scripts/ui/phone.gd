@@ -38,7 +38,7 @@ const ICON_FOLDER := "res://assets/icons/phone/"
 const APP_COLORS := {
 	"bank": Color(0.2, 0.58, 0.38), "map": Color(0.24, 0.5, 0.85), "notices": Color(0.9, 0.62, 0.15),
 	"ranking": Color(0.85, 0.68, 0.15), "stats": Color(0.55, 0.38, 0.8), "places": Color(0.85, 0.3, 0.3),
-	"quests": Color(0.2, 0.62, 0.65), "achievements": Color(0.93, 0.5, 0.18), "pause": Color(0.45, 0.48, 0.55),
+	"quests": Color(0.2, 0.62, 0.65), "calendar": Color(0.82, 0.3, 0.45), "achievements": Color(0.93, 0.5, 0.18), "pause": Color(0.45, 0.48, 0.55),
 	"settings": Color(0.4, 0.45, 0.55), "menu": Color(0.3, 0.32, 0.4), "dev": Color(0.12, 0.12, 0.14),
 }
 const MARGIN := 24.0
@@ -70,6 +70,8 @@ var _ach_page: Control
 var _ach_list: VBoxContainer
 var _ach_count: Label
 var _ach_dot: Panel
+var _calendar_page: Control
+var _calendar_box: VBoxContainer
 var _stats_page: Control
 var _places_page: Control
 var _settings_page: Control
@@ -132,6 +134,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("phone"):
 		toggle()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("map"):
+		toggle_map()
+		get_viewport().set_input_as_handled()
+
+
+## The M key: the phone comes up already showing the navigation app; M again (with the map showing) puts the phone away.
+func toggle_map() -> void:
+	if is_open and _current_page == _map_page:
+		close()
+		return
+	if not is_open:
+		open()
+		if _tween != null and _tween.is_valid():
+			await _tween.finished   # (let the phone slide up first: turning it sideways would cut the slide short)
+		if not is_open:
+			return
+	_show_page(_map_page)
 
 
 func toggle() -> void:
@@ -436,6 +455,7 @@ func _build_ui() -> void:
 	_add_app(apps, "stats", "%", func() -> void: _show_page(_stats_page))
 	_add_app(apps, "places", "@", func() -> void: _show_page(_places_page))
 	_add_app(apps, "quests", "?", func() -> void: _show_page(_quests_page))
+	_add_app(apps, "calendar", "C", _open_calendar)
 	_add_app(apps, "achievements", "*", _open_achievements)
 	_add_app(apps, "pause", "II", _toggle_pause)
 	_add_app(apps, "settings", "=", func() -> void: _show_page(_settings_page))
@@ -480,8 +500,6 @@ func _build_ui() -> void:
 	_add_map_button(map_bar, "All", "Show the whole town", func() -> void: _map.reset_view())
 	_add_map_button(map_bar, "Back", "Back to the home screen", func() -> void: _show_page(_home_page), 70.0)
 	_map_page.add_child(_map)
-	var map_legend := _make_label(_map_page, "Red arrow: you.  Yellow dot: warehouse door.  Red dot: the gambling flat.", 12)
-	map_legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Notice board: the fixed rules and the boss' event of the day
 	_rules_page = VBoxContainer.new()
@@ -530,6 +548,17 @@ func _build_ui() -> void:
 	_quests_list.add_theme_constant_override("separation", 10)
 	scroll.add_child(_quests_list)
 	_quests_page.add_child(_make_back_button())
+
+	# Calendar app: the season as a grid of days, with the special days marked
+	_calendar_page = VBoxContainer.new()
+	_calendar_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pages.add_child(_calendar_page)
+	_make_label(_calendar_page, "CALENDAR", 22)
+	_calendar_box = VBoxContainer.new()
+	_calendar_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_calendar_box.add_theme_constant_override("separation", 6)
+	_calendar_page.add_child(_calendar_box)
+	_calendar_page.add_child(_make_back_button())
 
 	# Achievements app: everything there is to do, and what has been done
 	_ach_page = VBoxContainer.new()
@@ -754,6 +783,7 @@ func _app_name(id: String) -> String:
 		"places": return "Places"
 		"quests": return "Quests"
 		"achievements": return "Achievements"
+		"calendar": return "Calendar"
 		"pause": return "Resume game" if get_tree().paused else "Pause game"
 		"settings": return "Settings"
 		"menu": return "Main menu"
@@ -764,6 +794,46 @@ func _app_name(id: String) -> String:
 func _refresh_ach_dot() -> void:
 	if _ach_dot != null:
 		_ach_dot.visible = Achievements.has_unseen()
+
+
+## The Calendar app: today's date, the 30 days of this season (today lit, special days coloured) and what the special days are.
+func _open_calendar() -> void:
+	for child in _calendar_box.get_children():
+		child.queue_free()
+	var head := _make_label(_calendar_box, "%s, Year %d" % [Calendar.get_season_name(), Calendar.get_year()], 18)
+	head.add_theme_color_override("font_color", Color(0.95, 0.75, 0.3))
+	_make_label(_calendar_box, "Today: %s %d, %s" % [Calendar.get_season_name(), Calendar.get_day_of_season(), GameState.get_weekday_name()], 14)
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	_calendar_box.add_child(grid)
+	var season := Calendar.get_season()
+	var today := Calendar.get_day_of_season()
+	var specials := Calendar.get_season_holidays(season)
+	for day_number in range(1, Calendar.DAYS_PER_SEASON + 1):
+		var cell := Label.new()
+		cell.text = str(day_number)
+		cell.custom_minimum_size = Vector2(42, 32)
+		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.16, 0.17, 0.2)
+		style.set_corner_radius_all(6)
+		for special in specials:
+			if day_number >= special.from and day_number <= special.to:
+				style.bg_color = Color(0.5, 0.22, 0.34) if day_number != special.peak else Color(0.85, 0.3, 0.45)
+		if day_number == today:
+			style.set_border_width_all(3)
+			style.border_color = Color(1.0, 0.85, 0.3)
+		cell.add_theme_stylebox_override("normal", style)
+		grid.add_child(cell)
+	for special in specials:
+		var line := _make_label(_calendar_box, "%s %d: %s" % [Calendar.get_season_name(), special.peak, special.name], 14)
+		line.add_theme_color_override("font_color", Color(0.95, 0.6, 0.7))
+	if season == 3:
+		_make_label(_calendar_box, "Winter: snow all season.", 13)
+	_show_page(_calendar_page)
 
 
 ## The Achievements app: draws the list (new ones tagged), then counts them as seen.

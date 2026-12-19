@@ -4,7 +4,7 @@ extends Node
 ## while it is held, a left click throws a jab, left - right - left - right... Click again while a jab is on its way and the
 ## next one follows as soon as this one has landed. Let go of the right button and the arms come down: clicking does nothing
 ## (it is the normal interact again). The jabs are arm-only clips on the body's upper-body layer, so you can walk (slowly)
-## with your guard up. At the moment the fist arrives the jab hits the nearest Fighter in front of the player.
+## with your guard up. At the moment the fist arrives the jab hits the nearest person (group "fighters": a Combatant) in front of the player.
 
 ## [clip, playback speed, impact time in the clip (s), damage, knocks down]. (Impact times measured from the clips: the
 ## hand is at its furthest 0.2 s in.)
@@ -102,10 +102,10 @@ func _land(attack: Dictionary) -> void:
 	var forward := -player.global_transform.basis.z
 	forward.y = 0.0
 	forward = forward.normalized()
-	var best: Fighter = null
+	var best: Node3D = null
 	var best_distance := REACH
 	for node in get_tree().get_nodes_in_group("fighters"):
-		var fighter := node as Fighter
+		var fighter := node as Node3D   # (a Fighter dummy or a person's Combatant)
 		if fighter == null or not fighter.can_be_hit():
 			continue
 		var to := fighter.global_position - player.global_position

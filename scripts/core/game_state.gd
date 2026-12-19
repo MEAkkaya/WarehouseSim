@@ -65,8 +65,8 @@ const RECOVERED_AT: float = 0.25
 ## TIRED_SHARE of the energy bar until you sleep.
 const TIRED_PER_HOUR: float = 2.5
 const WORK_TIRED_PER_HOUR: float = 5.0
-const TIRED_PER_ENERGY: float = 0.012
-const TIRED_SHARE: float = 0.6
+const TIRED_PER_ENERGY: float = 0.0   # (effort no longer makes you tired: running out of breath only costs a breather)
+const TIRED_SHARE: float = 0.3
 ## Only the last this many meals count.
 const MEAL_SLOTS: int = 3
 ## Passing out from tiredness at work: the pay for that shift is cut to this fraction, the player wakes up
@@ -193,6 +193,14 @@ func add_money(amount: int, what: String = "Money") -> void:
 	bank += amount
 	bank_changed.emit(bank)
 	money_moved.emit(amount, what)
+
+
+## What the clinic takes for a treatment: a fifth of what you have (nothing when you are broke).
+const TREATMENT_SHARE: float = 0.2
+
+
+func get_treatment_price() -> int:
+	return int(ceil(float(bank) * TREATMENT_SHARE)) if bank > 0 else 0
 
 
 ## Pays `amount` out of the bank if there is enough. Returns whether it worked.
@@ -483,6 +491,7 @@ func reset() -> void:
 	blackout = false
 	Stats.reset()
 	Achievements.reset()
+	Garage.reset()
 	Quests.reset()
 	_reset_shift_pay()
 	SaveGame.pending_vehicles = {}

@@ -5,6 +5,10 @@
 [ext_resource type="Resource" path="res://data/items/fishing_rod.tres" id="item_fishing_rod"]
 [ext_resource type="Script" path="res://scripts/props/shop_stand.gd" id="shop_stand"]
 [ext_resource type="Resource" path="res://data/items/bait_tin.tres" id="item_bait_tin"]
+[ext_resource type="Resource" path="res://data/items/fishing_rod_rare.tres" id="item_rod_rare"]
+[ext_resource type="Resource" path="res://data/items/fishing_rod_epic.tres" id="item_rod_epic"]
+[ext_resource type="Resource" path="res://data/items/fishing_rod_legendary.tres" id="item_rod_legendary"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="item_script"]
 [ext_resource type="Resource" path="res://data/items/tackle_box.tres" id="item_tackle_box"]
 [ext_resource type="PackedScene" path="res://scenes/props/wall_shelf.tscn" id="wall_shelf"]
 [ext_resource type="PackedScene" path="res://assets/models/buildings/fishing_shell.glb" id="shell_glb"]
@@ -292,6 +296,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 4.503)
 [node name="Shopkeeper" parent="Interior" instance=ExtResource("talker_scene")]
 transform = Transform3D(-1, 0, 3.5898e-09, 0, 1, 0, -3.5898e-09, 0, -1, 2.4, 0.02, 0.7)
 person_name = "Old Finn"
+goods = Array[ExtResource("item_script")]([ExtResource("item_fishing_rod"), ExtResource("item_rod_rare"), ExtResource("item_rod_epic"), ExtResource("item_rod_legendary"), ExtResource("item_bait_tin"), ExtResource("item_tackle_box")])
+shop_title = "Old Finn's tackle - better rods bring rarer catches"
 role = "tackle shop"
 shirt = Color(0.25, 0.45, 0.55, 1)
 pants = Color(0.3, 0.28, 0.2, 1)

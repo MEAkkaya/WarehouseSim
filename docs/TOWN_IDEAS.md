@@ -81,7 +81,7 @@ The user gave these as titles. Anything marked "reading" is a guess to confirm b
 
 ## Places and venues (added 2026-12-04)
 The user gave these as titles. Anything marked "reading" is a guess to confirm before building.
-- **Pizzeria and delivery**: PARTLY (the diner covers eating out; delivering food around town is still LATER).
+- **Pizzeria and delivery**: DONE 2026-12-18 (Mario, the pizza bike, timed orders with tips: see SYSTEMS "Traffic, the ambulance and the people of the town").
   Reading: a pizza place you can eat at, and delivering its pizzas around town as a job
   (the bike and the skateboard are already there to do it with).
 - **Sports shop**: DONE (2026-12-08, north side of High Street; docs/MAP.md). It sells skateboards and bicycles too.

@@ -43,6 +43,12 @@ func _process(delta: float) -> void:
 			_finish(i)
 
 
+## Puts every smashed prop back and removes all loose debris at once (going home or to work does this: see Garage).
+func reset_all() -> void:
+	for i in range(_active.size() - 1, -1, -1):
+		_finish(i)
+
+
 func _watcher() -> Variant:
 	var player := get_tree().get_first_node_in_group("players") as Node3D
 	if player != null:
