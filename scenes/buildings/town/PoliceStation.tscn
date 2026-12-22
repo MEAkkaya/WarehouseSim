@@ -1,7 +1,6 @@
-[gd_scene load_steps=67 format=3]
+[gd_scene load_steps=89 format=3]
 
 [ext_resource type="Script" path="res://scripts/props/seat.gd" id="seat_script"]
-[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/chair.tscn" id="f_chair"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/monitor.tscn" id="f_monitor"]
@@ -23,10 +22,36 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/filing_cabinet_2.glb" id="bk_filing_cabinet_2"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/flagpole.glb" id="bk_flagpole"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit0"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/trim_police.glb" id="fit1"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/floor_lino.png" id="fit2"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/bunk_bed.tscn" id="fit3"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/cell_toilet.tscn" id="fit4"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/wanted_0.png" id="fit5"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/wanted_1.png" id="fit6"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/wanted_2.png" id="fit7"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/map_town.png" id="fit8"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/notice_board.glb" id="fit9"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/wall_clock.glb" id="fit10"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/key_board.glb" id="fit11"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/trophy_case.tscn" id="fit12"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/coffee_station.tscn" id="fit13"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/poster_safety.png" id="fit14"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/plant_palm.tscn" id="fit15"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/desk_clutter.glb" id="fit16"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/evidence_shelf.tscn" id="fit17"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/portrait.glb" id="fit18"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/strip_light.glb" id="fit19"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/scuffs.tscn" id="fit20"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/flower_bed.tscn" id="fit21"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/bench.tscn" id="fit22"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
-albedo_color = Color(0.7, 0.72, 0.76, 1)
-roughness = 0.8
+albedo_texture = ExtResource("fit2")
+roughness = 0.45
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="M_glass"]
 albedo_color = Color(0.6, 0.78, 0.85, 0.22)
@@ -904,3 +929,145 @@ pants = Color(0.1, 0.12, 0.2, 1)
 greeting = PackedStringArray("Police station. State your business.", "If it is about the missing sock, we are on it.")
 small_talk = PackedStringArray("Quiet town. We like it quiet.", "No, you cannot drive the police car.", "The patrol cars are parked outside, in case anybody was wondering.")
 farewell = PackedStringArray("Keep it legal.")
+
+[node name="Fit" type="Node3D" parent="."]
+script = ExtResource("fit0")
+casts_shadows = false
+
+[node name="Trim" parent="Fit" instance=ExtResource("fit1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="BunkBed" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.25, 0, -4.7)
+
+[node name="BunkBed2" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.25, 0, -4.7)
+
+[node name="BunkBed3" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.25, 0, -4.7)
+
+[node name="CellToilet" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.15, 0, -5.45)
+
+[node name="CellToilet2" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.15, 0, -5.45)
+
+[node name="CellToilet3" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.3, 0, -5.45)
+
+[node name="Wanted" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.6, 1.75, -0.86)
+pixel_size = 0.001562
+double_sided = false
+shaded = true
+texture = ExtResource("fit5")
+
+[node name="Wanted2" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.8, 1.75, -0.86)
+pixel_size = 0.001562
+double_sided = false
+shaded = true
+texture = ExtResource("fit6")
+
+[node name="Wanted3" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 1.75, -0.86)
+pixel_size = 0.001562
+double_sided = false
+shaded = true
+texture = ExtResource("fit7")
+
+[node name="TownMap" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 1.9, -0.86)
+pixel_size = 0.002604
+double_sided = false
+shaded = true
+texture = ExtResource("fit8")
+
+[node name="NoticeBoard" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.6, 1.7, -0.86)
+
+[node name="WallClock" parent="Fit" instance=ExtResource("fit10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 2.8, -0.86)
+
+[node name="KeyBoard" parent="Fit" instance=ExtResource("fit11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.2, 1.6, -0.86)
+
+[node name="TrophyCase" parent="Fit" instance=ExtResource("fit12")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.45, 0, 1.6)
+
+[node name="CoffeeStation" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.45, 0, 3.2)
+
+[node name="PosterSafety" type="Sprite3D" parent="Fit"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.73, 2.2, 2.5)
+pixel_size = 0.002214
+double_sided = false
+shaded = true
+texture = ExtResource("fit14")
+
+[node name="PlantPalm" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.3, 0, 5.2)
+
+[node name="PlantPalm2" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.3, 0, -0.4)
+
+[node name="PlantPalm3" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.6, 0, -5.3)
+
+[node name="DeskClutter" parent="Fit" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.5, 0.77, -4.4)
+
+[node name="DeskClutter2" parent="Fit" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1, 0.77, -4.4)
+
+[node name="DeskClutter3" parent="Fit" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0.77, -4.4)
+
+[node name="DeskClutter4" parent="Fit" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0.77, -5)
+
+[node name="EvidenceShelf" parent="Fit" instance=ExtResource("fit17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.2, 0, -5.45)
+
+[node name="EvidenceShelf2" parent="Fit" instance=ExtResource("fit17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.15, 0, -5.45)
+
+[node name="Portrait" parent="Fit" instance=ExtResource("fit18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.4, 2, -5.72)
+
+[node name="StripLight" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 4, 2.5)
+
+[node name="StripLight2" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 4, 2.5)
+
+[node name="StripLight3" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 4, 2.5)
+
+[node name="StripLight4" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.8, 4, -3.8)
+
+[node name="StripLight5" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.6, 4, -3.8)
+
+[node name="StripLight6" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.8, 4, -4.3)
+
+[node name="Scuffs" parent="Fit" instance=ExtResource("fit20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 0.026, 3)
+
+[node name="Scuffs2" parent="Fit" instance=ExtResource("fit20")]
+transform = Transform3D(0.390731, 0, 0.920505, 0, 1, 0, -0.920505, 0, 0.390731, 2.5, 0.026, 3.5)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit0")
+distance = 75.0
+
+[node name="FlowerBed" parent="Outside" instance=ExtResource("fit21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.8, 0, 6.366)
+
+[node name="FlowerBed2" parent="Outside" instance=ExtResource("fit21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.8, 0, 6.366)
+
+[node name="Bench" parent="Outside" instance=ExtResource("fit22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.8, 0, 6.416)

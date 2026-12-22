@@ -13,7 +13,13 @@ func get_center() -> Vector2:
 	return Vector2(global_position.x, global_position.z)
 
 
-## The two radii in metres (along x and along z).
+## The unit direction of the lake's own x axis on the ground (a turned lake is not square to the map).
+func get_axis() -> Vector2:
+	var x := global_transform.basis.x
+	return Vector2(x.x, x.z).normalized()
+
+
+## The two radii in metres (along its own x and z).
 func get_radius() -> Vector2:
 	var base := 1.0
 	if mesh is CylinderMesh:

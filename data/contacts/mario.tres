@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ContactData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/contact_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mario"
+person_name = "Mario"
+role = "Pizzeria"
+reminder_stat = &"pizzas_delivered"
+reminder_min_days = 5
+reminder_max_days = 7
+reminder_hour = 10.0
+reminder_text = "I could use a hand."

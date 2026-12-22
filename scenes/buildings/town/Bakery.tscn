@@ -1,21 +1,45 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=52 format=3]
 
-[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="PackedScene" path="res://assets/models/buildings/bakery_shell.glb" id="shell_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/bakery.glb" id="x_bakery"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="item_script"]
 [ext_resource type="Script" path="res://scripts/props/shop_stand.gd" id="shop_stand"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/furniture_counter.glb" id="counter_model"]
 [ext_resource type="Resource" path="res://data/items/bread.tres" id="bk_bread"]
 [ext_resource type="Resource" path="res://data/items/croissant.tres" id="bk_croissant"]
 [ext_resource type="Resource" path="res://data/items/donut.tres" id="bk_donut"]
 [ext_resource type="Resource" path="res://data/items/coffee.tres" id="bk_coffee"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/floor_oak.png" id="fit0"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/counter_pastry.glb" id="fit1"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/stand_crate_90_80.tscn" id="fit2"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit3"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/trim_bakery.glb" id="fit4"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/shelf_bread.tscn" id="fit5"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/flour_sacks.tscn" id="fit6"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/banner_bakery.png" id="fit7"]
+[ext_resource type="PackedScene" path="res://assets/models/diner/diner_menu_board.glb" id="fit8"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/menu_bakery.png" id="fit9"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/poster_bread.png" id="fit10"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/painting_hills.glb" id="fit11"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/table.tscn" id="fit12"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/chair.tscn" id="fit13"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/rug_woven.glb" id="fit14"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/plant_tub.tscn" id="fit15"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/basket_stack.glb" id="fit16"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/lamp_copper.glb" id="fit17"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/planter.tscn" id="fit18"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/wall_lantern.glb" id="fit19"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/a_frame.tscn" id="fit20"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/crates.tscn" id="fit21"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/bins.tscn" id="fit22"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
-albedo_color = Color(0.74, 0.7, 0.64, 1)
-roughness = 0.8
+albedo_texture = ExtResource("fit0")
+roughness = 0.7
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="M_shutter"]
 albedo_color = Color(0.6, 0.78, 0.85, 0.22)
@@ -45,10 +69,6 @@ size = Vector3(1.4, 0.3, 0.25)
 [sub_resource type="BoxShape3D" id="BS_18"]
 size = Vector3(8, 0.9, 0.25)
 
-[sub_resource type="BoxMesh" id="BM_19"]
-material = SubResource("M_shutter")
-size = Vector3(2.3, 1.6, 0.04)
-
 [sub_resource type="BoxShape3D" id="BS_20"]
 size = Vector3(2.3, 1.6, 0.04)
 
@@ -69,20 +89,9 @@ size = Vector3(7.4, 0.04, 7.4)
 albedo_color = Color(0.85, 0.6, 0.3, 1)
 roughness = 0.8
 
-[sub_resource type="BoxMesh" id="BM_40"]
-material = SubResource("M_bread")
-size = Vector3(0.9, 0.9, 0.08)
-
 [sub_resource type="StandardMaterial3D" id="M_pot"]
 albedo_color = Color(0.55, 0.3, 0.2, 1)
 roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BM_42"]
-material = SubResource("M_pot")
-size = Vector3(0.5, 0.45, 0.5)
-
-[sub_resource type="BoxShape3D" id="BS_43"]
-size = Vector3(0.5, 0.45, 0.5)
 
 [sub_resource type="BoxMesh" id="pane_s_2154_1454"]
 material = SubResource("M_shutter")
@@ -207,22 +216,13 @@ door_name = "bakery door"
 
 [node name="Interior" type="Node3D" parent="."]
 
-[node name="FlowerPot" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.225, 4.6)
-
-[node name="Mesh" type="MeshInstance3D" parent="FlowerPot"]
-mesh = SubResource("BM_42")
-
-[node name="Collision" type="CollisionShape3D" parent="FlowerPot"]
-shape = SubResource("BS_43")
-
 [node name="NameSign" parent="." instance=ExtResource("x_bakery")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 4.003)
 
 [node name="Counter" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.02, -2.2)
 
-[node name="Model" parent="Interior/Counter" instance=ExtResource("counter_model")]
+[node name="Model" parent="Interior/Counter" instance=ExtResource("fit1")]
 
 [node name="Collision" type="CollisionShape3D" parent="Interior/Counter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
@@ -231,7 +231,7 @@ shape = SubResource("BS_BakeCounter")
 [node name="Counter2" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.02, -2.2)
 
-[node name="Model" parent="Interior/Counter2" instance=ExtResource("counter_model")]
+[node name="Model" parent="Interior/Counter2" instance=ExtResource("fit1")]
 
 [node name="Collision" type="CollisionShape3D" parent="Interior/Counter2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
@@ -244,6 +244,7 @@ item = ExtResource("bk_bread")
 display_count = 5
 color = Color(0.62, 0.45, 0.3, 1)
 size = Vector3(0.9, 0.8, 0.5)
+fixture = ExtResource("fit2")
 
 [node name="CroissantStand" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -3.45, 0.0, 0.9)
@@ -252,6 +253,7 @@ item = ExtResource("bk_croissant")
 display_count = 4
 color = Color(0.62, 0.45, 0.3, 1)
 size = Vector3(0.9, 0.8, 0.5)
+fixture = ExtResource("fit2")
 
 [node name="DonutStand" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -3.45, 0.0, 2.4)
@@ -260,9 +262,10 @@ item = ExtResource("bk_donut")
 display_count = 5
 color = Color(0.62, 0.45, 0.3, 1)
 size = Vector3(0.9, 0.8, 0.5)
+fixture = ExtResource("fit2")
 
 [node name="Baker" parent="Interior" instance=ExtResource("talker_scene")]
-transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0.0, 0.02, -3.15)
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0.02, -2.98)
 person_name = "Rosa"
 role = "baker"
 shirt = Color(0.97, 0.95, 0.9, 1)
@@ -280,11 +283,111 @@ buy_stat = &"bakery_buys"
 [node name="Light" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 2.8, -0.5)
 light_color = Color(1, 0.9, 0.72, 1)
-light_energy = 0.9
 omni_range = 6.0
+light_energy = 1.305
 
 [node name="Light2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 2.8, 1.5)
 light_color = Color(1, 0.9, 0.72, 1)
-light_energy = 0.9
 omni_range = 6.0
+light_energy = 1.305
+
+[node name="Fit" type="Node3D" parent="."]
+script = ExtResource("fit3")
+casts_shadows = false
+
+[node name="Trim" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="ShelfBread" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.58, 0, -3.52)
+
+[node name="ShelfBread2" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.5, 0, -3.52)
+
+[node name="ShelfBread3" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.58, 0, -3.52)
+
+[node name="FlourSacks" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 3.15, 0, -3.3)
+
+[node name="Banner" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.5, 2.86, -3.73)
+pixel_size = 0.002000
+double_sided = false
+texture = ExtResource("fit7")
+shaded = true
+
+[node name="MenuBoard" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.72, 1.95, 1.7)
+
+[node name="MenuText" type="Sprite3D" parent="Fit"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.69, 1.95, 1.7)
+pixel_size = 0.001556
+double_sided = false
+texture = ExtResource("fit9")
+
+[node name="PosterBread" type="Sprite3D" parent="Fit"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.73, 1.8, 0.05)
+pixel_size = 0.001100
+double_sided = false
+texture = ExtResource("fit10")
+shaded = true
+
+[node name="PaintingHills" parent="Fit" instance=ExtResource("fit11")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.73, 2.05, -1.9)
+
+[node name="Table" parent="Fit" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.7, 0, 1.7)
+
+[node name="Chair" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, 0.994522, 2.7, 0, 0.98)
+
+[node name="Chair2" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(-0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, -0.990268, 2.7, 0, 2.42)
+
+[node name="RugWoven" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.3, 0.02, 1.5)
+
+[node name="PlantTub" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.3, 0, 3.3)
+
+[node name="BasketStack" parent="Fit" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.2, 0, 3.4)
+
+[node name="LampCopper" parent="Fit" instance=ExtResource("fit17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.3, 3.18, -1.9)
+
+[node name="LampCopper2" parent="Fit" instance=ExtResource("fit17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.3, 3.18, -1.9)
+
+[node name="LampCopper3" parent="Fit" instance=ExtResource("fit17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.4, 3.18, 1)
+
+[node name="LampCopper4" parent="Fit" instance=ExtResource("fit17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.4, 3.18, 1.4)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit3")
+casts_shadows = false
+
+[node name="Planter" parent="Outside" instance=ExtResource("fit18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.2, 0, 4.42)
+
+[node name="Planter2" parent="Outside" instance=ExtResource("fit18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.2, 0, 4.42)
+
+[node name="WallLantern" parent="Outside" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.98, 2.15, 4)
+
+[node name="WallLantern2" parent="Outside" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.98, 2.15, 4)
+
+[node name="AFrame" parent="Outside" instance=ExtResource("fit20")]
+transform = Transform3D(0.961262, 0, 0.275637, 0, 1, 0, -0.275637, 0, 0.961262, 1.6, 0, 4.7)
+
+[node name="Crates" parent="Outside" instance=ExtResource("fit21")]
+transform = Transform3D(-0.996195, 0, 0.087156, 0, 1, 0, -0.087156, 0, -0.996195, -2.6, 0, -4.55)
+
+[node name="Bins" parent="Outside" instance=ExtResource("fit22")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2.2, 0, -4.45)

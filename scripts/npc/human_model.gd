@@ -101,6 +101,8 @@ var _upper_bones: Dictionary = {}   # the bones the upper-body clips have moved
 var _meshes: Array[MeshInstance3D] = []
 var _upper_body: MeshInstance3D = null   # the head + torso mesh, if the model is split into parts
 var _arm_mesh: MeshInstance3D = null     # the arms mesh, likewise
+var _hat: BoneAttachment3D = null         # what is worn on the head (HeadAccessories)
+var _hat_id: StringName = &""
 var _ignored: Array[RID] = []             # bodies the ragdoll passes through (the vehicle it was thrown off)
 ## Getting up from a ragdoll: the bone poses glide from `_up_from` to `_up_to` over `_up_length` seconds.
 var _up_from: Array[Transform3D] = []
@@ -170,6 +172,8 @@ func _build_model() -> void:
 	_meshes.clear()
 	_upper_body = null
 	_arm_mesh = null
+	_hat = null
+	_hat_id = &""
 	for node in _model.find_children("*", "MeshInstance3D", true, false):
 		var piece := node as MeshInstance3D
 		_meshes.append(piece)
@@ -361,6 +365,9 @@ var holding_item: bool = false:
 func _update_view_meshes() -> void:
 	_draw_or_shadow_only(_upper_body, first_person)
 	_draw_or_shadow_only(_arm_mesh, first_person and holding_item)
+	if _hat != null:
+		for piece in _hat.find_children("*", "MeshInstance3D", true, false):
+			_draw_or_shadow_only(piece as MeshInstance3D, first_person)
 
 
 func _draw_or_shadow_only(piece: MeshInstance3D, shadow_only: bool) -> void:
@@ -385,6 +392,19 @@ func _dress(unique: bool) -> void:
 	var material := CharacterMaterials.make_unique(look) if unique else CharacterMaterials.get_material(look)
 	for piece in _meshes:
 		piece.material_override = material
+	_wear_hat()
+
+
+## Puts on (or takes off) what the look wears on its head.
+func _wear_hat() -> void:
+	if skeleton == null or look.accessory == _hat_id:
+		return
+	if _hat != null:
+		_hat.queue_free()
+		_hat = null
+	_hat_id = look.accessory
+	_hat = HeadAccessories.attach(skeleton, _hat_id, look.body)
+	_update_view_meshes()
 
 
 ## The material the body wears now.

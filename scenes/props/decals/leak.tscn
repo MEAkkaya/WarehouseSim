@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/decals/leak.png" id="tex"]
+
+[node name="LeakDecal" type="Decal"]
+size = Vector3(0.55, 0.24, 2)
+texture_albedo = ExtResource("tex")
+normal_fade = 0.6
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 10.0

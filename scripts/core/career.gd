@@ -1,7 +1,7 @@
 extends Node
 ## The "career" side of the game, registered as an AUTOLOAD named "Career" next to
 ## GameState: the fixed warehouse rules and being caught/banned, the boss's absurd
-## daily EVENT, the best-employee ranking, home furniture and its perks, and rent.
+## daily EVENT, the best-employee ranking, and home furniture and its perks.
 ##
 ## GameState holds the raw numbers (money, energy, the clock); Career decides what
 ## the bigger rules of the job do with them.
@@ -25,9 +25,6 @@ const COMBO_CHANCE: float = 0.4
 const TRIPLE_CHANCE: float = 0.3
 ## A new game starts quietly: no events on the first this-many days.
 const EVENT_FREE_DAYS: int = 3
-## Rent is paid once a week, at the midnight that starts Monday (a new game starts on a
-## Monday, so the first rent falls due after the first Sunday).
-const RENT_PER_WEEK: int = 25
 const BEST_EMPLOYEE_BONUS: int = 150
 ## You need at least this many correct orders in a day to count as "best employee".
 const ORDERS_FOR_BONUS: int = 3
@@ -150,7 +147,6 @@ func get_notice_text() -> String:
 	text += "RULES\n"
 	for rule in FIXED_RULES:
 		text += "- %s\n" % rule
-	text += "\nWEATHER\n%s\n" % Weather.get_title()
 	text += "\nTODAY\n"
 	if todays_event == null:
 		text += "A normal day. (Suspicious.)"
@@ -233,16 +229,13 @@ func _on_minute() -> void:
 		employee.score += employee.skill * NPC_ORDERS_PER_HOUR / 60.0 * randf_range(0.4, 1.6)
 
 
-## Midnight: best-employee bonus, rent (Mondays only), a new ranking and a new event (or none - today's is on the
+## Midnight: best-employee bonus, a new ranking and a new event (or none - today's is on the
 ## phone's notice board, and the boss announces it at work).
 func _on_new_day(_day: int) -> void:
 	if orders_today >= ORDERS_FOR_BONUS and get_player_rank() == 1:
 		Stats.add(&"best_employee_days")
 		GameState.add_money(BEST_EMPLOYEE_BONUS, "Bonus")
 		Cues.play(self, &"coin", -8.0)
-	if GameState.weekday == 0:   # Monday: the rent goes out
-		GameState.add_money(-RENT_PER_WEEK, "Rent")
-		Stats.add(&"rent_paid", RENT_PER_WEEK)
 	orders_today = 0
 	_reset_employees()
 	pick_event()

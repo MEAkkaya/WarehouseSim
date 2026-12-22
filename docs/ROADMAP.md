@@ -51,7 +51,7 @@ Goal: the push-your-luck loop works with packing alone. Decide here whether the 
 
 ## Phase 7 - Town and economy
 - [x] Town blockout (empty buildings, road, train station under construction, lakes) - see docs/MAP.md
-- [x] Bicycle (rideable, with weight: lean, steering, pedalling rider; not allowed at work), rent ($25 a week, charged at the midnight that starts Monday), home with a bed, sleeping
+- [x] Bicycle (rideable, with weight: lean, steering, pedalling rider; not allowed at work), home with a bed, sleeping
 - [x] Furniture shop (5 pieces in `data/furniture`): sleep quality, rest regen, max energy
 - [x] Fishing (arcade cast / bite / reel minigame, trash catches, trash collection bin); wading and floating in the lakes
 - [ ] Later: swim animation, real fish, float model, fishing sounds

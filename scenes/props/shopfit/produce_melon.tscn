@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/produce_melon.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(2.12, 1, 0.96)
+
+[node name="ProduceMelon" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.5, 0)
+shape = SubResource("s0")

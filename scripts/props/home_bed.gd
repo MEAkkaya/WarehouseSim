@@ -83,6 +83,7 @@ func _get_up() -> void:
 	_lying = false
 	GameState.minutes_per_second = _normal_speed
 	GameState.sleeping = false
+	GameState.refresh_world()   # (the days that went by change the town while you still lie there)
 	var player := _player
 	_player = null
 	if not is_instance_valid(player):

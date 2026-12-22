@@ -157,6 +157,10 @@ func load_game() -> bool:
 	Achievements.load_save_data(data.get("achievements", {}))
 	Garage.load_save_data(data.get("garage", {}))
 	Quests.load_save_data(data.get("quests", []))
+	Messages.load_save_data(data.get("messages", {}))
+	Contacts.load_save_data(data.get("contacts", {}))
+	CoolKids.load_save_data(data.get("coolkids", {}))
+	HomeStorage.load_save_data(data.get("storage", []))
 	CharacterRegistry.load_save_data(data.get("characters", {}))
 	pending_player = data.get("player", {})
 	pending_vehicles = data.get("vehicles", {})
@@ -250,6 +254,10 @@ func save() -> void:
 		"achievements": Achievements.get_save_data(),
 		"garage": Garage.get_save_data(),
 		"quests": Quests.get_save_data(),
+		"messages": Messages.get_save_data(),
+		"contacts": Contacts.get_save_data(),
+		"coolkids": CoolKids.get_save_data(),
+		"storage": HomeStorage.get_save_data(),
 		"characters": CharacterRegistry.get_save_data(),
 	}
 	var player_data := _get_player_data()

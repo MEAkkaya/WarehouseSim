@@ -23,6 +23,8 @@ const CROWN_COLOR := Color(0.2, 0.44, 0.2)
 
 ## The landscape whose height decides where trees stand (set by TownBuilder).
 var landscape: Landscape = null
+## Cells (x, z divided by BorderBoulders.CELL) with a boulder on them: nothing is planted there (set by TownBuilder).
+var blocked: Dictionary = {}
 ## Distance between planting spots, in metres (a tree stands on most of them).
 @export var spacing: float = 8.0
 ## Full model within this distance of you, cone beyond it (and out to `far_range`).
@@ -75,6 +77,8 @@ func build() -> void:
 
 ## The transform of the tree planted at `p`, or IDENTITY when none grows there.
 func _tree_at(p: Vector2) -> Transform3D:
+	if blocked.has(Vector2i((p / BorderBoulders.CELL).floor())):
+		return Transform3D.IDENTITY
 	var h := landscape.height_at(p.x, p.y)
 	# On the open meadow between the border wall and the hills there is a wood that hides the wall: dense near it, thinner further out
 	var meadow := landscape.meadow_at(p)

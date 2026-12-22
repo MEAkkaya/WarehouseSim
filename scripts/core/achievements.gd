@@ -53,6 +53,7 @@ func _define_all() -> void:
 	_add(g[0], &"skate_ollie", "Pop it", "Jump with a skateboard.", &"ollies")
 	_add(g[0], &"swim", "Sink or swim", "Wade into a lake.", &"swims")
 	_add(g[0], &"sit", "Take a seat", "Sit down on a bench or a chair.", &"sits")
+	_add(g[0], &"smash_10", "Road hazard", "Knock over ten things with a car.", &"props_smashed", 10.0)
 	# Work
 	_add(g[1], &"first_order", "First day on the job", "Pack an order correctly.", &"orders_correct")
 	_add(g[1], &"orders_25", "Warehouse regular", "Pack 25 orders correctly.", &"orders_correct", 25.0)
@@ -62,13 +63,12 @@ func _define_all() -> void:
 	_add(g[1], &"load_truck", "Heavy lifting", "Load a truck.", &"trucks_loaded")
 	_add(g[1], &"caught", "Busted", "Get caught by a supervisor.", &"times_caught")
 	_add(g[1], &"pass_out", "Lights out", "Pass out from exhaustion.", &"times_passed_out")
-	_add(g[1], &"rent", "Adulthood", "Pay the rent.", &"rent_paid")
 	_add_event_entries()
 	# Fighting
 	_add(g[2], &"punch", "Hands up", "Punch someone.", &"punches_landed")
 	_add(g[2], &"knockdown", "Heavy hitter", "Knock someone down.", &"knockdowns")
 	_add(g[2], &"knockout", "Down for the count", "Win a fight.", &"fights_won")
-	_add(g[2], &"bat", "Batter up", "Hurt someone with a baseball bat.", &"", 1.0, true)
+	_add(g[2], &"bat", "Batter up", "Hurt someone with a baseball bat.", &"bat_hits")
 	# Food and health
 	_add(g[3], &"eat", "Bon appetit", "Eat something.", &"meals_eaten")
 	_add(g[3], &"full_plate", "Well fed", "Have three meals working at the same time.", &"full_meals")
@@ -89,6 +89,8 @@ func _define_all() -> void:
 	_add(g[4], &"recycle", "Clean-up crew", "Hand in something you fished out.", &"trash_handed_in")
 	_add(g[4], &"real_fish", "The big one", "Catch a real fish.", &"", 1.0, true)
 	# Fun and games
+	_add(g[5], &"cool_kid", "Cool kid", "Win a tournament at the Cool Kids event.", &"tourneys_won")
+	_add(g[5], &"old_dog", "New tricks", "Learn every move the guest skater teaches.", &"tricks_learned", 4.0)
 	_add(g[5], &"gamble", "Feeling lucky", "Place a bet.", &"gambles")
 	_add(g[5], &"gamble_win", "Beginner's luck", "Win a bet.", &"gambled_won")
 	_add(g[5], &"dance", "Cut a rug", "Dance.", &"", 1.0, true)

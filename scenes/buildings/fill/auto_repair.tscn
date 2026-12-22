@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/auto_repair.glb" id="r1"]
 [ext_resource type="Script" path="res://scripts/world/building_shell.gd" id="r2"]
@@ -10,6 +10,40 @@
 [ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="r8"]
 [ext_resource type="Resource" path="res://data/items/paint_can.tres" id="r9"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="r10"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit0"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/trim_auto.glb" id="fit1"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/floor_concrete.png" id="fit2"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/car_lift.tscn" id="fit3"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/roller_inside.glb" id="fit4"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/win_small.glb" id="fit5"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/tool_chest.tscn" id="fit6"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/work_bench.tscn" id="fit7"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/pegboard.glb" id="fit8"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/tyre_rack.tscn" id="fit9"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/oil_drums.tscn" id="fit10"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/compressor.tscn" id="fit11"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/engine_hoist.tscn" id="fit12"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/tyre_stack.tscn" id="fit13"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/exhaust_wall.glb" id="fit14"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/banner_auto.png" id="fit15"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/poster_tyres.png" id="fit16"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/notice_board.glb" id="fit17"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/bench_wait.tscn" id="fit18"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/strip_light.glb" id="fit19"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/stain.tscn" id="fit20"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/air_pump.tscn" id="fit21"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="fit22"]
+
+[sub_resource type="StandardMaterial3D" id="fit_mat"]
+albedo_texture = ExtResource("fit2")
+roughness = 0.8
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="fit_floor"]
+material = SubResource("fit_mat")
+size = Vector3(15.4, 0.01, 10.4)
 
 [node name="AutoRepair" type="Node3D"]
 
@@ -86,3 +120,123 @@ goods = Array[ExtResource("r6")]([ExtResource("r7"), ExtResource("r8"), ExtResou
 shop_title = "Gus - parts and bits"
 shop_answer = "What have you got?"
 buy_stat = &"garage_buys"
+
+[node name="Fit" type="Node3D" parent="."]
+script = ExtResource("fit0")
+casts_shadows = false
+
+[node name="Trim" parent="Fit" instance=ExtResource("fit1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="FitFloor" type="MeshInstance3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.019, 0)
+mesh = SubResource("fit_floor")
+
+[node name="CarLift" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, 0, -0.5)
+
+[node name="RollerInside" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -5, 0, 5.17)
+
+[node name="RollerInside2" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -0.4, 0, 5.17)
+
+[node name="WinSmall" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 5.95, 1.8, 5.18)
+
+[node name="ToolChest" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.3, 0, -1.6)
+
+[node name="ToolChest2" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0, -4.8)
+
+[node name="WorkBench" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, -4.75)
+
+[node name="Pegboard" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 1.9, -5.18)
+
+[node name="TyreRack" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.35, 0, 1)
+
+[node name="OilDrums" parent="Fit" instance=ExtResource("fit10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 0, -3.4)
+
+[node name="Compressor" parent="Fit" instance=ExtResource("fit11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.6, 0, -4.7)
+
+[node name="EngineHoist" parent="Fit" instance=ExtResource("fit12")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 0.8, 0, -1)
+
+[node name="TyreStack" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.3, 0, 3.6)
+
+[node name="ExhaustWall" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.68, 1.9, 2)
+
+[node name="BannerAuto" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.6, 3.3, -5.18)
+pixel_size = 0.003385
+double_sided = false
+shaded = true
+texture = ExtResource("fit15")
+
+[node name="PosterTyres" type="Sprite3D" parent="Fit"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.68, 1.75, -1.2)
+pixel_size = 0.002214
+double_sided = false
+shaded = true
+texture = ExtResource("fit16")
+
+[node name="NoticeBoard" parent="Fit" instance=ExtResource("fit17")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.68, 1.7, 0.4)
+
+[node name="BenchWait" parent="Fit" instance=ExtResource("fit18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.3, 0, 3)
+
+[node name="StripLight" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 4.4, 0)
+
+[node name="StripLight2" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1, 4.4, 0)
+
+[node name="StripLight3" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 4.4, 0)
+
+[node name="StripLight4" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 4.4, -3.2)
+
+[node name="StripLight5" parent="Fit" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 4.4, -3.2)
+
+[node name="Stain" parent="Fit" instance=ExtResource("fit20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.6, 0.026, 0.8)
+
+[node name="Stain2" parent="Fit" instance=ExtResource("fit20")]
+transform = Transform3D(0.390731, 0, 0.920505, 0, 1, 0, -0.920505, 0, 0.390731, -2.4, 0.026, -1.4)
+
+[node name="Stain3" parent="Fit" instance=ExtResource("fit20")]
+transform = Transform3D(-0.694658, 0, 0.71934, 0, 1, 0, -0.71934, 0, -0.694658, 0.6, 0.026, 0.4)
+
+[node name="Stain4" parent="Fit" instance=ExtResource("fit20")]
+transform = Transform3D(-0.93358, 0, -0.358368, 0, 1, 0, 0.358368, 0, -0.93358, -5.6, 0.026, 3)
+
+[node name="Stain5" parent="Fit" instance=ExtResource("fit20")]
+transform = Transform3D(-0.034899, 0, -0.999391, 0, 1, 0, 0.999391, 0, -0.034899, 1.8, 0.026, 2.2)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit0")
+distance = 75.0
+
+[node name="TyreStack" parent="Outside" instance=ExtResource("fit13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.6, 0.087, 6.1)
+
+[node name="OilDrums" parent="Outside" instance=ExtResource("fit10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, 6.2)
+
+[node name="AirPump" parent="Outside" instance=ExtResource("fit21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.9, 0, 5.95)
+
+[node name="Grime" parent="Outside" instance=ExtResource("fit22")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 6, 0.5, 5.5)
+size = Vector3(2.4, 0.24, 1)

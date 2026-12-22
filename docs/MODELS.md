@@ -34,6 +34,9 @@ Objects are exported from Blender rather than assembled from Godot primitives. S
 | `assets/models/vehicles/car_hatch.glb`, `car_coupe.glb`, `car_wheel_hatch.glb` | `cars_extra.py` (uses `cars.car()`) | the dealer's hatchback and sports coupe |
 | `assets/models/vehicles/car_truck.glb`, `car_wheel_truck.glb` | `cars_truck.py` | the highway box truck (cab from the SUV generator + a cargo box) |
 | `assets/models/items/fish_*.glb` | `items.py` (`ITEMS_ONLY=fish_perch,...`) | the four fish |
+| `assets/models/baked/golf_club.glb` (scene `scenes/props/golf_club_model.tscn`) | `golf_club.py` | the golf club, 0.95 m, standing on its head: shaft up, toe to +X, face to -Z (the golf stance relies on that) |
+| `assets/models/baked/baseball_bat_model.glb` | `baseball_bat.py` (replaces the old baked placeholder) | the chunky bat, 0.86 m, standing on its knob |
+| `assets/models/baked/golf_drone.glb` (scene `scenes/props/golf_drone_model.tscn`) | `golf_drone.py` | the golf drone, 0.36 m across, camera to the front |
 | `assets/models/seasonal/*.glb` | `seasonal.py` | snowman, Christmas tree, gift, pumpkin, bat, balloons, heart |
 | `assets/models/signs/` | `signs.py` + `signkit.py` (fonts in `RAW/WarehouseSim/fonts/`) | named shop signs, warehouse posters, plates, the small `PaperLabel` tag |
 | `assets/models/baked/` (from scenes) | `dump_primitives.gd` -> `box2model.py plan` -> `bake.py` -> `box2model.py apply` | furniture and props that were boxes in the .tscn files; single boxes got a modelled version from `propkit.py` |
@@ -152,6 +155,9 @@ Not added because the game already has them: bench, bins, crates / crate stack, 
 8. Characters (the biggest effort, so start once the earlier pieces are in)
 
 ## Diner furniture (replace the placeholders in `scenes/props/diner/`)
+Since 2026-12-22 `booth.tscn` and `stool.tscn` use `assets/models/diner/diner_booth.glb` and `diner_stool.glb`; the notes below
+about the leather couch and stool describe the earlier models.
+
 - **Booth** (`booth.tscn`): footprint 1.85 m across x 1.3 m deep, origin at the floor in the middle; the table is in the middle, a bench on each side, the
   open end faces -Z (the wall is behind +Z). Bench seat 0.45 m high, back 0.95 m high, table top 0.74 m. Keep the collision shapes of the scene when you put
   your model inside it (or replace the meshes `BenchLSeat`, `BenchLBack`... with your glb instance).
@@ -306,6 +312,7 @@ Left as they are (hidden, nothing to see): furniture feet sunk a few mm into flo
 ## Roadside (2026-12-18)
 | file | script | what |
 |---|---|---|
+| `assets/models/street/motel_lot.glb` | `motel_lot.py` | the motel's 24 x 14 m car park: asphalt slab with cut corners, painted bays and arrows; `scenes/props/motel_parking.tscn` adds the sign |
 | `assets/models/props/road_barrier.glb` | `roadside.py` | 3.1 m striped barrier (red/white slats, amber lamps, skids), front = -Y; `RoadSide` puts it across dead-end roads |
 | `assets/models/props/guard_rail.glb` | `roadside.py` | one 4 m piece of steel guard rail on a post (beam with two ridges, a reflector), the road side = -Y; `RoadSide` repeats it with a MultiMesh |
 Map icons (`assets/icons/map/*.svg`, 37 white-on-colour drawings) are original; replace one by dropping a PNG of the same name next to it.
@@ -313,7 +320,7 @@ Map icons (`assets/icons/map/*.svg`, 37 white-on-colour drawings) are original; 
 ## Walk-in shells and interior props (2026-12-18)
 | File | Script | What |
 |---|---|---|
-| `assets/models/buildings/pizzeria_shell.glb` | `pizzeria.py` | Mario's Pizza, 8.4 x 9 m, front -Y, 1.3 m doorway in the middle (no door leaf: `SwingDoor` in the scene), striped awning, chimney, inner walls, floor and ceiling |
+| `assets/models/buildings/pizzeria_shell.glb` | `pizza_shell.py` | Mario's Pizza, 11 x 11 m (see "Pizzeria building and props" below) |
 | `assets/models/signs/pizzeria.glb` | `signs.py` | "Mario's Pizza" sign (arch, script lettering) |
 | `cafe.glb`, `diner_small.glb`, `library_small.glb`, `auto_repair.glb`, `fire_station.glb` | `cafe.py`, `shops_misc.py`, `civic.py`, `garages.py`, `fire_station.py` | re-exported with a real doorway instead of the blind door niche, plus inner walls, floor and ceiling (`interior.room`) |
 | (helper) | `interior.py` | `room(M, W, D, H, T, front=[(s0, s1, height)])`; matching Godot side is `BuildingShell` |
@@ -321,3 +328,83 @@ Map icons (`assets/icons/map/*.svg`, 37 white-on-colour drawings) are original; 
 | `assets/models/items/pizza.glb`, `pizza_box.glb` | `pizza_items.py` | a whole pizza (the meal Mario sells) and the closed pizza box of the delivery job (items; `data/items/pizza.tres`, `pizza_box.tres`) |
 | `assets/models/props/trafficsigns.glb` | `RAW/WarehouseSim/trafficsigns.blend` (by hand) | nine traffic signs with poles, textures embedded (Godot extracted them next to it as `trafficsigns_*.png/jpg`); shown by `TrafficSign`. Textures from the `traffic-sign-boards-collection` pack in Downloads: CHECK ITS LICENCE before publishing |
 | `assets/models/human_female.glb` | `RAW/WarehouseSim/human_female_slim.blend` (made by `blender_scripts/femalize.py` from your `human_female.blend`) | slimmer body on the SAME 18-bone armature, same 3 meshes (`upperbody`, `arms`, `lowerbody`), same vertex order and UVs as `human_male.glb`, so every animation and every texture layer works on it unchanged; import settings copied from the male (same humanoid bone map). Worn by every person whose `CharacterLook.body` is `female` (`HumanModel` picks it) |
+| `assets/models/props/boulders_single.glb`, `boulders_group.glb` | yours (copied from `RAW/WarehouseSim/props`; re-export over these copies) | one boulder (2.2 x 3.3 m) and a cluster (6 x 10 m), no material; `BorderBoulders` colours them and lines the map edge |
+| `assets/models/props/cliff_lookout.glb`, `cliff_a.glb`, `cliff_b.glb`, `cliff_c.glb` | `cliffs.py` (in the look of your `cliff.blend`) | the drivable lookout and three plain cliffs, real size, materials `Grass` and `Dirt` (the game swaps in its own); shapes and heights are tables at the top of the script |
+
+## Sports shop building and props (2026-12-22)
+
+Vertex coloured, materials swapped in the `.import` files: `painted` -> `assets/materials/painted.tres`, `glass` ->
+`shop_glass.tres`, `glow` (lamp bulbs, screens) -> `shop_glow.tres`. Sources in `RAW/WarehouseSim/blender_scripts/`:
+
+| Script | Makes | Run |
+|---|---|---|
+| `sportkit.py` | the small modelling kit the two below use (written in Godot's axes) | (library) |
+| `sport_shell.py` | `buildings/sports_store.glb` | `blender -b --python sport_shell.py -- <out.glb>` |
+| `sport_props.py` | the 38 glbs in `assets/models/shop/` | `blender -b --python sport_props.py -- <out dir> [names]` |
+| `shop_art.py` (plain Python + Pillow) | posters, signs, floor textures, wear decals | `python shop_art.py <project dir>` |
+
+Props: clothing and round racks, two mannequins, display table, fitting rooms, shoe / gear / racket walls, trophy shelf,
+framed jerseys, hoop, stand fixtures (`fix_*`), golf bag, putting mat, ball bin, weights, counter, bench, price tag, pendant
+lamp, duct, pennants, shop door, and for the street: A-frame board, planter, bike rack, wall lantern, crates, cartons, doormat.
+
+`sports_shell.glb` and `baked/sportsshop_interior.glb` (the old shop) are no longer used.
+
+## Pizzeria building and props (2026-12-22)
+
+Sources in `RAW/WarehouseSim/blender_scripts/` (same kit and material names as the sports shop props):
+
+| Script | Makes | Run |
+|---|---|---|
+| `pizza_shell.py` | `buildings/pizzeria_shell.glb` | `blender -b --python pizza_shell.py -- <out.glb>` |
+| `pizza_props.py` | the 26 glbs in `assets/models/pizzeria/` | `blender -b --python pizza_props.py -- <out dir> [names]` |
+| `pizza_art.py` (Python + Pillow) | `assets/textures/pizzeria/` (floors, menus, signs, posters, photos) and the `soot` / `flour` decals | `python pizza_art.py <project dir>` |
+
+The front door and the bench, planters, chalkboard, lanterns, bike rack, crates and doormat are the sports shop's. The old
+`pizzeria.py` script and `scenes/props/street/pizzeria.tscn` are no longer used. All names on the walls are made up.
+
+## Diner and shop fittings (2026-12-22)
+
+Sources in `RAW/WarehouseSim/blender_scripts/`; the shelves and props are all made by script, so edit the script and re-run.
+
+| Script | Makes | Run |
+|---|---|---|
+| `diner_shell.py` | `diner/diner_shell.glb` | `blender -b --python diner_shell.py -- <out.glb>` |
+| `diner_props.py` | the other glbs in `assets/models/diner/` | `blender -b --python diner_props.py -- <out dir>` |
+| `shop_fittings.py` | shelves, counters, stands, decor in `assets/models/shopfit/` | `blender -b --python shop_fittings.py -- <out dir>` |
+| `shop_trim.py` | `shopfit/trim_<shop>.glb` (room sizes are a table at the top) | `blender -b --python shop_trim.py -- <out dir>` |
+| `diner_art.py`, `shopfit_art.py` (Pillow) | `assets/textures/diner/`, `assets/textures/shopfit/` | `python <script> <project dir>` |
+
+The old `buildings/diner_shell.glb` and the baked `waffle_diner*` pieces are no longer used, except the car park
+(`baked/waffle_diner_outside.glb`). The kitchen and restroom still use the old baked appliances. All names are made up.
+
+## Civic buildings (2026-12-22)
+
+| Script | Makes | Run |
+|---|---|---|
+| `civic_fittings.py` | the props in `assets/models/civic/` | `blender -b --python civic_fittings.py -- <out dir>` |
+| `civic_trim.py` | `civic/trim_<room>.glb` (room sizes are a table at the top) | `blender -b --python civic_trim.py -- <out dir>` |
+| `civic_art.py` (Pillow) | `assets/textures/civic/` | `python civic_art.py <project dir>` |
+
+All names and posters are made up.
+
+## Cool Kids event and head accessories (2026-12-22)
+
+Sources in `RAW/WarehouseSim/blender_scripts/` (same kit and material names as the sports shop props):
+
+| Script | Makes | Run |
+|---|---|---|
+| `event_props.py` | the 16 glbs in `assets/models/event/` (arena pad, rails, ledge, funbox, arch, stall, barrier, bunting, speaker, gate ring, BMX board and block, Eagle board and bird, cosmic device) | `blender -b --python event_props.py -- <project dir>` |
+| `event_art.py` (Python + Pillow) | `assets/textures/event/` (banner and signs) | `python event_art.py <project dir>` |
+| `hats.py` | `assets/models/accessories/hat_*.glb` | `blender -b --python hats.py -- <project dir>` |
+
+The BMX and skateboard posters in the sports shop are cut from your two pictures (`shop_art.py`); your originals are kept in
+`RAW/WarehouseSim/poster_sources/`.
+
+## Street props and street marks (2026-12-22)
+
+- Models: `RAW/WarehouseSim/blender_scripts/street_props.py` -> `assets/models/street/` (post_box, news_box,
+  parking_meter, utility_cabinet, trash_bags, tree_pit, name_post, roadworks, pallets, street_tree_leafy_a/b) and
+  `guy_anchor.py` -> `guy_anchor.glb`. Scenes in `scenes/props/street/`.
+- Pictures: `street_art.py` -> `assets/textures/street/` (seals, patch, oil, damp, drain, plate, cracks, gum, slab,
+  leaves, flyers). Replace any PNG with your own of the same name.
+- Font for the name posts: Lilita One (`assets/fonts/`, open font licence beside it).

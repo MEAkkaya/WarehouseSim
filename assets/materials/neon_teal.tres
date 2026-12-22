@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "neon_teal"
+vertex_color_use_as_albedo = true
+emission_enabled = true
+emission = Color(0.16, 0.9, 0.85, 1)
+emission_energy_multiplier = 1.8

@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/pizzeria/oven.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(2.56, 1.05, 2.2)
+
+[sub_resource type="CylinderShape3D" id="s1"]
+radius = 1.15
+height = 1.1
+
+[node name="Oven" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.525, 0.02)
+shape = SubResource("s0")
+
+[node name="Collision2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.6, 0)
+shape = SubResource("s1")

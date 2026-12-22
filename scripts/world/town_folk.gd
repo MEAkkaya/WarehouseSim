@@ -40,7 +40,7 @@ const PLACES: Array[Dictionary] = [
 	{"id": "Park", "kind": "park", "at": Vector2(51.0, 116.5), "spread": 9.0},
 	{"id": "DogPark", "kind": "park", "at": Vector2(-46.0, 120.0), "spread": 8.0},
 	{"id": "Pier", "kind": "pier", "at": Vector2(176.0, 95.0), "spread": 3.0},
-	{"id": "Diner", "kind": "diner", "at": Vector2(105.7, 116.2)},
+	{"id": "Diner", "kind": "diner", "at": Vector2(102.7, 120.8)},
 ]
 
 var _people: Array[Dictionary] = []

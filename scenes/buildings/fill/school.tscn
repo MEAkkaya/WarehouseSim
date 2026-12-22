@@ -1,7 +1,15 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/school.glb" id="1_model"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/school.glb" id="x_school"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit0"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/hopscotch.glb" id="fit1"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/basketball_hoop.tscn" id="fit2"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/swing_set.tscn" id="fit3"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/bench.tscn" id="fit4"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/flower_bed.tscn" id="fit5"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/bike_rack.tscn" id="fit6"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="fit7"]
 
 [sub_resource type="BoxShape3D" id="Box_body"]
 size = Vector3(34, 9.4, 14)
@@ -18,3 +26,39 @@ shape = SubResource("Box_body")
 
 [node name="NameSign" parent="." instance=ExtResource("x_school")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, 9.803)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit0")
+distance = 75.0
+
+[node name="Hopscotch" parent="Outside" instance=ExtResource("fit1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.5, 0, 9.6)
+
+[node name="BasketballHoop" parent="Outside" instance=ExtResource("fit2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.5, 0, 8.3)
+
+[node name="SwingSet" parent="Outside" instance=ExtResource("fit3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.5, 0, 9.4)
+
+[node name="Bench" parent="Outside" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.4, 0, 7.6)
+
+[node name="Bench2" parent="Outside" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.4, 0, 7.6)
+
+[node name="FlowerBed" parent="Outside" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.8, 0, 10.3)
+
+[node name="FlowerBed2" parent="Outside" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.8, 0, 10.3)
+
+[node name="BikeRack" parent="Outside" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, 8.3)
+
+[node name="Grime" parent="Outside" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -12, 0.5, 11.09)
+size = Vector3(3, 0.24, 1)
+
+[node name="Grime2" parent="Outside" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 9, 0.5, 7)
+size = Vector3(3, 0.24, 1)

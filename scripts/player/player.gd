@@ -120,6 +120,12 @@ var _vision: VisionEffect = null   # how the world looks through what you wear
 var _hand_entry: InventoryEntry = null
 var _hand_visual: Node3D = null
 var _last_use_prompt: String = ""
+## The function of the item in your hand (swing a bat, a golf club...): null for an ordinary product.
+var item_action: HeldAction = null
+## The golf drone's view, while it follows a ball (else null).
+var ball_cam: BallCam = null
+## How firmly you stand (see Stance): blows wear it down, at nothing you are floored.
+var stance: Stance = Stance.new(40.0)
 var _charging_throw: bool = false
 ## Holding E on something that wants a hold (a locked car): what, how long it takes, how long it has been held.
 var _hold_target: Node = null
@@ -278,6 +284,10 @@ var busy: bool:
 ## Standing or floating in a lake: how far the feet are below the surface (0 = dry), and whether you float.
 var water_depth: float = 0.0
 var swimming: bool = false
+## Hauling yourself out of the water onto a bank (see _climb_out).
+var _climbing: bool = false
+## A bank this high above the water (or less) can be climbed.
+const CLIMB_REACH := 1.4
 var _ripple_wait: float = 0.0
 var _eye: float = 1.6
 var _crouch_eye: float = 1.0
@@ -351,6 +361,7 @@ func _ready() -> void:
 # `_process` runs once per rendered frame (200 Hz on a 200 Hz monitor).
 func _process(delta: float) -> void:
 	_update_throw(delta)
+	stance.update(delta)
 	punch.set_guard(_can_guard() and Input.is_action_pressed("use_item"))
 	shake = maxf(0.0, shake - delta * shake_decay)
 	_update_step_bob(delta)
@@ -366,7 +377,7 @@ func _process(delta: float) -> void:
 	chase.update(delta)
 	_update_camera()
 	_update_carry_sway(delta)
-	_hand_anchor.visible = hands_in_view()
+	_hand_anchor.visible = hands_in_view() and not (item_action != null and item_action.hides_hand())
 	var underwater := camera.global_position.y < Water.level() and Water.is_water(Vector2(camera.global_position.x, camera.global_position.z))
 	hud.set_underwater(underwater)
 	# The body: crouches with the crouch clip, hidden in bed or flat on the floor.
@@ -424,6 +435,8 @@ func _update_carry_sway(delta: float) -> void:
 	elif _hand_visual != null and _hand_visual.scale != Vector3.ONE:
 		_hand_visual.scale = Vector3.ONE
 	_hand_anchor.transform = _hand_rest * sway * Transform3D(Basis(Vector3.BACK, hand_roll), hand_offset)
+	if item_action != null:
+		_hand_anchor.transform *= item_action.hand_pose()
 
 
 ## The walking bob of the camera: a small bounce with every step and a slower sway side to side, stronger when
@@ -586,6 +599,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact"):  # left mouse button
 		if punch.guarding:
 			punch.request()   # the guard is up (right button held): the click is a jab, not an interaction
+		elif item_action != null and item_action.wants_click():
+			item_action.press()   # a usable item in the hand: the click is its function
 		# With something selected in the hotbar a click puts it in a box or places it;
 		# otherwise it takes / handles what you aim at (things you USE want E instead).
 		elif not _pick_up_vehicle() and not _use_equipment(true) and not _click_with_item():
@@ -746,6 +761,15 @@ func _refresh_hand_item() -> void:
 	if wanted == _hand_entry:
 		return
 	_hand_entry = wanted
+	if item_action != null:
+		item_action.cancel()
+		item_action.queue_free()
+		item_action = null
+	if wanted != null and wanted.item.use != null:
+		item_action = wanted.item.use.make_action()
+		item_action.player = self
+		item_action.item = wanted.item
+		add_child(item_action)
 	if _hand_visual != null:
 		_hand_visual.queue_free()
 		_hand_visual = null
@@ -754,15 +778,22 @@ func _refresh_hand_item() -> void:
 		var visual := wanted.item.create_visual()
 		var bounds := wanted.item.measure_visual(visual)
 		var longest := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
+		var grip := wanted.item.hand_grip
 		var hand_scale := clampf(hand_item_size / maxf(longest, 0.01), 0.6, 2.5)
+		var held_point := bounds.get_center()
+		if grip > 0.0:   # (held by one end: its real size, turned about that point - see ItemData.hand_grip)
+			hand_scale = 1.0
+			held_point.y = bounds.position.y + grip
 		visual.scale = Vector3.ONE * hand_scale
-		visual.position = -bounds.get_center() * hand_scale
+		visual.position = -held_point * hand_scale
 		var turned := Node3D.new()
 		turned.rotation_degrees = wanted.item.hand_rotation_degrees
 		turned.add_child(visual)
 		_hand_visual = Node3D.new()
 		_hand_visual.add_child(turned)
 		_hand_anchor.add_child(_hand_visual)
+		if grip > 0.0:   # (placed and turned as seen from your eyes, not from the hand)
+			_hand_visual.transform = _hand_rest.affine_inverse() * Transform3D(Basis.IDENTITY, wanted.item.hand_offset)
 
 
 ## Gives up everything carried (the box in the hands and the whole hotbar). Used
@@ -1170,6 +1201,9 @@ func _update_use_prompt() -> void:
 	var focus := interactor.focused
 	var focus_usable: bool = is_instance_valid(focus) and focus.can_interact(self)
 	var lines: PackedStringArray = []
+	if is_instance_valid(ball_cam):
+		_show_hints(PackedStringArray(["[Left click] Back"]))
+		return
 	if vehicle != null:
 		_show_hints(vehicle.get_hints())
 		return
@@ -1199,6 +1233,8 @@ func _update_use_prompt() -> void:
 			lines.append("[Z] Equipment")
 		elif is_instance_valid(focus) and focus is Box:
 			lines.append("[Left click] " + (focus as Box).get_use_hint(entry))
+		elif item_action != null and item_action.wants_click():
+			lines.append(item_action.get_hint())
 		elif not focus_usable:
 			lines.append("[Left click] Place")
 		if entry.kind == InventoryEntry.Kind.ITEM:
@@ -1634,6 +1670,32 @@ func _stand_at(spot: Vector3, yaw: float) -> void:
 
 
 # ------------------------------------------------------------------------------------------ crashing
+## Where the hand rests, from the eyes.
+func get_hand_rest() -> Transform3D:
+	return _hand_rest
+
+
+## The golf drone takes off after a ball you just hit (`heading`: the way it was sent).
+func watch_ball(ball: WorldItem, heading: Vector3) -> void:
+	if is_instance_valid(ball_cam):
+		return
+	ball_cam = BallCam.new()
+	ball_cam.player = self
+	ball_cam.ball = ball
+	ball_cam.heading = heading
+	add_child(ball_cam)
+
+
+## Where you look, up (+) or down (-), in radians.
+func get_look_pitch() -> float:
+	return _pitch
+
+
+## The speed of your own legs over the ground (m/s).
+func get_ground_speed() -> float:
+	return _stride_speed
+
+
 ## A knock from a crash: costs health (never the last of it), shakes the view.
 func hurt_in_crash(amount: float) -> void:
 	var hurt := minf(amount, GameState.health - 1.0)
@@ -1645,7 +1707,7 @@ func hurt_in_crash(amount: float) -> void:
 
 ## Somebody punched you (an angry person, see Combatant): costs health (a raised guard halves it), shakes the view and a
 ## little red flash. At 0 you are knocked out and wake up in the clinic.
-func take_punch(_from: Vector3, amount: float) -> void:
+func take_punch(from: Vector3, amount: float, stance_damage: float = 0.0) -> void:
 	if GameState.health <= 0.0:
 		return
 	var hurt := amount * (0.5 if punch != null and punch.guarding else 1.0)
@@ -1656,6 +1718,10 @@ func take_punch(_from: Vector3, amount: float) -> void:
 	if GameState.health <= 0.0:
 		GameState.knockout_health = 10.0
 		GameState.knocked_out.emit("lost a fight")
+	elif vehicle == null and stance.hit(stance_damage * (0.5 if punch != null and punch.guarding else 1.0)):
+		var away := global_position - from
+		away.y = 0.0
+		throw_body(away.normalized() * 3.0 + Vector3.UP * 2.0)   # floored: you pick yourself up
 
 
 ## The vehicle hit something hard: `impact` is the speed into it, `launch` and `spin` how you leave the saddle.
@@ -2161,6 +2227,28 @@ func _update_water(delta: float) -> void:
 		_ripple_wait = 0.45 if moving else 1.3
 
 
+## Swimming up to a bank and jumping: hauls you up onto it, if there is ground in front within reach of the water.
+func _climb_out() -> void:
+	var ahead := -global_basis.z
+	ahead.y = 0.0
+	ahead = ahead.normalized()
+	var space := get_world_3d().direct_space_state
+	for reach: float in [0.8, 1.2, 1.6]:
+		var at := global_position + ahead * reach
+		var query := PhysicsRayQueryParameters3D.create(Vector3(at.x, Water.level() + 2.2, at.z), Vector3(at.x, Water.level() + 0.1, at.z), 1, [get_rid()])
+		var hit := space.intersect_ray(query)
+		if hit.is_empty() or (hit.normal as Vector3).y < 0.7 or (hit.position as Vector3).y - Water.level() > CLIMB_REACH:
+			continue
+		var land: Vector3 = (hit.position as Vector3) + ahead * 0.35 + Vector3.UP * 0.05
+		_climbing = true
+		Water.splash(get_parent(), global_position, 0.3)
+		var climb := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		climb.tween_property(self, "global_position", Vector3(global_position.x, land.y + 0.1, global_position.z), 0.45).set_trans(Tween.TRANS_SINE)
+		climb.tween_property(self, "global_position", land, 0.3).set_trans(Tween.TRANS_SINE)
+		climb.tween_callback(func() -> void: _climbing = false)
+		return
+
+
 ## Resizes the collision capsule, keeping the feet where they are.
 func _set_body_height(height: float) -> void:
 	var collision := $CollisionShape3D as CollisionShape3D
@@ -2191,6 +2279,11 @@ func _physics_process(delta: float) -> void:
 	_update_crouch()
 
 	# Gravity (in deep water: buoyancy instead)
+	if swimming and not _climbing and not frozen and Input.is_action_just_pressed("jump"):
+		_climb_out()
+	if _climbing:
+		velocity = Vector3.ZERO
+		return
 	if swimming:
 		var bob := sin(Time.get_ticks_msec() / 1000.0 * 2.3) * 0.07
 		velocity.y = move_toward(velocity.y, clampf((water_depth - float_depth) * 3.0, -1.2, 1.5) + bob, 30.0 * delta)
@@ -2221,6 +2314,8 @@ func _physics_process(delta: float) -> void:
 		speed = minf(speed, lerpf(sprint_speed, walk_speed, smoothstep(0.25, 0.6, water_depth)))
 		speed *= lerpf(1.0, wade_speed_factor, smoothstep(0.35, float_depth, water_depth))
 	speed *= get_carry_speed_factor()
+	if item_action != null:
+		speed *= item_action.speed_factor()   # (winding up, or standing over a golf ball)
 	if punch.guarding:
 		speed *= 0.5   # walking with your guard up is slow (and there is no sprinting)
 	_use_energy(delta, input_dir != Vector2.ZERO, sprinting)

@@ -266,11 +266,11 @@ func _polyline_to_map(points: PackedVector2Array) -> PackedVector2Array:
 	return out
 
 
-func _ellipse_to_map(center: Vector2, radius: Vector2) -> PackedVector2Array:
+func _ellipse_to_map(center: Vector2, radius: Vector2, axis: Vector2 = Vector2.RIGHT) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for k in 36:
 		var angle := TAU * k / 36.0
-		out.append(_to_map(center + Vector2(cos(angle), sin(angle)) * radius))
+		out.append(_to_map(center + axis * cos(angle) * radius.x - axis.orthogonal() * sin(angle) * radius.y))
 	return out
 
 
@@ -303,7 +303,7 @@ func _draw_places() -> void:
 	var taken: Array[Rect2] = []
 	var screen := Rect2(Vector2.ZERO, size).grow(diameter)
 	for place in _places:
-		if _zoom < float(place.zoom):
+		if _zoom < float(place.zoom) or (place.event and not CoolKids.is_on()):
 			continue
 		var centre := _to_map(place.at as Vector2)
 		if not screen.has_point(centre):
@@ -355,8 +355,8 @@ func _draw_schematic(s: float) -> void:
 	draw_rect(_rect_to_map(TownLayout.NEIGHBOURHOOD), Color(0.78, 0.7, 0.58, 0.8))
 	for lake in TownLayout.LAKES:
 		if lake.beach:
-			draw_colored_polygon(_ellipse_to_map(lake.center - Vector2(0, 6), lake.radius + Vector2(9, 9)), Color(0.83, 0.77, 0.57))
-		draw_colored_polygon(_ellipse_to_map(lake.center, lake.radius), Color(0.2, 0.36, 0.62))
+			draw_colored_polygon(_ellipse_to_map(lake.center - Vector2(0, 6), lake.radius + Vector2(9, 9), lake.axis), Color(0.83, 0.77, 0.57))
+		draw_colored_polygon(_ellipse_to_map(lake.center, lake.radius, lake.axis), Color(0.2, 0.36, 0.62))
 	for road in TownLayout.ROADS:
 		draw_polyline(_polyline_to_map(road.points), ROAD_COLOR, maxf(road.width * s, 1.6), true)
 	draw_polyline(_polyline_to_map(TownLayout.RAIL), Color(0.12, 0.12, 0.14), 2.2, true)

@@ -17,6 +17,8 @@ extends CanvasLayer
 ## The speech bubble and the shop container of a conversation (made in code, see Talker).
 var dialogue: DialogueBox
 var shop_panel: ShopPanel
+## The wardrobe at home, open.
+var storage_panel: StoragePanel
 
 const SLOT_SIZE := Vector2(92, 64)
 const SLOT_GAP := 8
@@ -40,6 +42,13 @@ var _slot_stages: Array[Node3D] = []
 var _slot_bill_labels: Array[Label] = []
 var _slot_items: Array[ItemData] = []
 var _held_name: Label
+const POPUP_WIDTH := 300.0
+const POPUP_SECONDS := 6.0
+var _popup: PanelContainer
+var _popup_sender: Label
+var _popup_text: Label
+var _popup_left: float = 0.0
+var _waiting_message: Dictionary = {}
 var _stock: Dictionary = {}          # what was in the hotbar last: ItemData or Order -> how many
 var _stock_check_due: bool = false
 var _pictures: Dictionary = {}       # ItemData -> its little rendered picture, for the feed
@@ -60,6 +69,7 @@ func _ready() -> void:
 	_build_hold_bar()
 	_build_hint_panel()
 	_build_carry_panel()
+	_build_message_popup()
 	# Health, energy and the shift come from the global GameState.
 	GameState.health_changed.connect(_refresh_status)
 	GameState.energy_changed.connect(_refresh_status)
@@ -501,10 +511,11 @@ func _set_slot_model(i: int, item: ItemData) -> void:
 ## Puts the model of `item` on a picture stage, sized to fill it.
 func _stand_on_stage(stage: Node3D, item: ItemData) -> void:
 	var visual := item.create_visual()
-	var bounds := item.measure_visual(visual)
+	var turn := Basis.from_euler(item.picture_turn_degrees * (PI / 180.0))
+	var bounds := Transform3D(turn) * item.measure_visual(visual)
 	var longest := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
 	var fit := 1.0 / maxf(longest, 0.01)
-	visual.scale = Vector3.ONE * fit
+	visual.basis = turn.scaled(Vector3.ONE * fit)
 	visual.position = -bounds.get_center() * fit
 	var pivot := Node3D.new()
 	pivot.add_child(visual)
@@ -687,6 +698,82 @@ func set_throw_power(fraction: float) -> void:
 	_throw_bar.value = maxf(fraction, 0.0)
 
 
+## The little card that slides in at the bottom right when a message arrives while the phone is away.
+func _build_message_popup() -> void:
+	_popup = PanelContainer.new()
+	_popup.name = "MessagePopup"
+	_popup.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_popup.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_popup.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_popup.offset_left = -POPUP_WIDTH - 24.0
+	_popup.offset_right = -24.0
+	_popup.offset_top = -24.0
+	_popup.offset_bottom = -24.0
+	_popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.1, 0.15, 0.94)
+	style.set_corner_radius_all(14)
+	style.set_content_margin_all(12.0)
+	style.border_color = Color(0.25, 0.68, 0.32)
+	style.border_width_left = 4
+	_popup.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_popup.add_child(row)
+	var icon := TextureRect.new()
+	icon.texture = load("res://assets/icons/phone/messages.svg")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(30, 30)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 0)
+	row.add_child(words)
+	_popup_sender = Label.new()
+	_popup_sender.add_theme_font_size_override("font_size", 16)
+	_popup_sender.add_theme_color_override("font_color", Color(0.95, 0.8, 0.35))
+	words.add_child(_popup_sender)
+	_popup_text = Label.new()
+	_popup_text.add_theme_font_size_override("font_size", 13)
+	_popup_text.clip_text = true
+	_popup_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	words.add_child(_popup_text)
+	_popup.visible = false
+	$Root.add_child(_popup)
+	Messages.arrived.connect(func(message: Dictionary) -> void: _waiting_message = message)
+
+
+## A message waits until the screen can show it (not while it is black, the HUD is off or the phone is out).
+func _process(delta: float) -> void:
+	_quest_log.visible = not Quests.quests.is_empty() and not phone.is_open   # (it would lie over the phone)
+	if phone.is_open:
+		_popup.visible = false
+		_waiting_message = {}
+		return
+	if not _waiting_message.is_empty() and visible and _fade.color.a < 0.1:
+		_show_message(_waiting_message)
+		_waiting_message = {}
+	if _popup.visible:
+		_popup_left -= delta
+		_popup.modulate.a = clampf(_popup_left / 0.6, 0.0, 1.0)
+		if _popup_left <= 0.0:
+			_popup.visible = false
+
+
+func _show_message(message: Dictionary) -> void:
+	_popup_sender.text = message.sender
+	_popup_text.text = message.text
+	_popup_left = POPUP_SECONDS
+	_popup.visible = true
+	_popup.modulate.a = 1.0
+	create_tween().tween_method(func(t: float) -> void:
+		_popup.offset_left = -POPUP_WIDTH - 24.0 + t
+		_popup.offset_right = -24.0 + t, POPUP_WIDTH + 40.0, 0.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	Cues.play(self, &"message", -8.0)
+
+
 ## The quest log at the top right: a short list of the titles of your active quests
 ## (the phone's Quests app has the descriptions). Hidden while there is no quest.
 ## The speech bubble and the shop container: they are on top of the other HUD parts (the shop in front of the bubble).
@@ -697,6 +784,9 @@ func _build_conversation_ui() -> void:
 	shop_panel = ShopPanel.new()
 	shop_panel.name = "ShopPanel"
 	$Root.add_child(shop_panel)
+	storage_panel = StoragePanel.new()
+	storage_panel.name = "StoragePanel"
+	$Root.add_child(storage_panel)
 
 
 ## A picture of a scene or model (a piece of furniture), tinted, rendered once.

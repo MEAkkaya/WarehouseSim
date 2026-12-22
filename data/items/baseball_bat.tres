@@ -1,17 +1,26 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://y0k3185uipb"]
 
-[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Script" uid="uid://bil08btb37d10" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="PackedScene" path="res://scenes/props/baseball_bat_model.tscn" id="2_model"]
+[ext_resource type="Script" uid="uid://dfbrvcn358vmk" path="res://scripts/data/melee_use.gd" id="3_use"]
+
+[sub_resource type="Resource" id="use"]
+script = ExtResource("3_use")
+damage_full = 28.0
+hit_stat = &"bat_hits"
 
 [resource]
 script = ExtResource("1_item")
 id = &"baseball_bat"
 display_name = "Baseball Bat"
-warehouse = false
+price = 30
 size = 4
 weight = 0.9
-price = 30
+warehouse = false
 model = ExtResource("2_model")
-hand_rotation_degrees = Vector3(-30, 0, -30)
+hand_rotation_degrees = Vector3(-30, 0, -22)
+use = SubResource("use")
+hand_grip = 0.14
+hand_offset = Vector3(0.21, -0.29, -0.42)
 placeholder_size = Vector3(0.07, 0.86, 0.07)
 placeholder_color = Color(0.78, 0.58, 0.33, 1)

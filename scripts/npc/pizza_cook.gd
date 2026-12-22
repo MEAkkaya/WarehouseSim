@@ -37,6 +37,18 @@ func _ready() -> void:
 	add_child(_guide)
 
 
+## The first time you talk he is after a driver, and gives you his number.
+func _greet(player: Player, dialogue: DialogueBox) -> void:
+	if Contacts.has(&"mario"):
+		await super._greet(player, dialogue)
+		return
+	await dialogue.say(person_name, "Hey, you got legs? I'm looking for a delivery driver.")
+	if not dialogue.is_open:
+		return
+	await dialogue.say(person_name, "Here, take my number. When I need an extra hand, I'll get in touch.")
+	Contacts.add(&"mario")
+
+
 func _extra_answers(player: Player, dialogue: DialogueBox) -> Array[Dictionary]:
 	var answers: Array[Dictionary] = []
 	match stage:

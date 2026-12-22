@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/civic/trophy_case.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(1.5, 2, 0.432)
+
+[node name="TrophyCase" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1, 0.006)
+shape = SubResource("s0")

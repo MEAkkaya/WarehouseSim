@@ -12,7 +12,7 @@ static func level() -> float:
 ## Is there water at this spot on the map (x, z)? `margin` keeps away from the shore (0.05 = 5% of the radius).
 static func is_water(point: Vector2, margin: float = 0.0) -> bool:
 	for lake in TownLayout.LAKES:
-		if TownLayout.ellipse_value(point, lake.center, lake.radius) < 1.0 - margin:
+		if TownLayout.lake_value(point, lake) < 1.0 - margin:
 			return true
 	return false
 

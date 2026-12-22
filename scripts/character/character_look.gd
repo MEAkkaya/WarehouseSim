@@ -17,6 +17,8 @@ const FEMALE_SKIPS := {&"face": ["stubble"], &"hair": ["receding"]}
 
 ## Which body model this person wears (one of BODIES).
 var body: StringName = &"male"
+## Worn on the head (an id of HeadAccessories, "" = nothing).
+var accessory: StringName = &""
 ## layer -> texture name ("" = nothing is painted for this layer).
 var textures: Dictionary = {}
 ## layer -> tint Color (multiplied into the texture).
@@ -42,6 +44,7 @@ func set_color(layer: StringName, color: Color) -> void:
 func duplicate_look() -> CharacterLook:
 	var copy := CharacterLook.new()
 	copy.body = body
+	copy.accessory = accessory
 	copy.textures = textures.duplicate()
 	copy.colors = colors.duplicate()
 	return copy
@@ -53,14 +56,14 @@ func equals(other: CharacterLook) -> bool:
 
 ## A text that is the same for two looks that look the same (the key of the material cache).
 func signature() -> String:
-	var parts: PackedStringArray = [String(body)]
+	var parts: PackedStringArray = [String(body), String(accessory)]
 	for layer in LAYERS:
 		parts.append("%s=%s#%s" % [layer, get_texture(layer), get_color(layer).to_html(false)])
 	return "|".join(parts)
 
 
 func to_dict() -> Dictionary:
-	var out := {"body": String(body)}
+	var out := {"body": String(body), "accessory": String(accessory)}
 	for layer in LAYERS:
 		out[String(layer)] = {"tex": get_texture(layer), "color": get_color(layer).to_html(false)}
 	return out
@@ -70,6 +73,7 @@ static func from_dict(data: Dictionary) -> CharacterLook:
 	var look := CharacterLook.new()
 	var saved_body := StringName(String(data.get("body", "male")))
 	look.body = saved_body if saved_body in BODIES else BODIES[0]
+	look.accessory = StringName(String(data.get("accessory", "")))
 	for layer in LAYERS:
 		var entry: Variant = data.get(String(layer))
 		if entry is Dictionary:

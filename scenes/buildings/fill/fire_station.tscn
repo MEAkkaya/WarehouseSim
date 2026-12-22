@@ -1,10 +1,37 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/fire_station.glb" id="r1"]
 [ext_resource type="Script" path="res://scripts/world/building_shell.gd" id="r2"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="r3"]
 [ext_resource type="Script" path="res://scripts/props/interior_prop.gd" id="r4"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="r5"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit0"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/trim_fire.glb" id="fit1"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/floor_concrete.png" id="fit2"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/fire_engine.tscn" id="fit3"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/bay_lines.glb" id="fit4"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/roller_inside.glb" id="fit5"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/fire_pole.tscn" id="fit6"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/turnout_rack.tscn" id="fit7"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/hose_rack.glb" id="fit8"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/fire_bell.glb" id="fit9"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/poster_fire.png" id="fit10"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/map_town.png" id="fit11"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/wall_clock.glb" id="fit12"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/notice_board.glb" id="fit13"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/strip_light.glb" id="fit14"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/stain.tscn" id="fit15"]
+
+[sub_resource type="StandardMaterial3D" id="fit_mat"]
+albedo_texture = ExtResource("fit2")
+roughness = 0.8
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="fit_floor"]
+material = SubResource("fit_mat")
+size = Vector3(17.4, 0.01, 12.4)
 
 [node name="FireStation" type="Node3D"]
 
@@ -17,6 +44,7 @@ script = ExtResource("r2")
 size = Vector2(18.0, 13.0)
 height = 9.4
 doors = Array[Vector3]([Vector3(5.8, 1.1, 2.2)])
+light_height = 5.0
 
 [node name="FrontDoor" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, 6.35)
@@ -97,7 +125,7 @@ script = ExtResource("r4")
 model_path = "res://assets/models/baked/desk.glb"
 
 [node name="Pallet" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -2)
 script = ExtResource("r4")
 model_path = "res://assets/models/baked/pallet.glb"
 solid = false
@@ -111,3 +139,88 @@ pants = Color(0.15, 0.17, 0.25, 1)
 greeting = PackedStringArray("Nothing is on fire. Please keep it that way.")
 small_talk = PackedStringArray("The truck is out on a call. It has been out on a call for a while.")
 farewell = PackedStringArray("Stay safe.")
+
+[node name="Fit" type="Node3D" parent="."]
+script = ExtResource("fit0")
+casts_shadows = false
+
+[node name="Trim" parent="Fit" instance=ExtResource("fit1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="FitFloor" type="MeshInstance3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.019, 0)
+mesh = SubResource("fit_floor")
+
+[node name="FireEngine" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.2, 0, 1.6)
+
+[node name="BayLines" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.2, 0.028, 1.6)
+
+[node name="FireEngine2" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.2, 0, 1.6)
+
+[node name="BayLines2" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.2, 0.028, 1.6)
+
+[node name="RollerInside" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(-1.17, 0, 0, 0, 1.27, 0, -0, 0, -1, -4.9, 0, 6.17)
+
+[node name="RollerInside2" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(-1.17, 0, 0, 0, 1.27, 0, -0, 0, -1, 0.7, 0, 6.17)
+
+[node name="FirePole" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.6, 0, -2.8)
+
+[node name="TurnoutRack" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.33, 0, 0.2)
+
+[node name="HoseRack" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.68, 1.6, -1.5)
+
+[node name="HoseRack2" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.68, 1.6, -3.2)
+
+[node name="FireBell" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 2.7, -6.18)
+
+[node name="PosterFire" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.4, 2.3, -6.18)
+pixel_size = 0.002474
+double_sided = false
+shaded = true
+texture = ExtResource("fit10")
+
+[node name="TownMap" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.2, 2.3, -6.18)
+pixel_size = 0.002344
+double_sided = false
+shaded = true
+texture = ExtResource("fit11")
+
+[node name="WallClock" parent="Fit" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 3.3, -6.18)
+
+[node name="NoticeBoard" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.68, 1.7, 1.4)
+
+[node name="StripLight" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.9, 5, 1.5)
+
+[node name="StripLight2" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.2, 5, 1.5)
+
+[node name="StripLight3" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.5, 5, 1.5)
+
+[node name="StripLight4" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 5, -4)
+
+[node name="StripLight5" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 5, -4)
+
+[node name="Stain" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.2, 0.026, 3.8)
+
+[node name="Stain2" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(0.390731, 0, 0.920505, 0, 1, 0, -0.920505, 0, 0.390731, 0.4, 0.026, -0.6)

@@ -1,7 +1,8 @@
 # Sounds
 
 The game ships **without any sound effects**. Every place that should make a noise asks for one by name; put a file called
-`<name>.ogg`, `<name>.wav` or `<name>.mp3` into **`assets/sounds/`** and it plays. No file means silence. Nothing else to
+`<name>.ogg`, `<name>.wav` or `<name>.mp3` into **`assets/sounds/`** (or any folder inside it: names must be unique) and it
+plays. No file means silence. Nothing else to
 wire up (`Cues`, scripts/core/cues.gd). The volume and pitch of each call are set where it is played; adjust them there if a
 recording comes out too loud or quiet.
 
@@ -25,6 +26,13 @@ recording comes out too loud or quiet.
 | `rumble` | an aftershock (about 2 s) | yours |
 | `squeak` | the rat | from the rat |
 
+## Weapons and golf
+| Name | When |
+|---|---|
+| `swing` | the bat or the club swung |
+| `swing_hit` | it (or a flying golf ball) lands on a person, a car or a prop |
+| `golf_hit` | the club strikes the ball (pitch follows how hard) |
+
 ## Fishing and water
 | Name | When |
 |---|---|
@@ -37,11 +45,40 @@ recording comes out too loud or quiet.
 ## Skateboard
 | Name | When |
 |---|---|
+| `ride_loop` | the backing loop while you are on the board (looped by the game, pitch never changes) |
+| `combo_fail` | a combo is lost: you crash, land crooked or go into the water with it open |
 | `deck_roll` | rolling (restarts when it ends, so set Loop on import; volume and pitch follow the speed) |
 | `deck_grind` | grinding (same) |
 | `deck_push` | a push of the foot |
 | `deck_pop` | the jump off the tail (quieter and higher for an extra flip in the air) |
 | `deck_land` | landing, locking onto a grind, coming off |
+
+### Trick sounds (one per trick, 29 files, in `assets/sounds/skateboard/tricks/`)
+
+Heard when the trick's name pops up: a flip when the board is back under your feet, a grab once you have hold of it, a
+grind as you lock on, spins and air bonuses on landing. Tricks that count at the same moment play one after another,
+0.13 s apart (**Trick sounds** on the skateboard: `riff_gap`, `riff_volume_db`). The pitch is never changed, and the
+"Switch" and "Wire" versions use the same file as the plain trick.
+
+| Flips | Grabs | Grinds | Spins | Others |
+|---|---|---|---|---|
+| `trick_ollie` | `trick_indy_grab` | `trick_50_50` | `trick_180` | `trick_manual` |
+| `trick_kickflip` | `trick_melon_grab` | `trick_5_0` | `trick_360` | `trick_nose_manual` |
+| `trick_heelflip` | `trick_nose_grab` | `trick_nosegrind` | `trick_540` | `trick_powerslide` |
+| `trick_shove_it` | `trick_tail_grab` | `trick_boardslide` | `trick_720` (and more) | `trick_vert_air` |
+| `trick_front_shove` | `trick_jesus_pose` | `trick_crooked` | | `trick_big_air` |
+| `trick_varial_flip` | | | | `trick_drop` |
+| `trick_360_flip` | | | | |
+| `trick_double_kickflip` | | | | |
+| `trick_coffin_ride` (a lesson, on the ground) | | | | |
+
+So that any order sounds like music: one key and tuning for all of them (E minor pentatonic suits grunge), no silence
+before the attack, under a second each, and about the same loudness.
+
+## Cool Kids event
+| Name | When |
+|---|---|
+| `checkpoint` | a gate of the BMX run is taken |
 
 ## Cars
 | Name | When |
@@ -54,6 +91,7 @@ recording comes out too loud or quiet.
 | `car_crash` | hitting something (louder the harder) |
 | `car_explosion` | the burning car blowing up |
 | `car_fire` | a car catches fire (add a loop if you like) |
+| `message` | a phone message pops up |
 | `pizza_failed` | a pizza order ran 100 s late and the box was taken from you |
 | `smash_metal` | a sign, lamp, hydrant or traffic light going over |
 | `smash_wood` | a bench breaking |

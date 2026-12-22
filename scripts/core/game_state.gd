@@ -15,6 +15,9 @@ signal money_moved(amount: int, what: String)
 signal energy_changed(energy: float, max_energy: float)
 ## Emitted every time the in-game MINUTE changes (not every frame).
 signal time_changed
+## The town can be put straight again: you are somewhere you cannot see it change (at home, at work, asleep). Things that
+## come and go with the date are built or removed now (see CoolKidsSite).
+signal world_refreshed
 ## Emitted when a new day starts (at midnight).
 signal day_started(day: int)
 ## Emitted when the player clocks in (true) or out (false).
@@ -238,6 +241,11 @@ func exert(amount: float) -> void:
 func restore_energy(amount: float) -> void:
 	energy = clampf(energy + amount, 0.0, max_energy)
 	energy_changed.emit(energy, max_energy)
+
+
+## See `world_refreshed`.
+func refresh_world() -> void:
+	world_refreshed.emit()
 
 
 ## Takes tiredness away (sleep, a break, coffee...).
@@ -493,6 +501,10 @@ func reset() -> void:
 	Achievements.reset()
 	Garage.reset()
 	Quests.reset()
+	Messages.reset()
+	Contacts.reset()
+	CoolKids.reset()
+	HomeStorage.reset()
 	_reset_shift_pay()
 	SaveGame.pending_vehicles = {}
 	Weather.reset()

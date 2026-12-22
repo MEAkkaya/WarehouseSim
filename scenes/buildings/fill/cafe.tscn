@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/cafe.glb" id="r1"]
 [ext_resource type="Script" path="res://scripts/world/building_shell.gd" id="r2"]
@@ -10,6 +10,30 @@
 [ext_resource type="Resource" path="res://data/items/croissant.tres" id="r8"]
 [ext_resource type="Resource" path="res://data/items/donut.tres" id="r9"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="r10"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/floor_oak.png" id="fit0"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit1"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/trim_cafe.glb" id="fit2"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/shelf_cafe.tscn" id="fit3"]
+[ext_resource type="PackedScene" path="res://assets/models/diner/diner_menu_board.glb" id="fit4"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/menu_cafe.png" id="fit5"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/painting_hills.glb" id="fit6"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/painting_sea.glb" id="fit7"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/hanging_plant.glb" id="fit8"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/rug_woven.glb" id="fit9"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/plant_tub.tscn" id="fit10"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/lamp_copper.glb" id="fit11"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/wall_lantern.glb" id="fit12"]
+
+[sub_resource type="StandardMaterial3D" id="fit_mat"]
+albedo_texture = ExtResource("fit0")
+roughness = 0.7
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="fit_floor"]
+material = SubResource("fit_mat")
+size = Vector3(7.5, 0.02, 7.5)
 
 [node name="Cafe" type="Node3D"]
 
@@ -40,7 +64,7 @@ model_path = "res://assets/models/baked/prep_unit.glb"
 [node name="CoffeeMachine" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -3.6)
 script = ExtResource("r5")
-model_path = "res://assets/models/baked/coffee_machine.glb"
+model_path = "res://assets/models/shopfit/espresso_machine.glb"
 solid = false
 lift = 0.94
 
@@ -58,78 +82,71 @@ model_path = "res://assets/models/baked/fridge.glb"
 [node name="CounterA" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -1.9)
 script = ExtResource("r5")
-model_path = "res://assets/models/baked/market_checkout.glb"
+model_path = "res://assets/models/shopfit/counter_pastry.glb"
 
 [node name="CounterB" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0, -1.9)
 script = ExtResource("r5")
-model_path = "res://assets/models/baked/market_checkout.glb"
-
-[node name="Register" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.4, 0, -1.9)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/register.glb"
-solid = false
-lift = 1.1
+model_path = "res://assets/models/shopfit/counter_wood.glb"
 
 [node name="Table1" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, 1.5)
 script = ExtResource("r5")
-model_path = "res://assets/models/table.glb"
-scale_factor = 0.42
+model_path = "res://assets/models/pizzeria/table.glb"
+scale_factor = 1.0
 
 [node name="Chair1A" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.65, 0, 1.5)
 script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
+model_path = "res://assets/models/pizzeria/chair.glb"
+scale_factor = 1.0
 collider_fit = 0.7
 
 [node name="Chair1B" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.95, 0, 1.5)
 script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
+model_path = "res://assets/models/pizzeria/chair.glb"
+scale_factor = 1.0
 collider_fit = 0.7
 
 [node name="Table2" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, 1.5)
 script = ExtResource("r5")
-model_path = "res://assets/models/table.glb"
-scale_factor = 0.42
+model_path = "res://assets/models/pizzeria/table.glb"
+scale_factor = 1.0
 
 [node name="Chair2A" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.95, 0, 1.5)
 script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
+model_path = "res://assets/models/pizzeria/chair.glb"
+scale_factor = 1.0
 collider_fit = 0.7
 
 [node name="Chair2B" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.65, 0, 1.5)
 script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
+model_path = "res://assets/models/pizzeria/chair.glb"
+scale_factor = 1.0
 collider_fit = 0.7
 
 [node name="Table3" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -0.2)
 script = ExtResource("r5")
-model_path = "res://assets/models/table.glb"
-scale_factor = 0.42
+model_path = "res://assets/models/pizzeria/table.glb"
+scale_factor = 1.0
 
 [node name="Chair3A" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.65, 0, -0.2)
 script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
+model_path = "res://assets/models/pizzeria/chair.glb"
+scale_factor = 1.0
 collider_fit = 0.7
 
 [node name="Chair3B" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.95, 0, -0.2)
 script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
+model_path = "res://assets/models/pizzeria/chair.glb"
+scale_factor = 1.0
 collider_fit = 0.7
 
 [node name="Plant" type="StaticBody3D" parent="Interior"]
@@ -150,3 +167,66 @@ goods = Array[ExtResource("r6")]([ExtResource("r7"), ExtResource("r8"), ExtResou
 shop_title = "Cafe - what is hot?"
 shop_answer = "What is on the menu?"
 buy_stat = &"cafe_buys"
+
+[node name="Floor" type="MeshInstance3D" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.012, 0)
+mesh = SubResource("fit_floor")
+
+[node name="Fit" type="Node3D" parent="."]
+script = ExtResource("fit1")
+casts_shadows = false
+
+[node name="Trim" parent="Fit" instance=ExtResource("fit2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="ShelfCafe" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.6, 0, -3.52)
+
+[node name="MenuBoard" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.72, 1.8, -0.4)
+
+[node name="MenuText" type="Sprite3D" parent="Fit"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.69, 1.8, -0.4)
+pixel_size = 0.001556
+double_sided = false
+texture = ExtResource("fit5")
+
+[node name="PaintingHills" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.73, 1.75, -2.2)
+
+[node name="PaintingSea" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.73, 1.75, 0.7)
+
+[node name="HangingPlant" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.9, 2.95, 2.9)
+
+[node name="HangingPlant2" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.9, 2.95, 2.9)
+
+[node name="RugWoven" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.02, 1.5)
+
+[node name="PlantTub" parent="Fit" instance=ExtResource("fit10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.3, 0, 3.3)
+
+[node name="LampCopper" parent="Fit" instance=ExtResource("fit11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.8, 2.95, 1.5)
+
+[node name="LampCopper2" parent="Fit" instance=ExtResource("fit11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.8, 2.95, 1.5)
+
+[node name="LampCopper3" parent="Fit" instance=ExtResource("fit11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.8, 2.95, -0.2)
+
+[node name="LampCopper4" parent="Fit" instance=ExtResource("fit11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.4, 2.95, -1.9)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit1")
+casts_shadows = false
+
+[node name="WallLantern" parent="Outside" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.98, 2.1, 4)
+
+[node name="WallLantern2" parent="Outside" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.98, 2.1, 4)

@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/shop/racket_wall.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1.66, 2.4, 0.16)
+
+[node name="RacketWall" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.2, 0.08)
+shape = SubResource("shape")

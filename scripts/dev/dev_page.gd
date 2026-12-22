@@ -39,6 +39,7 @@ const PLACES := [
 	{"name": "Fishing shop and pier", "at": Vector2(176, 92.5), "look": Vector2(176, 104)},
 	{"name": "Gambling flat (apartments)", "at": Vector2(41.7, 138.0), "look": Vector2(41.7, 130.0)},
 	{"name": "Park", "at": Vector2(-46, 128), "look": Vector2(-46, 110)},
+	{"name": "Cool Kids field", "at": Vector2(207, 79.6), "look": Vector2(230, 70)},
 ]
 
 var player: Player = null
@@ -63,6 +64,11 @@ func _ready() -> void:
 	warning.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
 	_clock_label = _label(column, "")
 	_position_label = _label(column, "")
+
+	_section(column, "Cool Kids event")
+	var cool := _grid(column)
+	_button(cool, "Skip to the event", _skip_to_event)
+	_button(cool, "BMX course editor", func() -> void: CourseEditor.open(player))
 
 	_section(column, "Time")
 	var time := _grid(column)
@@ -163,6 +169,13 @@ func _process(_delta: float) -> void:
 # ---- Cheats --------------------------------------------------------------------------------
 
 ## Moves the clock forward to the next time it is `hour` (a whole day when it already is).
+## On to the morning of the next Cool Kids day, and build the event.
+func _skip_to_event() -> void:
+	while not CoolKids.is_on():
+		GameState.advance_hours(24.0)
+	GameState.refresh_world()
+
+
 func _skip_to(hour: float) -> void:
 	var wait := fposmod(hour - GameState.hour, 24.0)
 	if wait < 0.01:

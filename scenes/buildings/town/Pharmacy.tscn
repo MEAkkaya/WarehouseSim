@@ -1,6 +1,5 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=45 format=3]
 
-[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="Resource" path="res://data/items/painkillers.tres" id="item_painkillers"]
 [ext_resource type="Script" path="res://scripts/props/shop_stand.gd" id="shop_stand"]
@@ -10,21 +9,34 @@
 [ext_resource type="Resource" path="res://data/items/vita_pills.tres" id="item_vita_pills"]
 [ext_resource type="Resource" path="res://data/items/wakeup_pills.tres" id="item_wakeup_pills"]
 [ext_resource type="Resource" path="res://data/items/focus_pills.tres" id="item_focus_pills"]
-[ext_resource type="PackedScene" path="res://scenes/props/wall_shelf.tscn" id="wall_shelf"]
 [ext_resource type="PackedScene" path="res://assets/models/buildings/pharmacy_shell.glb" id="shell_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/pharmacy.glb" id="x_pharmacy"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/pharmacy.glb" id="bk_pharmacy"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/pharmacy_counter.glb" id="bk_pharmacy_counter"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/pharmacy_interior.glb" id="bk_pharmacy_interior"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/fridge_2.glb" id="bk_fridge_2"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/pharmacy_back_run.glb" id="bk_pharmacy_back_run"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/pharmacy_west_run.glb" id="bk_pharmacy_west_run"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/pharmacy_east_run.glb" id="bk_pharmacy_east_run"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/floor_green.png" id="fit0"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/stand_white_95_85.tscn" id="fit1"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/counter_white.glb" id="fit2"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit3"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/trim_pharmacy.glb" id="fit4"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/shelf_pharmacy.tscn" id="fit5"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/banner_pharmacy.png" id="fit6"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/poster_health.png" id="fit7"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/waiting_chairs.tscn" id="fit8"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/scale.tscn" id="fit9"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/plant_tub.tscn" id="fit10"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/basket_stack.glb" id="fit11"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/planter.tscn" id="fit12"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/wall_lantern.glb" id="fit13"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/bench.tscn" id="fit14"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/bins.tscn" id="fit15"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
-albedo_color = Color(0.74, 0.7, 0.64, 1)
-roughness = 0.8
+albedo_texture = ExtResource("fit0")
+roughness = 0.45
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="M_glass"]
 albedo_color = Color(0.6, 0.78, 0.85, 0.22)
@@ -184,70 +196,76 @@ door_name = "pharmacy door"
 [node name="Interior" type="Node3D" parent="."]
 
 [node name="Stand" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -3.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -3.03)
 script = ExtResource("shop_stand")
 item = ExtResource("item_painkillers")
 display_count = 4
 color = Color(0.88, 0.9, 0.9, 1)
 size = Vector3(0.95, 0.85, 0.5)
+fixture = ExtResource("fit1")
 
 [node name="Stand2" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, -3.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, -3.03)
 script = ExtResource("shop_stand")
 item = ExtResource("item_bandages")
 display_count = 4
 color = Color(0.88, 0.9, 0.9, 1)
 size = Vector3(0.95, 0.85, 0.5)
+fixture = ExtResource("fit1")
 
 [node name="Stand3" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -3.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -3.03)
 script = ExtResource("shop_stand")
 item = ExtResource("item_first_aid_kit")
 display_count = 4
 color = Color(0.88, 0.9, 0.9, 1)
 size = Vector3(0.95, 0.85, 0.5)
+fixture = ExtResource("fit1")
 
 [node name="Stand4" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.03)
 script = ExtResource("shop_stand")
 item = ExtResource("item_cough_syrup")
 display_count = 4
 color = Color(0.88, 0.9, 0.9, 1)
 size = Vector3(0.95, 0.85, 0.5)
+fixture = ExtResource("fit1")
 
 [node name="Stand5" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -3.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -3.03)
 script = ExtResource("shop_stand")
 item = ExtResource("item_vita_pills")
 display_count = 4
 color = Color(0.88, 0.9, 0.9, 1)
 size = Vector3(0.95, 0.85, 0.5)
+fixture = ExtResource("fit1")
 
 [node name="Stand6" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -3.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -3.03)
 script = ExtResource("shop_stand")
 item = ExtResource("item_wakeup_pills")
 display_count = 4
 color = Color(0.88, 0.9, 0.9, 1)
 size = Vector3(0.95, 0.85, 0.5)
+fixture = ExtResource("fit1")
 
 [node name="Stand7" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, -3.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, -3.03)
 script = ExtResource("shop_stand")
 item = ExtResource("item_focus_pills")
 display_count = 4
 color = Color(0.88, 0.9, 0.9, 1)
 size = Vector3(0.95, 0.85, 0.5)
+fixture = ExtResource("fit1")
 
 [node name="Counter" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.525, 1.1)
 
-[node name="Model" parent="Interior/Counter" instance=ExtResource("bk_pharmacy_counter")]
+[node name="Model" parent="Interior/Counter" instance=ExtResource("fit2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.53, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Interior/Counter"]
 shape = SubResource("BS_50")
-
-[node name="Model" parent="Interior" instance=ExtResource("bk_pharmacy_interior")]
 
 [node name="Fridge" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.3, 0.95, -2.45)
@@ -257,93 +275,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Interior/Fridge"]
 shape = SubResource("BS_54")
-
-[node name="BackRun" type="Node3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.73)
-
-[node name="Shelf" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 1.3, 0)
-
-[node name="Model" parent="Interior/BackRun" instance=ExtResource("bk_pharmacy_back_run")]
-
-[node name="Shelf2" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 1.75, 0)
-
-[node name="Shelf3" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 2.2, 0)
-
-[node name="Shelf4" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.3, 0)
-
-[node name="Shelf5" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.75, 0)
-
-[node name="Shelf6" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 2.2, 0)
-
-[node name="Shelf7" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.3, 0)
-
-[node name="Shelf8" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.75, 0)
-
-[node name="Shelf9" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 2.2, 0)
-
-[node name="Shelf10" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 1.3, 0)
-
-[node name="Shelf11" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 1.75, 0)
-
-[node name="Shelf12" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 2.2, 0)
-
-[node name="WestRun" type="Node3D" parent="Interior"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.73, 0, 0.3)
-
-[node name="Shelf" parent="Interior/WestRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.1, 0)
-
-[node name="Model" parent="Interior/WestRun" instance=ExtResource("bk_pharmacy_west_run")]
-
-[node name="Shelf2" parent="Interior/WestRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.6, 0)
-
-[node name="Shelf3" parent="Interior/WestRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 2.1, 0)
-
-[node name="Shelf4" parent="Interior/WestRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.1, 0)
-
-[node name="Shelf5" parent="Interior/WestRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.6, 0)
-
-[node name="Shelf6" parent="Interior/WestRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 2.1, 0)
-
-[node name="EastRun" type="Node3D" parent="Interior"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.73, 0, -0.9)
-
-[node name="Shelf" parent="Interior/EastRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.1, 0)
-
-[node name="Model" parent="Interior/EastRun" instance=ExtResource("bk_pharmacy_east_run")]
-
-[node name="Shelf2" parent="Interior/EastRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.6, 0)
-
-[node name="Shelf3" parent="Interior/EastRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 2.1, 0)
-
-[node name="Shelf4" parent="Interior/EastRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.1, 0)
-
-[node name="Shelf5" parent="Interior/EastRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.6, 0)
-
-[node name="Shelf6" parent="Interior/EastRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 2.1, 0)
 
 [node name="Lights" type="Node3D" parent="."]
 
@@ -371,3 +302,82 @@ pants = Color(0.25, 0.3, 0.4, 1)
 greeting = PackedStringArray("Welcome to the pharmacy.", "Painkillers are on the left, the strong stuff is behind me. Please do not ask about the strong stuff.")
 small_talk = PackedStringArray("Pills only fix the symptom. Sleep fixes the rest.", "Coffee does not count as rest, whatever the Company says.", "Bandages are cheap. Falling off a skateboard is not.")
 farewell = PackedStringArray("Stay healthy. It is cheaper.")
+
+[node name="Fit" type="Node3D" parent="."]
+script = ExtResource("fit3")
+casts_shadows = false
+
+[node name="Trim" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="ShelfPharmacy" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.15, 0, -3.52)
+
+[node name="ShelfPharmacy2" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.05, 0, -3.52)
+
+[node name="ShelfPharmacy3" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.05, 0, -3.52)
+
+[node name="ShelfPharmacy4" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.15, 0, -3.52)
+
+[node name="ShelfPharmacy5" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.52, 0, 0)
+
+[node name="ShelfPharmacy6" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.52, 0, 2.1)
+
+[node name="ShelfPharmacy7" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.52, 0, -2.2)
+
+[node name="ShelfPharmacy8" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.52, 0, -0.1)
+
+[node name="Banner" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 2.86, -3.73)
+pixel_size = 0.002000
+double_sided = false
+texture = ExtResource("fit6")
+shaded = true
+
+[node name="PosterHealth" type="Sprite3D" parent="Fit"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.73, 1.85, 2.3)
+pixel_size = 0.001167
+double_sided = false
+texture = ExtResource("fit7")
+shaded = true
+
+[node name="WaitingChairs" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.75, 0, 3.37)
+
+[node name="Scale" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 1.65, 0, 3.35)
+
+[node name="PlantTub" parent="Fit" instance=ExtResource("fit10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.3, 0, 3.35)
+
+[node name="BasketStack" parent="Fit" instance=ExtResource("fit11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.3, 0, 3.4)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit3")
+casts_shadows = false
+
+[node name="Planter" parent="Outside" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.3, 0, 4.42)
+
+[node name="Planter2" parent="Outside" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.3, 0, 4.42)
+
+[node name="WallLantern" parent="Outside" instance=ExtResource("fit13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.05, 2.15, 4)
+
+[node name="WallLantern2" parent="Outside" instance=ExtResource("fit13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.05, 2.15, 4)
+
+[node name="Bench" parent="Outside" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.7, 0, 4.45)
+
+[node name="Bins" parent="Outside" instance=ExtResource("fit15")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2, 0, -4.45)

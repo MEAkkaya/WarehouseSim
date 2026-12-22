@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/shop/round_rack.glb" id="model"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 0.62
+height = 1.5
+
+[node name="RoundRack" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.75, 0)
+shape = SubResource("shape")

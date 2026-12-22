@@ -1,6 +1,5 @@
-[gd_scene load_steps=62 format=3]
+[gd_scene load_steps=82 format=3]
 
-[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/desk.tscn" id="f_desk"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/chair.tscn" id="f_chair"]
@@ -17,10 +16,34 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/cash_stack.glb" id="bk_cash_stack"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/pallet.glb" id="bk_pallet"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit0"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/trim_bank.glb" id="fit1"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/floor_marble.png" id="fit2"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/pilaster.glb" id="fit3"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/writing_island.tscn" id="fit4"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/brochure_stand.tscn" id="fit5"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/bench_wait.tscn" id="fit6"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/plant_palm.tscn" id="fit7"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/portrait.glb" id="fit8"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/poster_bank.png" id="fit9"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/board_rates.png" id="fit10"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/wall_clock.glb" id="fit11"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/lamp_copper.glb" id="fit12"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/security_camera.glb" id="fit13"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/deposit_boxes.tscn" id="fit14"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/money_sacks.tscn" id="fit15"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/desk_clutter.glb" id="fit16"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/scuffs.tscn" id="fit17"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/planter.tscn" id="fit18"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/wall_lantern.glb" id="fit19"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="fit20"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
-albedo_color = Color(0.74, 0.7, 0.64, 1)
-roughness = 0.8
+albedo_texture = ExtResource("fit2")
+roughness = 0.35
+uv1_scale = Vector3(0.42, 0.42, 0.42)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="M_glass"]
 albedo_color = Color(0.6, 0.78, 0.85, 0.22)
@@ -870,3 +893,131 @@ pants = Color(0.15, 0.15, 0.18, 1)
 greeting = PackedStringArray("Welcome to the bank. Your balance is on your phone, and the cash machine is outside.", "Rent is due every Monday at midnight. It comes straight out of your account.")
 small_talk = PackedStringArray("Interest rates are very low today. They are always very low.", "Save some for rent. Spend the rest on a good bed.", "A bank account is just a very boring pocket.")
 farewell = PackedStringArray("Have a financially acceptable day.")
+
+[node name="Fit" type="Node3D" parent="."]
+script = ExtResource("fit0")
+casts_shadows = false
+
+[node name="Trim" parent="Fit" instance=ExtResource("fit1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="Pilaster" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.75, 0, -4)
+
+[node name="Pilaster2" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.75, 0, 0.2)
+
+[node name="Pilaster3" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.75, 0, 3.8)
+
+[node name="Pilaster4" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.75, 0, 0.2)
+
+[node name="Pilaster5" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.75, 0, 5.6)
+
+[node name="WritingIsland" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, 0, 2.6)
+
+[node name="BrochureStand" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.25, 0, 2.4)
+
+[node name="BenchWait" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.35, 0, 4.7)
+
+[node name="PlantPalm" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.2, 0, 6.2)
+
+[node name="PlantPalm2" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.2, 0, 6.2)
+
+[node name="PlantPalm3" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.2, 0, 3.4)
+
+[node name="PlantPalm4" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.9, 0, -0.4)
+
+[node name="Portrait" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.73, 2.3, -2)
+
+[node name="Portrait2" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.73, 2.3, -0.6)
+
+[node name="PosterBank" type="Sprite3D" parent="Fit"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.73, 1.85, 1.3)
+pixel_size = 0.002474
+double_sided = false
+shaded = true
+texture = ExtResource("fit9")
+
+[node name="Rates" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.2, 2.5, -6.73)
+pixel_size = 0.003125
+double_sided = false
+shaded = true
+texture = ExtResource("fit10")
+
+[node name="WallClock" parent="Fit" instance=ExtResource("fit11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.2, 2.95, -6.72)
+
+[node name="LampCopper" parent="Fit" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.5, 4.2, -0.5)
+
+[node name="LampCopper2" parent="Fit" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, 4.2, -0.5)
+
+[node name="LampCopper3" parent="Fit" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.5, 4.2, -0.5)
+
+[node name="SecurityCamera" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.7, 3.5, 5.5)
+
+[node name="SecurityCamera2" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.7, 3.5, 5.5)
+
+[node name="SecurityCamera3" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.7, 3.5, -5.8)
+
+[node name="DepositBoxes" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.55, 0, -4)
+
+[node name="MoneySacks" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.7, 0, -2.4)
+
+[node name="DeskClutter" parent="Fit" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0.77, -2.2)
+
+[node name="DeskClutter2" parent="Fit" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, 0.77, -2.2)
+
+[node name="DeskClutter3" parent="Fit" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0.77, -2.2)
+
+[node name="Scuffs" parent="Fit" instance=ExtResource("fit17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0.026, 2.2)
+
+[node name="Scuffs2" parent="Fit" instance=ExtResource("fit17")]
+transform = Transform3D(0.390731, 0, 0.920505, 0, 1, 0, -0.920505, 0, 0.390731, 0.5, 0.026, 4.8)
+
+[node name="Scuffs3" parent="Fit" instance=ExtResource("fit17")]
+transform = Transform3D(-0.694658, 0, 0.71934, 0, 1, 0, -0.71934, 0, -0.694658, 3.5, 0.026, 0.5)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit0")
+distance = 75.0
+
+[node name="Planter" parent="Outside" instance=ExtResource("fit18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.3, 0, 8.4)
+
+[node name="Planter2" parent="Outside" instance=ExtResource("fit18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.3, 0, 8.4)
+
+[node name="WallLantern" parent="Outside" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.7, 2.6, 7.12)
+
+[node name="WallLantern2" parent="Outside" instance=ExtResource("fit19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.7, 2.6, 7.02)
+
+[node name="Grime" parent="Outside" instance=ExtResource("fit20")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -5, 0.5, 7.07)
+size = Vector3(2.8, 0.24, 1)

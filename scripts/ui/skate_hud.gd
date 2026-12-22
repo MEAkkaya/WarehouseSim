@@ -30,10 +30,12 @@ var player_hud: PlayerHUD = null
 @onready var _best: Label = $Best
 
 var _combo: SkateCombo = null
+var _fisheye := SkateFisheye.new()
 var _shown_base: float = 0.0
 var _ending: Tween = null       # the banked / bailed animation
 var _mult_punch: Tween = null
 var _pops: int = 0
+var _moves: Label = null          # the moves learned from John and their keys
 var _combo_home: Array[float] = []   # where the combo sits in the scene (left, top, right, bottom offsets)
 
 
@@ -42,7 +44,34 @@ func _ready() -> void:
 	_combo_box.visible = false
 	_rating.visible = false
 	_best.visible = false
+	add_child(_fisheye)
 	_combo_home = [_combo_box.offset_left, _combo_box.offset_top, _combo_box.offset_right, _combo_box.offset_bottom]
+
+
+## The arrow signs of the learned moves' keys.
+const KEY_SIGNS := {&"trick_left": "\u2190", &"trick_right": "\u2192", &"trick_up": "\u2191", &"trick_down": "\u2193"}
+
+
+## While on the board: the moves you have learned, each beside its key.
+func show_moves(on: bool) -> void:
+	if _moves == null:
+		_moves = Label.new()
+		_moves.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_moves.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_moves.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_moves.offset_right = -24.0
+		_moves.offset_bottom = -90.0
+		_moves.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_moves.add_theme_font_size_override("font_size", 20)
+		_moves.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		_moves.add_theme_constant_override("outline_size", 6)
+		_moves.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_moves)
+	var lines: PackedStringArray = []
+	for i in CoolKids.lessons:
+		lines.append("%s  %s" % [Skateboard.NAMES[CoolKids.LESSONS[i]], KEY_SIGNS[CoolKids.LESSON_ACTIONS[i]]])
+	_moves.text = "\n".join(lines)
+	_moves.visible = on
 
 
 ## Shows `combo` from now on.
@@ -62,7 +91,9 @@ func watch(combo: SkateCombo) -> void:
 func _process(delta: float) -> void:
 	position.y = -OVER_HOTBAR if player_hud != null and player_hud.is_hotbar_visible() else 0.0
 	_pop_template.position.y = size.y * _pop_template.anchor_top - 40.0 - position.y
-	if _combo == null or not _combo.is_open():
+	var open := _combo != null and _combo.is_open()
+	_fisheye.points = float(_combo.total()) if open else 0.0
+	if not open:
 		return
 	_shown_base = move_toward(_shown_base, _combo.base, maxf(60.0, absf(_combo.base - _shown_base) * 9.0) * delta)
 	_base.text = _number(int(_shown_base))

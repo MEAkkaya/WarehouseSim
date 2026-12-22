@@ -5,8 +5,7 @@ extends Node3D
 ## chunk, hidden when far away), from your models in assets/models:
 ##   tree2.glb, bush1.glb, grass.glb     scattered over the open ground, thick in the woods,
 ##                                       a belt of trees along the world border
-## The SIDEWALKS are not made here: TownSidewalks (the Town/Sidewalks node) generates them
-## from the road lines (see scripts/world/town_sidewalks.gd).
+## The SIDEWALKS are not made here: they are the Sidewalk nodes under Town/Sidewalks
 ## Random but seeded: the same town every run. Change the numbers in the "Density"
 ## section to make it fuller or emptier.
 
@@ -145,15 +144,16 @@ func _mark_blocked() -> void:
 			_mark_circle(_blocked, rail[e].lerp(rail[e + 1], float(s) / steps), TownLayout.RAIL_HALF_WIDTH + 2.5)
 	# Lakes (and the beach round the first one).
 	for lake in TownLayout.LAKES:
-		var low := _cell_of(lake.center - lake.radius * 1.4)
-		var high := _cell_of(lake.center + lake.radius * 1.4)
+		var bounds := TownLayout.lake_bounds(lake).grow(maxf(lake.radius.x, lake.radius.y) * 0.4)
+		var low := _cell_of(bounds.position)
+		var high := _cell_of(bounds.end)
 		var limit := 1.4 if lake.beach else 1.08
 		for y in range(low.y, high.y + 1):
 			for x in range(low.x, high.x + 1):
 				var cell := Vector2i(x, y)
 				if _in_grid(cell):
 					var cell_centre := _origin + (Vector2(cell) + Vector2(0.5, 0.5)) * CELL
-					if TownLayout.ellipse_value(cell_centre, lake.center, lake.radius) < limit:
+					if TownLayout.lake_value(cell_centre, lake) < limit:
 						_blocked[_index(cell)] = 1
 
 
@@ -314,7 +314,7 @@ func _lake_shores(bushes: Array[Transform3D], grass: Array[Transform3D]) -> void
 			continue
 		for k in 160:
 			var angle := TAU * k / 160.0
-			var edge: Vector2 = lake.center + Vector2(cos(angle), sin(angle)) * lake.radius * _rng.randf_range(1.12, 1.3)
+			var edge: Vector2 = TownLayout.lake_point(lake, angle, _rng.randf_range(1.12, 1.3))
 			if k % 5 == 0:
 				_try_bush(edge, bushes)
 			_try_grass(edge, grass)

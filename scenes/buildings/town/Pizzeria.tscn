@@ -1,147 +1,732 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=81 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/buildings/pizzeria_shell.glb" id="r1"]
-[ext_resource type="Script" path="res://scripts/world/building_shell.gd" id="r2"]
-[ext_resource type="PackedScene" path="res://assets/models/signs/pizzeria.glb" id="r3"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/floor_checker.png" id="r0"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/floor_terracotta.png" id="r1"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/floor_cobble.png" id="r2"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/pizzeria_shell.glb" id="r3"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="r4"]
-[ext_resource type="Script" path="res://scripts/props/interior_prop.gd" id="r5"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/shop_door.glb" id="r5"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="r6"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/oven.tscn" id="r7"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/prep_table.tscn" id="r8"]
+[ext_resource type="PackedScene" path="res://assets/models/pizzeria/shelf_unit.glb" id="r9"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/peel_rack.tscn" id="r10"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/dough_mixer.tscn" id="r11"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/flour_sacks.tscn" id="r12"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/sink.tscn" id="r13"]
+[ext_resource type="PackedScene" path="res://assets/models/baked/fridge.glb" id="r14"]
+[ext_resource type="PackedScene" path="res://assets/models/pizzeria/lamp.glb" id="r15"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/counter.tscn" id="r16"]
+[ext_resource type="PackedScene" path="res://assets/models/pizzeria/menu_board.glb" id="r17"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/menu_pizza.png" id="r18"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/menu_sides.png" id="r19"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/sign_forno.png" id="r20"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/booth.tscn" id="r21"]
+[ext_resource type="PackedScene" path="res://assets/models/pizzeria/picture_frame.glb" id="r22"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/photo_first_day.png" id="r23"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/photo_nonna.png" id="r24"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/table.tscn" id="r25"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/chair.tscn" id="r26"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/jukebox.tscn" id="r27"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/coat_stand.tscn" id="r28"]
+[ext_resource type="PackedScene" path="res://assets/models/pizzeria/wine_rack.glb" id="r29"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/bench.tscn" id="r30"]
+[ext_resource type="PackedScene" path="res://assets/models/pizzeria/peel_wall.glb" id="r31"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/poster_coast.png" id="r32"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/poster_tomato.png" id="r33"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/photo_team.png" id="r34"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/certificate.png" id="r35"]
+[ext_resource type="PackedScene" path="res://assets/models/pizzeria/string_lights.glb" id="r36"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/doormat.glb" id="r37"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/planter.tscn" id="r38"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/a_frame.tscn" id="r39"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/wall_lantern.glb" id="r40"]
+[ext_resource type="PackedScene" path="res://assets/models/pizzeria/blade_sign.glb" id="r41"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/bike_rack.tscn" id="r42"]
+[ext_resource type="Texture2D" path="res://assets/textures/pizzeria/chalk_today.png" id="r43"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/pergola.tscn" id="r44"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/umbrella.tscn" id="r45"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/patio_wall.tscn" id="r46"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/wood_pile.tscn" id="r47"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/bins.tscn" id="r48"]
+[ext_resource type="PackedScene" path="res://scenes/props/pizzeria/scooter.tscn" id="r49"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/crates.tscn" id="r50"]
+[ext_resource type="Script" path="res://scripts/world/chimney_smoke.gd" id="r51"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="r52"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/leak.tscn" id="r53"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/stain.tscn" id="r54"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/crack.tscn" id="r55"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/soot.tscn" id="r56"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/flour.tscn" id="r57"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/scuffs.tscn" id="r58"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/mould.tscn" id="r59"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/pizzeria.glb" id="r60"]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+albedo_texture = ExtResource("r0")
+roughness = 0.55
+uv1_scale = Vector3(0.62, 0.62, 0.62)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="s1"]
+albedo_texture = ExtResource("r1")
+roughness = 0.75
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="s2"]
+albedo_texture = ExtResource("r2")
+roughness = 0.95
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="s3"]
+albedo_color = Color(0.56, 0.52, 0.46, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="s4"]
+material = SubResource("s1")
+size = Vector3(10.5, 0.02, 6.6)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = SubResource("s0")
+size = Vector3(10.5, 0.02, 3.9)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = SubResource("s2")
+size = Vector3(6.1, 0.024, 6.8)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = SubResource("s3")
+size = Vector3(0.45, 0.03, 1.75)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = SubResource("s2")
+size = Vector3(11, 0.016, 1.7)
+
+[sub_resource type="BoxShape3D" id="s9"]
+size = Vector3(7.45, 4, 0.25)
+
+[sub_resource type="BoxShape3D" id="s10"]
+size = Vector3(2.05, 4, 0.25)
+
+[sub_resource type="BoxShape3D" id="s11"]
+size = Vector3(1.5, 1.67, 0.25)
+
+[sub_resource type="BoxShape3D" id="s12"]
+size = Vector3(0.25, 4, 6.9)
+
+[sub_resource type="BoxShape3D" id="s13"]
+size = Vector3(0.25, 4, 2.5)
+
+[sub_resource type="BoxShape3D" id="s14"]
+size = Vector3(0.25, 1.65, 1.6)
+
+[sub_resource type="BoxShape3D" id="s15"]
+size = Vector3(0.25, 4, 11)
+
+[sub_resource type="BoxShape3D" id="s16"]
+size = Vector3(11, 4, 0.25)
+
+[sub_resource type="BoxShape3D" id="s17"]
+size = Vector3(2, 1.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="s18"]
+size = Vector3(11.4, 0.3, 11.4)
 
 [node name="Pizzeria" type="Node3D"]
 
-[node name="Shell" parent="." instance=ExtResource("r1")]
+[node name="Shell" parent="." instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="Floor" type="Node3D" parent="."]
+
+[node name="Dining" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.011, 1.95)
+mesh = SubResource("s4")
+
+[node name="Kitchen" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.011, -3.3)
+mesh = SubResource("s5")
+
+[node name="Patio" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.5, 0.006, 2.2)
+mesh = SubResource("s6")
+
+[node name="PatioStep" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.72, 0.012, 2.2)
+mesh = SubResource("s7")
+
+[node name="BackYard" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.004, -6.35)
+mesh = SubResource("s8")
 
 [node name="Walls" type="Node3D" parent="."]
-script = ExtResource("r2")
-size = Vector2(8.4, 9)
-height = 3.5
-doors = Array[Vector3]([Vector3(0, 1.3, 2.2)])
 
-[node name="NameSign" parent="." instance=ExtResource("r3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.26, 4.503)
+[node name="FrontLeft" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.775, 2, 5.375)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontLeft"]
+shape = SubResource("s9")
+
+[node name="FrontRight" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.475, 2, 5.375)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontRight"]
+shape = SubResource("s10")
+
+[node name="DoorHeader" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.7, 3.165, 5.375)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/DoorHeader"]
+shape = SubResource("s11")
+
+[node name="WestBack" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.375, 2, -2.05)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/WestBack"]
+shape = SubResource("s12")
+
+[node name="WestFront" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.375, 2, 4.25)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/WestFront"]
+shape = SubResource("s13")
+
+[node name="PatioHeader" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.375, 3.175, 2.2)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/PatioHeader"]
+shape = SubResource("s14")
+
+[node name="EastWall" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.375, 2, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/EastWall"]
+shape = SubResource("s15")
+
+[node name="BackWall" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 2, -5.375)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/BackWall"]
+shape = SubResource("s16")
+
+[node name="OvenBulge" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.9, 0.9, -5.75)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/OvenBulge"]
+shape = SubResource("s17")
 
 [node name="FrontDoor" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0, 4.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.98, 0, 5.375)
 script = ExtResource("r4")
-door_size = Vector2(1.3, 2.1)
+door_size = Vector2(1.44, 2.28)
 door_name = "pizzeria door"
+leaf_model = ExtResource("r5")
 
-[node name="Interior" type="Node3D" parent="."]
+[node name="Roof" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 4.45, 0)
 
-[node name="Oven" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0, -3.85)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/stove.glb"
-scale_factor = 1.15
+[node name="Collision" type="CollisionShape3D" parent="./Roof"]
+shape = SubResource("s18")
 
-[node name="OvenGrill" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -3.8)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/grill.glb"
+[node name="Kitchen" type="Node3D" parent="."]
+script = ExtResource("r6")
+casts_shadows = false
 
-[node name="PrepTable" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -3.85)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/prep_unit.glb"
+[node name="Oven" parent="Kitchen" instance=ExtResource("r7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.9, 0, -4.05)
 
-[node name="Fridge" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -3.85)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/fridge.glb"
+[node name="PrepTable" parent="Kitchen" instance=ExtResource("r8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.55, 0, -4.55)
 
-[node name="DisplayFridge" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -3.75)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/display_fridge.glb"
-scale_factor = 0.9
+[node name="ShelfUnit" parent="Kitchen" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.55, 0, -5.215)
 
-[node name="CounterA" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, -1.5)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/market_checkout.glb"
+[node name="PeelRack" parent="Kitchen" instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.15, 0, -5.21)
 
-[node name="CounterB" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0, -1.5)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/market_checkout.glb"
+[node name="DoughMixer" parent="Kitchen" instance=ExtResource("r11")]
+transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, 4.75, 0, -4.7)
 
-[node name="Register" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.9, 0, -1.5)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/register.glb"
-solid = false
-lift = 1.1
+[node name="FlourSacks" parent="Kitchen" instance=ExtResource("r12")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -4.6, 0, -4.75)
 
-[node name="Table1" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 2)
-script = ExtResource("r5")
-model_path = "res://assets/models/table.glb"
-scale_factor = 0.42
+[node name="FlourSacks2" parent="Kitchen" instance=ExtResource("r12")]
+transform = Transform3D(0.139173, 0, 0.990268, 0, 1, 0, -0.990268, 0, 0.139173, -4.7, 0, -2.35)
 
-[node name="Chair1A" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.35, 0, 2)
-script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
-collider_fit = 0.7
+[node name="Sink" parent="Kitchen" instance=ExtResource("r13")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.85, 0, -3.3)
 
-[node name="Chair1B" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.65, 0, 2)
-script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
-collider_fit = 0.7
+[node name="Fridge" parent="Kitchen" instance=ExtResource("r14")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.75, 0, -2.6)
 
-[node name="Table2" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 2)
-script = ExtResource("r5")
-model_path = "res://assets/models/table.glb"
-scale_factor = 0.42
+[node name="Lamp" parent="Kitchen" instance=ExtResource("r15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.55, 3.6, -4.2)
 
-[node name="Chair2A" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.65, 0, 2)
-script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
-collider_fit = 0.7
+[node name="Front" type="Node3D" parent="."]
+script = ExtResource("r6")
+casts_shadows = false
 
-[node name="Chair2B" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.35, 0, 2)
-script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
-collider_fit = 0.7
+[node name="Counter" parent="Front" instance=ExtResource("r16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.45, 0, -0.95)
 
-[node name="Table3" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0.2)
-script = ExtResource("r5")
-model_path = "res://assets/models/table.glb"
-scale_factor = 0.42
+[node name="MenuBoard" parent="Front" instance=ExtResource("r17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.95, 2.36, -1.17)
 
-[node name="Chair3A" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.35, 0, 0.2)
-script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
-collider_fit = 0.7
+[node name="MenuBoard2" parent="Front" instance=ExtResource("r17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.95, 2.36, -1.17)
 
-[node name="Chair3B" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.65, 0, 0.2)
-script = ExtResource("r5")
-model_path = "res://assets/models/chair.glb"
-scale_factor = 0.42
-collider_fit = 0.7
+[node name="MenuPizza" type="Sprite3D" parent="Front"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.95, 2.36, -1.143)
+pixel_size = 0.001875
+double_sided = false
+texture = ExtResource("r18")
+shaded = true
 
-[node name="WaitingBench" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.5, 0, 0.6)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/lobby_bench.glb"
+[node name="MenuSides" type="Sprite3D" parent="Front"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.95, 2.36, -1.143)
+pixel_size = 0.001875
+double_sided = false
+texture = ExtResource("r19")
+shaded = true
 
-[node name="Plant" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 3.7)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/pot_plant.glb"
+[node name="SignForno" type="Sprite3D" parent="Front"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.45, 2.82, -1.235)
+pixel_size = 0.002422
+double_sided = false
+texture = ExtResource("r20")
+shaded = true
 
-[node name="Vending" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.4, 0, 2.2)
-script = ExtResource("r5")
-model_path = "res://assets/models/baked/vending.glb"
+[node name="Lamp" parent="Front" instance=ExtResource("r15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.6, 3.6, -0.6)
+
+[node name="Lamp2" parent="Front" instance=ExtResource("r15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.5, 3.6, -0.6)
+
+[node name="Lamp3" parent="Front" instance=ExtResource("r15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, 3.6, -0.6)
+
+[node name="Dining" type="Node3D" parent="."]
+script = ExtResource("r6")
+casts_shadows = false
+
+[node name="Booth" parent="Dining" instance=ExtResource("r21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.45, 0, 1)
+
+[node name="Lamp" parent="Dining" instance=ExtResource("r15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.3, 3.6, 1)
+
+[node name="Booth2" parent="Dining" instance=ExtResource("r21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.45, 0, 3.6)
+
+[node name="Lamp2" parent="Dining" instance=ExtResource("r15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.3, 3.6, 3.6)
+
+[node name="PictureFrame" parent="Dining" instance=ExtResource("r22")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.22, 1.95, 2.32)
+
+[node name="PhotoFirstDay" type="Sprite3D" parent="Dining"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.208, 1.95, 2.32)
+pixel_size = 0.001917
+double_sided = false
+texture = ExtResource("r23")
+shaded = true
+
+[node name="PictureFrame2" parent="Dining" instance=ExtResource("r22")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.22, 1.95, 4.78)
+
+[node name="PhotoNonna" type="Sprite3D" parent="Dining"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.208, 1.95, 4.78)
+pixel_size = 0.001917
+double_sided = false
+texture = ExtResource("r24")
+shaded = true
+
+[node name="Table" parent="Dining" instance=ExtResource("r25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.6, 0, 4)
+
+[node name="Lamp3" parent="Dining" instance=ExtResource("r15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.6, 3.6, 4)
+
+[node name="Chair" parent="Dining" instance=ExtResource("r26")]
+transform = Transform3D(-0.034899, 0, -0.999391, 0, 1, 0, 0.999391, 0, -0.034899, -2.88, 0, 4)
+
+[node name="Chair2" parent="Dining" instance=ExtResource("r26")]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -4.27658, 0, 3.75375)
+
+[node name="Table2" parent="Dining" instance=ExtResource("r25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.9, 0, 0.75)
+
+[node name="Lamp4" parent="Dining" instance=ExtResource("r15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.9, 3.6, 0.75)
+
+[node name="Chair3" parent="Dining" instance=ExtResource("r26")]
+transform = Transform3D(-0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, -0.927184, -2.65375, 0, 1.42658)
+
+[node name="Chair4" parent="Dining" instance=ExtResource("r26")]
+transform = Transform3D(0.956305, 0, 0.292372, 0, 1, 0, -0.292372, 0, 0.956305, -3.14625, 0, 0.0734213)
+
+[node name="Table3" parent="Dining" instance=ExtResource("r25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.7, 0, 2.7)
+
+[node name="Lamp5" parent="Dining" instance=ExtResource("r15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.7, 3.6, 2.7)
+
+[node name="Chair5" parent="Dining" instance=ExtResource("r26")]
+transform = Transform3D(0.190809, 0, -0.981627, 0, 1, 0, 0.981627, 0, 0.190809, -0.0474584, 0, 2.39571)
+
+[node name="Chair6" parent="Dining" instance=ExtResource("r26")]
+transform = Transform3D(-0.275637, 0, 0.961262, 0, 1, 0, -0.961262, 0, -0.275637, -1.32354, 0, 3.06)
+
+[node name="Chair7" parent="Dining" instance=ExtResource("r26")]
+transform = Transform3D(-0.999391, 0, -0.034899, 0, 1, 0, 0.034899, 0, -0.999391, -0.574973, 0, 3.40906)
+
+[node name="Jukebox" parent="Dining" instance=ExtResource("r27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.9, 0, 0.4)
+
+[node name="CoatStand" parent="Dining" instance=ExtResource("r28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.45, 0, 4.95)
+
+[node name="WineRack" parent="Dining" instance=ExtResource("r29")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.215, 0.95, -0.66)
+
+[node name="Bench" parent="Dining" instance=ExtResource("r30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.25, 0, 4.95)
+
+[node name="PeelWall" parent="Dining" instance=ExtResource("r31")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.23, 2.55, 0.4)
+
+[node name="PosterCoast" type="Sprite3D" parent="Dining"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0.95, 2.05, 5.21)
+pixel_size = 0.001800
+double_sided = false
+texture = ExtResource("r32")
+shaded = true
+
+[node name="PosterTomato" type="Sprite3D" parent="Dining"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.205, 1.95, -2.05)
+pixel_size = 0.001650
+double_sided = false
+texture = ExtResource("r33")
+shaded = true
+
+[node name="PhotoTeam" type="Sprite3D" parent="Dining"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.205, 1.72, 3.45)
+pixel_size = 0.001833
+double_sided = false
+texture = ExtResource("r34")
+shaded = true
+
+[node name="Certificate" type="Sprite3D" parent="Dining"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.205, 2.55, 3.45)
+pixel_size = 0.001667
+double_sided = false
+texture = ExtResource("r35")
+shaded = true
+
+[node name="PictureFrame3" parent="Dining" instance=ExtResource("r22")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.215, 1.72, 3.45)
+
+[node name="PictureFrame4" parent="Dining" instance=ExtResource("r22")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.215, 2.55, 3.45)
+
+[node name="StringLights" parent="Dining" instance=ExtResource("r36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.8, 3.56, 4.9)
+
+[node name="StringLights2" parent="Dining" instance=ExtResource("r36")]
+transform = Transform3D(0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, 0.469472, 2.2, 3.56, 1.5)
+
+[node name="Outside" type="Node3D" parent="."]
+
+[node name="Doormat" parent="Outside" instance=ExtResource("r37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.7, 0.012, 5.95)
+
+[node name="Planter" parent="Outside" instance=ExtResource("r38")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.3, 0, 5.85)
+
+[node name="Planter2" parent="Outside" instance=ExtResource("r38")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.5, 0, 5.85)
+
+[node name="AFrame" parent="Outside" instance=ExtResource("r39")]
+transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, 0.95, 0, 6.05)
+
+[node name="WallLantern" parent="Outside" instance=ExtResource("r40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.55, 2.3, 5.5)
+
+[node name="WallLantern2" parent="Outside" instance=ExtResource("r40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.85, 2.3, 5.5)
+
+[node name="BladeSign" parent="Outside" instance=ExtResource("r41")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.2, 2.55, 5.5)
+
+[node name="BikeRack" parent="Outside" instance=ExtResource("r42")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.15, 0, 2.2)
+
+[node name="PosterCoastOut" type="Sprite3D" parent="Outside"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.53, 1.75, -0.45)
+pixel_size = 0.001500
+double_sided = false
+texture = ExtResource("r32")
+shaded = true
+
+[node name="Chalk" type="Sprite3D" parent="Outside"]
+transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, 1.01335, 0.52, 6.24497)
+pixel_size = 0.001167
+double_sided = false
+texture = ExtResource("r43")
+shaded = true
+
+[node name="ChalkBack" type="Sprite3D" parent="Outside"]
+transform = Transform3D(-0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, -0.951057, 0.886652, 0.52, 5.85503)
+pixel_size = 0.001167
+double_sided = false
+texture = ExtResource("r43")
+shaded = true
+
+[node name="Pergola" parent="Outside" instance=ExtResource("r44")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.55, 0, 1.15)
+
+[node name="StringLights" parent="Outside" instance=ExtResource("r36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.5, 2.55, -0.55)
+
+[node name="StringLights2" parent="Outside" instance=ExtResource("r36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.5, 2.55, 2.85)
+
+[node name="Table" parent="Outside" instance=ExtResource("r25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.5, 0, 0.3)
+
+[node name="Chair" parent="Outside" instance=ExtResource("r26")]
+transform = Transform3D(-0.358368, 0, -0.93358, 0, 1, 0, 0.93358, 0, -0.358368, -7.87646, 0, 0.66)
+
+[node name="Chair2" parent="Outside" instance=ExtResource("r26")]
+transform = Transform3D(0.190809, 0, 0.981627, 0, 1, 0, -0.981627, 0, 0.190809, -9.17658, 0, 0.0537455)
+
+[node name="Table2" parent="Outside" instance=ExtResource("r25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.9, 0, 2.7)
+
+[node name="Chair3" parent="Outside" instance=ExtResource("r26")]
+transform = Transform3D(0.48481, 0, -0.87462, 0, 1, 0, 0.87462, 0, 0.48481, -8.22342, 0, 2.45375)
+
+[node name="Chair4" parent="Outside" instance=ExtResource("r26")]
+transform = Transform3D(-0.48481, 0, 0.87462, 0, 1, 0, -0.87462, 0, -0.48481, -9.57658, 0, 2.94625)
+
+[node name="Table3" parent="Outside" instance=ExtResource("r25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.3, 0, 4.5)
+
+[node name="Chair5" parent="Outside" instance=ExtResource("r26")]
+transform = Transform3D(-0.017452, 0, -0.999848, 0, 1, 0, 0.999848, 0, -0.017452, -8.59094, 0, 4.62503)
+
+[node name="Chair6" parent="Outside" instance=ExtResource("r26")]
+transform = Transform3D(-0.325568, 0, 0.945519, 0, 1, 0, -0.945519, 0, -0.325568, -10.0091, 0, 4.62503)
+
+[node name="Umbrella" parent="Outside" instance=ExtResource("r45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.45, 0, 4.75)
+
+[node name="PatioWall" parent="Outside" instance=ExtResource("r46")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.45, 0, -0.35)
+
+[node name="PatioWall2" parent="Outside" instance=ExtResource("r46")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.45, 0, 1.27)
+
+[node name="PatioWall3" parent="Outside" instance=ExtResource("r46")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.45, 0, 2.89)
+
+[node name="PatioWall4" parent="Outside" instance=ExtResource("r46")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.45, 0, 4.51)
+
+[node name="PatioWall5" parent="Outside" instance=ExtResource("r46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.65, 0, -1.25)
+
+[node name="PatioWall6" parent="Outside" instance=ExtResource("r46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.07, 0, -1.25)
+
+[node name="PatioWall7" parent="Outside" instance=ExtResource("r46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.49, 0, -1.25)
+
+[node name="PatioWall8" parent="Outside" instance=ExtResource("r46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.3, 0, -1.25)
+
+[node name="PatioWall9" parent="Outside" instance=ExtResource("r46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.65, 0, 5.65)
+
+[node name="WoodPile" parent="Outside" instance=ExtResource("r47")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -0.6, 0, -5.5)
+
+[node name="Bins" parent="Outside" instance=ExtResource("r48")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 1.2, 0, -5.95)
+
+[node name="Scooter" parent="Outside" instance=ExtResource("r49")]
+transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, 4.6, 0, -6.45)
+
+[node name="FlourSacks" parent="Outside" instance=ExtResource("r12")]
+transform = Transform3D(-0.996195, 0, -0.087156, 0, 1, 0, 0.087156, 0, -0.996195, -4.75, 0, -5.92)
+
+[node name="Crates" parent="Outside" instance=ExtResource("r50")]
+transform = Transform3D(-0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, -0.965926, -4.3, 0, -6.5)
+
+[node name="ChimneySmoke" type="Node3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.9, 7.1, -4.45)
+script = ExtResource("r51")
+
+[node name="Wear" type="Node3D" parent="."]
+
+[node name="Grime" parent="Wear" instance=ExtResource("r52")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, -0, 1, 0, -3.6, 0.3, 5.55)
+size = Vector3(2.4, 0.24, 0.6)
+
+[node name="Grime2" parent="Wear" instance=ExtResource("r52")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, -0, 1, 0, -0.6, 0.3, 5.55)
+size = Vector3(2.4, 0.24, 0.6)
+
+[node name="Grime3" parent="Wear" instance=ExtResource("r52")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, -0, 1, 0, 4.6, 0.3, 5.55)
+size = Vector3(2.4, 0.24, 0.6)
+
+[node name="Grime4" parent="Wear" instance=ExtResource("r52")]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 5.55, 0.45, -3.4)
+size = Vector3(3.4, 0.24, 0.9)
+
+[node name="Grime5" parent="Wear" instance=ExtResource("r52")]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 5.55, 0.45, 0)
+size = Vector3(3.4, 0.24, 0.9)
+
+[node name="Grime6" parent="Wear" instance=ExtResource("r52")]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 5.55, 0.45, 3.4)
+size = Vector3(3.4, 0.24, 0.9)
+
+[node name="Grime7" parent="Wear" instance=ExtResource("r52")]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, -0, -1, 0, 1.6, 0.45, -5.55)
+size = Vector3(2.6, 0.24, 0.9)
+
+[node name="Grime8" parent="Wear" instance=ExtResource("r52")]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, -0, -1, 0, 4.4, 0.45, -5.55)
+size = Vector3(2.6, 0.24, 0.9)
+
+[node name="Leak" parent="Wear" instance=ExtResource("r53")]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 5.52, 2.9, -4.6)
+size = Vector3(0.6, 0.24, 1.9)
+
+[node name="Leak2" parent="Wear" instance=ExtResource("r53")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, -5.52, 3.1, -2.6)
+size = Vector3(0.6, 0.24, 1.6)
+
+[node name="Stain" parent="Wear" instance=ExtResource("r54")]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, -0, -1, 0, 4.4, 2.5, -5.52)
+size = Vector3(1.2, 0.24, 1.2)
+
+[node name="Crack" parent="Wear" instance=ExtResource("r55")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, -0, 1, 0, -5, 1.8, 5.52)
+size = Vector3(0.9, 0.24, 1.3)
+
+[node name="Crack2" parent="Wear" instance=ExtResource("r55")]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 5.52, 1.2, -3)
+size = Vector3(1, 0.24, 1.2)
+
+[node name="Soot" parent="Wear" instance=ExtResource("r56")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, -0, 1, 0, -2.9, 2.75, -5.2)
+size = Vector3(1.3, 0.24, 1.9)
+albedo_mix = 0.75
+
+[node name="Soot2" parent="Wear" instance=ExtResource("r56")]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, -0, -1, 0, -2.9, 3.9, -5.52)
+size = Vector3(1.1, 0.24, 1.3)
+albedo_mix = 0.55
+
+[node name="Flour" parent="Wear" instance=ExtResource("r57")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.9, 0.06, -2.6)
+size = Vector3(1.7, 0.24, 1.7)
+
+[node name="Flour2" parent="Wear" instance=ExtResource("r57")]
+transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, 0.4, 0.06, -3.7)
+size = Vector3(1.5, 0.24, 1.5)
+
+[node name="Flour3" parent="Wear" instance=ExtResource("r57")]
+transform = Transform3D(-0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, -0.34202, -0.6, 0.06, -2.3)
+size = Vector3(1.2, 0.24, 1.2)
+
+[node name="Flour4" parent="Wear" instance=ExtResource("r57")]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -1.9, 0.06, -4)
+size = Vector3(0.9, 0.24, 0.9)
+
+[node name="Scuffs" parent="Wear" instance=ExtResource("r58")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.7, 0.06, 4.3)
+size = Vector3(1.9, 0.24, 1.9)
+
+[node name="Scuffs2" parent="Wear" instance=ExtResource("r58")]
+transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 1.4, 0.06, 0.4)
+size = Vector3(2.2, 0.24, 2.2)
+
+[node name="Scuffs3" parent="Wear" instance=ExtResource("r58")]
+transform = Transform3D(-0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, -0.984808, -3.9, 0.06, 2.2)
+size = Vector3(1.6, 0.24, 1.6)
+
+[node name="Scuffs4" parent="Wear" instance=ExtResource("r58")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 2.7, 0.06, 6.2)
+size = Vector3(1.8, 0.24, 1.8)
+
+[node name="Mould" parent="Wear" instance=ExtResource("r59")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 5.23, 0.45, -2)
+size = Vector3(0.6, 0.24, 0.7)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Dining" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.4, 2.9, 2.4)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 1.5
+omni_range = 6
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Dining2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.2, 2.9, 2.4)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 1.5
+omni_range = 6
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Counter" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.5, 2.6, 0.1)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 1
+omni_range = 4.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Kitchen" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.6, 2.9, -3.4)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.1
+omni_range = 5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Fire" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.9, 1.45, -2.75)
+light_color = Color(1, 0.55, 0.22, 1)
+light_energy = 1.4
+omni_range = 3.6
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Patio" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.5, 2.3, 2.2)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.6
+omni_range = 4.8
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="NameSign" parent="." instance=ExtResource("r60")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.66, 5.56)

@@ -1,5 +1,6 @@
-[gd_scene load_steps=169 format=3]
+[gd_scene load_steps=170 format=3]
 
+[ext_resource type="Script" path="res://scripts/props/home_wardrobe.gd" id="home_wardrobe"]
 [ext_resource type="PackedScene" path="res://scenes/props/flat_door.tscn" id="flat_door"]
 [ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="PackedScene" path="res://scenes/props/home_bed.tscn" id="home_bed"]
@@ -1208,6 +1209,7 @@ transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, -4.9
 
 [node name="Wardrobe" parent="Flat3/Furniture" instance=ExtResource("wardrobe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 3, -3.54)
+script = ExtResource("home_wardrobe")
 
 [node name="Desk" parent="Flat3/Furniture" instance=ExtResource("desk")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.13, 3, 0)

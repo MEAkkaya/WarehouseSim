@@ -1,7 +1,6 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/props/seat.gd" id="seat_script"]
-[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="PackedScene" path="res://assets/models/buildings/pub_shell.glb" id="shell_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/pub.glb" id="x_pub"]
@@ -9,6 +8,15 @@
 [ext_resource type="PackedScene" path="res://assets/models/signs/pub_side.glb" id="x_pub_side"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/pub.glb" id="bk_pub"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/bench_seat_2.glb" id="bk_bench_seat_2"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit0"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/barrel.tscn" id="fit1"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/crates.tscn" id="fit2"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/anchor.tscn" id="fit3"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/a_frame.tscn" id="fit4"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/string_lights.glb" id="fit5"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/wall_lantern.glb" id="fit6"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="fit7"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/mould.tscn" id="fit8"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.74, 0.7, 0.64, 1)
@@ -193,3 +201,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 1.5, 6.03)
 
 [node name="HangingSign" parent="." instance=ExtResource("x_pub_side")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.103, 2.9, 5)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit0")
+distance = 75.0
+
+[node name="Barrel" parent="Outside" instance=ExtResource("fit1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, 0, 6.394)
+
+[node name="Barrel2" parent="Outside" instance=ExtResource("fit1")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, -2.75, 0, 6.444)
+
+[node name="Crates" parent="Outside" instance=ExtResource("fit2")]
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, 3.6, 0.45, 6.444)
+
+[node name="Anchor" parent="Outside" instance=ExtResource("fit3")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -4.4, 0, 6.344)
+
+[node name="AFrame" parent="Outside" instance=ExtResource("fit4")]
+transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, 1.6, 0, 7.094)
+
+[node name="StringLights" parent="Outside" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.15, 6.525)
+
+[node name="WallLantern" parent="Outside" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.35, 2.2, 7.02)
+
+[node name="WallLantern2" parent="Outside" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.35, 2.2, 7.02)
+
+[node name="Grime" parent="Outside" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -3, 0.5, 6)
+size = Vector3(2.8, 0.24, 1)
+
+[node name="Mould" parent="Outside" instance=ExtResource("fit8")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3.9, 0.7, 6)
+size = Vector3(1.4, 0.24, 1.2)

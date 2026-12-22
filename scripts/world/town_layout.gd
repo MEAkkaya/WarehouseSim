@@ -26,7 +26,7 @@ static var GAMBLING_SPOT := Vector2(41.7, 130.0)
 static var STATION_SPOT := Vector2(121.5, 108)
 
 ## ---- Filled by scan() from the nodes of the scene ----------------------------------
-## Roads: {name, width, points (PackedVector2Array), lift, lamps, poles, parking, center_line, dirt, guard} (TownRoad nodes of kind ROAD).
+## Roads: {name, width, points (PackedVector2Array), lift, lamps, poles, parking, center_line, dirt, guard, walk} (TownRoad nodes of kind ROAD).
 static var ROADS: Array[Dictionary] = []
 ## The tunnel portals (the nodes under Town/Tunnels): {spot (x, z of the portal), dir (x, z, the way
 ## the tunnel runs, away from the town)}.
@@ -34,7 +34,7 @@ static var TUNNELS: Array[Dictionary] = []
 ## The railway line (the TownRoad of kind RAIL).
 static var RAIL: PackedVector2Array = PackedVector2Array()
 const RAIL_HALF_WIDTH := 3.0
-## Lakes (TownLake nodes): {name, center, radius, beach}.
+## Lakes (TownLake nodes): {name, center, radius, axis (unit x of the lake: it may be turned), beach}.
 static var LAKES: Array[Dictionary] = []
 ## Farmland patches (the boxes under Town/Fields): {rect, color}.
 static var FIELDS: Array[Dictionary] = []
@@ -52,7 +52,7 @@ const KEEP_OUT: Array[Rect2] = [
 
 ## Grass grows here but no trees or bushes are scattered: the courtyard between the apartment blocks and the
 ## clinic's ambulance bay.
-const NO_TREES: Array[Rect2] = [Rect2(27, 92, 48, 50), Rect2(-10, 167, 21, 11)]
+const NO_TREES: Array[Rect2] = [Rect2(27, 92, 48, 50), Rect2(-10, 167, 21, 11), Rect2(207, 49, 50, 38)]
 
 # Sample points along roads/rail for fast "is this rectangle on a road?" checks.
 static var _road_samples: Array = []
@@ -90,14 +90,14 @@ static func scan(town: Node) -> void:
 			else:
 				ROADS.append({"name": String(road.name), "width": road.width, "points": line, "lift": road.lift,
 						"lamps": road.street_lamps, "poles": road.utility_poles, "parking": road.parking,
-						"center_line": road.center_line, "dirt": road.dirt, "guard": road.guard_rails})
+						"center_line": road.center_line, "dirt": road.dirt, "guard": road.guard_rails, "walk": road.sidewalks and not road.dirt})
 	var lakes := town.get_node_or_null("Lakes")
 	if lakes != null:
 		for node in lakes.get_children():
 			var lake := node as TownLake
 			if lake != null:
 				LAKES.append({"name": String(lake.name), "center": lake.get_center(),
-						"radius": lake.get_radius(), "beach": lake.beach})
+						"radius": lake.get_radius(), "axis": lake.get_axis(), "beach": lake.beach})
 	var fields := town.get_node_or_null("Fields")
 	if fields != null:
 		for node in fields.get_children():
@@ -149,6 +149,30 @@ static func ellipse_value(p: Vector2, center: Vector2, radius: Vector2) -> float
 	return ((p - center) / radius).length()
 
 
+## The same for a lake of LAKES, which may be turned: < 1 in its water, 1 on the shore line.
+static func lake_value(p: Vector2, lake: Dictionary) -> float:
+	var d: Vector2 = p - (lake.center as Vector2)
+	var axis: Vector2 = lake.axis
+	var radius: Vector2 = lake.radius
+	return Vector2(d.dot(axis) / radius.x, d.dot(axis.orthogonal() * -1.0) / radius.y).length()
+
+
+## The point of the shore line at `angle` (in the lake's own frame), `scale` times as far out.
+static func lake_point(lake: Dictionary, angle: float, scale: float = 1.0) -> Vector2:
+	var axis: Vector2 = lake.axis
+	var radius: Vector2 = lake.radius
+	return (lake.center as Vector2) + (axis * cos(angle) * radius.x - axis.orthogonal() * sin(angle) * radius.y) * scale
+
+
+## The rectangle (x, z) a lake covers, its turn included.
+static func lake_bounds(lake: Dictionary) -> Rect2:
+	var axis: Vector2 = lake.axis
+	var side := axis.orthogonal() * -1.0
+	var radius: Vector2 = lake.radius
+	var half := Vector2(Vector2(radius.x * axis.x, radius.y * side.x).length(), Vector2(radius.x * axis.y, radius.y * side.y).length())
+	return Rect2((lake.center as Vector2) - half, half * 2.0)
+
+
 ## Is `rect` free of roads, the railway, lakes and keep-out areas (all with a margin)?
 static func rect_is_clear(rect: Rect2, margin: float) -> bool:
 	if not BOUNDS.grow(-margin).encloses(rect):
@@ -165,7 +189,7 @@ static func rect_is_clear(rect: Rect2, margin: float) -> bool:
 		var radius: Vector2 = lake.radius
 		var limit := 1.0 + margin / minf(radius.x, radius.y)
 		for corner in corners:
-			if ellipse_value(corner, lake.center, radius) < limit:
+			if lake_value(corner, lake) < limit:
 				return false
 	return true
 

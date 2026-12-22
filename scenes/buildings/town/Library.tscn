@@ -1,6 +1,5 @@
-[gd_scene load_steps=54 format=3]
+[gd_scene load_steps=70 format=3]
 
-[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/table.tscn" id="f_table"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/chair.tscn" id="f_chair"]
@@ -32,10 +31,30 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/library_row_b_3.glb" id="bk_library_row_b_3"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/coffee_table_2.glb" id="bk_coffee_table_2"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit0"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/trim_library.glb" id="fit1"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/floor_oak.png" id="fit2"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/globe.tscn" id="fit3"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/card_catalog.tscn" id="fit4"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/book_cart.tscn" id="fit5"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/ladder_library.glb" id="fit6"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/reading_lamp.glb" id="fit7"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/rug_woven.glb" id="fit8"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/portrait.glb" id="fit9"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/sign_quiet.png" id="fit10"]
+[ext_resource type="Texture2D" path="res://assets/textures/civic/poster_read.png" id="fit11"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/wall_clock.glb" id="fit12"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/plant_palm.tscn" id="fit13"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/lamp_green.glb" id="fit14"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/return_box.glb" id="fit15"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/flower_bed.tscn" id="fit16"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
-albedo_color = Color(0.74, 0.7, 0.64, 1)
-roughness = 0.8
+albedo_texture = ExtResource("fit2")
+roughness = 0.6
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="M_glass"]
 albedo_color = Color(0.6, 0.78, 0.85, 0.22)
@@ -531,3 +550,88 @@ pants = Color(0.2, 0.2, 0.25, 1)
 greeting = PackedStringArray("Shh. Welcome to the Dog-Ear Library.", "Take your time. Nothing here is due back.")
 small_talk = PackedStringArray("The reading corner is the comfiest spot in town. The beanbags have seen things.", "Somebody keeps leaving books in the park. I choose to believe it is deliberate.", "Quiet is a feature, not a bug.")
 farewell = PackedStringArray("Come back whenever you need the quiet.")
+
+[node name="Fit" type="Node3D" parent="."]
+script = ExtResource("fit0")
+casts_shadows = false
+
+[node name="Trim" parent="Fit" instance=ExtResource("fit1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="Globe" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.4, 0, 4.9)
+
+[node name="CardCatalog" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.9, 0, 2.6)
+
+[node name="BookCart" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 1.6, 0, 1.1)
+
+[node name="LadderLibrary" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 0, -5.25)
+
+[node name="ReadingLamp" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.2, 0.77, 2.6)
+
+[node name="RugWoven" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.2, 0.012, 2.6)
+
+[node name="ReadingLamp2" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.2, 0.77, 2.6)
+
+[node name="RugWoven2" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.2, 0.012, 2.6)
+
+[node name="Portrait" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.23, 2.2, 2.2)
+
+[node name="Portrait2" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.23, 2.2, 3.8)
+
+[node name="SignQuiet" type="Sprite3D" parent="Fit"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.23, 2.2, 4.2)
+pixel_size = 0.002148
+double_sided = false
+shaded = true
+texture = ExtResource("fit10")
+
+[node name="PosterRead" type="Sprite3D" parent="Fit"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.23, 1.9, 5)
+pixel_size = 0.002214
+double_sided = false
+shaded = true
+texture = ExtResource("fit11")
+
+[node name="WallClock" parent="Fit" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3, -5.72)
+
+[node name="PlantPalm" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.8, 0, 5.2)
+
+[node name="PlantPalm2" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.75, 0, -5)
+
+[node name="LampGreen" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.7, 3.96, 2.6)
+
+[node name="LampGreen2" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.96, 1.6)
+
+[node name="LampGreen3" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.4, 3.96, 1)
+
+[node name="LampGreen4" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.6, 3.96, 3.6)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit0")
+distance = 75.0
+
+[node name="ReturnBox" parent="Outside" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.3, 0, 6.366)
+
+[node name="FlowerBed" parent="Outside" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, 6.366)
+
+[node name="FlowerBed2" parent="Outside" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.6, 0, 6.366)

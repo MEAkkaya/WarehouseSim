@@ -8,6 +8,9 @@ extends Node
 ## money_earned, rent_paid, best_multiplier, best_employee_days, times_caught,
 ## times_passed_out, times_knocked_out, trash_fished, trash_handed_in, trash_money, gambles, gambled_wagered, gambled_won, dances,
 ## drinks, snacks, play_seconds.
+## A counter went up (see add).
+signal counted(key: StringName)
+
 var counters: Dictionary = {}
 
 
@@ -48,6 +51,7 @@ func reset() -> void:
 func add(key: StringName, amount: float = 1.0) -> void:
 	counters[key] = get_value(key) + amount
 	Achievements.on_stat(key)
+	counted.emit(key)
 
 
 func set_max(key: StringName, value: float) -> void:
@@ -70,7 +74,6 @@ func get_text() -> String:
 	lines.append("Orders: %d correct, %d wrong" % [int(get_value(&"orders_correct")), int(get_value(&"orders_wrong"))])
 	lines.append("Best multiplier: x%.2f" % maxf(1.0, get_value(&"best_multiplier")))
 	lines.append("Earned at work: $%d" % int(get_value(&"money_earned")))
-	lines.append("Rent paid: $%d" % int(get_value(&"rent_paid")))
 	lines.append("Best employee: %d x   Trucks loaded: %d" % [int(get_value(&"best_employee_days")), int(get_value(&"trucks_loaded"))])
 	lines.append("")
 	lines.append("Caught: %d   Passed out: %d   Knocked out: %d" % [

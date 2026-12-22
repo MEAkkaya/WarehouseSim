@@ -1,14 +1,16 @@
 class_name Phone
 extends Control
 ## The player's phone: hidden at the bottom right of the screen, opened and put
-## away with the Esc key. It slides up; the HOME page shows the day and time and a grid
+## away with the Esc key. It slides up; the HOME page shows the date, time, weekday and weather and a grid
 ## of apps, four to a row, that scrolls when there are more than fit. The apps show
 ## no name: hover one to read it below the grid. Put an icon file at
-## assets/icons/phone/<app id>.png or .svg (ids: bank, map, notices, ranking, stats, places,
+## assets/icons/phone/<app id>.png or .svg (ids: bank, messages, contacts, map, job, stats, places,
 ## quests, achievements, pause, settings, menu) and it replaces the letter on the button; the coloured tile behind
 ## it is APP_COLORS. The icons that come with the game are from Lucide (see assets/icons/phone/CREDITS.md).
 ##
-## Apps: Bank (your balance), Map, Notices, Ranking, Stats,
+## Apps: Bank (your balance), Messages (news and quest offers, see Messages), Contacts (the numbers
+## people have given you), Map, Job (the company rules, today's
+## event and the employee ranking), Stats,
 ## Places, Quests, Pause (pauses the game; closing the phone resumes it), Settings
 ## (volume, fullscreen, mouse sensitivity) and Main Menu (saves and leaves).
 ##
@@ -36,8 +38,8 @@ const APP_GAP := 12.0
 const ICON_FOLDER := "res://assets/icons/phone/"
 ## The colour of each app's tile.
 const APP_COLORS := {
-	"bank": Color(0.2, 0.58, 0.38), "map": Color(0.24, 0.5, 0.85), "notices": Color(0.9, 0.62, 0.15),
-	"ranking": Color(0.85, 0.68, 0.15), "stats": Color(0.55, 0.38, 0.8), "places": Color(0.85, 0.3, 0.3),
+	"bank": Color(0.2, 0.58, 0.38), "map": Color(0.24, 0.5, 0.85), "job": Color(0.9, 0.62, 0.15),
+	"messages": Color(0.25, 0.68, 0.32), "contacts": Color(0.66, 0.45, 0.32), "stats": Color(0.55, 0.38, 0.8), "places": Color(0.85, 0.3, 0.3),
 	"quests": Color(0.2, 0.62, 0.65), "calendar": Color(0.82, 0.3, 0.45), "achievements": Color(0.93, 0.5, 0.18), "pause": Color(0.45, 0.48, 0.55),
 	"settings": Color(0.4, 0.45, 0.55), "menu": Color(0.3, 0.32, 0.4), "dev": Color(0.12, 0.12, 0.14),
 }
@@ -53,6 +55,8 @@ const SCREEN_MARGIN := 14
 ## How long the slide up/down takes, in seconds.
 @export var slide_seconds: float = 0.35
 
+## True while something else has the screen (a tournament): the keys do not take the phone out.
+var locked: bool = false
 var is_open: bool = false
 ## True while the phone lies sideways (a landscape app is open).
 var is_landscape: bool:
@@ -62,8 +66,13 @@ var _tween: Tween = null
 var _home_page: Control
 var _bank_page: Control
 var _map_page: Control
-var _rules_page: Control
-var _ranking_page: Control
+var _job_page: Control
+var _messages_page: Control
+var _messages_list: VBoxContainer
+var _messages_dot: Panel
+var _contacts_page: Control
+var _contacts_list: VBoxContainer
+var _contacts_dot: Panel
 var _quests_page: Control
 var _quests_list: VBoxContainer
 var _ach_page: Control
@@ -92,6 +101,8 @@ var _rules_label: Label
 var _ranking_label: Label
 var _time_label: Label
 var _day_label: Label
+var _date_label: Label
+var _weather_label: Label
 var _balance_label: Label
 var _unpaid_label: Label
 var _map: MapView
@@ -126,11 +137,17 @@ func _ready() -> void:
 	Weather.changed.connect(_refresh)
 	GameState.day_started.connect(_refresh)
 	Achievements.changed.connect(_refresh_ach_dot)
+	Messages.changed.connect(func() -> void: _refresh_messages.call_deferred())   # (a button in the list may have caused it)
 	_refresh()
 	_refresh_ach_dot()
+	_refresh_messages()
+	Contacts.changed.connect(_refresh_contacts)
+	_refresh_contacts()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if locked:
+		return
 	if event.is_action_pressed("phone"):
 		toggle()
 		get_viewport().set_input_as_handled()
@@ -304,9 +321,9 @@ func _refresh(_a: Variant = null, _b: Variant = null) -> void:
 		return
 	var minutes := int(GameState.hour * 60.0)
 	_time_label.text = "%02d:%02d" % [minutes / 60, minutes % 60]
+	_date_label.text = "%d %s" % [Calendar.get_day_of_season(), Calendar.get_season_name()]
 	_day_label.text = GameState.get_weekday_name()
-	if Weather.current != Weather.CLEAR:
-		_day_label.text += " - " + Weather.get_title()
+	_weather_label.text = Weather.get_title()
 	_stats_label.text = Stats.get_text()
 	_refresh_quests()
 	_places_label.text = _places_text()
@@ -317,7 +334,7 @@ func _refresh(_a: Variant = null, _b: Variant = null) -> void:
 	for entry in Career.get_ranking():
 		rank += 1
 		lines.append("%d. %s%s   %d" % [rank, entry.name, " <" if entry.is_player else "", entry.score])
-	_ranking_label.text = "Orders today\n" + "\n".join(lines)
+	_ranking_label.text = "ORDERS TODAY\n" + "\n".join(lines)
 	if GameState.on_shift:
 		_unpaid_label.text = "Unpaid this shift: $%s  (x%.2f)" % [_money(GameState.get_pending_payout()), GameState.multiplier]
 	else:
@@ -423,20 +440,26 @@ func _build_ui() -> void:
 	screen.add_child(pages)
 	_pages_box = pages
 
-	# Home: time, day and the apps
+	# Home: date, time, day, weather and the apps
 	_home_page = VBoxContainer.new()
 	_home_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pages.add_child(_home_page)
-	_time_label = _make_label(_home_page, "08:00", 56)
+	_date_label = _make_label(_home_page, "", 17)
+	_date_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_date_label.add_theme_color_override("font_color", Color(0.95, 0.75, 0.3))
+	_time_label = _make_label(_home_page, "08:00", 46)
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_day_label = _make_label(_home_page, "Monday", 22)
+	_day_label = _make_label(_home_page, "Monday", 19)
 	_day_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_weather_label = _make_label(_home_page, "", 16)
+	_weather_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_weather_label.add_theme_color_override("font_color", Color(0.7, 0.74, 0.84))
 	_paused_label = _make_label(_home_page, "GAME PAUSED", 16)
 	_paused_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_paused_label.add_theme_color_override("font_color", Color(0.95, 0.8, 0.35))
 	_paused_label.custom_minimum_size = Vector2(0, 22)   # (keeps its room, so the grid does not jump)
 	_paused_label.text = ""
-	_add_gap(_home_page, 8)
+	_add_gap(_home_page, 2)
 	# the apps: a grid that scrolls when it is taller than the space
 	var apps_scroll := ScrollContainer.new()
 	apps_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -449,9 +472,10 @@ func _build_ui() -> void:
 	apps.add_theme_constant_override("v_separation", int(APP_GAP))
 	apps_scroll.add_child(apps)
 	_add_app(apps, "bank", "$", func() -> void: _show_page(_bank_page))
+	_add_app(apps, "messages", "M", func() -> void: _show_page(_messages_page))
+	_add_app(apps, "contacts", "C", _open_contacts)
 	_add_app(apps, "map", "N", func() -> void: _show_page(_map_page))
-	_add_app(apps, "notices", "!", func() -> void: _show_page(_rules_page))
-	_add_app(apps, "ranking", "#", func() -> void: _show_page(_ranking_page))
+	_add_app(apps, "job", "J", func() -> void: _show_page(_job_page))
 	_add_app(apps, "stats", "%", func() -> void: _show_page(_stats_page))
 	_add_app(apps, "places", "@", func() -> void: _show_page(_places_page))
 	_add_app(apps, "quests", "?", func() -> void: _show_page(_quests_page))
@@ -463,8 +487,7 @@ func _build_ui() -> void:
 	# the name of the app under the mouse (the buttons themselves show no name)
 	_app_caption = _make_label(_home_page, "", 18)
 	_app_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_app_caption.custom_minimum_size = Vector2(0, 30)
-	_add_gap(_home_page, 6)
+	_app_caption.custom_minimum_size = Vector2(0, 24)
 
 	# Bank app
 	_bank_page = VBoxContainer.new()
@@ -501,28 +524,56 @@ func _build_ui() -> void:
 	_add_map_button(map_bar, "Back", "Back to the home screen", func() -> void: _show_page(_home_page), 70.0)
 	_map_page.add_child(_map)
 
-	# Notice board: the fixed rules and the boss' event of the day
-	_rules_page = VBoxContainer.new()
-	_rules_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pages.add_child(_rules_page)
-	_make_label(_rules_page, "NOTICE BOARD", 22)
-	_add_spacer(_rules_page, 6)
-	_rules_label = _make_label(_rules_page, "", 15)
+	# Job app: the fixed rules, the boss' event of the day and the best employee of the day
+	_job_page = VBoxContainer.new()
+	_job_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pages.add_child(_job_page)
+	_make_label(_job_page, "JOB", 22)
+	var job_scroll := ScrollContainer.new()
+	job_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	job_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_job_page.add_child(job_scroll)
+	var job := VBoxContainer.new()
+	job.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	job.add_theme_constant_override("separation", 10)
+	job_scroll.add_child(job)
+	_rules_label = _make_label(job, "", 15)
 	_rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_add_spacer(_rules_page)
-	_rules_page.add_child(_make_back_button())
-
-	# Ranking app: best employee of the day
-	_ranking_page = VBoxContainer.new()
-	_ranking_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pages.add_child(_ranking_page)
-	_make_label(_ranking_page, "RANKING", 22)
-	_ranking_label = _make_label(_ranking_page, "", 17)
-	_add_spacer(_ranking_page)
-	var ranking_note := _make_label(_ranking_page, "Best employee of the day (3+ orders) gets a bonus at midnight.", 13)
+	_ranking_label = _make_label(job, "", 15)
+	var ranking_note := _make_label(job, "Best employee of the day (3+ orders) gets a bonus at midnight.", 13)
 	ranking_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_add_spacer(_ranking_page, 6)
-	_ranking_page.add_child(_make_back_button())
+	ranking_note.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
+	_job_page.add_child(_make_back_button())
+
+	# Messages app: news and quest offers, one box each
+	_messages_page = VBoxContainer.new()
+	_messages_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pages.add_child(_messages_page)
+	_make_label(_messages_page, "MESSAGES", 22)
+	var mail_scroll := ScrollContainer.new()
+	mail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_messages_page.add_child(mail_scroll)
+	_messages_list = VBoxContainer.new()
+	_messages_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_messages_list.add_theme_constant_override("separation", 8)
+	mail_scroll.add_child(_messages_list)
+	_messages_page.add_child(_make_back_button())
+
+	# Contacts app: the people who have given you their number
+	_contacts_page = VBoxContainer.new()
+	_contacts_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pages.add_child(_contacts_page)
+	_make_label(_contacts_page, "CONTACTS", 22)
+	var contact_scroll := ScrollContainer.new()
+	contact_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	contact_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_contacts_page.add_child(contact_scroll)
+	_contacts_list = VBoxContainer.new()
+	_contacts_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_contacts_list.add_theme_constant_override("separation", 8)
+	contact_scroll.add_child(_contacts_list)
+	_contacts_page.add_child(_make_back_button())
 
 	# Stats app: days passed and everything else we count
 	_stats_page = VBoxContainer.new()
@@ -660,6 +711,81 @@ func _build_ui() -> void:
 		_build_dev_app(apps, pages)   # DEV-ONLY
 
 
+## Opens the Contacts app; new numbers count as looked at.
+func _open_contacts() -> void:
+	_show_page(_contacts_page)
+	Contacts.mark_seen()
+
+
+## Rebuilds the contact list (one box each) and the dot on the app's icon.
+func _refresh_contacts() -> void:
+	_contacts_dot.visible = Contacts.has_new()
+	for child in _contacts_list.get_children():
+		_contacts_list.remove_child(child)
+		child.queue_free()
+	var known := Contacts.get_known()
+	if known.is_empty():
+		var none := _make_label(_contacts_list, "No contacts.", 15)
+		none.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
+		return
+	for person in known:
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _style(Color(0.2, 0.23, 0.3), 10, 10))
+		var column := VBoxContainer.new()
+		column.add_theme_constant_override("separation", 0)
+		panel.add_child(column)
+		var who := _make_label(column, person.person_name, 17)
+		who.add_theme_color_override("font_color", Color(0.95, 0.8, 0.35))
+		if person.role != "":
+			var role := _make_label(column, person.role, 13)
+			role.add_theme_color_override("font_color", Color(0.7, 0.74, 0.84))
+		_contacts_list.add_child(panel)
+
+
+## Rebuilds the message list, newest on top, and the dot on the app's icon.
+func _refresh_messages() -> void:
+	_messages_dot.visible = not Messages.inbox.is_empty()
+	for child in _messages_list.get_children():
+		_messages_list.remove_child(child)
+		child.queue_free()
+	if Messages.inbox.is_empty():
+		var none := _make_label(_messages_list, "No messages.", 15)
+		none.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
+		return
+	for i in range(Messages.inbox.size() - 1, -1, -1):
+		_messages_list.add_child(_make_message_box(Messages.inbox[i]))
+
+
+## One message: who, what, and Seen - or Accept when it offers a quest.
+func _make_message_box(message: Dictionary) -> Control:
+	var panel := PanelContainer.new()
+	var style := _style(Color(0.2, 0.23, 0.3), 10, 10)
+	var offer := not (message.quest as Dictionary).is_empty()
+	if offer:
+		style.border_color = Color(0.95, 0.75, 0.3)
+		style.border_width_left = 3
+	panel.add_theme_stylebox_override("panel", style)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	panel.add_child(column)
+	var sender := _make_label(column, message.sender, 15)
+	sender.add_theme_color_override("font_color", Color(0.95, 0.8, 0.35))
+	var body := _make_label(column, message.text, 13)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var button := Button.new()
+	button.text = "Accept" if offer else "Seen"
+	button.focus_mode = Control.FOCUS_NONE
+	button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	button.custom_minimum_size = Vector2(84, 30)
+	var id: StringName = message.id
+	if offer:
+		button.pressed.connect(func() -> void: Messages.accept(id))
+	else:
+		button.pressed.connect(func() -> void: Messages.dismiss(id))
+	column.add_child(button)
+	return panel
+
+
 ## Rebuilds the quest list: every quest with its title and (if it has one) description.
 func _refresh_quests() -> void:
 	for child in _quests_list.get_children():
@@ -744,23 +870,33 @@ func _add_app(grid: GridContainer, id: String, glyph: String, on_pressed: Callab
 	button.add_theme_stylebox_override("focus", _tile_style(tile.lightened(0.15)))
 	button.add_theme_color_override("font_color", Color.WHITE)
 	if id == "achievements":
-		_ach_dot = Panel.new()
-		_ach_dot.custom_minimum_size = Vector2(14, 14)
-		_ach_dot.size = Vector2(14, 14)
-		_ach_dot.position = Vector2(APP_SIZE - 12.0, -2.0)
-		_ach_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var dot_style := StyleBoxFlat.new()
-		dot_style.bg_color = Color(0.95, 0.15, 0.15)
-		dot_style.set_corner_radius_all(7)
-		dot_style.set_border_width_all(2)
-		dot_style.border_color = Color.WHITE
-		_ach_dot.add_theme_stylebox_override("panel", dot_style)
-		_ach_dot.visible = false
-		button.add_child(_ach_dot)
+		_ach_dot = _make_dot(button)
+	elif id == "messages":
+		_messages_dot = _make_dot(button)
+	elif id == "contacts":
+		_contacts_dot = _make_dot(button)
 	button.pressed.connect(on_pressed)
 	button.mouse_entered.connect(func() -> void: _app_caption.text = _app_name(id))
 	button.mouse_exited.connect(func() -> void: _app_caption.text = "")
 	grid.add_child(button)
+
+
+## The red dot at the corner of an app button (hidden until there is something new).
+func _make_dot(button: Button) -> Panel:
+	var dot := Panel.new()
+	dot.custom_minimum_size = Vector2(14, 14)
+	dot.size = Vector2(14, 14)
+	dot.position = Vector2(APP_SIZE - 12.0, -2.0)
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.95, 0.15, 0.15)
+	style.set_corner_radius_all(7)
+	style.set_border_width_all(2)
+	style.border_color = Color.WHITE
+	dot.add_theme_stylebox_override("panel", style)
+	dot.visible = false
+	button.add_child(dot)
+	return dot
 
 
 ## The rounded coloured tile behind an app icon (the margins keep the icon from touching the edge).
@@ -777,8 +913,9 @@ func _app_name(id: String) -> String:
 	match id:
 		"bank": return "Bank"
 		"map": return "Map"
-		"notices": return "Notices"
-		"ranking": return "Ranking"
+		"job": return "Job"
+		"messages": return "Messages"
+		"contacts": return "Contacts"
 		"stats": return "Stats"
 		"places": return "Places"
 		"quests": return "Quests"

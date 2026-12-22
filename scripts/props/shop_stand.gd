@@ -18,6 +18,17 @@ const DELIVERY_GAP := 0.8
 @export var color: Color = Color(0.62, 0.5, 0.36)
 ## How the goods are turned on the stand (zero = as they are; tall ones then lean back by themselves).
 @export var display_turn_degrees: Vector3 = Vector3.ZERO
+## A model to show instead of the plain counter (a rack, a cabinet, a plinth...), made to fit `size`, with
+## its origin where this node's is.
+@export var fixture: PackedScene
+## Off when the fixture already shows the goods (the bat rack, the skateboard wall).
+@export var show_goods: bool = true
+## Height of the solid box you aim at, for fixtures taller than the height the goods stand at (0 = `size.y`).
+@export var hit_height: float = 0.0
+## Where the price tag goes (zero = on the front of the box).
+@export var tag_at: Vector3 = Vector3.ZERO
+## Size of the price tag's lettering (metres per font pixel).
+@export var tag_pixel_size: float = 0.0028
 ## Where a `delivered` item is put down: a node outside the shop (its nose is the node's -z, the row goes along +x).
 @export var delivery: NodePath
 
@@ -28,20 +39,26 @@ func _ready() -> void:
 	_build_body()
 	if item == null:
 		return
-	_place_items()
+	if show_goods:
+		_place_items()
 	_price_tag = ApartmentKit.label(self, "%s
-$%d" % [item.display_name, _price()], _label_at(), 0.0028, Color(0.1, 0.1, 0.1))
+$%d" % [item.display_name, _price()], _label_at(), tag_pixel_size, Color(0.1, 0.1, 0.1))
 
 
 ## The stand's own body (a counter); ShopBasket swaps it for the basket model.
 func _build_body() -> void:
-	ApartmentKit.body_shape(self, size)
+	ApartmentKit.body_shape(self, Vector3(size.x, maxf(size.y, hit_height), size.z))
+	if fixture != null:
+		add_child(fixture.instantiate())
+		return
 	var node := PropModel.add(self, "shop_stand")   # made 1 x 1 x 1
 	node.scale = size
 	PropModel.tint(node, color)
 
 
 func _label_at() -> Vector3:
+	if tag_at != Vector3.ZERO:
+		return tag_at
 	return Vector3(0, size.y * 0.55, size.z / 2.0 + 0.02)
 
 

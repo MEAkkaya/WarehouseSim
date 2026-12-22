@@ -169,10 +169,9 @@ func _blend_head(influence: float, seconds: float) -> void:
 
 ## The whole conversation: greeting, then the answers until the player says goodbye or walks away.
 func _converse(player: Player, dialogue: DialogueBox) -> void:
-	for line in greeting:
-		await dialogue.say(person_name, line)
-		if not dialogue.is_open:
-			return
+	await _greet(player, dialogue)
+	if not dialogue.is_open:
+		return
 	if open_shop_right_away and _has_shop():
 		await _open_shop(player, dialogue)
 		if not dialogue.is_open:
@@ -203,6 +202,14 @@ func _converse(player: Player, dialogue: DialogueBox) -> void:
 		await actions[pick].call()
 		if _end_conversation:
 			_end_conversation = false
+			return
+
+
+## The first thing said. For subclasses with something of their own to say.
+func _greet(_player: Player, dialogue: DialogueBox) -> void:
+	for line in greeting:
+		await dialogue.say(person_name, line)
+		if not dialogue.is_open:
 			return
 
 

@@ -79,7 +79,7 @@ func can_be_hit() -> bool:
 
 
 ## A punch landed. `from` is where it came from (world), `damage` health points, `knockdown` for the heavy hit.
-func take_hit(from: Vector3, damage: float, knockdown: bool) -> void:
+func take_hit(from: Vector3, damage: float, knockdown: bool, _stance_damage: float = 0.0, _push: float = 0.0) -> void:
 	if state == State.DEAD:
 		return
 	health = maxf(0.0, health - damage)

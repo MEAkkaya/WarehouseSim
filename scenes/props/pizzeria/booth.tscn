@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/pizzeria/booth.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(1.45, 1.35, 0.55)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(1.45, 1.35, 0.55)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(1, 0.77, 0.8)
+
+[node name="Booth" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.675, -0.95)
+shape = SubResource("s0")
+
+[node name="Collision2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.675, 0.95)
+shape = SubResource("s1")
+
+[node name="Collision3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.385, 0)
+shape = SubResource("s2")

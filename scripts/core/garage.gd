@@ -91,6 +91,7 @@ func on_driven(car: Vehicle) -> void:
 ## The player went into the flat or the warehouse (`place` = &"home" / &"warehouse"): the active car comes to the door, whole, and
 ## the town is tidied up.
 func enter_building(place: StringName) -> void:
+	GameState.refresh_world()
 	if _spots == null:
 		return
 	Debris.reset_all()

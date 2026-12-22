@@ -10,7 +10,7 @@ signal banked(total: int, count: int, best: bool)
 signal failed(total: int)
 
 ## Seconds of rolling you have to add the next trick.
-const LINK_SECONDS := 2.4
+const LINK_SECONDS := 3.4
 
 ## The best combo since the game was started.
 static var best: int = 0

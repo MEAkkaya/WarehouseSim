@@ -64,8 +64,8 @@ region X, corridor C (3rd), column 04, level 03 (3rd board, counted from the bot
 ## Town (built: blockout from an aerial reference photo)
 Reference: [map_reference_photo.webp](map_reference_photo.webp). The town is generated
 as ordinary nodes in `world.tscn` under `Town` (ground, roads, railway, lakes, fields,
-buildings, props, trees: move them in the editor). Only the neighbourhood's houses, the
-sidewalks and the vegetation are generated at start-up by `scripts/world/town_builder.gd`,
+buildings, props, sidewalks, signs, trees: move them in the editor). Only the neighbourhood's houses
+and the vegetation are generated at start-up by `scripts/world/town_builder.gd`,
 which first reads those nodes so nothing lands on them (see docs/SYSTEMS.md "Town").
 Map coordinates are metres, x east, z south, origin = warehouse centre.
 
@@ -78,7 +78,7 @@ Map coordinates are metres, x east, z south, origin = warehouse centre.
 - **Railway and main road** curve between industry and neighbourhood; the station
   (under construction, with a train car) sits on the rail beside the neighbourhood.
 - **Lakes** (south-east): three lakes, one with a sand beach, ringed with trees and
-  with an open shore (you can wade in and float; a bike ridden in sinks); each lake is a real basin (bank, bed, water 0.7 m below the ground). **Farmland** with farm buildings and hedgerows
+  with an open shore (you can wade in and float; a bike ridden in sinks); each lake is a real basin (sheer rock bank, sand slope at the beach, water 1 m below the ground). **Farmland** with farm buildings and hedgerows
   to the east. Woods between neighbourhood and lakes.
 - **Park**: west of the neighbourhood, (-46, 120): lawn, benches, trees, lamps and a dog-park pen (`Town/Props/Park`).
 - **Trees**: 238 instances of `scenes/props/tree.tscn` (your tree1.glb + a trunk collider)
@@ -94,6 +94,8 @@ Map coordinates are metres, x east, z south, origin = warehouse centre.
   ahead.
 - **Home-made skate park** in the field north of the barn, beside the farm track, around (276, 63)
   (`Town/Props/FarmSkatePark`): plywood ramps, a pipe rail, a beam, pallets and a "SKATE HERE" sign.
+- **Cool Kids event** (Summer 22-24 only): the field x 209-255, z 51-85, west of the skate park: the arena, stall and John
+  Eagle (`Town/CoolKids`). The BMX course runs from there over the town.
 - **Farm animals** by the barn (still placeholders): Wilson the chicken (262, 93) and Jimothy the raccoon (267, 91) on its
   north side, Juan the horse (275, 102) east of it.
 
@@ -118,12 +120,18 @@ The neighbourhood was redone as an organic small town (the old grid of straight 
 - **Roads**: each `TownRoad` is now ONE flat strip mesh (`Surface`, top face only, no box sides, no seams) at its own tiny `lift`, so two roads never share a height and cannot flicker against each other.
   The corners are rounded in code: `smoothing` (default 12 m) is the longest tangent of the rounded corner, 0 = the raw polyline. `get_line()` returns the smoothed line, so lamps, markings, the map and every audit follow the curve.
   Dirt tracks have the lowest lifts, so asphalt covers them at junctions.
-- **Sidewalks**: ONE generator node, `Town/Sidewalks` (`scripts/world/town_sidewalks.gd`, `TownSidewalks`), builds them at start-up and in the editor (button "Rebuild the sidewalks"). It offsets every road
-  outline by `sidewalk_width` (2 m), cuts the strip with every other road (so it stops at junction mouths), merges the pieces, and makes one mesh + one collider per piece with a kerb wall on every edge (8.7 cm high, same as the old tiles).
-  Dead ends get a round cap. Per road: `sidewalks = false` (MainRoad and IndustrialRoad have none). About 26 pieces, 3,350 triangles, ~25 ms to build. The 589 hand-placed tiles (`sidewalk_tile.tscn`) are no longer used.
+- **Sidewalks**: 37 `Sidewalk` nodes under `Town/Sidewalks`, edited by hand (see docs/SYSTEMS.md "Sidewalks and poles").
+  Dead ends and junctions are whatever you draw: they no longer follow the road lines.
 - **Street props**: `Town/Props/Street/<group>` (Signs 14, Lights 4, Hydrants 4, Furniture 5, Park 6, Yards 5, Big 8), scenes in `scenes/props/street/` (model + a few box colliders; adjust them as you like).
   Big ones: gas station, theatre front, pizzeria and tobacco kiosk are placed with the street props; the two warehouse sheds, storage units and silo cluster went to `Town/Buildings/FillTown`.
 - Not changed: the warehouse and industrial area, the shops column along the entrance street, the west park, the diner, the station, lakes, fields, tunnels.
+
+## Changes, 2026-12-22 (your map edits)
+- South lake moved and now one circle; the highway's lake-side rail is continuous again and the short sidewalk on the lake
+  side is gone. Lakes are sunk with cliff banks.
+- **Motel parking** (`Town/Props/MotelParking`): a small lot south of the motel with `DrivewayMotelIn` / `DrivewayMotelOut`
+  to the road (no traffic drives into them). The sidewalks of the removed motel road are gone.
+- The warehouse car park is unchanged; IndustrialRoad ends short of it and the paved apron connects them.
 
 ## Changes, 2026-12-18
 - **PlazaStreet** (new road, `Town/Roads/PlazaStreet`) continues EntranceStreet from its old dead end (-54, 186) south and east through the open land to (32, 238). The **theatre** (`TheatreFront1`, now (-20, 214)) and the
@@ -151,7 +159,7 @@ a generator (scenes/buildings/town/*.tscn, plain nodes: boxes, your furniture mo
 | Bakery (OPEN since 2026-12-17: baker Rosa, bread/croissant/donut/coffee), Barber, Pub, Post office, Church | 8x8, 7x8, 10x12, 9x10, 9x17 (the church at x 70-80, z 63-80) | east side z 107-124 and z 127-148, the church east of the hardware store | LOCKED (nothing inside to do): dark shutters instead of windows, a CLOSED sign |
 | Market | 14 x 11 | north side of High Street, x 43-57 | 8 vegetable and 3 fruit stands (apple, orange, banana: also stocked in the warehouse) (small health + energy), produce tables, fridges, checkout |
 | Hardware store | 11 x 11 | north side of High Street, x 59-70 | 8 stands: screwdriver, hammer, duct tape, padlock, paint, rope, crowbar, ladder; tool shelves |
-| Sports shop | 9 x 9 | north side of High Street, x 10.5-19.5, z 73-82 | basketball $25, golf ball $3, tennis racket $35, baseball bat $30, skateboard $45, bicycle $180 (stood outside, right of the door) |
+| Sports shop | 13 x 10 | north side of High Street, x 8.5-21.5, z 72-82 (paving to z 84.5) | basketball $25, golf ball $3, golf club $35, golf drone $600, baseball bat $30, skateboard $45, bicycle $180 (stood outside, right of the door) |
 | Town Clinic | 18 x 13 | east side of the entrance street, south of the post office, z 150-168 | waiting room, reception (pay $25 for full health), 2 exam rooms, a ward with 2 beds: the `WakeSpot` marker is where you wake up after fainting or a knock-out |
 | Fishing shop | 9 x 9 | north shore of the beach lake | rod, bait tin, tackle box; aquarium, rod rack |
 Outside the lake: the **fishing pier** (`scenes/props/fishing_pier.tscn`, 20 m into the lake; fish from it, from the shore or wading, see "Fishing" in docs/SYSTEMS.md), the **trash
@@ -193,3 +201,22 @@ makes any item heal.
 
 ## Changes, 2026-12-19 (pizzeria moved)
 - **Pizzeria** (`Pizzeria1`) moved to the grass lot west of the sports shop's junction, (-12.5, 73.4), facing SOUTH onto the road. `PizzaBikeSpot` (-7.4, 77.0) beside the door, Mario (`PizzaCook`) behind the counter at (-13.4, 70.9). The map icon follows the node. The old spot east of the highway is empty; the crossing stays, `FootpathEast` was removed.
+
+## Changes, 2026-12-22 (pizzeria rebuilt)
+- **Pizzeria** (`Pizzeria1`) is now 11 x 11 m, centred on (-13.8, 72.4), still facing SOUTH, with a patio on its west side
+  out to about x = -25. Mario (`PizzaCook`) stands at (-13.2, 70.45); `PizzaBikeSpot` is unchanged.
+
+## Changes, 2026-12-22 (streets)
+
+Street props under `Town/Props/StreetDressing` (no roads or buildings moved). Support wires run from the ends of the
+pole lines to the ground: the skateboard's way up onto the power cables.
+
+## Changes, 2026-12-22 (other buildings dressed)
+
+No building or road moved. The non-house buildings have new things just outside them (benches, planters, crates, bins,
+tyres and drums at the garages, lawn chairs and parking blocks at the motel, a hoop, swings and hopscotch at the school).
+
+## Changes, 2026-12-22 (diner and shops dressed)
+
+No building or road moved. The Waffle Diner and seven shops were rebuilt or dressed; some have new things just outside
+their doors (produce stands at the market, benches, planters, crates and bins).

@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=51 format=3]
 
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker"]
@@ -16,11 +16,28 @@
 [ext_resource type="PackedScene" path="res://assets/models/baked/coffee_machine.glb" id="coffee_machine"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/rug_red.glb" id="rug_red"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/rug_green.glb" id="rug_green"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/furniture_counter.glb" id="furniture_counter"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/floor_pale.png" id="fit0"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/counter_navy.glb" id="fit1"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit2"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/trim_furniture.glb" id="fit3"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/banner_furniture.png" id="fit4"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/painting_hills.glb" id="fit5"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/painting_sea.glb" id="fit6"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/plant_tub.tscn" id="fit7"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/hanging_plant.glb" id="fit8"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/lamp_copper.glb" id="fit9"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/planter.tscn" id="fit10"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/wall_lantern.glb" id="fit11"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/bench.tscn" id="fit12"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/a_frame.tscn" id="fit13"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/crates.tscn" id="fit14"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
-albedo_color = Color(0.62, 0.45, 0.3, 1)
-roughness = 0.8
+albedo_texture = ExtResource("fit0")
+roughness = 0.6
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="M_glass"]
 albedo_color = Color(0.6, 0.78, 0.85, 0.22)
@@ -201,7 +218,7 @@ door_name = "furniture store door"
 [node name="Counter" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.3, 0.02, -3.3)
 
-[node name="Model" parent="Interior/Counter" instance=ExtResource("furniture_counter")]
+[node name="Model" parent="Interior/Counter" instance=ExtResource("fit1")]
 
 [node name="Collision" type="CollisionShape3D" parent="Interior/Counter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.55, 0)
@@ -275,26 +292,26 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.75, 0.79, 1.9)
 [node name="Light" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 3.3, -3.05)
 light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.9
 omni_range = 6.6
+light_energy = 1.08
 
 [node name="Light2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 3.3, 2.45)
 light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.9
 omni_range = 6.6
+light_energy = 1.08
 
 [node name="Light3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 3.3, -3.05)
 light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.9
 omni_range = 6.6
+light_energy = 1.08
 
 [node name="Light4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 3.3, 2.45)
 light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.9
 omni_range = 6.6
+light_energy = 1.08
 
 [node name="NameSign" parent="." instance=ExtResource("x_sign")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.26, 5.503)
@@ -311,3 +328,84 @@ farewell = PackedStringArray("Come back when the floor gets too cold.")
 sells_furniture = true
 shop_title = "Furniture catalogue"
 shop_answer = "Show me the catalogue."
+
+[node name="Fit" type="Node3D" parent="."]
+script = ExtResource("fit2")
+casts_shadows = false
+
+[node name="Trim" parent="Fit" instance=ExtResource("fit3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="Banner" type="Sprite3D" parent="Fit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.08, -5.23)
+pixel_size = 0.002667
+double_sided = false
+texture = ExtResource("fit4")
+shaded = true
+
+[node name="PaintingHills" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.3, 2.05, -5.23)
+
+[node name="PaintingSea" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.3, 2.05, -5.23)
+
+[node name="PaintingHills2" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.23, 2.05, 1.9)
+
+[node name="PaintingSea2" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.23, 2.05, -0.3)
+
+[node name="PlantTub" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.8, 0, 4.75)
+
+[node name="PlantTub2" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.55, 0, -4.8)
+
+[node name="PlantTub3" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.8, 0, 4.75)
+
+[node name="HangingPlant" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.2, 3.58, 4.4)
+
+[node name="HangingPlant2" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.2, 3.58, 4.4)
+
+[node name="LampCopper" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.6, 3.58, -2.8)
+
+[node name="LampCopper2" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, 3.58, -2.8)
+
+[node name="LampCopper3" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.8, 3.58, 1.2)
+
+[node name="LampCopper4" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.8, 3.58, 1.6)
+
+[node name="LampCopper5" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.58, -0.4)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit2")
+casts_shadows = false
+
+[node name="Planter" parent="Outside" instance=ExtResource("fit10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, 5.95)
+
+[node name="Planter2" parent="Outside" instance=ExtResource("fit10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.6, 0, 5.95)
+
+[node name="WallLantern" parent="Outside" instance=ExtResource("fit11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.2, 2.2, 5.5)
+
+[node name="WallLantern2" parent="Outside" instance=ExtResource("fit11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.2, 2.2, 5.5)
+
+[node name="Bench" parent="Outside" instance=ExtResource("fit12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.8, 0, 6)
+
+[node name="AFrame" parent="Outside" instance=ExtResource("fit13")]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, 1.7, 0, 6.3)
+
+[node name="Crates" parent="Outside" instance=ExtResource("fit14")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 3, 0, -6.1)

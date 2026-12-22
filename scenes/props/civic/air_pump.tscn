@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/civic/air_pump.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(0.558, 1.52, 0.417)
+
+[node name="AirPump" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.059, 0.76, 0.028)
+shape = SubResource("s0")

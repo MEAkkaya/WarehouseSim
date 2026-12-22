@@ -21,6 +21,8 @@ const INDUSTRY := Color(0.5, 0.52, 0.58)
 
 const LIST: Array[Dictionary] = [
 	# the whole town
+	# (on the map only on the days of the event)
+	{"name": "Cool Kids event", "icon": "skate", "color": NIGHT, "zoom": 1.0, "at": Vector2(232.0, 68.0), "event": true},
 	{"name": "Warehouse (work)", "icon": "warehouse", "color": WORK, "zoom": 1.0, "at": Vector2(0.0, 12.0)},
 	{"name": "Your flat", "icon": "home", "color": HOME, "zoom": 1.0, "node": "Town/Buildings/Apartments/HomeApartment"},
 	{"name": "Clinic", "icon": "clinic", "color": HEALTH, "zoom": 1.0, "node": "Town/Buildings/TownCentre/Clinic"},
@@ -79,5 +81,5 @@ static func resolve(world: Node) -> Array[Dictionary]:
 			at = Vector2(node.global_position.x, node.global_position.z)
 		else:
 			at = entry.at
-		places.append({"name": entry.name, "icon": entry.icon, "color": entry.color, "zoom": entry.zoom, "at": at})
+		places.append({"name": entry.name, "icon": entry.icon, "color": entry.color, "zoom": entry.zoom, "at": at, "event": entry.get("event", false)})
 	return places

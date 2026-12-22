@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/civic/bench_wait.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(1.7, 0.926, 0.556)
+
+[node name="BenchWait" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.462, -0.03)
+shape = SubResource("s0")

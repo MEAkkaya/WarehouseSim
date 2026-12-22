@@ -1,7 +1,12 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/barber_shop.glb" id="1_model"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/mane_event.glb" id="x_mane_event"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit0"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/planter.tscn" id="fit1"]
+[ext_resource type="PackedScene" path="res://assets/models/civic/ac_unit.glb" id="fit2"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="fit3"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/leak.tscn" id="fit4"]
 
 [sub_resource type="BoxShape3D" id="Box_body"]
 size = Vector3(7, 7.2, 9)
@@ -18,3 +23,21 @@ shape = SubResource("Box_body")
 
 [node name="NameSign" parent="." instance=ExtResource("x_mane_event")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 3.275, 4.503)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit0")
+distance = 75.0
+
+[node name="Planter" parent="Outside" instance=ExtResource("fit1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.9, 0, 4.9)
+
+[node name="AcUnit" parent="Outside" instance=ExtResource("fit2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.2, 6.4, 4.57)
+
+[node name="Grime" parent="Outside" instance=ExtResource("fit3")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.8, 0.5, 4.5)
+size = Vector3(2.6, 0.24, 1)
+
+[node name="Leak" parent="Outside" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -2.2, 5.3, 4.38)
+size = Vector3(0.6, 0.24, 1.6)

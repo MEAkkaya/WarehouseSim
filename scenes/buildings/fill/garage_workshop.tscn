@@ -1,7 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/garage_workshop.glb" id="1_model"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/garage_workshop.glb" id="x_garage_workshop"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit0"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/tyre_stack.tscn" id="fit1"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/oil_drums.tscn" id="fit2"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/car_junk.tscn" id="fit3"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/air_pump.tscn" id="fit4"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="fit5"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/leak.tscn" id="fit6"]
 
 [sub_resource type="BoxShape3D" id="Box_body"]
 size = Vector3(10, 5.2, 8)
@@ -18,3 +25,30 @@ shape = SubResource("Box_body")
 
 [node name="NameSign" parent="." instance=ExtResource("x_garage_workshop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.1, 4.003)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit0")
+distance = 75.0
+
+[node name="TyreStack" parent="Outside" instance=ExtResource("fit1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.4, 0, 4.6)
+
+[node name="TyreStack2" parent="Outside" instance=ExtResource("fit1")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 4, 0, 5.45)
+
+[node name="OilDrums" parent="Outside" instance=ExtResource("fit2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, 4.7)
+
+[node name="CarJunk" parent="Outside" instance=ExtResource("fit3")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -4.4, 0, 6.1)
+
+[node name="AirPump" parent="Outside" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, 0, 4.45)
+
+[node name="Grime" parent="Outside" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.5, 4)
+size = Vector3(3.2, 0.24, 1)
+
+[node name="Leak" parent="Outside" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3.6, 3, 4)
+size = Vector3(0.9, 0.24, 2)

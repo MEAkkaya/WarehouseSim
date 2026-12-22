@@ -1,38 +1,28 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/props/diner/bar_couch.tscn" id="couch"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/booth.glb" id="bk_booth"]
+[ext_resource type="PackedScene" path="res://assets/models/diner/diner_booth.glb" id="model"]
 
-[sub_resource type="BoxShape3D" id="BS_5"]
-size = Vector3(0.56, 0.65, 1.8)
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(0.5, 1.35, 1.64)
 
-[sub_resource type="BoxShape3D" id="BS_6"]
-size = Vector3(0.75, 0.78, 1.7)
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.5, 1.35, 1.64)
 
-[node name="Booth" type="StaticBody3D"]
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.72, 0.77, 1.42)
 
-[node name="BenchLCouch1" parent="." instance=ExtResource("couch")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.645, 0, -0.45)
+[node name="DinerBooth" type="StaticBody3D"]
 
-[node name="BenchLCouch2" parent="." instance=ExtResource("couch")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.645, 0, 0.45)
+[node name="Model" parent="." instance=ExtResource("model")]
 
-[node name="BenchRCouch1" parent="." instance=ExtResource("couch")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.645, 0, -0.45)
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.82, 0.675, 0)
+shape = SubResource("s0")
 
-[node name="BenchRCouch2" parent="." instance=ExtResource("couch")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.645, 0, 0.45)
+[node name="Collision2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.82, 0.675, 0)
+shape = SubResource("s1")
 
-[node name="Model" parent="." instance=ExtResource("bk_booth")]
-
-[node name="CollisionBenchL" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.325, 0)
-shape = SubResource("BS_5")
-
-[node name="CollisionBenchR" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.325, 0)
-shape = SubResource("BS_5")
-
-[node name="CollisionTable" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
-shape = SubResource("BS_6")
+[node name="Collision3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.385, 0)
+shape = SubResource("s2")

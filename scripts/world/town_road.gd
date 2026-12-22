@@ -7,11 +7,11 @@ extends Path3D
 ## at the ground's height, y = 0.09, with the points at y = 0).
 ##
 ## The game reads these nodes at start (TownLayout.scan): the neighbourhood's houses keep
-## off them, the map draws them. (The sidewalks are tiles you place yourself: Town/Sidewalks.)
+## off them, the map draws them. (The sidewalks are nodes of their own: Town/Sidewalks, see Sidewalk.)
 ##
 ## The road is smooth: `smoothing` rounds every corner of the line with a curve (the points stay
 ## where you put them, only the corners are cut), and the surface is ONE flat strip mesh (no
-## boxes, no seams). Sidewalks are made by TownSidewalks from all the roads together.
+## boxes, no seams). Sidewalks are separate nodes (Sidewalk).
 ##
 ## A `@tool` script, so the strip also shows in the editor. Keep it free of anything that
 ## needs the game (autoloads and so on).
@@ -47,7 +47,7 @@ enum Kind { ROAD, RAIL }
 	set(value):
 		smoothing = value
 		_refresh()
-## TownSidewalks lays a sidewalk along both sides of this road (never for dirt tracks and rails).
+## Planting and street things keep a sidewalk's width clear beside this road (the sidewalks themselves are the Sidewalk nodes).
 @export var sidewalks: bool = true
 
 ## What the game adds along this road (StreetFurniture; they show only in the game).

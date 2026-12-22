@@ -10,6 +10,28 @@ extends RefCounted
 ## (&"ball", &"chip", &"drop", &"leaf"), glow (bright, unaffected by light), grow (the particle swells as it ages),
 ## flat (0..1: flatten the burst into a disc, for dust).
 
+## A puff's quad is this much bigger than `size`, since its edge fades to nothing.
+const PUFF_GROW := 1.8
+
+static var _soft: GradientTexture2D = null
+
+
+## White in the middle, clear at the rim.
+static func _soft_texture() -> GradientTexture2D:
+	if _soft == null:
+		var gradient := Gradient.new()
+		gradient.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
+		gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.0)])
+		_soft = GradientTexture2D.new()
+		_soft.gradient = gradient
+		_soft.fill = GradientTexture2D.FILL_RADIAL
+		_soft.fill_from = Vector2(0.5, 0.5)
+		_soft.fill_to = Vector2(1.0, 0.5)
+		_soft.width = 64
+		_soft.height = 64
+	return _soft
+
+
 static func make(o: Dictionary) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	var one_shot: bool = o.get("one_shot", true)
@@ -79,6 +101,17 @@ static func make(o: Dictionary) -> CPUParticles3D:
 			material.cull_mode = BaseMaterial3D.CULL_DISABLED
 			mesh = quad
 		_:
+			if color.a < 0.95 or o.get("glow", false):
+				# smoke, dust, fire: a soft round puff facing you (a see-through sphere reads as a hard-edged disc)
+				var puff := QuadMesh.new()
+				puff.size = Vector2(size, size) * PUFF_GROW
+				material.albedo_texture = _soft_texture()
+				material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+				material.billboard_keep_scale = true
+				mesh = puff
+				mesh.material = material
+				p.mesh = mesh
+				return p
 			var ball := SphereMesh.new()
 			ball.radius = size * 0.5
 			ball.height = size

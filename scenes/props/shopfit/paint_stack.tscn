@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/paint_stack.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(1.1, 0.82, 0.28)
+
+[node name="PaintStack" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.41, 0)
+shape = SubResource("s0")

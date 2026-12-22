@@ -4,6 +4,7 @@ extends RefCounted
 ## the coping of a ramp...). Nothing has to be marked: if it is a StaticBody3D with a BoxShape3D, stands clear of the
 ## ground beside it and runs roughly the way you are going, you can grind it.
 ## A top narrower than NARROW is a rail (you ride its middle), otherwise each of its four edges counts.
+## Power cables (bodies in the group "wires", on their own layer) are rails however high they hang.
 
 const MIN_RISE := 0.16       ## an edge must stand at least this high above the ground beside it (curbs do not count)
 const MAX_RISE := 1.4        ## ...and no higher than this (roofs, tall walls)
@@ -12,6 +13,7 @@ const NARROW := 0.24
 const MAX_SLOPE := 0.65      ## how steep the edge may run (the y part of its direction)
 const ONTO := 0.33           ## this far in over a wide top, the edge is not what you are after
 const BESIDE := 0.22         ## how far out from the edge the ground beside it is felt for
+const MASK := 1 | StreetFurniture.WIRE_LAYER   ## the world, and the power cables
 
 
 class Edge:
@@ -20,6 +22,7 @@ class Edge:
 	## Flat unit vector pointing away from the thing (ZERO for a rail: both sides are open).
 	var side: Vector3
 	var body: Object
+	var wire: bool = false   ## a power cable
 
 	func direction() -> Vector3:
 		return (b - a).normalized()
@@ -42,7 +45,7 @@ static func gather(world: World3D, centre: Vector3, radius: float, skip: Array[R
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = sphere
 	query.transform = Transform3D(Basis(), centre)
-	query.collision_mask = 1
+	query.collision_mask = MASK
 	query.exclude = skip
 	for result in world.direct_space_state.intersect_shape(query, 48):
 		var body := result.collider as StaticBody3D
@@ -82,6 +85,7 @@ static func _add_edge(into: Array[Edge], body: Object, a: Vector3, b: Vector3, s
 	edge.b = b
 	edge.side = side
 	edge.body = body
+	edge.wire = (body as Node).is_in_group("wires")
 	into.append(edge)
 
 
@@ -147,6 +151,8 @@ static func is_open(world: World3D, edge: Edge, point: Vector3, skip: Array[RID]
 	above.position = point - edge.side * 0.08 + Vector3.UP * 0.12
 	if not space.intersect_point(above, 1).is_empty():
 		return false
+	if edge.wire:
+		return true   # (up in the air: there is no ground beside it to measure from)
 	for out in sides:
 		var beside := point + out * BESIDE
 		above.position = beside + Vector3.UP * 0.1

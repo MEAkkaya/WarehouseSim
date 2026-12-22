@@ -5,11 +5,12 @@ WASD move, Shift sprint, Space jump, Ctrl/C crouch, mouse look. **E** USES what 
 machines, desks, the bed). **Left click** HANDLES what you do over and over (take items, boxes and bills, buy shop products, pallet,
 belt). Which is which: a class returning `&"interact"` from `get_use_action()` is click, everything else is E
 (`Interactor`). With an item selected in the hotbar,
-**Left click** puts it into the box you aim at, or - if you aim at nothing usable - places it where you aim;
+**Left click** puts it into the box you aim at, or - if you aim at nothing usable - places it where you aim
+(an item with a function, like the bat or the golf club, is USED instead: "Usable items and stance" below);
 **Right click (hold)** throws it - the longer you hold, the harder (a bar fills under the crosshair and the item in your
 hand shakes more), **E** (aiming at nothing you can use with E) eat the selected edible item (takes 3 s, you cannot move meanwhile, and a supervisor who sees it catches you), **B** stick a bill from the hotbar
 on the box you aim at or carry (the selected bill, else the first one), **F** close/open the carried box, **R** take the last item out of the box you look at or carry (it must be open), **T** take the bill off
-that box (it goes to your hotbar, so you can stick it on another box), **Q** put down (also gets off the bike), **V** first / third person while riding (riding controls: "Vehicles and the bicycle"), 1-5 / wheel select hotbar, **Z** hotbar <-> equipment ("Equipment" below), **Esc** phone, **M** the phone with the navigation app already open (M again puts it away).
+that box (it goes to your hotbar, so you can stick it on another box), **Q** put down (also gets off the bike), **V** first / third person while riding (riding controls: "Vehicles and the bicycle"), 1-5 / wheel select hotbar, **Z** hotbar <-> equipment ("Equipment" below), **arrow keys** the taught skateboard moves (in the air), **G** (held) give up a BMX run, **Esc** phone, **M** the phone with the navigation app already open (M again puts it away).
 While you carry a box the hotbar is locked (greyed out; no selecting, eating or throwing - boxes are never thrown): **Left click** puts the
 box down (unless you aim at something usable, e.g. the belt), **Q** does too.
 
@@ -35,7 +36,7 @@ hotbar). There, **Left click** or **E** takes the chosen thing off, into the fir
 - `GameState` (scripts/core/game_state.gd): bank, health, energy, the clock, shift pay + multiplier,
   clock-in/out, pass-out, phone state. Emits signals; knows nothing about scenes.
 - `Career` (scripts/core/career.gd): fixed warehouse rules + strikes, today's absurd event (at most one per day), being caught + ban, ranking,
-  furniture perks, rent.
+  furniture perks.
 
 - `SaveGame` (scripts/core/save_game.gd): ONE save slot (user://savegame.json) + a backup of the last good save
   (savegame.bak; written via a temp file, loading falls back to the backup). Saves bank, health, energy, date, furniture,
@@ -63,7 +64,7 @@ bill, the quest log, the reel dial's gauges and buttons, the pickup feed, and th
 **Pickup feed** (bottom left, clear of the phone; `scenes/ui/pickup_feed.tscn` + `pickup_row.tscn`, `PickupFeed`): one row per thing - icon,
 name, count, green in, red out.
 - **Money:** every `GameState.add_money(amount, what)`; icon `assets/ui/feed/money.png`, name `what` ("Money" unless given;
-  "Wages", "Half wages", "Rent", "Bonus").
+  "Wages", "Half wages", "Bonus").
 - **Items and bills:** whatever enters or leaves the hotbar, for any reason (picked up, bought, caught, eaten, dropped,
   packed, handed in, left behind on clocking out). `PlayerHUD` compares the hotbar's contents after each change
   (`_list_item_changes`), so new ways of getting things need no extra code; moving or selecting lists nothing. Items show
@@ -101,7 +102,7 @@ The game shows WEEKDAYS only (Monday to Sunday; the first day is a Monday). `Gam
 ## Weather
 `Weather` autoload (`scripts/core/weather.gd`): every day is clear, rain (10% of days) or fog (3%), the whole day, drawn from the day
 number (`DAILY_CHANCE`; same day, same weather, also after loading). Changes fade over 8 real seconds. It is shown next to the weekday on the
-phone and in the notices app.
+phone and in the Job app.
 
 **Triggering it from code** (strongest first):
 ```gdscript
@@ -174,18 +175,15 @@ can be climbed without knocking the stock off.
   catches you: phone, smoking or eating at work have no consequence. The code for it is still there:
 - Getting caught (`WarehouseSite._on_caught`): the camera turns to whoever caught you (`Player.look_at_point`), they say
   why, the screen fades, you wake up in front of the warehouse and a quest-style entry (`Hud.show_quest`) tells you how
-  long you are banned for (also the top line of the phone's Notices).
+  long you are banned for (also the top line of the phone's Job app).
 - Supervisors (scripts/npc, unused): see you in a cone, blocked by shelves. Core violations (phone, smoking, gambling)
   in sight = caught (multiplier halved, thrown out, 3 h ban). Daily rule violations = strikes.
 
 ## Where things live
 - Interior (created on entry, deleted on exit): scenes/levels/warehouse.tscn. It contains the
   VisitGenerator (random stock), the EventRunner and the LoadQueue.
-- Sidewalks and vegetation: `TownScenery` (scripts/world/town_scenery.gd, created by TownBuilder after the buildings;
-  sidewalks follow every `TownRoad` of the scene).
-  Curb pieces (`sidewalk.glb`) along both sides of every street, left open at crossings. The corner model
-  (`sidewalk_corner.glb`) is used ONLY at real corners: where a street bends and where a curb turns the corner into a crossing
-  street; straight curb and curb that just stops (railway, lake, border) is the plain model; invisible 34-degree ramps over them so you can walk across. `tree2.glb`, `bush1.glb`,
+- Vegetation: `TownScenery` (scripts/world/town_scenery.gd, created by TownBuilder after the buildings). Sidewalks are not
+  generated: they are nodes of the scene (see "Sidewalks and poles").
   `grass.glb` are scattered over the free ground (woods thick, a tree belt along the world border, shores of the lakes);
   trees have trunk colliders, bushes and grass do not. The grass has a wind (visual only): `assets/shaders/grass_wind.gdshader`
   sends gust BANDS across the world (about 9 m/s, one every ~50 m): each tuft starts leaning a moment after the tuft upwind of
@@ -196,15 +194,21 @@ can be climbed without knocking the stock off.
   (about a third of the directions; open low land elsewhere), no back sides, about 2,000 triangles, no collision. Tune `reach`,
   `max_height`, `ramp_distance`, `cell`, or delete the node for a real model.
 - Town: ONE scene with the rest of the world, `scenes/levels/world.tscn`, node `Town`: `Ground`, `IndustrialPaving`, `Fields`,
+  `Sidewalks` (`Sidewalk` nodes),
   `Roads` (`TownRoad` = a Path3D with a visible strip; kind ROAD or RAIL), `Lakes` (`TownLake`: scale = the two radii; `beach`
   flag), `Buildings` (Houses = 74 houses + 7 apartment blocks, one node each; Industrial, Shops, Farms, Station,
   GamblingApartment, ClubApartment), `Props`, `Trees`. All are plain nodes: select and move them in the editor. The node
-  `TownBuilder` (scripts/world/town_builder.gd) only generates the high count things at game start: the lake beds, the
-  sidewalks and vegetation, the lakes, the world border, the landscape.
-  Lakes (scripts/world/lake_basin.gd, assets/shaders/lake_water.gdshader): the lake disc in the scene is the handle; at game
-  start the builder cuts a hole in the ground slab, builds a bowl-shaped bed with sloping banks (sand next to the beach
-  lake, 3 m deep in the middle, collider included) and puts the water 0.7 m below the ground with a depth shader: colour and
-  see-through-ness follow the depth (light shallows, dark middle), a foam line at the shore, ripples that fade with distance. It first reads the scene (`TownLayout.scan`, scripts/world/town_layout.gd), so nothing
+  `TownBuilder` (scripts/world/town_builder.gd) only generates the high count things at game start: the lake beds,
+  vegetation, street furniture, guard rails, the world border, the landscape.
+  Lakes (scripts/world/lake_basin.gd, assets/shaders/lake_water.gdshader): the `TownLake` disc in the scene is the handle
+  (move, turn and scale it; everything follows). At game start the builder cuts a hole in the ground slab and builds a
+  sheer, ragged rock bank, a bed (1.5 m of water at the foot of the bank, 3.2 m in the middle, collider included) and puts
+  the water 1 m below the ground with a depth shader: colour and see-through-ness follow the depth, a foam line at the
+  shore, ripples that fade with distance. Where the lake's sand disc (`BeachSand`) reaches the shore the cliff turns into a
+  sand slope you can walk in and out on. Elsewhere, swim to the bank, face it and jump: `Player._climb_out` hauls you up a
+  ledge at most 1.4 m above the water. The basin exists only in the running game, not in the editor. It first reads the
+  scene (`TownLayout.scan`, scripts/world/town_layout.gd; `lake_value`, `lake_point` and `lake_bounds` take the lake's turn
+  into account), so nothing
   generated lands on a road, lake or building (every MeshInstance3D under `Buildings` and `Props` counts as standing).
   Nodes in the group `editor_only` are removed when the game starts (the orange boxes marking the two apartment blocks).
   Still numbers in TownLayout: the playable area, the neighbourhood zone, the woods, KEEP_OUT.
@@ -245,7 +249,7 @@ can be climbed without knocking the stock off.
   a fenced "dog park" pen with a gate and sign (no dogs yet). Everything under `Town/Props` also keeps the generated vegetation off.
 
 ## Tuning numbers (all constants at the top of the scripts)
-Pay and multiplier, energy drain/regen, rent, ban length, rule count: GameState and Career.
+Pay and multiplier, energy drain/regen, ban length, rule count: GameState and Career.
 Supervisor sight and lecture timing: Supervisor exports. Heat thresholds: SupervisorManager exports.
 
 ## Items, boxes, weight
@@ -380,7 +384,7 @@ screen and scored (see "Score" below).
 |---|---|---|
 | **W** | push with the back foot (to about 9.5 m/s) | |
 | **S** | drag a foot; at a standstill, step backwards. With **A/D** above 3.5 m/s: powerslide | |
-| **A / D** | carve (the faster, the wider); standing still, pivot | spin (always comes to rest on a half turn before the ground) |
+| **A / D** | carve (the faster, the wider); standing still, pivot | spin while held; land with the board along your line, either end first, or you come off |
 | **Ctrl / C** | tuck (less drag); through a ramp's curve it **pumps** speed | grab |
 | **Space** | hold to load, let go to jump (tap 0.6 m, held about 1.1 m) | tap again: **another flip**; tap just before landing: jump again at once |
 | **V** / **E, Q** | view (starts behind you) / get off (brakes first) | |
@@ -397,7 +401,8 @@ goes in no box; clocking out keeps it (the job's things are dropped); saves keep
 
 **What happens by itself**
 - **Flips and grabs:** a jump picks one that fits the time in the air (`Skateboard.FLIPS`: ollie, kickflip, heelflip, two
-  shove-its, varial flip, 360 flip, double flip; `GRABS`: indy, melon, nose, tail), never the same twice running. A flip is
+  shove-its, varial flip, 360 flip, double flip; `GRABS`: indy, melon, nose, tail), never the same twice running. The four moves John Eagle
+  teaches (varial flip, melon grab, coffin ride, Jesus pose) are never picked by themselves: they are on the arrow keys ("The Cool Kids event"). A flip is
   always finished before the ground: flips never make you fall.
 - **Grinds:** in the air near the top edge of **any box-shaped static thing** (`GrindFinder`: StaticBody3D + BoxShape3D, 0.16
   to 1.4 m above the ground beside it, at least 0.7 m long, roughly the way you are going) you lock on and grind: rail, ledge,
@@ -407,12 +412,19 @@ goes in no box; clocking out keeps it (the job's things are dropped); saves keep
 - **Ramps:** speed trades with height. Too slow for the top: you roll back down **switch** (other foot first). Leaving a ramp
   steeper than 44 degrees (`vert_angle_degrees`) you go straight up, turn round in the air and come back down into it.
 - **Manual:** landing on a low block with a drop on both sides rolls it on two wheels.
+- **Coffin ride** (a lesson): hold the down arrow while rolling (over 1.8 m/s, fairly flat ground) to lie back on the board,
+  feet first. It counts after a moment and is worth more the longer you stay; turning is slow, and there is no pushing.
+- **Wide-angle view** (`SkateFisheye`, `assets/shaders/skate_fisheye.gdshader`): the world bulges softly as the combo's score
+  grows, up to 10,000 points, then stays; it eases off when the combo is banked or lost. The HUD does not bend
+  (`FULL_AT`, `MOST`).
+- **Ride loop:** `ride_loop` plays while you are on the board, at one speed and loudness (**Music volume db**), and fades
+  out as you come off.
 - **Curbs:** anything up to 20 cm (`step_height`: every sidewalk) is rolled up. The slope of the ground is read from the
   face straight below, never from the contact with an edge.
 - **Bails** (ragdoll, the board flies off on its own): riding or flying into something faster than 5.5 m/s into it (a rail,
   ledge, bench or post too, if you do not jump), or coming down faster than 9.4 m/s: a one-storey roof (4.5 m) can be
-  landed, about 7 m with Ctrl held, and dropping back into a ramp is kinder still. Spinning never throws you; something in
-  the way of a grind makes you hop off.
+  landed, about 7 m with Ctrl held, and dropping back into a ramp is kinder still. Touching down with the board more than 45 degrees off your line
+  (`spin_tolerance_degrees`) throws you too, unless you are barely moving. Something in the way of a grind makes you hop off.
 
 **Feedback:** the pose (`get_rider_pose`: sideways stance, pushing, crouch, grabs, feet clear of a flipping board), dust off
 pushes, pops, landings and powerslides, sparks and a glow off grinds, streaks of air at speed, the view widening and dipping
@@ -422,7 +434,7 @@ down cleanly gives a small push of speed.
 **Score** (only for show; nothing reads it): each flip, grab, spin, grind, manual, powerslide, big air, vert air and drop is
 named in a popup and added to the **combo** at the bottom of the screen; the multiplier is the number of tricks in it. Grabs,
 grinds, manuals and slides keep adding while they last. The combo stays open in the air, on a rail or on two wheels, and for
-2.4 s of rolling (the little bar): another trick in time carries it on. Then it is banked: the total counts up with a word for
+3.4 s of rolling (the little bar): another trick in time carries it on. Then it is banked: the total counts up with a word for
 it (NICE, SWEET, SICK, INSANE, LEGENDARY) and the best of the session is announced. Getting off banks it; a bail or the water
 loses it. Code: `SkateCombo` (the rules), `scenes/ui/skate_hud.tscn` + `SkateHud` (the looks: move or restyle the nodes),
 points and names in `Skateboard.POINTS` / `NAMES`.
@@ -436,6 +448,14 @@ you can see under; `surface`, `patch`, `timber`); what you ride is the same. Add
 and a small plywood quarter pipe facing each other (run along x), a door on a cinder block as a kicker, a scaffold pipe
 rail, a timber beam ledge, two pallets with a sheet on top (manual pad), loose cones, tyres, barrels, a windbreak of
 corrugated iron with spray paint, a hand-painted sign and some salvaged seats.
+
+**Power cables (2026-12-22).** The cables between the utility poles can be ground. `StreetFurniture` gives every stretch
+of them a narrow box on its own physics layer (7 "wires", group "wires"), so only `GrindFinder` sees them; cars, people
+and the camera pass through. Since they hang 8.6 m up, a support wire slopes from the pole at the end of a line down to
+a ground anchor (`guy_anchor.glb`, with a yellow sleeve): ollie onto it and it carries you up. On a cable you climb
+almost without losing speed, never stall (`wire_min_speed`), catch it on the way up as well as down, and whatever you
+drop from it, the landing does not throw you. A grind up there is named "Wire ..." and is worth 1.5 times as much.
+Tune under **Power cables** on the skateboard.
 
 ## Cars
 `Car` (scripts/vehicles/car.gd, a `Vehicle`), scenes `scenes/vehicles/car_sedan.tscn`, `car_suv.tscn`, `car_police.tscn` (the SUV in
@@ -482,8 +502,8 @@ back into your eyes and the game goes on from the same spot, behind a loading sc
   always open from the inside. Every TimedDoor is listed (with open/closed) in the phone's **Places** app. To add a
   venue: build a room, put a TimedDoor in its doorway.
 - Phone (`scripts/ui/phone.gd`, **Esc** opens/closes it): a 340 x 590 screen with the home page showing four apps per row in a scrolling grid. The
-  apps show no name: hover one and its name appears under the grid. Icons: put `assets/icons/phone/<id>.png` (ids: bank, map, notices,
-  ranking, stats, places, quests, pause, settings, menu) and it replaces the letter on the button. Apps: Bank, Map, Notices, Ranking, **Stats**,
+  apps show no name: hover one and its name appears under the grid. Icons: put `assets/icons/phone/<id>.png` (ids: bank, messages, map, job,
+  stats, places, quests, pause, settings, menu) and it replaces the letter on the button. Apps: Bank, Messages, Map, Job, **Stats**,
   **Places**, **Quests**, **Pause** (freezes the whole game, the phone keeps working; putting the phone away resumes), **Settings** (volume,
   fullscreen, sensitivity, saved when you leave the page) and **Main Menu** (`SaveGame.exit_to_main_menu()`: clocks you out if you are in the
   warehouse, saves, leaves). The game does NOT pause while the phone is out. Settings and Main Menu do not count as phone use for the supervisors.
@@ -504,7 +524,7 @@ back into your eyes and the game goes on from the same spot, behind a loading sc
 ## Sleeping, notifications, box details
 - **Sleeping** (`HomeBed`): interact with the bed -> the camera lies on the mattress (Player.sleep_blend / sleep_eye), the screen dims and the
   clock runs at 30 in-game minutes per second. Tiredness goes (the bed's `sleep_restore` per 8 h night) and health comes back as the hours pass.
-  E or a left click gets you up at any time. The weekly rent (Monday midnight) is still charged.
+  E or a left click gets you up at any time.
 - **Order results** (belt check): the signal tower at the end of the belt (`VerdictLamp`) lights green or red with a ding or a buzzer.
 - **Carried box**: its details (size, space, weight, contents, bill) are listed on the right side, half transparent
   (`Box.get_detail_lines` -> `PlayerHUD.set_carry_lines`).
@@ -544,7 +564,7 @@ door, the apartment block a front door, the bathroom door and flat 3's door (all
 
 ## Furniture models and the player's home
 Your bedroom models live as small wrapper scenes in `scenes/props/furniture/` (scale, facing, collision). `scenes/props/home_bed.tscn` is the bed with the sleeping script
-(`home_bed.gd`), now in flat 3 of the apartment block (docs/BUILDING_SIZES.md). Sleeping and the weekly rent work as before.
+(`home_bed.gd`), now in flat 3 of the apartment block (docs/BUILDING_SIZES.md). Sleeping works as before.
 
 **Buying furniture changes the flat.** The furniture store's clerk (Marge, a `Talker`) opens a catalogue (`ShopPanel`) of `FurnitureData` (data/furniture/*.tres): floor lamp, two rugs, double bed,
 sofa, coffee machine, memory foam bed, reading chair, luxury bed. `Career.buy_furniture(f)` pays, remembers it (saved) and emits `furniture_changed`; `HomeFurniture`
@@ -553,10 +573,12 @@ tints it (`FurnitureData.tint`) and gives it collision; beds swap the model of t
 (`regen_multiplier`) or `max_energy_bonus`. To add a piece: a `.tres` in data/furniture, and a Marker3D with a new slot name if no slot fits.
 
 ## Sidewalks and poles (changed)
-- **Sidewalks are generated by `TownSidewalks`** (`Town/Sidewalks`, scripts/world/town_sidewalks.gd) from the road lines: rebuilt in `_ready()` and with the editor button. Ribbon per road
-  (`sidewalk_width` 2 m), cut by the other roads and by earlier pieces (Geometry2D/Clipper), kerb walls on every edge, one StaticBody3D + trimesh per piece, top 8.7 cm over the ground (so the player's
-  `step_height` rolls over it). The old tile nodes (`sidewalk_tile*.tscn`, 589 of them) were removed from `world.tscn`; the scenes and the glbs remain in the project, unused.
-  Roads: see "Roads" in docs/MAP.md (one strip mesh per road, rounded corners via `TownRoad.smoothing`, `sidewalks` per road). Plants and lamps still keep off the strip (`TownScenery.SIDEWALK_WIDTH`, `StreetFurniture.LAMP_SET_BACK`).
+- **Sidewalks are nodes of the scene**: each piece is a `Sidewalk` (scripts/world/sidewalk.gd, a Path3D tool script) under
+  `Town/Sidewalks` in `world.tscn` (37 of them). Select one and drag its points, move or delete it, or make a new one (add a
+  Node3D with the script, then add points). `width`, `kerb` (which side has the kerb stone) and `smoothing` (rounded corners)
+  are in the Inspector. The paving repeats along the length instead of stretching, so one long straight piece is fine. They do
+  NOT follow the roads any more: after moving a road, move its sidewalks too. Top 8.7 cm over the ground (the player's
+  `step_height` rolls over it). Plants and lamps still keep a strip beside each road free (`TownScenery.SIDEWALK_WIDTH`, `StreetFurniture.LAMP_SET_BACK`).
 - **Utility poles** (`StreetFurniture`, still generated): a pole is only built when it can be joined by cables to a neighbour (runs of one pole are dropped), and stands 2.7 m behind the road
   edge, behind the sidewalk.
 
@@ -611,8 +633,8 @@ and the strength of each are constants at the top). Imported as normal maps with
 |---|---|---|
 | main grass | sparse_grass_nor_gl_1k + grass_albedo.png (a generated soft colour mottling: dry/lush patches, 6 m repeat) | the town's ground, the field patches, the terrace blocks, the lake banks (the 7 green materials in world.tscn have the values set by hand) |
 | hills and cliffs | rocky_terrain_normalGL | the Landscape (strongest on the cliff faces) |
-| beach sand | gravel_floor_02_nor_gl_1k | the lake beds' sand cells: `LakeBasin` builds two surfaces, sand and the rest |
-| pedestrian paths | concrete_rock_path_nor_gl_1k | all sidewalk tiles (`SidewalkTile`, one shared material) and the park paths |
+| beach sand, lake cliffs | gravel_floor_02_nor_gl_1k | the sand by the beach lake and the rock of the lake banks (`LakeBasin`) |
+| pedestrian paths | concrete_rock_path_nor_gl_1k | the park paths (the sidewalks have their own generated paving, `Sidewalk`) |
 | farm tracks | mud_cracked_nor_gl_1k | `TownRoad.dirt` roads: sandy colour, no lamps or centre line |
 Farm tracks (5 `TownRoad` nodes with `dirt` on, under Town/Roads): FarmTrackNorth and FarmTrackMiddle leave the main road along the
 hedgerow rows between the fields (z -35 and z 45.6), FarmTrackBarns goes up to the north barns, FarmTrackEast runs down between the
@@ -683,7 +705,7 @@ Ground node. Edit the grass on `Town/Ground`'s mesh material.
 `Achievements` (autoload, scripts/core/achievements.gd) is a list of everything the game lets you do, in groups (Getting around, Work, Fighting, Food and health, Town life, Fun and games). It doubles as the
 developer's overview: an entry is `{id, group, title, text, stat, need, planned}`. It unlocks by itself when `Stats` reaches `need` for its `stat` (every `Stats.add/set_max` calls `on_stat`), so a new thing to
 do is one line in `_define_all()` plus one `Stats.add(&"key")` where it happens. Every daily event gets its own entry (`event_<id>`, counted by `Career.count_order_for_events()` when a correct order is shipped
-that day). `planned = true` marks things not built yet (baseball bat hit, minigolf, real fish, dancing): they show "Coming soon" and do not count towards the total. Saved with the game.
+that day). `planned = true` marks things not built yet (minigolf, real fish, dancing): they show "Coming soon" and do not count towards the total. Saved with the game.
 No on-screen toast (no narration on the HUD): the phone's **Achievements** app has a red dot while something unlocked has not been looked at, and a NEW tag on those rows.
 The hooks: `GameState.eat`, `Player.enter_vehicle`/`sit_down`/swimming, `PunchCombo` (punches, knock-downs), `Fighter._die` (fights won), `Skateboard` (ollies), `Bicycle` (boosts), `Inventory` (glasses),
 `Atm`, `ClinicDesk`, `HomeBed`, shops and talkers.
@@ -698,10 +720,11 @@ The hooks: `GameState.eat`, `Player.enter_vehicle`/`sit_down`/swimming, `PunchCo
   buy it, stands it outside at the stand's `delivery` node (a row of `DELIVERY_PLACES` 4, `DELIVERY_GAP` 0.8 m apart).
   Every place taken: not sold, nothing is paid. A bought bicycle is `scenes/props/bike_bought.tscn`: it has an `item_id`,
   so the save lists it, and `pocketable = false`, so it cannot go in the hotbar. The free bike near spawn is still there.
-- `ShopStand.display_turn_degrees` turns the goods on the stand (rackets and bats lean back, skateboards stand up).
+- `ShopStand.display_turn_degrees` turns the goods on the stand (bats lean back, the golf club lies across, skateboards stand up).
 - **Balls** (`ItemData.ball_bounce` above 0: basketball 0.8, golf ball 0.65): dropped or thrown they have a round
-  collider, roll and bounce (`WorldItem._setup_ball`). Racket and bat are ordinary items: hold, drop, throw; no
-  swinging or sports yet.
+  collider, roll and bounce (`WorldItem._setup_ball`). The bat and the golf club are weapons and the club hits the
+  golf ball ("Usable items and stance"). The sports shop sells the club where the tennis racket was (the racket item
+  is kept for older saves; it is an ordinary item).
 - Fainting (energy) and knock-outs (wrecking ball, burning floor) wake you up in the clinic ward: `WarehouseSite._wake_in_clinic` finds the node in the group
   "wake_spot" (without one it uses `wake_position`). Being caught by a supervisor still throws you out at the warehouse door.
 - The shore is open: people walk in; a vehicle ridden in loses its rider and sinks ("Vehicles and the bicycle").
@@ -750,7 +773,7 @@ collision box.
 - Combat mode: HOLD the right mouse button with empty hands (nothing selected in the hotbar, no box carried, not on the bike, not busy):
   the guard goes up (the `guard` clip, arms raised; they fade up/down in 0.14 s), you walk at half speed and cannot sprint. While it is held, a
   left click throws a jab (`PunchCombo`, scripts/player/punch_combo.gd): jab_left, jab_right, jab_left... (restarts with the left jab after
-  1.1 s without a click; click during a jab to chain the next as soon as the fist has landed). Damage 8 each. Let go of the right button
+  1.1 s without a click; click during a jab to chain the next as soon as the fist has landed). Damage 8 and stance damage 4 each. Let go of the right button
   and the arms come down: left click is the normal interact again and throws nothing. With an item selected the right button still charges a throw.
   The impact time of each jab (0.21 s in) is the `impact` field of `ATTACKS`.
 - The guard and the jabs are arm-only clips played on `HumanModel`'s second AnimationPlayer (the upper-body layer: `set_guard()`,
@@ -769,7 +792,55 @@ collision box.
   60 health): a jab shoves it, a knock-down (no attack knocks down right now, the old hook is gone) plays `knocked_down`, it lies 0.6 s, then `HumanModel.align_for_stand_up()` moves it so
   `standing_up` starts where the body lies and it gets up. Health 0 = ragdoll; it gets up again at its start spot after 25 s (`revive_seconds`).
 - The four practice dummies were removed from the world (the `Fighter` scene and script stay for later opponents).
-- Not done yet: no kick (the clip `kick_left` is in the library), no hit sounds.
+- Not done yet: no kick (the clip `kick_left` is in the library), no hit sounds for the fists.
+
+## The wardrobe at home
+E on the wardrobe in your flat opens `StoragePanel` (scripts/ui/storage_panel.gd): 24 places above, your hotbar below;
+click something to move it across; Close, Esc or E shuts it. The contents are `HomeStorage` (autoload, item ids), saved
+with the game and empty on a new one. Only the wardrobe under the node `HomeApartment` opens (`HomeWardrobe`, set on
+`Flat3/Furniture/Wardrobe` in apartment_block.tscn). Items with `no_storage` (the pizza box) stay in your hands.
+
+## Usable items and stance
+**Usable items.** `ItemData.use` (an `ItemUse` resource, scripts/data) is what a left click does with the item in your
+hand instead of putting it down. Its `make_action()` returns a `HeldAction` node (scripts/player/held_action.gd) that
+the player adds while the item is selected: it takes the clicks (`wants_click`), moves the hand (`hand_pose`), slows you
+(`speed_factor`) and names itself in the hints. Something you click to use (a shop stand, a loose item) still comes
+first. A new function = a new `ItemUse` + `HeldAction` pair and a `use` on the item. Right click still throws, Q drops.
+- **Swinging** (`MeleeUse` + `SwingAction`): click for a quick swing, hold to wind up (bar under the crosshair) and
+  let go for a harder one. Everybody within `reach` and `cone_degrees` is hit; a car in front is dented and loses health;
+  light street props (those a car breaks at `smash_limit` m/s or slower: signs, bins, cones, bushes, barricades) go
+  over. Costs energy. `bat_hits` unlocks the "Batter up" achievement.
+
+| | damage (tap / full) | stance damage | push when floored |
+|---|---|---|---|
+| fists (`PunchCombo`) | 8 | 4 | - |
+| baseball bat (`data/items/baseball_bat.tres`) | 14 / 28 | 18 / 45 | 3 / 8 |
+| golf club (`data/items/golf_club.tres`) | 10 / 20 | 12 / 30 | 2 / 5 |
+| golf ball, by its speed | 2 to 8 | 12 to 67 | 2 to 9 |
+
+- **Golf** (`GolfClubUse` + `GolfAction`): go slowly (under 2.2 m/s) and look down (past 38 degrees) with the club and
+  you take a golf stance, side on: the club rests on the ground before you, toe away, face to your left. A ball lying
+  there lights up. Hold the left button to draw back to the RIGHT, let go to swing through: the ball flies to your
+  LEFT, so turn until the target is on your left. With no ball at your feet one from your pocket is set down first
+  (none: a practice swing). The longer the hold the faster the ball (4 to 34 m/s); looking barely past the stance angle
+  lofts it, far down drives it low; a tap is a putt. Looking up, or running, ends the stance and the club swings like
+  any weapon.
+- **Golf drone** (`data/items/golf_drone.tres`, $600, the sports shop): with it anywhere in the hotbar, hitting a ball
+  sends the view after it (`BallCam`, scripts/player/ball_cam.gd) until the ball has lain still for a moment (25 s at
+  most). Click, E, Space or Esc brings you back at once; a hit on you does too. You stand still meanwhile.
+- **The struck ball** (`GolfShot`, a child of the `WorldItem` while it is faster than 6 m/s): hits people (and bounces
+  off), dents cars, knocks over light props. Slower, it only rolls. Pick it up to use it again.
+
+**Holding a weapon.** `ItemData.hand_grip` above 0 shows an item at its real size, held by the point that many
+metres above its bottom; `hand_offset` is where that point is from your eyes and `hand_rotation_degrees` how it points
+(bat and club). A swing turns about that point.
+
+**Stance** (`Stance`, scripts/combat/stance.gd) is how firmly somebody stands, apart from health. Every blow has a
+stance damage; at zero they are floored: a ragdoll thrown with the blow's push, on the ground 3 s, then up again where
+they landed (a shopkeeper at their post) and angry. No ambulance, that is for those who lose all their health. At half
+or less they stagger (they reel back and their next jab waits). It comes back 2.5 s after the last blow, in 2 s.
+People and the player have 40 (`Combatant.max_stance`): give an enemy or a monster more. The player's is worn by
+punches (4 each, halved with the guard up): ten quick ones put you on the ground, without extra health loss.
 
 ## Energy and meals (GameState)
 - **Energy is stamina.** Sprinting, jumping, swimming, punching, throwing, carrying while sprinting, fast pedalling, wheelies, bunny hops,
@@ -806,7 +877,10 @@ collision box.
 
 ## Road sides, driveways and the outline of the world
 - **`RoadSide`** (scripts/world/road_side.gd, built by TownBuilder): a **guard rail** along both sides of every road with `TownRoad.guard_rails` (only MainRoad, the highway, which has no sidewalks):
-  `assets/models/props/guard_rail.glb` (4 m pieces, MultiMesh) and one trimesh wall so cars stay on the road; left out where another road joins, near the tunnels, the railway and the lakes. A **road barrier**
+  `assets/models/props/guard_rail.glb` (4 m pieces, MultiMesh) and one solid box per piece, exactly on the metal, so it stops
+  you there from both sides and the skateboard can grind it (pieces in line carry the grind on). Left out where another road
+  comes in FROM THAT SIDE (a side street from the west does not open the east rail), near tunnels, the railway, lakes,
+  crossings, building doors and `entrances` markers (`Town/Crossings/BmxRampRunUp` keeps the storage ramp rideable). A **road barrier**
   (`road_barrier.glb`: striped slats, amber lamps, solid) is put across every road that ends in the open (EntranceStreet's end is now PlazaStreet, so NorthLane and OrchardLane and PlazaStreet's end get one);
   not at junctions, tunnels, the warehouse grounds, dirt tracks or roads named `Driveway*`. Roads whose name starts with `Driveway` (the two gas station lanes) are no part of `RoadNet`, so no traffic drives into them.
 - Roads changed: IndustrialRoad is one clean line from the entrance street (x 0) to the highway and has sidewalks; HillCourt now ends on the highway; **PlazaStreet** (new) continues the entrance street
@@ -889,17 +963,15 @@ in its place, `broken = false`); at most 36 are loose at once (the oldest is put
 - **Pedestrian crossing** (`Town/Crossings/Crosswalk1`, script `scripts/world/crosswalk.gd`): zebra stripes over the highway at about (130.6, 123.5), a paved landing and a crossing sign on each side. The node is in the group "crossings"; `RoadSide` leaves 11 m of rail open around it. The dirt footpath `FootpathWest` (left out of `RoadNet`) leads from the west landing to HighStreet. `FootpathEast` was removed when the pizzeria moved (the crossing stays for a later east neighbourhood).
 - Also fixed: `CarDamage._tear_off_hood` set the material on the wrong surface index (an error when a car lost its hood).
 
-## Traffic signs (TrafficSign, RoadSigns)
+## Traffic signs (TrafficSign)
 - `assets/models/props/trafficsigns.glb` (made in Blender by you, source `RAW/WarehouseSim/trafficsigns.blend`) has nine signs with pole and textures:
   stop, no entry, no parking, pedestrian, road closed, go ahead, go left, go right, turn left or right. `scripts/props/traffic_sign.gd` (`TrafficSign`, a
   Node3D, tool script) shows ONE of them by its `kind` (a drop-down): the origin of the node is the foot of the pole, the face looks along +Z. It adds a thin
   pole collider and a `Breakable` (kind "sign"), so a car at speed knocks it over like any street sign. Put one in the world as a Node3D with this script
   (see Town/TrafficSigns, the two pedestrian signs before the school) and turn it so that +Z points at the drivers.
-- `scripts/world/road_signs.gd` (`RoadSigns`, made after RoadSide when the game starts, from the roads): a STOP sign on the drivers' right at every road
-  that ends on another road (T-junction; not at tunnels, in the warehouse grounds, for tracks/paths/driveways or where a road just continues another),
-  a ROAD CLOSED sign 5.5 m before every dead-end barrier, a NO ENTRY sign where a driveway named `Driveway...Out` meets the road (the gas station exit).
-  Signs inside a building footprint or closer than 10 m to another sign (hand-placed ones count: every TrafficSign is in the group `traffic_signs`) are
-  skipped. Currently 6 stop, 2 road closed, 1 no entry next to the hand-placed ones.
+- Every sign is a node under `Town/TrafficSigns` (or `Town/Props/Street/Signs`): none is generated any more, so each can be
+  moved or deleted in the editor. The six that were generated from the roads are now nodes too; the NO ENTRY sign at the gas
+  station exit was removed, and the Maple Lane stop sign moved off the EntranceStreet roadway.
 - The old street signs were replaced (2026-12-19): the 12 `SignStop*` nodes in Town/Props/Street/Signs are now `TrafficSign` STOP nodes at the same spots
   and turns, and the zebra crossing (`Crosswalk`) uses the new pedestrian sign, one on each side on the drivers' right, facing the oncoming traffic. The two
   speed limit signs (`sign_speed_limit.tscn`) stay: the new pack has no speed limit. `sign_stop.tscn`, `sign_crossing.tscn` are no longer used.
@@ -955,3 +1027,165 @@ in its place, `broken = false`); at most 36 are loose at once (the oldest is put
   entry does not hitch on shader compiles: 1.3 s at the first start, 0.6-0.7 s later. The shell, hall decor, loading yard and lights that are always in the
   scene cost about 0.15 s more. It can be skipped with the `NO_WARMUP` environment variable (the tests do) but the first entry then stutters.
 
+## Border boulders and soft puffs (2026-12-22)
+- `BorderBoulders` (`scripts/world/border_boulders.gd`, made by `TownBuilder._build_landscape` under `WorldBorder/Boulders`) edges the playable area with the
+  user's `boulders_single.glb` and `boulders_group.glb` (assets/models/props), about 1200 as 8 MultiMeshes (one per model and side). The front row is single
+  boulders with their face ON the wall line (measured between knee and head height, `FACE` = 0.1 m over it), so you bump into rock. Behind it the strip up to
+  the foot of the hills is filled with boulders growing from `FILL_SMALL` to `FILL_HUGE` (times the model; the biggest are about 20 m tall), never higher up
+  the hill than `FILL_CLIMB`. Hill pines are not planted under them (`taken`). No collision (the invisible walls do that). The line stays open at roads, the
+  railway and tunnels; boulders may lean against the cliffs but not stand in buildings or lakes. The models have no material: the stone is made in the
+  script. Built in about 0.2 s. The phone map shows them (it is a picture of the world).
+- Smoke, dust and fire (`Fx.make`, the see-through or glowing "ball" particles) are now soft round puffs facing the camera (`_soft_texture`, size x
+  `PUFF_GROW`) instead of see-through spheres, which looked like hard-edged discs.
+
+## Cliffs in the town and cars on slopes (2026-12-22)
+- `Town/Cliffs` holds `RockCliff` nodes (`scripts/world/rock_cliff.gd`): a `Model` child plus anything put on it. At start the model gets grass and rock,
+  an exact collision shape, and hand-placed trees under it are removed; `TownBuilder` keeps boulders and scattered trees out of its footprint, and off any
+  `Marker3D` child (use markers to keep a way open). Move, turn or scale them in the editor. A scaled node is fine (collision is built from world triangles).
+- `Lookout` (south-east): sheer towards the town, so it looks like the other cliffs. Behind it a long uneven hillside climbs to the top (15 m, the border
+  cliffs are 32-46 m), about 12-20 degrees. The way on is round the back by the south wall, through a grove: no road, sign or map icon points there on
+  purpose. A bench on top faces the lakes and town. Ten plain cliffs (`cliff_a/b/c`) stand along the map edges so it does not stand out.
+- Cars lie along the ground (`Car._follow_ground`): four rays under the wheels give pitch and roll, and the model, the collision shapes and the chase camera
+  tip with it. Below 2 degrees the ground counts as flat. The bicycle and skateboard are unchanged.
+
+## Messages, the Job app and the phone's home page (2026-12-22)
+- Home page: the date as "day season" (2 Spring) above the time, then the weekday and the weather. The quest list on the HUD hides while the
+  phone is out.
+- **Job app** (was Notices + Ranking): the company rules, today's event and the best-employee ranking.
+- **Messages** (`Messages` autoload, `scripts/core/messages.gd`; saved in the game): the inbox. A new one pops up at the bottom right while
+  the phone is away, and the app's icon has a red dot while the inbox is not empty. Each box shows the sender and the text with **Seen**
+  (throw away), or **Accept** when it offers a quest: accepting moves it to the quest log. Code sends one with
+  `Messages.send(id, sender, text)`. `MessageData` resources in `data/messages/` (folder not there yet) arrive by themselves on a set day
+  and hour and can offer a quest (a Stats counter to raise, a reward); none exist at the moment.
+- **Contacts** (`Contacts` autoload, `scripts/core/contacts.gd`; app of the same name): empty at the start. A person gives their number at a
+  chosen moment in a conversation (`Contacts.add(id)`, never at random); who there can be is in `data/contacts/` (`ContactData`: name, a few
+  words under it, and optionally a reminder). **Mario** gives his the first time you talk to him (`PizzaCook._greet`). When no pizza has been
+  delivered for 5 to 7 days he writes "I could use a hand." (at 10:00, again after another 5 to 7 days; a delivery removes the note and
+  starts the count again).
+- The weekly rent is gone (no bills: see the economy rule), with its stat and achievement.
+
+## The sports shop and environment detail (2026-12-22)
+
+The first area dressed to look lived in; the same parts are meant for the others.
+
+- **The building** (`assets/models/buildings/sports_store.glb`): 13 x 10 m, one 4 m high room, front wall where the old one
+  was (local z 4.5), grown to the sides and the back. Stone plinth, clapboard sides, pilasters, cornice and stepped parapet,
+  large mullioned windows, striped awnings, a back door, pipes and roof units. The walls' collision is in the scene.
+- **Props** (`assets/models/shop/`): each its own model. Those you bump into are scenes in `scenes/props/shop/` (model +
+  collision); wall and ceiling pieces are placed as the glb itself. Drag them into any other scene.
+- **`ShopStand.fixture`**: a model shown instead of the plain counter (rack, cabinet, plinth...). With it go `show_goods`
+  (off when the model already shows them), `hit_height` (how tall a box you aim at), `tag_at` and `tag_pixel_size`.
+- **`SwingDoor.leaf_model`**: a door of its own instead of the five styles (1.0 x 2.1 x 0.07, hinge edge at x = 0).
+- **Posters and signs** are `Sprite3D` nodes (`shaded`) with textures from `assets/textures/posters/`. All brands are made up.
+- **Wear decals** (`scenes/props/decals/`): `grime` (foot of a wall), `leak`, `mould`, `stain`, `crack`, `scuffs` (floors and
+  paving) and `ghost_sign` (an old painted advert). A wall decal projects along its -Y, the image's top upwards: copy the
+  transform of one in `SportsShop.tscn` for a wall facing the same way.
+- **`NearOnly`** (scripts/world/near_only.gd): put it on the node holding close-up detail; everything under it is not drawn
+  from more than `distance` (32 m) away. The shop's fittings, goods and wall decor use it.
+- **Cost** (measured from the shop's own door and street): the shop is about 100 draw calls and 120k triangles of a view's
+  1400 and 590k; past 32 m about 30 draw calls and 50k.
+
+### Mario's pizzeria (2026-12-22)
+
+- **The building** (`assets/models/buildings/pizzeria_shell.glb`): 11 x 11 m, ochre plaster over a brick foot, arched windows
+  and door, a curved front gable, a clay tile roof and the oven's chimney. A second doorway in the west wall opens to a patio.
+  The walls' collision is in `Pizzeria.tscn`; the windows are solid.
+- **Inside**: the wood oven with its fire, the prep table and shelves, a brick counter with a glass case, two booths, checked
+  tables, a jukebox, wine rack, framed photos and hanging lamps. Mario stands behind the counter.
+- **Outside**: awnings, planters, the chalkboard and the slice sign at the front; pergola, umbrella, tables and a low wall on
+  the patio; wood pile, bins, sacks and a delivery moped out the back.
+- **Props** are in `assets/models/pizzeria/`; those you bump into are scenes in `scenes/props/pizzeria/`. New decals:
+  `soot` (above a fire) and `flour` (kitchen floors). `ChimneySmoke` (scripts/world/chimney_smoke.gd) puffs from a chimney.
+- **`NearOnly.casts_shadows`**: off for the indoor holders, since the sun cannot reach them.
+- **Cost** (from the street): about 140 draw calls and 450k triangles of a view's 1550 and 1.25 million. That is several
+  times the sports shop, mostly the building's brickwork and the patio, each drawn again for the sun's shadows.
+
+### The Waffle Diner (2026-12-22)
+
+- **Rebuilt as a railcar diner** (`assets/models/diner/diner_shell.glb`): fluted stainless walls, rounded corners with glass
+  block, a barrel roof with a raised middle, neon under the eaves, a porch canopy, the name board and a giant waffle on top.
+  Same spot, size (14.4 x 10.4 m) and car park; `waffle_diner.tscn` keeps its name, so the map still finds it.
+- **Inside**: a long counter with seven stools, the back bar (coffee, milkshake mixers), menu boards, a pass-through to the
+  kitchen, a restroom with its own door, red booths, a table, jukebox, pie case, gumball machine and records on the walls.
+- **Earl** stands behind the counter; his menu is unchanged. The townsfolk's diner spot moved to outside the front door.
+- **New glb materials** `chrome`, `neon_red`, `neon_teal` (`assets/materials/`), besides `painted`, `glass`, `glow`.
+
+### The other shops (2026-12-22)
+
+Bakery, Green Basket (market), pharmacy, Nuts & Bolts, fishing shop, furniture store and the cafe are dressed from one kit
+(`assets/models/shopfit/`, scenes with collision in `scenes/props/shopfit/`):
+
+- **Stocked shelves** (`shelf_bread`, `_pharmacy`, `_grocery`, `_hardware`, `_tackle`, `_cafe`), island `gondola_*`, counters,
+  produce stands, lamps, plants, rugs and wall pieces. They replace the old shelves of coloured blocks.
+- **Room trim** (`trim_<shop>.glb`): skirting, wainscot, cornice, window casings and beams or strip lights.
+- **Buy stands** use `ShopStand.fixture` (crate, white cabinet or workbench models). Keepers and what they sell are unchanged.
+- **Floors and pictures**: `assets/textures/shopfit/`.
+- Each scene has `Fit` and `Outside` holders (`NearOnly`), so the detail is not drawn from more than 32 m away.
+- **Cost** (from the shop's door and street): draw calls about the same as before, triangles up to about 40% higher
+  (hardware and market the most).
+
+### The other buildings (2026-12-22)
+
+Props in `assets/models/civic/` (solid ones wrapped in `scenes/props/civic/`), pictures and floors in
+`assets/textures/civic/`.
+
+- **Walk-in rooms** have mouldings (`trim_<room>.glb`), a new floor and furniture for what they are: the bank (marble,
+  pilasters, writing island, deposit boxes), clinic (waiting corner, curtains, drips), police station (bunks, evidence
+  shelves, wanted posters), library and the small library, fire station (two engines, pole, turnout rack), auto repair (car
+  lift, tool chests, tyre racks) and the small diner (diner tables, chairs and stools in place of the old ones).
+- **Fire station light:** its lamps hung above the ceiling, so the room was black; `light_height = 5.0` on its `Walls`.
+- **Outside only** (their doors stay locked or they have no interior): barber, post office, pub, church, school, corner
+  shop, laundromat, Mr. Barber, motel, workshop and office block; a few things were also added outside the bank, libraries,
+  police station and auto repair.
+- Each scene has a `Fit` holder (indoor, not drawn past 32 m) and/or an `Outside` holder (75 m), both ordinary nodes.
+
+## The Cool Kids event (2026-12-22)
+
+**Summer 22 to 24, every year** (`Calendar.HOLIDAYS`, theme `coolkids`; state in the `CoolKids` autoload, saved). A phone
+message from "Cool Kids" announces it on the first day, and the map shows an icon for those days.
+
+- **The arena** (`scenes/events/cool_kids_arena.tscn`) stands on the field west of the farm skate park: quarter pipes, a bank,
+  a funbox, rails and ledges, the arch, the Eagle board stall, John Eagle, fans and two boards to borrow. `CoolKidsSite`
+  (`Town/CoolKids` in the world) builds it and takes it down when the town is **put straight**: on loading, on entering the
+  flat or the warehouse, and on getting out of bed (`GameState.refresh_world()`, signal `world_refreshed`).
+- **John Eagle** (`scripts/npc/john_eagle.gd`): signs you up for both tournaments and teaches **one skateboard move a year**, in
+  the order varial flip (left arrow), melon grab (right), coffin ride (down), Jesus pose (up). The lesson is a short cinematic
+  (`LessonShow`). A taught flip or grab is pressed in the air, the coffin ride on the ground; the bottom right lists the ones
+  you know while you skate.
+- **Skate jam** (`SkateTourney`): 3-2-1, then 2 minutes on the arena inside invisible walls, HUD away, phone locked. Only
+  banked lines count. The best rival scores 86,000 to 94,000. A table shows the field at the end.
+- **BMX run** (`BmxRace`): 3-2-1, then every gate of the course in any order, fastest wins; hold **G** to give up. The best
+  rival's time comes from the gates (`par_time`, `PACE` m/s plus a climbing penalty), or `best_seconds` in the course file.
+- **Prizes** (`TourneyPrize`): the first skate jam won gives the **Cosmic Platform Device** (an item with no use yet; in the
+  wardrobe if the hotbar is full), the first BMX run the **Eagle bike** (`scenes/props/eagle_bike.tscn`, sprint 19 m/s
+  instead of 15; it waits beside the car park and returns there when the town is put straight). Every later win pays $500.
+  Winning either unlocks the skate helmet ("Head accessories").
+- **The stall** sells the Eagle board ($90, as often as you like): a skateboard in other colours, nothing more.
+- **The course** is `data/courses/bmx_course.json` (`BmxCourse`): `board` pieces from `a` to `b` (ramps and roof-to-roof
+  planks, keep them under 45 degrees), `block` pieces and `checkpoints`. It is built only while the event is on. Change it with
+  the course editor (docs/DEV_TOOLS.md) or by hand.
+
+## Head accessories
+
+`HeadAccessories.LIST` (`scripts/character/head_accessories.gd`): models in `assets/models/accessories/`, hung on the `Head`
+bone, chosen on the **Hats** tab of the appearance screen, saved in `CharacterLook.accessory`. Each opens with an achievement:
+cap (first purchase), bonnet (first fish), traffic cone (10 props smashed), skate helmet (winning a tournament). To add one:
+export a glb around the crown of the head, add a row to `LIST` with the achievement that unlocks it.
+
+## Streets: wear and dressing (2026-12-22)
+
+Three layers, so the streets look used:
+
+- **Paving** (`Sidewalk`): warm grey instead of white, four slabs of different shades with blotches, and a kerb
+  stone along the road.
+- **Wear** (`scripts/world/street_wear.gd`, made at start from the roads): sealed cracks, tarmac patches, oil and storm
+  drains; stop lines and yellow kerbs at junctions; replaced and cracked slabs, gum, leaves, weeds and litter on the
+  pavements; flyers and transformer cans on the utility poles. Flat or tiny, no collision, drawn only nearby.
+- **Props** (hand-placed nodes under `Town/Props/StreetDressing` in `world.tscn`, one folder per kind, so they can be
+  moved or deleted in the editor): trees in iron grates, street name posts, parking meters, post and newspaper boxes,
+  switch cabinets, rubbish bags, pallets, dug-up patches with cones, benches, bins, hydrants, planters, bollards.
+  All but the grates can be knocked over by a car (`Breakable`). `FarCull` on the holder hides them past 90 m.
+
+`NamePost` (`scripts/props/name_post.gd`) letters a name post from its `street` and `cross_street` fields.
+When placing more: keep the middle of the pavement free for walkers, trees away from junctions (cars cut the corners),
+and the run-ups and ground checkpoints of the BMX course clear.

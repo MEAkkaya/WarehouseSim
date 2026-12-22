@@ -23,7 +23,7 @@ const ROWS: Array = [
 	[&"skin", "Skin"], [&"face", "Face"], [&"hair", "Hair"], [&"shirt", "Shirt"], [&"pants", "Pants"], [&"shoes", "Shoes"]]
 ## The tabs on top of the panel: title, the layers of its page. (The Body tab also has the body type on top.)
 const TABS: Array = [
-	["Body", [&"skin", &"face"]], ["Hair", [&"hair"]], ["Top", [&"shirt"]], ["Bottom", [&"pants"]], ["Shoes", [&"shoes"]]]
+	["Body", [&"skin", &"face"]], ["Hair", [&"hair"]], ["Top", [&"shirt"]], ["Bottom", [&"pants"]], ["Shoes", [&"shoes"]], ["Hats", []]]
 ## Preview camera: the vertical field of view and the two framings (full body, head close-up).
 const CAMERA_FOV := 30.0
 const BODY_FOCUS := Vector3(0.0, 0.85, 0.0)
@@ -75,6 +75,7 @@ var _colour_rows: Dictionary = {}
 var _swatches: Dictionary = {}   # layer -> Array of [Button, Color]
 var _cancel_button: Button = null
 var _body_label: Label = null
+var _hat_buttons: Dictionary = {}   # accessory id -> Button
 var _tab_pages: Array[Control] = []
 
 # At the mirror (null = the stand-alone screen).
@@ -336,6 +337,8 @@ func _build_panel() -> Control:
 			for row: Array in ROWS:
 				if row[0] == layer:
 					page.add_child(_build_row(layer, row[1]))
+		if tab[0] == "Hats":
+			page.add_child(_build_hat_page())
 		page.visible = _tab_pages.is_empty()
 		pages.add_child(page)
 		_tab_pages.append(page)
@@ -352,6 +355,37 @@ func _build_panel() -> Control:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		actions.add_child(button)
 	return panel
+
+
+## What can be worn on the head: a button each, greyed out until its achievement is unlocked.
+func _build_hat_page() -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	var none := _make_button("None", func() -> void: wear(&""))
+	none.toggle_mode = true
+	none.custom_minimum_size = Vector2(0, 40)
+	box.add_child(none)
+	_hat_buttons = {&"": none}
+	for item in HeadAccessories.LIST:
+		var open := HeadAccessories.is_unlocked(item.id)
+		var title: String = item.name
+		if not open:
+			for entry in Achievements.entries:
+				if entry.id == item.unlock:
+					title = "%s  (locked: %s)" % [item.name, entry.title]
+		var button := _make_button(title, wear.bind(item.id))
+		button.toggle_mode = true
+		button.custom_minimum_size = Vector2(0, 40)
+		button.disabled = not open
+		box.add_child(button)
+		_hat_buttons[item.id] = button
+	return box
+
+
+## Puts something on your head (&"" takes it off).
+func wear(id: StringName) -> void:
+	_look.accessory = id
+	_show_look()
 
 
 ## The body type: < male / female >.
@@ -492,8 +526,10 @@ func randomize_look() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var body := _look.body   # (Randomize keeps the body type: it is picked on its own row)
+	var hat := _look.accessory
 	_look = CharacterLook.make_random(rng)
 	_look.body = body
+	_look.accessory = hat
 	_show_look()
 
 
@@ -542,6 +578,8 @@ func _show_look() -> void:
 	else:
 		_model.apply_look(_look, true)   # (a body of the other type is swapped in here)
 	_body_label.text = String(_look.body)
+	for id: StringName in _hat_buttons:
+		(_hat_buttons[id] as Button).set_pressed_no_signal(id == _look.accessory)
 	for row: Array in ROWS:
 		var layer: StringName = row[0]
 		var options := CharacterLibrary.options(layer)

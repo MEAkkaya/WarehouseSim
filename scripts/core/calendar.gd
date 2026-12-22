@@ -19,6 +19,7 @@ const START_OFFSET := 1
 const HOLIDAYS: Array[Dictionary] = [
 	{"id": "valentine", "name": "Valentine's Week", "season": 0, "from": 10, "to": 14, "theme": &"valentine", "peak": 14},
 	{"id": "festival", "name": "Lake Festival", "season": 1, "from": 14, "to": 16, "theme": &"festival", "peak": 15},
+	{"id": "coolkids", "name": "Cool Kids", "season": 1, "from": 22, "to": 24, "theme": &"coolkids", "peak": 22},
 	{"id": "halloween", "name": "Halloween Week", "season": 2, "from": 24, "to": 30, "theme": &"halloween", "peak": 30},
 	{"id": "winter", "name": "Winter", "season": 3, "from": 1, "to": 30, "theme": &"snow", "peak": 0},
 	{"id": "christmas", "name": "Christmas Season", "season": 3, "from": 18, "to": 28, "theme": &"christmas", "peak": 25},

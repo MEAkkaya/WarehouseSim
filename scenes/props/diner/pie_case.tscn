@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/diner/diner_pie_case.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(0.92, 1.85, 0.68)
+
+[node name="DinerPieCase" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.925, 0)
+shape = SubResource("s0")

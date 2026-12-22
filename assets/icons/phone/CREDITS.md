@@ -9,8 +9,9 @@ drawn by `scripts/ui/phone.gd`.
 | calendar | calendar |
 | bank | landmark |
 | map | map |
-| notices | bell |
-| ranking | trophy |
+| contacts | user (written by hand after it) |
+| job | briefcase (written by hand after it) |
+| messages | message-square (written by hand after it) |
 | stats | chart-column |
 | places | map-pin |
 | quests | scroll-text |

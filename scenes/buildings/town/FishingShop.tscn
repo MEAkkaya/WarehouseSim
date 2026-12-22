@@ -1,6 +1,5 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=48 format=3]
 
-[ext_resource type="Script" path="res://scripts/world/paper_label.gd" id="paperlbl"]
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="Resource" path="res://data/items/fishing_rod.tres" id="item_fishing_rod"]
 [ext_resource type="Script" path="res://scripts/props/shop_stand.gd" id="shop_stand"]
@@ -10,18 +9,35 @@
 [ext_resource type="Resource" path="res://data/items/fishing_rod_legendary.tres" id="item_rod_legendary"]
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="item_script"]
 [ext_resource type="Resource" path="res://data/items/tackle_box.tres" id="item_tackle_box"]
-[ext_resource type="PackedScene" path="res://scenes/props/wall_shelf.tscn" id="wall_shelf"]
 [ext_resource type="PackedScene" path="res://assets/models/buildings/fishing_shell.glb" id="shell_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/fishing.glb" id="x_fishing"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/fishingshop_interior.glb" id="bk_fishingshop_interior"]
 [ext_resource type="PackedScene" path="res://assets/models/baked/fishingshop_aquarium.glb" id="bk_fishingshop_aquarium"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/fishingshop_counter.glb" id="bk_fishingshop_counter"]
-[ext_resource type="PackedScene" path="res://assets/models/baked/fishingshop_back_run.glb" id="bk_fishingshop_back_run"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/floor_dark.png" id="fit0"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/stand_crate_100_80.tscn" id="fit1"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/counter_wood.glb" id="fit2"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="fit3"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/trim_fishing.glb" id="fit4"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/shelf_tackle.tscn" id="fit5"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/rod_barrel.tscn" id="fit6"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/net_wall.glb" id="fit7"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/trophy_fish.glb" id="fit8"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/life_ring.glb" id="fit9"]
+[ext_resource type="PackedScene" path="res://assets/models/diner/diner_menu_board.glb" id="fit10"]
+[ext_resource type="Texture2D" path="res://assets/textures/shopfit/chart_fish.png" id="fit11"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/painting_sea.glb" id="fit12"]
+[ext_resource type="PackedScene" path="res://scenes/props/shopfit/buoys.tscn" id="fit13"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/rug_woven.glb" id="fit14"]
+[ext_resource type="PackedScene" path="res://assets/models/shopfit/lamp_black.glb" id="fit15"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/wall_lantern.glb" id="fit16"]
+[ext_resource type="PackedScene" path="res://scenes/props/shop/crates.tscn" id="fit17"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
-albedo_color = Color(0.74, 0.7, 0.64, 1)
-roughness = 0.8
+albedo_texture = ExtResource("fit0")
+roughness = 0.7
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="M_glass"]
 albedo_color = Color(0.6, 0.78, 0.85, 0.22)
@@ -191,30 +207,31 @@ door_name = "shop door"
 [node name="Interior" type="Node3D" parent="."]
 
 [node name="RodStand" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -3.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -3.52)
 script = ExtResource("shop_stand")
 item = ExtResource("item_fishing_rod")
 display_count = 1
 color = Color(0.5, 0.38, 0.25, 1)
 size = Vector3(1.0, 0.8, 0.5)
+fixture = ExtResource("fit1")
 
 [node name="BaitStand" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -3.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -3.52)
 script = ExtResource("shop_stand")
 item = ExtResource("item_bait_tin")
 display_count = 5
 color = Color(0.5, 0.38, 0.25, 1)
 size = Vector3(1.0, 0.8, 0.5)
+fixture = ExtResource("fit1")
 
 [node name="TackleStand" type="StaticBody3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -3.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -3.52)
 script = ExtResource("shop_stand")
 item = ExtResource("item_tackle_box")
 display_count = 2
 color = Color(0.5, 0.38, 0.25, 1)
 size = Vector3(1.0, 0.8, 0.5)
-
-[node name="Model" parent="Interior" instance=ExtResource("bk_fishingshop_interior")]
+fixture = ExtResource("fit1")
 
 [node name="Aquarium" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.75, 0.5, -2)
@@ -227,68 +244,37 @@ shape = SubResource("BS_46")
 [node name="Counter" type="StaticBody3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.525, 1.6)
 
-[node name="Model" parent="Interior/Counter" instance=ExtResource("bk_fishingshop_counter")]
+[node name="Model" parent="Interior/Counter" instance=ExtResource("fit2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.53, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Interior/Counter"]
 shape = SubResource("BS_50")
-
-[node name="BackRun" type="Node3D" parent="Interior"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, -4.23)
-
-[node name="Shelf" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.3, 0)
-
-[node name="Model" parent="Interior/BackRun" instance=ExtResource("bk_fishingshop_back_run")]
-
-[node name="Shelf2" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.75, 0)
-
-[node name="Shelf3" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 2.2, 0)
-
-[node name="Shelf4" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-
-[node name="Shelf5" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
-
-[node name="Shelf6" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
-
-[node name="Shelf7" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.3, 0)
-
-[node name="Shelf8" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.75, 0)
-
-[node name="Shelf9" parent="Interior/BackRun" instance=ExtResource("wall_shelf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 2.2, 0)
 
 [node name="Lights" type="Node3D" parent="."]
 
 [node name="Light" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 2.9, -2.55)
 light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.9
 omni_range = 5.3999999999999995
+light_energy = 1.215
 
 [node name="Light2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 2.9, 1.95)
 light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.9
 omni_range = 5.3999999999999995
+light_energy = 1.215
 
 [node name="Light3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.9, -2.55)
 light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.9
 omni_range = 5.3999999999999995
+light_energy = 1.215
 
 [node name="Light4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.9, 1.95)
 light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.9
 omni_range = 5.3999999999999995
+light_energy = 1.215
 
 [node name="NameSign" parent="." instance=ExtResource("x_fishing")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 4.503)
@@ -304,3 +290,86 @@ pants = Color(0.3, 0.28, 0.2, 1)
 greeting = PackedStringArray("Ahoy. A rod, some bait, and a lot of patience. That is all you need.", "Cast out, wait for the float to go under, then reel in.")
 small_talk = PackedStringArray("The lake gives you whatever it wants. Mostly boots.", "Fish are state property, you know. Do not ask me how that works.", "I have not caught anything in ten years. It is the peace I come for.")
 farewell = PackedStringArray("Tight lines.")
+
+[node name="Fit" type="Node3D" parent="."]
+script = ExtResource("fit3")
+casts_shadows = false
+
+[node name="Trim" parent="Fit" instance=ExtResource("fit4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="ShelfTackle" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.2, 0, -4.02)
+
+[node name="ShelfTackle2" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.1, 0, -4.02)
+
+[node name="ShelfTackle3" parent="Fit" instance=ExtResource("fit5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 0, -4.02)
+
+[node name="RodBarrel" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.75, 0, -3.75)
+
+[node name="RodBarrel2" parent="Fit" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.7, 0, -3.8)
+
+[node name="NetWall" parent="Fit" instance=ExtResource("fit7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.23, 1.95, -0.9)
+
+[node name="TrophyFish" parent="Fit" instance=ExtResource("fit8")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.23, 1.9, 1.5)
+
+[node name="LifeRing" parent="Fit" instance=ExtResource("fit9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.23, 1.85, 0.3)
+
+[node name="MenuBoard" parent="Fit" instance=ExtResource("fit10")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.22, 1.85, 2.3)
+
+[node name="MenuText" type="Sprite3D" parent="Fit"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.19, 1.85, 2.3)
+pixel_size = 0.001556
+double_sided = false
+texture = ExtResource("fit11")
+
+[node name="PaintingSea" parent="Fit" instance=ExtResource("fit12")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.23, 2.25, -2)
+
+[node name="Buoys" parent="Fit" instance=ExtResource("fit13")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -3.65, 0, 3.55)
+
+[node name="RugWoven" parent="Fit" instance=ExtResource("fit14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.4, 0.02, 1.4)
+
+[node name="LampBlack" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 3.18, -0.4)
+
+[node name="LampBlack2" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.6, 3.18, -0.4)
+
+[node name="LampBlack3" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.4, 3.18, -2.5)
+
+[node name="LampBlack4" parent="Fit" instance=ExtResource("fit15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.4, 3.18, 2.2)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("fit3")
+casts_shadows = false
+
+[node name="RodBarrel" parent="Outside" instance=ExtResource("fit6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, 0, 4.9)
+
+[node name="Buoys" parent="Outside" instance=ExtResource("fit13")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 3.3, 0, 4.95)
+
+[node name="LifeRing" parent="Outside" instance=ExtResource("fit9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.51, 1.75, 3)
+
+[node name="WallLantern" parent="Outside" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.05, 2.15, 4.5)
+
+[node name="WallLantern2" parent="Outside" instance=ExtResource("fit16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.05, 2.15, 4.5)
+
+[node name="Crates" parent="Outside" instance=ExtResource("fit17")]
+transform = Transform3D(-0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, -0.990268, -2.8, 0, -5.05)

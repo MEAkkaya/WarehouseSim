@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/baked/golf_club.glb" id="bk_golf_club"]
+
+[node name="GolfClub" type="Node3D"]
+; Placeholder club, standing on its head (the shaft goes up, the toe points to +x): replace with your model.
+
+[node name="Model" parent="." instance=ExtResource("bk_golf_club")]

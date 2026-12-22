@@ -30,6 +30,8 @@ const LEAF_THICKNESS := 0.1
 @export var style: Style = Style.AUTO
 ## Paint colour (leave fully transparent to let the door pick one).
 @export var paint: Color = Color(0, 0, 0, 0)
+## A leaf model of its own instead of the style's (made 1.0 x 2.1 x 0.07, hinge edge at x = 0); not painted.
+@export var leaf_model: PackedScene
 ## Locked doors never open.
 @export var locked: bool = false
 ## Shown in the prompt and in the message when you click a locked door.
@@ -63,6 +65,9 @@ func _ready() -> void:
 
 ## The Blender leaf, stretched to the door's size and painted.
 func _add_leaf() -> void:
+	if leaf_model != null:
+		_stretch(leaf_model.instantiate() as Node3D)
+		return
 	# (the same every run: from where the door stands, not from chance)
 	var place := hash("%s %s" % [global_position.snapped(Vector3.ONE * 0.5), door_name])
 	var look := style
@@ -70,11 +75,13 @@ func _add_leaf() -> void:
 		var from := SHOP_STYLES if door_size.x >= SHOP_WIDTH else HOME_STYLES
 		look = from[place % from.size()]
 	var model := (load(MODEL_DIR + MODELS[look - 1] + ".glb") as PackedScene).instantiate() as Node3D
-	var sx := door_size.x / MODEL_SIZE.x
-	var sy := door_size.y / MODEL_SIZE.y
-	model.scale = Vector3(sx, sy, LEAF_THICKNESS / MODEL_SIZE.z)
-	add_child(model)
+	_stretch(model)
 	PropModel.tint(model, paint if paint.a > 0.0 else PAINTS[(place / 7) % PAINTS.size()])
+
+
+func _stretch(model: Node3D) -> void:
+	model.scale = Vector3(door_size.x / MODEL_SIZE.x, door_size.y / MODEL_SIZE.y, LEAF_THICKNESS / MODEL_SIZE.z)
+	add_child(model)
 
 
 func get_prompt(_who: Node) -> String:

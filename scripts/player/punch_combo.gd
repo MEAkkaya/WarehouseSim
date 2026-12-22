@@ -9,8 +9,8 @@ extends Node
 ## [clip, playback speed, impact time in the clip (s), damage, knocks down]. (Impact times measured from the clips: the
 ## hand is at its furthest 0.2 s in.)
 const ATTACKS := [
-	{"clip": &"jab_left", "speed": 1.2, "impact": 0.21, "damage": 8.0, "knockdown": false},
-	{"clip": &"jab_right", "speed": 1.2, "impact": 0.21, "damage": 8.0, "knockdown": false},
+	{"clip": &"jab_left", "speed": 1.2, "impact": 0.21, "damage": 8.0, "stance": 4.0, "knockdown": false},
+	{"clip": &"jab_right", "speed": 1.2, "impact": 0.21, "damage": 8.0, "stance": 4.0, "knockdown": false},
 ]
 ## Seconds after the last jab before the combo starts over (with the left jab).
 const COMBO_RESET := 1.1
@@ -116,7 +116,7 @@ func _land(attack: Dictionary) -> void:
 		best = fighter
 		best_distance = distance
 	if best != null:
-		best.take_hit(player.global_position, attack.damage, attack.knockdown)
+		best.take_hit(player.global_position, attack.damage, attack.knockdown, attack.stance)
 		Stats.add(&"punches_landed")
 		if attack.knockdown:
 			Stats.add(&"knockdowns")

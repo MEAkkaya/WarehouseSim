@@ -59,6 +59,17 @@ extends Resource
 @export var delivered: bool = false
 ## A ball: it rolls and bounces when dropped or thrown (see WorldItem). 0 = not a ball, else how bouncy, up to 1.
 @export_range(0.0, 1.0) var ball_bounce: float = 0.0
+## What a left click does with it in your hand (swing it...). Empty = a click puts it down, like any product.
+@export var use: ItemUse
+## How it is turned for its picture in the hotbar (a tall thin thing reads better laid across).
+@export var picture_turn_degrees: Vector3 = Vector3.ZERO
+## A long thing held by one end (a bat): the height above its bottom of the point you hold it by, in metres. It is then
+## shown at its real size, `hand_offset` being where that point is from your eyes and `hand_rotation_degrees` how it
+## points. 0 = an ordinary item: shrunk and centred in the hand.
+@export var hand_grip: float = 0.0
+@export var hand_offset: Vector3 = Vector3(0.2, -0.3, -0.42)
+## Cannot be put away in the wardrobe at home (something you are carrying for somebody).
+@export var no_storage: bool = false
 
 @export_group("Wearing it")
 ## Something you wear: used from the hotbar it goes to its equipment slot (Z shows those) instead of being placed.

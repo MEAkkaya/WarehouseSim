@@ -197,6 +197,66 @@ func forget() -> void:
 	_known_locked = false
 
 
+# ------------------------------------------------------------------------------------------ hills
+## Cars lie along the ground (a hill, a ramp): the model and the collision shapes tip together about the point on the
+## ground under the car. The body itself stays upright, so steering and speed work as on the flat. Below TILT_MIN the
+## ground counts as flat (kerbs and the like change nothing).
+const TILT_MIN := 0.035      # about 2 degrees
+const TILT_MAX := 0.6        # about 35 degrees
+const AXLES := [Vector3(-0.7, 0.0, -1.38), Vector3(0.7, 0.0, -1.38), Vector3(-0.7, 0.0, 1.33), Vector3(0.7, 0.0, 1.33)]
+
+var _tilt := Vector2.ZERO                  # pitch (nose up) and roll (right side up), radians
+var _shape_rest: Dictionary = {}           # collision shape -> where it sits on flat ground
+
+
+func _follow_ground(delta: float) -> void:
+	if _damage.wrecked:
+		return
+	var wanted := _ground_tilt()
+	if wanted == Vector2.ZERO and _tilt == Vector2.ZERO:
+		return
+	_tilt = _tilt.lerp(wanted, 1.0 - exp(-12.0 * delta))
+	if wanted == Vector2.ZERO and _tilt.length() < 0.004:
+		_tilt = Vector2.ZERO
+	if _shape_rest.is_empty():
+		for child in get_children():
+			if child is CollisionShape3D:
+				_shape_rest[child] = (child as CollisionShape3D).transform
+	var lean := Basis.from_euler(Vector3(_tilt.x, 0.0, _tilt.y))
+	visual.basis = lean
+	for shape: CollisionShape3D in _shape_rest:
+		shape.transform = Transform3D(lean, Vector3.ZERO) * (_shape_rest[shape] as Transform3D)
+
+
+## The slope under the four wheels. While a wheel is over nothing (a drop, a jump) the car keeps the tilt it had.
+func _ground_tilt() -> Vector2:
+	var space := get_world_3d().direct_space_state
+	var heights: Array[float] = []
+	for axle: Vector3 in AXLES:
+		var at := global_transform * axle
+		var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.6, at + Vector3.DOWN * 1.6, 1, [get_rid()])
+		var hit := space.intersect_ray(query)
+		if hit.is_empty() or not (hit.collider is StaticBody3D) or (hit.normal as Vector3).y < 0.6 \
+				or absf((hit.position as Vector3).y - global_position.y) > 1.2:
+			return _tilt
+		heights.append((hit.position as Vector3).y)
+	var pitch := atan2((heights[0] + heights[1] - heights[2] - heights[3]) * 0.5, AXLES[2].z - AXLES[0].z)
+	var roll := atan2((heights[1] + heights[3] - heights[0] - heights[2]) * 0.5, AXLES[1].x - AXLES[0].x)
+	var tilt := Vector2(clampf(pitch, -TILT_MAX, TILT_MAX), clampf(roll, -TILT_MAX, TILT_MAX))
+	return tilt if tilt.length() >= TILT_MIN else Vector2.ZERO
+
+
+## (The outside camera looks along the slope too.)
+func get_view_pitch() -> float:
+	return _tilt.x
+
+
+## Rolling on by itself, or settling where it was put down: it lies on the ground like a driven one.
+func _update_parked_visual(delta: float) -> void:
+	if not _settled:
+		_follow_ground(delta)
+
+
 # ------------------------------------------------------------------------------------------ driving
 func _drive(delta: float) -> void:
 	if not engine_on:
@@ -260,6 +320,7 @@ func _drive(delta: float) -> void:
 	move_and_slide()
 	_feel_impacts(before, delta)
 	speed = Vector3(velocity.x, 0.0, velocity.z).dot(get_forward())
+	_follow_ground(delta)
 
 
 ## Holding W with a stranger's car under you: the wires are twisted together, then the engine starts.
@@ -278,6 +339,12 @@ func _hot_wire(delta: float) -> void:
 
 
 ## Something got in the way this frame: street props break, anything solid shakes the car and dents it. The DRIVER is never hurt.
+## Struck by a weapon or a golf ball: a dent where it landed and `cost` off its health. `force` (m/s) sets the dent.
+func take_blow(point: Vector3, normal: Vector3, force: float, cost: float) -> void:
+	if _damage != null:
+		_damage.hit_prop(point, normal, force, cost)
+
+
 func _feel_impacts(before: Vector3, delta: float) -> void:
 	_bump_wait -= delta
 	var worst := 0.0
