@@ -30,6 +30,8 @@ extends Vehicle
 @export_group("Steering")
 @export var max_steer_degrees: float = 34.0      ## full lock, when slow
 @export var fast_steer_degrees: float = 10.0     ## ...and at top speed
+## Full lock for a car the traffic drives: it turns tighter than yours, so it keeps to its lane round a corner.
+@export var ai_max_steer_degrees: float = 46.0
 @export var steer_speed_degrees: float = 100.0
 @export var steer_return_degrees: float = 190.0
 @export var wheelbase: float = 2.71
@@ -288,7 +290,8 @@ func _drive(delta: float) -> void:
 		if handbrake:
 			along = move_toward(along, 0.0, handbrake_deceleration * grip * delta)
 	# the front wheels follow A / D, less far the faster you go
-	var lock := deg_to_rad(lerpf(max_steer_degrees, fast_steer_degrees, clampf(absf(along) / max_speed * 1.4, 0.0, 1.0)))
+	var full := ai_max_steer_degrees if ai_driven and rider == null else max_steer_degrees
+	var lock := deg_to_rad(lerpf(full, fast_steer_degrees, clampf(absf(along) / max_speed * 1.4, 0.0, 1.0)))
 	var wanted := steer_input * lock
 	var turning_back := absf(wanted) < absf(_steer) or wanted * _steer < 0.0
 	_steer = move_toward(_steer, wanted, deg_to_rad(steer_return_degrees if turning_back else steer_speed_degrees) * delta)

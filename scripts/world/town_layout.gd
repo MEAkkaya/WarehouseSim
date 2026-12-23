@@ -88,7 +88,7 @@ static func scan(town: Node) -> void:
 				if RAIL.is_empty():
 					RAIL = line
 			else:
-				ROADS.append({"name": String(road.name), "width": road.width, "points": line, "lift": road.lift,
+				ROADS.append({"name": String(road.name), "width": road.width, "points": line, "lift": road.surface_lift(),
 						"lamps": road.street_lamps, "poles": road.utility_poles, "parking": road.parking,
 						"center_line": road.center_line, "dirt": road.dirt, "guard": road.guard_rails, "walk": road.sidewalks and not road.dirt})
 	var lakes := town.get_node_or_null("Lakes")

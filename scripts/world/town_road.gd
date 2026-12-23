@@ -27,7 +27,10 @@ enum Kind { ROAD, RAIL }
 	set(value):
 		width = value
 		_refresh()
-## How far the road's top lies above the ground (so crossing roads do not flicker).
+## Tarmac lies this much higher than `lift` alone: a few millimetres above the grass let it show through at a distance.
+const ASPHALT_RAISE := 0.03
+
+## How far the road's top lies above the ground (so crossing roads do not flicker). Tarmac adds ASPHALT_RAISE.
 @export var lift: float = 0.012:
 	set(value):
 		lift = value
@@ -46,6 +49,13 @@ enum Kind { ROAD, RAIL }
 @export var smoothing: float = 12.0:
 	set(value):
 		smoothing = value
+		_refresh()
+## Radius of the bends, to the middle of the road (metres): when set, every corner of the line is a real circular arc of this
+## radius (cut short only when the next point is too close). Town streets want 15 or more, about what a 25 km/h street is
+## built to. 0 = the softer `smoothing` curve instead.
+@export var bend_radius: float = 0.0:
+	set(value):
+		bend_radius = value
 		_refresh()
 ## Planting and street things keep a sidewalk's width clear beside this road (the sidewalks themselves are the Sidewalk nodes).
 @export var sidewalks: bool = true
@@ -104,9 +114,47 @@ func _local_line() -> PackedVector2Array:
 	for i in curve.point_count:
 		var p := curve.get_point_position(i)
 		line.append(Vector2(p.x, p.z))
+	if kind == Kind.ROAD and bend_radius > 0.0:
+		return arc_polyline(line, bend_radius)
 	if kind == Kind.ROAD and smoothing > 0.0:
 		return smooth_polyline(line, smoothing)
 	return line
+
+
+## Every inner corner of a polyline as a circular arc of `radius`, the straights touching it. A corner gets less when a
+## neighbouring point is too close for the whole arc (half the way to it, the whole way to an end of the line).
+static func arc_polyline(points: PackedVector2Array, radius: float) -> PackedVector2Array:
+	var count := points.size()
+	if count < 3 or radius <= 0.0:
+		return points
+	var out := PackedVector2Array([points[0]])
+	for i in range(1, count - 1):
+		var corner := points[i]
+		var len_in := corner.distance_to(points[i - 1])
+		var len_out := corner.distance_to(points[i + 1])
+		if len_in < 0.01 or len_out < 0.01:
+			continue
+		var d_in := (corner - points[i - 1]) / len_in
+		var d_out := (points[i + 1] - corner) / len_out
+		var turn := d_in.angle_to(d_out)
+		if absf(turn) < 0.03:
+			out.append(corner)
+			continue
+		var t := minf(radius * tan(absf(turn) * 0.5), minf(len_in if i == 1 else len_in * 0.5, len_out if i == count - 2 else len_out * 0.5))
+		var r := t / tan(absf(turn) * 0.5)
+		var start := corner - d_in * t
+		var centre := start + Vector2(-d_in.y, d_in.x) * signf(turn) * r
+		var from := (start - centre).angle()
+		var steps := maxi(2, ceili(absf(turn) / deg_to_rad(6.0)))
+		for s in steps + 1:
+			var point := centre + Vector2.from_angle(from + turn * float(s) / float(steps)) * r
+			if point.distance_to(out[out.size() - 1]) > 0.15:
+				out.append(point)
+	if points[count - 1].distance_to(out[out.size() - 1]) > 0.15:
+		out.append(points[count - 1])
+	else:
+		out[out.size() - 1] = points[count - 1]
+	return out
 
 
 ## Rounds the corners of a polyline: every inner point P becomes a quadratic curve that starts
@@ -172,7 +220,12 @@ func _refresh() -> void:
 			_piece(Vector3(middle.x + offset.x, 0.28, middle.y + offset.y), Vector3(bed, 0.14, 0.14), yaw, STEEL_COLOR)
 
 
-## The road surface: ONE flat strip (top face only) along the smoothed line at height `lift`, with a
+## The height of the road's top above the ground.
+func surface_lift() -> float:
+	return lift if dirt else lift + ASPHALT_RAISE
+
+
+## The road surface: ONE flat strip (top face only) along the smoothed line at height `surface_lift()`, with a
 ## round cap at both ends (an end that lies inside another road is hidden by it). No box sides, so
 ## roads of different `lift` lie over each other without seams or dark lines.
 func _build_surface(line: PackedVector2Array) -> void:
@@ -180,6 +233,7 @@ func _build_surface(line: PackedVector2Array) -> void:
 	if count < 2:
 		return
 	var half := width * 0.5
+	var top := surface_lift()
 	var left := PackedVector2Array()
 	var right := PackedVector2Array()
 	for i in count:
@@ -201,8 +255,8 @@ func _build_surface(line: PackedVector2Array) -> void:
 	var verts := PackedVector3Array()
 	var indices := PackedInt32Array()
 	for i in count:
-		verts.append(Vector3(left[i].x, lift, left[i].y))
-		verts.append(Vector3(right[i].x, lift, right[i].y))
+		verts.append(Vector3(left[i].x, top, left[i].y))
+		verts.append(Vector3(right[i].x, top, right[i].y))
 	for i in count - 1:
 		var l0 := i * 2
 		var r0 := i * 2 + 1
@@ -214,12 +268,12 @@ func _build_surface(line: PackedVector2Array) -> void:
 		var centre := line[0] if end == 0 else line[count - 1]
 		var outward := (line[0] - line[1]).normalized() if end == 0 else (line[count - 1] - line[count - 2]).normalized()
 		var first := verts.size()
-		verts.append(Vector3(centre.x, lift, centre.y))
+		verts.append(Vector3(centre.x, top, centre.y))
 		var steps := 8
 		for s in steps + 1:
 			var angle := -PI * 0.5 + PI * float(s) / float(steps)
 			var dir := outward.rotated(angle)
-			verts.append(Vector3(centre.x + dir.x * half, lift, centre.y + dir.y * half))
+			verts.append(Vector3(centre.x + dir.x * half, top, centre.y + dir.y * half))
 		for s in steps:
 			_add_triangle(verts, indices, first, first + 1 + s, first + 2 + s)
 	var normals := PackedVector3Array()

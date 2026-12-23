@@ -46,10 +46,22 @@ const PLACES: Array[Dictionary] = [
 var _people: Array[Dictionary] = []
 var _bodies: Dictionary = {}          # index -> WalkingNPC
 var _planned_day: int = -1
+var _strollers: Array[Dictionary] = []   # drivers who left their car: {body, stops, path, length, walked, wait, vanish}
+
+static var instance: TownFolk = null
 var _scene: PackedScene = preload("res://scenes/npc/walking_npc.tscn")
 var _vehicles: Array = []
 var _vehicle_wait: float = 0.0
 var _hit_wait: Dictionary = {}
+
+
+func _enter_tree() -> void:
+	instance = self
+
+
+func _exit_tree() -> void:
+	if instance == self:
+		instance = null
 
 
 func _ready() -> void:
@@ -91,6 +103,149 @@ func _door_of(building: Node3D, out: float) -> Vector2:
 	var road: Dictionary = RoadNet.nearest_on_road(centre)
 	var way: Vector2 = (road.point as Vector2) - centre
 	return centre + (way.normalized() * minf(out, way.length()) if way.length() > 0.1 else Vector2(out, 0.0))
+
+
+# ---------------------------------------------------------------------------------------------------- people on foot
+## Somebody gets out of a car and walks: to each of `stops` ({to: Vector2, wait: seconds}) in turn. `vanish` says when they
+## are taken away again: &"home" (at the last stop, they go in), &"unseen" (as soon as the player cannot see them: a passer-by
+## on the way to the motel) or &"job" (at the last stop only: the ambulance crew).
+func walk_off(who: String, from: Vector3, stops: Array, vanish: StringName) -> WalkingNPC:
+	var body := _scene.instantiate() as WalkingNPC
+	body.employee_name = who
+	get_parent().add_child(body)
+	body.global_position = Vector3(from.x, 0.1, from.z)
+	var stroller := {"body": body, "stops": stops.duplicate(), "path": PackedVector2Array(), "length": 0.0, "walked": 0.0, "wait": 0.0, "vanish": vanish,
+			"goal": Vector2(from.x, from.z)}
+	body.got_back.connect(_resume_walk.bind(stroller))
+	_next_stop(stroller, Vector2(from.x, from.z))
+	_strollers.append(stroller)
+	return body
+
+
+func random_name() -> String:
+	return "%s %s" % [FIRST_NAMES[randi() % FIRST_NAMES.size()], LAST_NAMES[randi() % LAST_NAMES.size()]]
+
+
+## The front door of somebody's home.
+func random_home() -> Vector2:
+	return _people[randi() % _people.size()].home if not _people.is_empty() else motel_door()
+
+
+func motel_door() -> Vector2:
+	var motel := get_parent().get_node_or_null("Town/Buildings/FillTown/Motel1") as Node3D
+	return _door_of(motel, 9.0) if motel != null else Vector2(117.9, 75.0)
+
+
+func _next_stop(stroller: Dictionary, from: Vector2) -> void:
+	var stop: Dictionary = stroller.stops.pop_front()
+	stroller.goal = stop.to
+	stroller.wait = float(stop.get("wait", 0.0))
+	_set_path(stroller, from)
+
+
+func _set_path(stroller: Dictionary, from: Vector2) -> void:
+	var path := _walk_path(from, stroller.goal)
+	var length := 0.0
+	for i in range(1, path.size()):
+		length += path[i - 1].distance_to(path[i])
+	stroller.path = path
+	stroller.length = length
+	stroller.walked = 0.0
+
+
+## Somebody who was knocked about carries on to where they were going, from where they stand now.
+func _resume_walk(stroller: Dictionary) -> void:
+	if not is_instance_valid(stroller.body):
+		return
+	var at := Vector2(stroller.body.global_position.x, stroller.body.global_position.z)
+	if at.distance_to(stroller.goal) > 1.5:
+		_set_path(stroller, at)
+
+
+## The same for somebody living their day: the rest of the day starts from where they stand now. They walk on to where
+## they were heading (or back to where they were), and what comes later moves back if that makes them late.
+func _resume_day(index: int) -> void:
+	var body: WalkingNPC = _bodies.get(index)
+	if body == null:
+		return
+	var person := _people[index]
+	var legs: Array = person.legs
+	var now := _now()
+	var at := Vector2(body.global_position.x, body.global_position.z)
+	var k := 0
+	while k < legs.size() and float(legs[k].t1) <= now:
+		k += 1
+	var goal: Vector2 = person.home
+	var later: Array = legs.slice(k)
+	var due := now   # when they would have been done walking
+	if k < legs.size() and now >= float(legs[k].t0):
+		var leg: Dictionary = legs[k]
+		if leg.kind == "walk":
+			goal = (leg.path as PackedVector2Array)[(leg.path as PackedVector2Array).size() - 1]
+			due = leg.t1
+			later = legs.slice(k + 1)
+		else:
+			goal = leg.at
+	if at.distance_to(goal) <= 1.5:
+		return
+	var fresh: Array = legs.slice(0, k)
+	var arrive := _walk_to(fresh, now - 0.0001, at, goal, walk_speed)
+	if later.is_empty():
+		fresh.append({"t0": arrive, "t1": arrive + 100.0, "kind": "stay", "at": goal, "inside": goal.distance_to(person.home) < 0.5})
+	else:
+		var first: Dictionary = (later[0] as Dictionary).duplicate()
+		var late := maxf(0.0, arrive - (due if due > now else float(first.t0)))
+		if first.kind == "stay" and first.at == goal:
+			first.t0 = arrive   # (the stay they were in, or were walking to, starts when they get there)
+			first.t1 = maxf(float(first.t1) + late, arrive + 0.05)
+		else:
+			first.t0 = maxf(float(first.t0) + late, arrive)
+			first.t1 = maxf(float(first.t1) + late, float(first.t0) + 0.05)
+		fresh.append(first)
+		for i in range(1, later.size()):
+			var next: Dictionary = (later[i] as Dictionary).duplicate()
+			next.t0 = float(next.t0) + late
+			next.t1 = float(next.t1) + late
+			fresh.append(next)
+	person.legs = fresh
+
+
+func _move_strollers(delta: float, player: Node3D) -> void:
+	var camera := get_viewport().get_camera_3d()
+	for i in range(_strollers.size() - 1, -1, -1):
+		var stroller := _strollers[i]
+		if not is_instance_valid(stroller.body):
+			_strollers.remove_at(i)
+			continue
+		var body: WalkingNPC = stroller.body
+		if body.is_busy():
+			continue
+		var to := body.global_position - player.global_position
+		var distance := to.length()
+		var unseen := distance > 60.0 or (distance > 15.0 and camera != null and to.normalized().dot(-camera.global_basis.z) < 0.2)
+		var arrived: bool = stroller.walked >= stroller.length
+		var over: bool = arrived and (stroller.stops as Array).is_empty() and float(stroller.wait) <= 0.0
+		var gone := false
+		match stroller.vanish:
+			&"unseen":
+				gone = unseen
+			&"home":
+				gone = over or (unseen and distance > show_distance)
+			&"job":
+				gone = over or distance > 130.0
+		if gone:
+			body.queue_free()
+			_strollers.remove_at(i)
+			continue
+		if arrived:
+			stroller.wait = float(stroller.wait) - delta
+			if stroller.wait <= 0.0 and not (stroller.stops as Array).is_empty():
+				_next_stop(stroller, Vector2(body.global_position.x, body.global_position.z))
+		elif not body.is_returning() and not body.is_fleeing():
+			stroller.walked = float(stroller.walked) + walk_speed * 1.2 * delta
+		var state := _along(stroller.path, minf(stroller.walked, stroller.length))
+		var pos: Vector2 = state.pos
+		body.follow_schedule(Vector3(pos.x, 0.1, pos.y), Vector2.ZERO if arrived else state.heading, delta)
 
 
 # ---------------------------------------------------------------------------------------------------- the days
@@ -232,7 +387,7 @@ func _walk_to(legs: Array, t: float, from: Vector2, to: Vector2, speed: float) -
 func _walk_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var a: Dictionary = RoadNet.nearest_on_road(from)
 	var b: Dictionary = RoadNet.nearest_on_road(to)
-	var road := RoadNet.find_path(a.point, b.point)
+	var road := RoadNet.route(a.point, b.point)   # (not by way of the nearest road points: that doubled back)
 	var side := float(a.width) * 0.5 + 1.3
 	var out := PackedVector2Array([from])
 	if road.size() >= 2:
@@ -296,9 +451,11 @@ func _process(delta: float) -> void:
 			body.employee_name = _people[index].name
 			get_parent().add_child(body)
 			body.global_position = Vector3(pos.x, 0.1, pos.y)
+			body.got_back.connect(_resume_day.bind(index))
 			_bodies[index] = body
 			created += 1
 		body.follow_schedule(Vector3(pos.x, 0.1, pos.y), state.heading, delta)   # (a person in a fight is left alone)
+	_move_strollers(delta, player)
 	_hit_by_cars(delta)
 
 
@@ -319,16 +476,18 @@ func _hit_by_cars(delta: float) -> void:
 		return
 	_vehicle_wait = 0.1
 	_vehicles = get_tree().get_nodes_in_group("vehicles")
-	for index in _bodies:
-		var body: WalkingNPC = _bodies[index]
+	var bodies: Array = _bodies.values()
+	for stroller in _strollers:
+		if is_instance_valid(stroller.body):
+			bodies.append(stroller.body)
+	for body: WalkingNPC in bodies:
 		if body._blasted or body._combatant.down:
 			continue
 		for vehicle in _vehicles:
 			var car := vehicle as Vehicle
 			if car == null or absf(car.speed) < 3.5:
 				continue
-			var flat := Vector2(car.global_position.x - body.global_position.x, car.global_position.z - body.global_position.z)
-			if flat.length() < 2.3:
+			if car.strikes(body.global_position, 0.3, 0.1):   # (its own size: a bicycle is far narrower than a car)
 				body.blast(car.global_position, clampf(absf(car.speed) * 0.9, 4.0, 14.0), [car.get_rid()], _thrown_by(car, body))
 				Stats.add(&"pedestrians_hit")
 				Traffic.call_ambulance(body.global_position)

@@ -208,8 +208,8 @@ makes any item heal.
 
 ## Changes, 2026-12-22 (streets)
 
-Street props under `Town/Props/StreetDressing` (no roads or buildings moved). Support wires run from the ends of the
-pole lines to the ground: the skateboard's way up onto the power cables.
+Street props under `Town/Props/StreetDressing` (no roads or buildings moved). The power cables have no wire down to the
+ground (removed later): the skateboard has to find its own way up to them.
 
 ## Changes, 2026-12-22 (other buildings dressed)
 
@@ -220,3 +220,23 @@ tyres and drums at the garages, lawn chairs and parking blocks at the motel, a h
 
 No building or road moved. The Waffle Diner and seven shops were rebuilt or dressed; some have new things just outside
 their doors (produce stands at the market, benches, planters, crates and bins).
+
+## Road realignment (streets built to real corner rules)
+
+The sections above that give road points or building coordinates predate this. Rules used (AASHTO low-speed street values and
+NACTO / local corner radii, rounded to the game's scale): bends at least **15 m** radius to the road's middle, roads meet at
+**75 to 90 degrees**, junction corners get a **6 m kerb radius**.
+
+- **Roundabout** (`Town/Roads/Roundabout`, centre (0, 86.5), radius 6.5): a mini roundabout where HighStreet and NorthLane meet
+  EntranceStreet. It splits the old spine: `EntranceStreetNorth` (0, 55)-(0, 80) and `EntranceStreet` (from z 93). Driven
+  anticlockwise; keep-right arrows on the island. No stop signs there.
+- **IndustrialRoad** now takes the corner at (0, 40) as a bend and meets the highway square at (156, 47).
+- **PlazaStreet** takes the old elbow at (-54, 186) as a bend; **MapleLane** joins at 90 degrees at (-38.5, 180).
+- **TerraceRoad** leaves EntranceStreet at (-23, 172) and reaches the highway square at (93.5, 206.6).
+  **LakeRoad** goes to the highway on its own at (112, 176).
+- **MarketLane** is a gentle S so both its junctions are near square. **GreenStreet**'s south-east corner is a 15 m bend.
+- Moved for it: GarageWorkshop1 10 m south, Bank about 2 m west, SportsShop 3 m east, BarberShop1, DinerSmall1 and
+  StorageUnits1 a little; signs, parked cars and street furniture followed their kerbs.
+- **Later**: asphalt raised 3 cm (`TownRoad.ASPHALT_RAISE`) so grass no longer shows through it; the roundabout island holds a
+  half globe of the Earth (`scenes/props/street/roundabout_globe.tscn`, model `roundabout_globe.py`) in place of its arrow signs;
+  signs, lights, street trees and furniture were put back on the pavements.

@@ -11,7 +11,7 @@ extends Node3D
 ## How far the paved landing reaches beyond the road edge.
 @export var landing_depth: float = 3.6
 ## Height of the road surface under the stripes.
-@export var surface_y: float = 0.102
+@export var surface_y: float = 0.132
 
 const STRIPE_WIDTH := 0.55
 const STRIPE_GAP := 0.5

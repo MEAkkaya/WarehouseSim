@@ -743,10 +743,18 @@ func _ragdoll_active() -> bool:
 	return _ragdoll != null and _ragdoll.is_simulating_physics()
 
 
+## True while the body is a ragdoll.
+func is_limp() -> bool:
+	return _ragdoll_active()
+
+
 ## The body goes limp. `impulse` (world, kg m/s) is given to the whole body, for a hit.
 func start_ragdoll(impulse: Vector3 = Vector3.ZERO, ignore: Array[RID] = []) -> void:
 	if _ragdoll == null:
 		_build_ragdoll()
+	if _up_length > 0.0:   # (floored again while still getting up)
+		_up_length = 0.0
+		locomotion_enabled = true
 	animations.active = false
 	_upper.active = false
 	_ignored = ignore   # (a car that hit them: the body flies over it instead of being carried inside it)

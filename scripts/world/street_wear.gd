@@ -1,7 +1,7 @@
 class_name StreetWear
 extends StreetFurniture
 ## The years on the streets, made from the roads like the rest of the street furniture: sealed cracks, patches, oil and
-## storm drains on the tarmac; stop lines and yellow kerbs at the junctions; cracked and replaced slabs, gum, leaves,
+## storm drains on the tarmac; stop lines at the junctions; cracked and replaced slabs, gum, leaves,
 ## weeds and litter on the pavements; flyers and transformer cans on the utility poles. All flat or tiny, without
 ## collision, as MultiMesh chunks that are only drawn close by. TownBuilder creates it after the street furniture.
 
@@ -30,7 +30,6 @@ func build() -> void:
 		_tarmac(road)
 		if road.walk:
 			_pavement(road)
-			_kerb_paint(road)
 		_stop_lines(road)
 	_commit_marks()
 	_poles_dressing()
@@ -135,25 +134,6 @@ func _small(kind: StringName, p: Vector2, y: float) -> void:
 	(_marks[kind] as Array[Transform3D]).append(Transform3D(basis, Vector3(p.x, y, p.y)))
 
 
-## Yellow paint along the kerb where a street meets another: no parking here.
-func _kerb_paint(road: Dictionary) -> void:
-	var half: float = float(road.width) * 0.5
-	for spot in _along(road.points, 1.0, 0.5):
-		var p: Vector2 = spot.p
-		var near := false
-		for other in TownLayout.ROADS:
-			if other != road and not other.dirt:
-				var away := TownLayout.distance_to_polyline(p, other.points) - float(other.width) * 0.5
-				if away > 0.3 and away < 6.0:
-					near = true
-		if not near:
-			continue
-		for side: float in [-1.0, 1.0]:
-			var at: Vector2 = p + (spot.normal as Vector2) * side * (half + 0.07)
-			if _off_other_roads(at, road, 0.25):
-				_mark(&"kerb", at, _yaw_along(spot.dir), Vector2(0.14, 1.02), PAVEMENT_Y - 0.001)
-
-
 ## A white bar across the near lane of a road that runs into another.
 func _stop_lines(road: Dictionary) -> void:
 	var line: PackedVector2Array = road.points
@@ -180,7 +160,7 @@ func _commit_marks() -> void:
 		var list: Array[Transform3D] = _marks[kind]
 		_marked += list.size()
 		var reach := NEAR
-		if kind in [&"stopline", &"kerb", &"patch", &"seal_a", &"seal_b"]:
+		if kind in [&"stopline", &"patch", &"seal_a", &"seal_b"]:
 			reach = 110.0
 		_multimesh(String(kind), _mesh_of(kind), list, reach, false)
 
@@ -189,8 +169,6 @@ func _mesh_of(kind: StringName) -> Mesh:
 	match kind:
 		&"stopline":
 			return _flat(null, Color(0.9, 0.9, 0.86))
-		&"kerb":
-			return _flat(null, Color(0.93, 0.74, 0.12))
 		&"weed":
 			return _tuft(0.17, 9)
 		&"weed_small":

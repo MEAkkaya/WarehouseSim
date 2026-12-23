@@ -61,7 +61,7 @@ static func pool_mesh() -> ArrayMesh:
 		var plane := PlaneMesh.new()
 		plane.size = Vector2(9.0, 9.0)
 		var pool := _begin()
-		pool.append_from(plane, 0, Transform3D(Basis(), Vector3(LAMP_REACH, 0.045, 0.0)))
+		pool.append_from(plane, 0, Transform3D(Basis(), Vector3(LAMP_REACH, 0.075, 0.0)))
 		pool.commit(_pool_mesh)
 		_pool_mesh.surface_set_material(0, pool_material())
 	return _pool_mesh

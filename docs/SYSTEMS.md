@@ -451,8 +451,8 @@ corrugated iron with spray paint, a hand-painted sign and some salvaged seats.
 
 **Power cables (2026-12-22).** The cables between the utility poles can be ground. `StreetFurniture` gives every stretch
 of them a narrow box on its own physics layer (7 "wires", group "wires"), so only `GrindFinder` sees them; cars, people
-and the camera pass through. Since they hang 8.6 m up, a support wire slopes from the pole at the end of a line down to
-a ground anchor (`guy_anchor.glb`, with a yellow sleeve): ollie onto it and it carries you up. On a cable you climb
+and the camera pass through. They hang 8.6 m up and nothing leads to them from the
+ground: you have to find your own way there (a ramp, a roof). On a cable you climb
 almost without losing speed, never stall (`wire_min_speed`), catch it on the way up as well as down, and whatever you
 drop from it, the landing does not throw you. A grind up there is named "Wire ..." and is worth 1.5 times as much.
 Tune under **Power cables** on the skateboard.
@@ -728,6 +728,11 @@ The hooks: `GameState.eat`, `Player.enter_vehicle`/`sit_down`/swimming, `PunchCo
 - Fainting (energy) and knock-outs (wrecking ball, burning floor) wake you up in the clinic ward: `WarehouseSite._wake_in_clinic` finds the node in the group
   "wake_spot" (without one it uses `wake_position`). Being caught by a supervisor still throws you out at the warehouse door.
 - The shore is open: people walk in; a vehicle ridden in loses its rider and sinks ("Vehicles and the bicycle").
+- **Bends and junctions**: `TownRoad.bend_radius` (15 on the realigned streets, 30 on MarketLane) makes every corner of the line
+  a true arc of that radius; move the points in the editor and the arcs follow (a point too close to its neighbour gets a
+  tighter one). `Town/RoadCorners` (`RoadCorners`, scripts/world/road_corners.gd) fills the inside corner of every junction
+  with asphalt at a 6 m kerb radius (3 m at driveways) and draws the island of any road named `Roundabout*`; after moving
+  roads press **Rebuild the corners**. The sidewalks are separate nodes and do not follow by themselves.
 - `TownRoad.dirt` tracks: FishingTrack leads to the fishing shop. The building generator (make_town_buildings.py, townlib.py) is not in the project: ask for a
   regeneration, or edit the scenes by hand.
 
@@ -897,20 +902,35 @@ punches (4 each, halved with the guard up): ten quick ones put you on the ground
 ## Traffic, the ambulance and the people of the town
 - `RoadNet` (scripts/world/road_net.gd): the roads (TownLayout.ROADS, not the farm tracks) as an `AStar2D` graph; roads join where one ends on another.
   `find_path`, `nearest_on_road`, `shifted` (right-hand lane or pavement offset).
-- `CarDriver` (scripts/vehicles/car_driver.gd): drives any `Car` along a path by pressing the same controls (throttle, steering, `simulate`), so the car
-  crashes, dents and burns like yours. Something in the way (a car, the player, debris, a person on foot) gets a random reaction: brake and wait
-  (62 %), swerve with a reflex (26 %) or carry on regardless (12 %). The ambulance never brakes politely (`emergency`).
-- `Traffic` (scripts/world/traffic.gd, node `Traffic`): up to 7 cars at a time (fewer at night), made out of sight (70 m from the player) and
-  removed when the trip is over: from a tunnel to a street (they park, wait, vanish), from a street out through a tunnel, or from one street to
-  another. Rarely a **truck** (`car_truck.tscn`, `cars_truck.py`) drives the main road from one tunnel to the other and never turns into town. Cars
-  have headlights on at night and in rain/fog. The traffic ignores the invisible border walls (the tunnels sit right at them) and cannot be entered.
+- `CarDriver` (scripts/vehicles/car_driver.gd): drives any `Car` along the road by pressing the same controls (throttle, steering, `simulate`), so the
+  car crashes, dents and burns like yours. Its lane is `RoadNet.lane`: kept to the right; a turn at a junction is swept like an 8 m arc (`RoadNet.TURN_RADIUS`), and AI cars may lock their wheels to
+  46 degrees (`Car.ai_max_steer_degrees`; yours is unchanged). A road named `Roundabout*` is a ring driven anticlockwise: going
+  the other way round costs `RoadNet` thirty times as much. The rules:
+  - **Vehicles:** `Vehicle.is_occupied()` (a rider, or a driver) splits them. Behind an occupied one it queues. An empty one (parked, abandoned, a
+    bike or a board) it steers round once it is within 14 m, after letting oncoming traffic pass.
+  - **Turning** at a junction (three or more ways): it waits while something is coming on the road it turns into (8 s at most).
+  - **Somebody on foot** in the way: it stops, **honks** (`car_honk`), waits a moment and drives on whatever happens. Whoever is in front of a honk
+    runs to the side (`WalkingNPC.hear_honk`).
+  - **Off the road:** `CarPlanner` (scripts/vehicles/car_planner.gd), an A* over the moves a car can make (short arcs, forwards and back), finds the
+    way back.
+  - **Stuck** (2.5 s without getting anywhere): it backs up and plans round. Stuck again within 12 m, it takes the other way
+    (`RoadNet.route_back`). A third time, the driver gets out (`abandoned`) and walks (`TownFolk.walk_off`): from a trip within town to a home,
+    through traffic to the motel (gone the moment you cannot see them), the ambulance crew to the scene and back.
+- `Traffic` (scripts/world/traffic.gd, node `Traffic`): up to 7 cars at a time (fewer at night), **only round the player**: made 60-105 m away and
+  removed when the trip is over or beyond 130 m (`active_radius`). From a tunnel to a street, from a street out through a tunnel, or from one street
+  to another. Rarely a **truck** (`car_truck.tscn`, `cars_truck.py`) drives the main road. Cars have headlights on at night and in rain/fog. The
+  traffic ignores the invisible border walls (the tunnels sit right at them) and cannot be entered.
 - **Ambulance:** `Traffic.call_ambulance(position)` (a car exploded: `CarDamage.explode`; somebody was downed: `WarehouseSite._wake_in_clinic`; a car hit
   a person) sends `car_ambulance.tscn` from the clinic to the nearest road point, waits 22 s with its beacons flashing and drives back. One at a time,
-  at least 60 s apart.
+  at least 60 s apart. Its route starts and ends exactly on the road (`RoadNet.route`), so it never runs on past the scene and doubles back. A trip
+  that drags on for 3 minutes is dropped out of sight, and a wrecked one is cleared like any wreck.
 - `TownFolk` (scripts/world/town_folk.gd): one person per house and 6 per apartment block (66 now). Each morning every person plans a day as a list
   of timed legs: stay home (25 %), go to work in a shop (1 in 4, in the daytime, inside and unseen) or do 1-3 simple things (shopping, the park, the pier,
   the diner, the pub, a jog, a visit to a neighbour, church on Sundays). Where somebody is follows from the clock, so only people within 75 m get a body
-  (`WalkingNPC` + `HumanModel`); walking is along the pavements (`RoadNet`). A moving car that touches a person knocks them down (ragdoll, up again after 6 s).
+  (`WalkingNPC` + `HumanModel`); walking is along the pavements (`RoadNet`). A moving vehicle that touches a person knocks them down, by its own size (`Vehicle.strikes`: the
+  shapes it rides with, so a bicycle is 0.7 m wide). After 6 s they climb to their feet where they came to lie (`Combatant.rise`: the bones glide
+  from the ragdoll into standing up) and walk on from there: `WalkingNPC.got_back` makes `TownFolk` re-plan their walk or their day from that spot, and
+  later things move back if they are now late. The same after a fight or running from a horn.
 - **Pizza delivery** (`PizzaCook`, Mario next to the pizzeria): "I'll deliver some pizzas" puts a bicycle in front of the place and gives an order for a
   person of the town: base price `10 + distance x 0.1`, time `distance x 1.35 / 5.2 m/s + 25 s`. A column of light shows the door. Each second late takes 1 % off the base price, each second early adds a 1 % tip. Mario no longer
   recites the rules or the price. Afterwards ride back to Mario for the next order.
@@ -1179,7 +1199,7 @@ Three layers, so the streets look used:
 - **Paving** (`Sidewalk`): warm grey instead of white, four slabs of different shades with blotches, and a kerb
   stone along the road.
 - **Wear** (`scripts/world/street_wear.gd`, made at start from the roads): sealed cracks, tarmac patches, oil and storm
-  drains; stop lines and yellow kerbs at junctions; replaced and cracked slabs, gum, leaves, weeds and litter on the
+  drains; stop lines at junctions; replaced and cracked slabs, gum, leaves, weeds and litter on the
   pavements; flyers and transformer cans on the utility poles. Flat or tiny, no collision, drawn only nearby.
 - **Props** (hand-placed nodes under `Town/Props/StreetDressing` in `world.tscn`, one folder per kind, so they can be
   moved or deleted in the editor): trees in iron grates, street name posts, parking meters, post and newspaper boxes,

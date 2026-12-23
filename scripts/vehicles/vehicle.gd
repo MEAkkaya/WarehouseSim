@@ -59,6 +59,12 @@ signal rider_changed(rider: Player)
 @onready var visual: Node3D = $Visual
 
 var rider: Player = null
+## Somebody is in it or on it (the player, or a driver): traffic queues behind it and gives way to it. Without anybody (parked,
+## left behind, a bike or a board lying about) it is something to steer round.
+func is_occupied() -> bool:
+	return rider != null or ai_driven
+
+
 ## Driven by a CarDriver (the town traffic): it moves itself, so it does not park.
 var ai_driven: bool = false
 ## Made by the traffic / the ambulance for a while: not saved, nothing you own (the Garage and SaveGame skip it).
@@ -81,6 +87,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _settled: bool = false
 var _home: Transform3D
 var _ride_shapes: Array[CollisionShape3D] = []
+var _footprint := Rect2()
 var _parked_shapes: Dictionary = {}     # "Parked..." shape -> where it sits relative to the visual
 var _parked_active: bool = false
 var _loose: bool = false             # going on by itself after you were put off
@@ -425,6 +432,44 @@ func _follow_model() -> void:
 		var wanted: Transform3D = visual.transform * (_parked_shapes[shape] as Transform3D)
 		if not shape.transform.is_equal_approx(wanted):
 			shape.transform = wanted
+
+
+## The ground it covers, from the shapes it rides with: x across, y along its own +Z (the nose is at -Z).
+func get_footprint() -> Rect2:
+	if _footprint.size == Vector2.ZERO:
+		var first := true
+		for shape: CollisionShape3D in _ride_shapes:
+			var half := Vector3.ZERO
+			var form := shape.shape
+			if form is BoxShape3D:
+				half = (form as BoxShape3D).size * 0.5
+			elif form is CapsuleShape3D:
+				half = Vector3((form as CapsuleShape3D).radius, (form as CapsuleShape3D).height * 0.5, (form as CapsuleShape3D).radius)
+			elif form is CylinderShape3D:
+				half = Vector3((form as CylinderShape3D).radius, (form as CylinderShape3D).height * 0.5, (form as CylinderShape3D).radius)
+			elif form is SphereShape3D:
+				half = Vector3.ONE * (form as SphereShape3D).radius
+			else:
+				continue
+			var box: AABB = shape.transform * AABB(-half, half * 2.0)
+			var flat := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+			_footprint = flat if first else _footprint.merge(flat)
+			first = false
+	return _footprint
+
+
+## Does it run into somebody standing at `person` now, or within `lead` seconds at this speed? `reach` is their half width.
+func strikes(person: Vector3, reach: float, lead: float) -> bool:
+	var local := Basis(Vector3.UP, rotation.y).inverse() * (person - global_position)
+	if absf(local.y) > 2.0:
+		return false
+	var area := get_footprint().grow(reach)
+	var ahead := speed * lead
+	if ahead > 0.0:
+		area = area.grow_side(SIDE_TOP, ahead)   # (towards -Z)
+	else:
+		area = area.grow_side(SIDE_BOTTOM, -ahead)
+	return area.has_point(Vector2(local.x, local.z))
 
 
 ## The direction the nose points (flat).

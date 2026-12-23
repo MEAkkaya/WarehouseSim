@@ -45,6 +45,8 @@ var stance: Stance = null
 
 ## Seconds on the floor after a blow that floors them (they are not beaten: they get up and are angry).
 const FLOORED_SECONDS := 3.0
+## Seconds from lying to the start of the standing-up move.
+const RISE_BLEND := 0.5
 
 var _body: Node3D = null
 var _model: HumanModel = null
@@ -55,6 +57,7 @@ var _far_time: float = 0.0
 var _rest_yaw: float = 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _sequence: int = 0
+var _rising: bool = false
 
 
 func _ready() -> void:
@@ -127,7 +130,7 @@ func _floor(away: Vector3, push: float) -> void:
 	if mine != _sequence or not is_inside_tree():
 		return
 	if _model != null:
-		var rising := _rise()
+		var rising := rise()
 		if rising > 0.0:
 			await get_tree().create_timer(rising).timeout
 			if mine != _sequence or not is_inside_tree():
@@ -138,20 +141,25 @@ func _floor(away: Vector3, push: float) -> void:
 	_get_angry()
 
 
-## Gets up out of the ragdoll: a walker where they came to lie, somebody behind a counter at their post. Returns how long
-## it takes.
-func _rise() -> float:
-	var hips := _model.get_ragdoll_position()
-	if mobile:
-		var query := PhysicsRayQueryParameters3D.create(hips + Vector3.UP * 0.6, hips + Vector3.DOWN * 3.0, 1)
-		var found := _body.get_world_3d().direct_space_state.intersect_ray(query)
-		_body.global_position = Vector3(hips.x, found.position.y if not found.is_empty() else _body.global_position.y, hips.z)
-	_model.stop_ragdoll()
-	if not _model.animations.has_animation(&"standing_up"):
+## Gets up out of the ragdoll: a walker where they came to lie (the bones glide from there into standing up), somebody
+## behind a counter at their post. Returns how long it takes.
+func rise() -> float:
+	if _model == null or not _model.is_limp():
 		return 0.0
-	var speed := 1.6
-	_model.play_stand_up(speed)
-	return _model.animations.get_animation(&"standing_up").length / speed
+	if not mobile:
+		_model.stop_ragdoll()
+		if not _model.animations.has_animation(&"standing_up"):
+			return 0.0
+		var speed := 1.6
+		_model.play_stand_up(speed)
+		return _model.animations.get_animation(&"standing_up").length / speed
+	var lying := _model.capture_ragdoll_pose()
+	var hips := _model.get_ragdoll_position()
+	var query := PhysicsRayQueryParameters3D.create(hips + Vector3.UP * 0.6, hips + Vector3.DOWN * 3.0, 1)
+	var found := _body.get_world_3d().direct_space_state.intersect_ray(query)
+	_body.global_position = Vector3(hips.x, found.position.y if not found.is_empty() else _body.global_position.y, hips.z)
+	_model.stop_ragdoll()
+	return _model.get_up_from(lying, _body, RISE_BLEND)
 
 
 func _get_angry() -> void:
@@ -256,8 +264,15 @@ func _go_down(away: Vector3, push: float = 0.0) -> void:
 
 ## Flung by an explosion or a car (WalkingNPC does the ragdoll itself): they start no fight over it.
 func _revive() -> void:
-	if _model != null:
-		_model.stop_ragdoll()
+	if _rising:
+		return
+	_rising = true
+	var seconds := rise()
+	if seconds > 0.0:
+		await get_tree().create_timer(seconds).timeout
+	_rising = false
+	if not is_inside_tree():
+		return
 	health = max_health
 	stance.refill()
 	if _capsule != null:

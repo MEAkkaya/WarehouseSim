@@ -3,7 +3,7 @@ extends Node3D
 ## City furniture along the roads, made from simple shapes (no models; see StreetFixtures):
 ##   - street lamps, alternating sides, with a lit panel and a pool of light at night,
 ##   - utility poles with cables hanging between them (only on roads that ask for it). The cables are solid to a
-##     skateboard (GrindFinder), and a support wire slopes to the ground at the end of a line: the way up,
+##     skateboard (GrindFinder). Nothing leads up to them from the ground: you find your own way onto them,
 ##   - road markings: a dashed centre line and painted parking bays (per road).
 ## It reads the roads from TownLayout (the TownRoad nodes of the scene, where each road has
 ## the switches `street_lamps`, `utility_poles`, `parking`, `center_line`) and keeps off
@@ -18,7 +18,6 @@ const POLE_SPACING := 34.0
 ## (behind the sidewalk).
 const LAMP_SET_BACK := 1.75
 const POLE_SET_BACK := 2.7
-const ANCHOR_MODEL := "res://assets/models/street/guy_anchor.glb"
 const DASH_LENGTH := 2.4
 const DASH_PERIOD := 6.0
 const BAY_LENGTH := 6.0
@@ -29,16 +28,13 @@ const WIRE_LAYER := 1 << 6
 ## Half the thickness of a cable as drawn, and of its collision box.
 const WIRE_HALF := 0.028
 const WIRE_STEPS := 8
-## How far along the line the support wire may reach to the ground (the longer, the gentler the climb).
-const GUY_REACHES: Array[float] = [24.0, 20.0, 17.0, 14.0, 12.0]
-const GUY_FOOT := 0.3   ## height of its anchor's eye
 
 ## Set by TownBuilder before `build()`.
 var occupied: Array[Rect2] = []
 var blockers: Array[Vector2] = []
 var view_distance: float = 330.0
 
-var _counts := {"lamp": 0, "pole": 0, "cable": 0, "guy": 0, "dash": 0, "bay": 0}
+var _counts := {"lamp": 0, "pole": 0, "cable": 0, "dash": 0, "bay": 0}
 var _pool_nodes: Array[GeometryInstance3D] = []
 var _poles: Array[Vector2] = []
 ## Where the utility poles stand (x, z): for whoever dresses them up afterwards.
@@ -197,7 +193,6 @@ func _build_poles(road: Dictionary) -> void:
 	runs.append(run)
 	var transforms: Array[Transform3D] = []
 	var cables := PackedVector3Array()      # pairs of points (start, end), world space
-	var guys := PackedVector3Array()        # pairs: (the top of an end pole, its anchor on the ground)
 	for r in runs:
 		if r.size() < 2:
 			continue
@@ -211,37 +206,13 @@ func _build_poles(road: Dictionary) -> void:
 				for attach in StreetFixtures.POLE_ATTACH:
 					cables.append(previous * attach)
 					cables.append(pole * attach)
-		# a support wire at whichever end of the run has room for one (both, when both do)
-		for ends in [[r[0], r[1]], [r[r.size() - 1], r[r.size() - 2]]]:
-			var guy := _guy_wire(ends[0], ends[1], road)
-			if not guy.is_empty():
-				guys.append_array(guy)
 	if transforms.is_empty():
 		return
 	_counts.pole += transforms.size()
 	_multimesh("Poles_%s" % road.name, StreetFixtures.pole_mesh(), transforms, view_distance * 0.8, true)
 	_add_pole_colliders(transforms)
 	_counts.cable += cables.size() / 2
-	_add_cables(road.name, cables, guys)
-
-
-## From the top of the pole at the end of a run, on in the same direction and down to the ground, if there is room.
-## [top, foot] or nothing.
-func _guy_wire(end: Dictionary, before: Dictionary, road: Dictionary) -> PackedVector3Array:
-	var from: Vector2 = end.p
-	var way: Vector2 = (from - (before.p as Vector2)).normalized()
-	var top: Vector3 = (end.pole as Transform3D) * StreetFixtures.POLE_ATTACH[2]
-	for reach in GUY_REACHES:
-		var clear := true
-		var along := 2.0
-		while along <= reach + 0.1 and clear:
-			var spot := from + way * along
-			clear = _clear_of_things(spot, road, 1.2)
-			along += 2.0
-		if clear:
-			var foot := from + way * reach
-			return PackedVector3Array([top, Vector3(foot.x, G + GUY_FOOT, foot.y)])
-	return PackedVector3Array()
+	_add_cables(road.name, cables)
 
 
 ## A thin solid pole each (shared shape), in one body per chunk.
@@ -309,9 +280,9 @@ func _add_lamp_colliders(lamps: Array[Transform3D], holders: Array[GeometryInsta
 			thing.shapes.append({"shape": post, "xf": Transform3D(Basis.IDENTITY, Vector3(0.0, 2.0, 0.0))})
 
 
-## Cables hang between the attach points (pairs in `ends`) with some sag; the support wires (`guys`) run straight.
+## Cables hang between the attach points (pairs in `ends`) with some sag.
 ## One mesh for the look, and a narrow box along every stretch for the skateboard to ride.
-func _add_cables(road_name: String, ends: PackedVector3Array, guys: PackedVector3Array) -> void:
+func _add_cables(road_name: String, ends: PackedVector3Array) -> void:
 	if ends.is_empty():
 		return
 	var tool := SurfaceTool.new()
@@ -333,10 +304,6 @@ func _add_cables(road_name: String, ends: PackedVector3Array, guys: PackedVector
 			var point := a.lerp(b, t) + Vector3.DOWN * sag * 4.0 * t * (1.0 - t)
 			_wire_piece(tool, body, previous, point)
 			previous = point
-	for i in range(0, guys.size(), 2):
-		_wire_piece(tool, body, guys[i], guys[i + 1])
-		_add_anchor(guys[i], guys[i + 1])
-	_counts.guy += guys.size() / 2
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.05, 0.05, 0.06)
 	material.roughness = 1.0
@@ -365,34 +332,6 @@ func _wire_piece(tool: SurfaceTool, body: StaticBody3D, a: Vector3, b: Vector3) 
 	collision.shape = shape
 	collision.transform = Transform3D(Basis.looking_at(along), (a + b) * 0.5)
 	body.add_child(collision)
-
-
-## The anchor of a support wire, with the yellow guard over its foot (so you can spot the way up).
-func _add_anchor(top: Vector3, foot: Vector3) -> void:
-	var along := (top - foot).normalized()
-	var flat := Vector3(along.x, 0.0, along.z).normalized()
-	var anchor := (load(ANCHOR_MODEL) as PackedScene).instantiate() as Node3D
-	anchor.transform = Transform3D(Basis(Vector3.UP, atan2(flat.x, flat.z)), Vector3(foot.x, G, foot.z))
-	add_child(anchor)
-	var sleeve := CylinderMesh.new()
-	sleeve.top_radius = 0.055
-	sleeve.bottom_radius = 0.055
-	sleeve.height = 1.8
-	sleeve.radial_segments = 8
-	sleeve.rings = 1
-	var yellow := StandardMaterial3D.new()
-	yellow.albedo_color = Color(0.95, 0.74, 0.1)
-	yellow.roughness = 0.6
-	sleeve.material = yellow
-	var guard := MeshInstance3D.new()
-	guard.mesh = sleeve
-	var y_axis := along
-	var x_axis := y_axis.cross(Vector3.UP).normalized()
-	guard.transform = Transform3D(Basis(x_axis, y_axis, x_axis.cross(y_axis)), foot + along * 1.0 + Vector3.DOWN * 0.06)
-	guard.visibility_range_end = 120.0
-	add_child(guard)
-	for part in anchor.find_children("*", "GeometryInstance3D", true, false):
-		(part as GeometryInstance3D).visibility_range_end = 120.0
 
 
 func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:

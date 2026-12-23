@@ -88,6 +88,7 @@ before the attack, under a second each, and about the same loudness.
 | `car_locked` | trying the door of a car that is locked (from the car) |
 | `car_break_in` | the door of a locked car breaks open |
 | `car_start` | the hot-wired engine starts |
+| `car_honk` | a car in the traffic honks at somebody in its way (from the car) |
 | `car_crash` | hitting something (louder the harder) |
 | `car_explosion` | the burning car blowing up |
 | `car_fire` | a car catches fire (add a loop if you like) |
