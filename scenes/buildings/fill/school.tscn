@@ -47,10 +47,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.4, 0, 7.6)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.4, 0, 7.6)
 
 [node name="FlowerBed" parent="Outside" instance=ExtResource("fit5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.8, 0, 10.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.8, 0, 8.3)
 
 [node name="FlowerBed2" parent="Outside" instance=ExtResource("fit5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.8, 0, 10.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.8, 0, 8.3)
 
 [node name="BikeRack" parent="Outside" instance=ExtResource("fit6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, 8.3)

@@ -408,3 +408,7 @@ The BMX and skateboard posters in the sports shop are cut from your two pictures
 - Pictures: `street_art.py` -> `assets/textures/street/` (seals, patch, oil, damp, drain, plate, cracks, gum, slab,
   leaves, flyers). Replace any PNG with your own of the same name.
 - Font for the name posts: Lilita One (`assets/fonts/`, open font licence beside it).
+
+## Rusty bicycle and the low globe (2026-12-23)
+- `scenes/props/bike_rusty.tscn` uses the bicycle model with its green and iron materials replaced in code (`RustyBike`: orange-brown rust with darker patches, a dull frame); no new Blender file.
+- `assets/models/street/roundabout_globe.glb` (`roundabout_globe.py`): the top of a huge globe, 2.7 m across at the foot and 1 m high, inside the ring of kerb stones, with a brass band at the foot. Africa and Europe face the warehouse end.

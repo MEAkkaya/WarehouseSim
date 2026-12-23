@@ -88,7 +88,9 @@ before the attack, under a second each, and about the same loudness.
 | `car_locked` | trying the door of a car that is locked (from the car) |
 | `car_break_in` | the door of a locked car breaks open |
 | `car_start` | the hot-wired engine starts |
-| `car_honk` | a car in the traffic honks at somebody in its way (from the car) |
+| `car_honk` | a car in the traffic honks at somebody in its way (from the car); used by any vehicle that has no horn of its own below |
+| `car_honk_sedan`, `car_honk_suv`, `car_honk_hatch`, `car_honk_coupe`, `car_honk_police`, `truck` | the same, for that kind of vehicle (in `assets/sounds/honks/`; the delivery truck uses your `truck`) |
+| `ambulance_siren` | the ambulance's siren while it drives to a scene (a LOOP, set Loop on import; from the car; the other drivers pull over for it) |
 | `car_crash` | hitting something (louder the harder) |
 | `car_explosion` | the burning car blowing up |
 | `car_fire` | a car catches fire (add a loop if you like) |
@@ -101,3 +103,9 @@ before the attack, under a second each, and about the same loudness.
 
 Not asked for anywhere yet: weather, footsteps, punches, music, ambience.
 
+
+## Credits of the stand-in horns (`assets/sounds/honks/`)
+Temporary sounds until you add your own (a file of the same name anywhere in `assets/sounds/` with the folder first wins, so put yours in `assets/sounds/` itself or delete these). Both recordings are public domain (CC0) from Wikimedia Commons, cut short and made mono; the other kinds are the same recordings played higher or lower.
+- Car horn: [Car Horn.wav](https://commons.wikimedia.org/wiki/File:Car_Horn.wav) (CC0, from Freesound) - sedan, SUV (lower), hatchback (higher), coupe, police.
+- Siren: [Whelen.ogg](https://commons.wikimedia.org/wiki/File:Whelen.ogg) (CC0, Whelen emergency siren tones): the first wail cycle (5 s) looped, as `ambulance_siren` in `assets/sounds/emergency/`.
+- The delivery truck's horn is your own `assets/sounds/honks/truck.ogg`.

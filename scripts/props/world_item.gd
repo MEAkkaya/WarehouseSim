@@ -14,6 +14,10 @@ var item: ItemData = null
 
 ## The collider of an item is at least this thick in every direction, in metres.
 const MIN_THICKNESS := 0.05
+## A thrown skateboard (an item with a `vehicle_scene`): it tumbles like any object and may land on its wheels, on its back or on
+## its side. Lying still wheels down it becomes the rideable vehicle again; any other way up it stays an item: pick it up and place it.
+var turns_into_vehicle: bool = false
+var _still: float = 0.0
 ## An item that falls below this height (it got out of the world) is put back.
 const KILL_HEIGHT := -5.0
 
@@ -109,6 +113,8 @@ func _ready() -> void:
 ## last place it was safely above it (never lost for good).
 func _physics_process(delta: float) -> void:
 	_float_in_water(delta)
+	if turns_into_vehicle:
+		_check_landed(delta)
 	if global_position.y > KILL_HEIGHT:
 		if is_on_floor_estimate():
 			_last_safe = global_position
@@ -120,6 +126,23 @@ func _physics_process(delta: float) -> void:
 
 
 var _last_safe: Vector3 = Vector3.ZERO
+
+
+## Still for a moment: wheels down it is a vehicle again, otherwise it stays as it fell.
+func _check_landed(delta: float) -> void:
+	if linear_velocity.length() > 0.15 or angular_velocity.length() > 0.4:
+		_still = 0.0
+		return
+	_still += delta
+	if _still < 0.4:
+		return
+	turns_into_vehicle = false
+	if global_transform.basis.y.y < 0.85 or item == null or item.vehicle_scene == "" or Water.is_water(Vector2(global_position.x, global_position.z), -0.15):
+		return
+	var along := -global_transform.basis.z
+	var yaw := atan2(-along.x, -along.z) if Vector2(along.x, along.z).length() > 0.05 else rotation.y
+	Vehicle.spawn_from_item(item, get_parent(), global_position, yaw)
+	queue_free()
 
 
 ## Loose things float in the lakes, so nothing dropped in the water (the rod...) is out of reach.

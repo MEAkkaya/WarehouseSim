@@ -39,6 +39,9 @@ func _search(car: Car, goal: Vector2, heading: Vector2, whole: bool) -> Array[Di
 	_query.shape = box
 	_query.collision_mask = SOLID_MASK
 	_query.exclude = [car.get_rid()]
+	var walls := car.get_tree().current_scene.get_node_or_null("TownBuilder/WorldBorder/InvisibleWalls") as CollisionObject3D
+	if walls != null:
+		_query.exclude.append(walls.get_rid())   # (the invisible walls are for the player: cars drive through them)
 	_roads = RoadNet.roads_near(start, RANGE + 8.0)
 	for point in _outline(start, facing):
 		var cell := _cell_of(point)

@@ -42,7 +42,7 @@ const FIXED_RULES: Array[String] = [
 	"No snacking on the floor",
 ]
 
-const NPC_NAMES: Array[String] = ["Greta", "Marcus", "Priya", "Tomasz", "Lena", "Dmitri", "Sandra"]
+const NPC_NAMES: Array[String] = ["Emily", "Jacob", "Sarah", "Matthew", "Hannah", "Ryan", "Megan"]
 
 ## The event of the current day (null = nothing special today).
 var todays_event: EventData = null

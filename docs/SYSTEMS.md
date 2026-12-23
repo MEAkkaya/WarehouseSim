@@ -908,6 +908,32 @@ punches (4 each, halved with the guard up): ten quick ones put you on the ground
   the other way round costs `RoadNet` thirty times as much. The rules:
   - **Vehicles:** `Vehicle.is_occupied()` (a rider, or a driver) splits them. Behind an occupied one it queues. An empty one (parked, abandoned, a
     bike or a board) it steers round once it is within 14 m, after letting oncoming traffic pass.
+  - **Small dodges** (the first thing tried, and the cheap one): every 0.15 s `_scan_dodges` looks 40 m down the lane for EMPTY vehicles whose
+    footprint (`Vehicle.get_footprint()`, from the shapes it rides with) reaches into the car's lane, half on the pavement say. Each corner is
+    projected onto the lane (arc length, sideways) and the car works out how far to move over to clear it with 0.4 m to spare. That becomes a
+    sideways shift of the point it aims at and of the line it checks for people and queues, eased in and out over 5 m (`_dodges`,
+    `_dodge_shift`), held 4 m past the vehicle, and it slows to 6.5 m/s while passing. No stop, no planner. It takes the side that needs the
+    smaller move; to the left it may go over the middle line (up to 0.9 of its width) when nobody is coming, otherwise only inside its own lane; to
+    the right as far as the kerb. A pass that has begun is finished even if somebody turns up. If there is no room (the vehicle blocks the lane, two
+    want opposite sides) nothing is added and the go-round / stuck rules below apply. Tune the `DODGE_*` constants at the top of the script.
+  - **Passages** (two cars, one gap): passing something on the LEFT uses the other lane. A car that does so writes a claim in a shared
+    dictionary (where, and the stretch of road it will use, renewed with every look and lapsing 1.2 s after it stops): the first car to commit goes. A
+    car that needs the same gap (obstacles within 16 m of each other count as one, so a parked car on each side of the road is one passage) stops
+    6 m short of the end of the claimed stretch it meets first (not at its own obstacle: standing there would block the lane the other car is about
+    to use), creeps back into its own lane first if it was out of it, and counts as waiting for a reason (the cars behind queue, nobody is "stuck").
+    A car coming the other way that is itself waiting does not count as traffic. Nobody waits longer than 6 s: after that it goes on its own for 5 s.
+    Only EMPTY vehicles and solid things are obstacles, and only occupied moving ones are traffic, so a parked car never blocks the other lane.
+    It is a dictionary lookup in the existing 0.2 s look: nothing new is scanned. `talk/narrow.gd`-style check: two sedans parked on opposite sides
+    of a street with a car coming from each end at once: both pass, no damage, no stuck (16 s for the pair); a gap too narrow for a car is still
+    left to the stuck rules.
+  - **Solid things in the lane** (a tree at a bend, a bollard, a bin, a bus half on the road): the same dodge, found without knowing what the
+    thing is. `_scan_statics` lays 5 boxes of 4.5 m, the width of the car plus 0.3 m a side, along the lane ahead (they follow bends, 0.55-1.45 m
+    above the car so kerbs and ground are not in them), and asks the physics engine (layer 1, other vehicles and loose debris left out) whether
+    anything is inside. All free: nothing more is done. Blocked: the boxes are tried again moved 0.5, 1.0, 1.6, 2.2, 2.8 m to the right or left
+    (inside the same room limits as above), and the smallest shift that clears becomes a dodge. None clears and the car's own body would hit it:
+    `_block_arc` slows the car to a stop 4.5 m short and `_go_round` plans a way round it (reaching up to 30 m past, a bus is long); stuck rules
+    after that. Cost: about 0.35 ms a look for a car (debug build), 5 looks a second, staggered; nothing is scanned while parking (last 3 m of the
+    path) or while the car is not driving. Constants `PROBE_*` at the top of `car_driver.gd`.
   - **Turning** at a junction (three or more ways): it waits while something is coming on the road it turns into (8 s at most).
   - **Somebody on foot** in the way: it stops, **honks** (`car_honk`), waits a moment and drives on whatever happens. Whoever is in front of a honk
     runs to the side (`WalkingNPC.hear_honk`).
@@ -919,7 +945,41 @@ punches (4 each, halved with the guard up): ten quick ones put you on the ground
 - `Traffic` (scripts/world/traffic.gd, node `Traffic`): up to 7 cars at a time (fewer at night), **only round the player**: made 60-105 m away and
   removed when the trip is over or beyond 130 m (`active_radius`). From a tunnel to a street, from a street out through a tunnel, or from one street
   to another. Rarely a **truck** (`car_truck.tscn`, `cars_truck.py`) drives the main road. Cars have headlights on at night and in rain/fog. The
-  traffic ignores the invisible border walls (the tunnels sit right at them) and cannot be entered.
+  traffic ignores the invisible border walls (the tunnels sit right at them) and cannot be entered: the wall is also left out of the driver's solid-obstacle
+  probe and the planner (the south lane of the highway lies partly outside the wall, and the probe once took it for an obstacle and sent the cars
+  head-on). **Tunnels** are 60 m deep (`tunnel.tscn`, 6 lights); a car going in drives `Traffic.TUNNEL_DEPTH` (44 m) into the dark and is taken away
+  there, one coming out is made that deep inside, so neither is seen appearing or vanishing. **Parking:** trips that end in a parking place (kinds `in`
+  and `local`) end at `Traffic._pick_parking()`: one of `RoadNet.parking_candidates()` (every 3 m along a street that has a pavement: not the
+  highway, a dirt track, a driveway or a roundabout; at least 20 m from any junction, roundabout or bend, 40 m from a tunnel) for which
+  `Traffic.parking_slot_ok` holds on BOTH sides: a pavement (ray hit between 0.14 and 0.27 m) under the car's place and 4 and 7 m ahead and
+  behind it, so never at a corner, a driveway or where the pavement ends, and a car-sized box free of trees, lamps and cars. The car then pulls
+  over for the last stretch (`CarDriver.park_shift`, slowly over the kerb) to `PARK_INSET` (0.81 m) beyond the road's edge: only its tyres are
+  on the tarmac. The same rule placed every car under `Town/Vehicles` (fixed positions in `world.tscn`, nothing random; the lot, police and
+  ambulance cars are not part of it) and `SchoolBus1` (on grass behind the guard rail). To place a car by hand, stand it on a straight stretch
+  of pavement with its middle 0.81 m beyond the road's edge, facing the way the traffic on that side goes.
+- **Drive nodes** (`Town/DriveNet`, scripts/world/drive_street.gd): the traffic, the ambulance and the people on the pavements find their way along
+  chains of nodes, NOT along the road meshes. Each child of `DriveNet` is a `DriveStreet` (`width`, `sidewalk`, `ring`, `join_distance`) whose
+  `Marker3D` children are the nodes in order (a straight line from one to the next; the orange line in the editor shows the chain). A street
+  can run across grass, a field or a forest, wherever its nodes are. The end of a street joins the nearest other street within `join_distance`
+  (a T-junction, the street it joins is split there); a name starting with `Roundabout` (or `ring`) is a loop driven anticlockwise. 14 streets,
+  388 nodes (at most 10 m apart) were made from the old roads; **move a road and its nodes with it**. `RoadNet` falls back to the road meshes when
+  the scene has no `DriveNet`. A route starts and ends at the nearest point ON a street (`RoadNet._snap` puts a temporary point on that stretch): the
+  old nearest-node snap sent cars in a straight line across country (the High Street cluster of stuck cars).
+- **Hidden junction signals** (`JunctionSignals`, scripts/world/junction_signals.gd, nothing drawn): every junction of three or more streets (not a
+  roundabout or its entries) has an invisible stop line 7.5 m before its middle on each street, and only ONE street has the green. A car asks
+  from 28 m before the line (`CarDriver._signal_limit`): green, it goes on; red, it slows to stop at the line (and queues behind). A car that could not
+  stop in time goes on, a siren car and a car whose goal is at the junction ignore it. A junction nobody is waiting at gives the first car its green at
+  once; with traffic the green lasts at least 2 s and at most 14 s while another street waits, then ALL are red for 2.6 s (`CLEARANCE`), so the cars already in
+  the junction get out, and the street that has waited longest is next. A junction is made from the graph the first time a car asks.
+- **Siren:** the ambulance on a call has the group `sirens` and a looping `ambulance_siren` (assets/sounds/emergency, CC0 stand-in, see SOUNDS.md; cars
+  with no `Siren` sound still pull over). Any other driver within 60 m of it, ahead of or beside it (and 14 m behind it at most), stops
+  and pulls onto free pavement (any free ground beside the road when there is none), waits until it has passed (`CarDriver._scan_sirens`, `_pull`), and
+  drives on. The ambulance dodges nearly-stopped occupied cars itself.
+- **Trips never start at a dead end:** a street that stops in the open (NorthLane, OrchardLane, PlazaStreet) has a road barrier 1-2 m from its last node;
+  a trip made at that node stood against the barrier and could never drive off (the stuck car at (31, 237) on Plaza Street). `RoadNet.random_point`
+  now skips every node within 14 m of such an end (tunnel mouths excepted: through traffic still starts there).
+- **Out of sight:** a car on a trip that is behind the camera and more than 55 m from it is taken away (`Traffic.DESPAWN_BEHIND`), besides the 130 m radius; the
+  ambulance and anything with a rider stay.
 - **Ambulance:** `Traffic.call_ambulance(position)` (a car exploded: `CarDamage.explode`; somebody was downed: `WarehouseSite._wake_in_clinic`; a car hit
   a person) sends `car_ambulance.tscn` from the clinic to the nearest road point, waits 22 s with its beacons flashing and drives back. One at a time,
   at least 60 s apart. Its route starts and ends exactly on the road (`RoadNet.route`), so it never runs on past the scene and doubles back. A trip
@@ -931,6 +991,15 @@ punches (4 each, halved with the guard up): ten quick ones put you on the ground
   shapes it rides with, so a bicycle is 0.7 m wide). After 6 s they climb to their feet where they came to lie (`Combatant.rise`: the bones glide
   from the ragdoll into standing up) and walk on from there: `WalkingNPC.got_back` makes `TownFolk` re-plan their walk or their day from that spot, and
   later things move back if they are now late. The same after a fight or running from a horn.
+  **Walking without walking through things:** a person is no longer put on the schedule's point: the body is solid and walks there
+  (`WalkingNPC._walk_toward`, `follow_schedule`). Every 0.12 s a feeler (chest height, so kerbs do not count) looks 1.6 m ahead for something solid
+  (walls, parked cars, trees, people, the player); a hit makes them go ALONG that surface (towards the goal, or the side with more room when they
+  face it straight on), keep that way for 0.5 s and turn back when clear; no progress for 2 s tries the other way. A moving car that would pass
+  within 2.4 m of them in the next 2 s makes them wait at the kerb (`_car_coming`: not for a car nearer than 4 m, a slow one, or after 8 s). Whoever is
+  behind the schedule walks up to 3 times faster to catch up (a stroller's walk waits for them); more than 9 m behind and out of sight, they are put back on the schedule.
+  A person whose day sends them in a building keeps walking to its door while in sight (10 s at most). **Out of sight:** behind the camera and more than
+  30 m away (36 for one already there) nobody has a body (`TownFolk.keep_behind`), and a stroller going "home" is gone when behind and more than 30 m away. Tested: an 8 m
+  wall across the way is walked round (20 m instead of 10), 25 s of the town's people never inside a solid, a car 16 m away aimed at a person crossing is waited for.
 - **Pizza delivery** (`PizzaCook`, Mario next to the pizzeria): "I'll deliver some pizzas" puts a bicycle in front of the place and gives an order for a
   person of the town: base price `10 + distance x 0.1`, time `distance x 1.35 / 5.2 m/s + 25 s`. A column of light shows the door. Each second late takes 1 % off the base price, each second early adds a 1 % tip. Mario no longer
   recites the rules or the price. Afterwards ride back to Mario for the next order.
@@ -953,6 +1022,12 @@ punches (4 each, halved with the guard up): ten quick ones put you on the ground
 - `scenes/props/parking_lot.tscn`: a flat car park off Lake Road (model: `parking_lot.py`).
 - `SaveGame.LAYOUT`: bump it when buildings or roads move. Older saves keep your money and things, but the player and vehicles go back to the
   places the world scene gives them.
+
+## Street names on the phone map
+`StreetNames` (scripts/ui/street_names.gd) names every road for the navigation app: after the nearest map place within 30 m of its edge ("Pizzeria Lane",
+"Bank Street", "Clinic Road": Street / Lane / Road / Court from the road node's own name, the more important places in `MapPlaces.LIST` win a tie, one
+place names one street), else a number ("1st Street"...) in the alphabetical order of the road nodes; the highway is "Highway". Nothing is stored. `MapView` writes
+the names along the roads, upright, from zoom 2.0 on (repeated on a long street, left out where the road bends under the text), under the icons.
 
 ## Smashing street props (Smashable, Breakable, Debris)
 A car driving into a sign, street lamp, traffic light, hydrant, bench, bin, cone, bush or planter hard enough (`Smashable.min_speed`,
@@ -1209,3 +1284,18 @@ Three layers, so the streets look used:
 `NamePost` (`scripts/props/name_post.gd`) letters a name post from its `street` and `cross_street` fields.
 When placing more: keep the middle of the pavement free for walkers, trees away from junctions (cars cut the corners),
 and the run-ups and ground checkpoints of the BMX course clear.
+
+## Shop hours, bicycles, the half globe, thrown boards and names (2026-12-23)
+- **Opening hours** (`ShopSchedule`, `scripts/world/shop_schedule.gd`): a `Schedule` child node of each shop building (open days, `open_from`, `open_to`; `open_to` smaller than `open_from` = until the small hours, the pub). Outside the hours the front door is locked and whoever keeps the shop has gone home (hidden, switched off); at opening time they are back. The door says "Closed, opens ..." once you have tried it (a locked door always opens from the inside, `SwingDoor.inside_point`: nobody is shut in, and the shop only closes once the player has left). Polled twice a second. 18 shops have one (bakery Tue-Sun 6-14, market 8-21, pub 16-02, pizzeria 11-23, ...); the clinic, police and fire stations, school and the others have none (always open). A keeper who lives in the world scene (Mario) is `adopt`ed by the nearest schedule. Hours are exports: change them in the editor.
+- **Bicycles** (Garage, `BIKES`): three of them. The **rusty bicycle** (`bike_rusty.tscn`, `RustyBike`: slower, cruise 6.8 / sprint 10.5 m/s against the green one's 9.5 / 15) is yours from the start. The **green bicycle** is bought at the sports shop (`ItemData.garage_bike`; it is put outside the shop and registered). The **Eagle bike** is the BMX prize (registered by `TourneyPrize`). The **active** bicycle is the one you rode last; it stands in front of your flat (`Town/CarSpots/HomeBike`, in the small park), the others in `BikeBay1..6` by the car park. Same for cars: the active car is on the pavement by your flat (`Home`), the others in the car park (bays), when the game starts and whenever you go into the flat or the warehouse. Saved: `bikes` and `active_bike`. The free green bike that stood in the world is gone.
+- **Half globe**: the roundabout's centrepiece is now a low dome (2.7 m foot, 1 m high, 40 degrees at the foot, flat on top) and its collision is the same shape (`roundabout_globe.tscn`, a convex hull): both bicycles ride up and over it at full speed without being thrown (checked head on, off centre and from the other side). `blender_scripts/roundabout_globe.py` builds it; the old tall one with the flower beds is `roundabout_globe_tall.py`.
+- **Thrown skateboards** are plain physics objects now (`WorldItem.turns_into_vehicle`): they tumble and land any way up. Lying still wheels down for 0.4 s they become the rideable board again; on the back or the side they stay an item ("Take Skateboard"): pick it up and put it down properly. In a test about 3 of 14 came up wheels down.
+- **Names**: the town's people are named from `CharacterLibrary.TOWN_FEMALE_FIRST / TOWN_MALE_FIRST / TOWN_LAST` (common in the USA and England in the 2000s and 2010s; a person's body follows the list their first name is in), the warehouse co-workers from `Career.NPC_NAMES`. The named shopkeepers and quest people are set by hand (`person_name` on the Talker nodes).
+
+## The warehouse co-workers live in the town (2026-12-23)
+- The six co-workers (`Career.employees`) are people of the town (`TownFolk._make_employees`): each has a home (spread over the town), a **shift** at the warehouse (6-14, 14-22 or 22-6, two people per shift) and one day off a week, when they live an ordinary day. The warehouse itself stays open round the clock (there is no opening-hours node on it).
+- Their day (`_plan_shift`, shared plan format with everybody): leave home in time, **commute**, stay inside the warehouse for the shift, commute home; after a day shift they may still do an errand or two (the usual things), the evening and night shifts end the plan at the warehouse or at home (the night shift starts the day still at work and walks home at 6).
+- **Commute** (`_commute`): on foot when the walk is at most `drive_over` (150 m), otherwise walk to the road, a "drive" leg, walk in. The clock moves them along a drive leg like along a walk; when the leg is on and you are within `show_distance` and the spot is in front of the camera (the traffic takes a car away again at once when it cannot be seen), `TownFolk._drive_commute` asks `Traffic.commute` for a real car on the road where the clock says they are. It drives the rest of the way, parks, and the driver gets out and walks on to the door (`commuter_arrived`, a stroller like the other people on foot). A car that is taken away (farther than 130 m, out of sight) comes back from the clock's position when they are seen again. Out of range nothing is made.
+- A commuter car does not wait for a clear 11 m like random traffic: 3.5 m is enough (cars stand at the kerb all over town).
+- Checked: a car appears for a driver on the clock, drives, parks and the driver walks to the warehouse door (7, 19). The interior co-workers of the warehouse (`VisitGenerator.worker_count`, 0 for now) are unchanged: when you want them back, `TownFolk.on_shift_names()` lists who is on shift now.
+- Shop keepers' names are all different now (the auto repair man is Walt).

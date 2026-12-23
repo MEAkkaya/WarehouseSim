@@ -136,6 +136,10 @@ func get_prompt(_who: Node) -> String:
 func interact(who: Node) -> void:
 	var player := who as Player
 	var spot: Variant = _delivery_spot() if item.delivered else null
+	if item.garage_bike != &"" and Garage.owns_bike(item.garage_bike):
+		player.hud.deny(false)   # (you have that bicycle already)
+		Cues.shake(_price_tag)
+		return
 	# (no room: a full hotbar, or every place outside already has a vehicle standing on it)
 	if (item.delivered and spot == null) or (not item.delivered and not player.inventory.has_room()):
 		player.hud.deny(not item.delivered)
@@ -147,7 +151,10 @@ func interact(who: Node) -> void:
 		return
 	if item.delivered:
 		var at: Transform3D = spot
-		Vehicle.spawn_from_item(item, player.get_parent(), at.origin, at.basis.get_euler().y)
+		if item.garage_bike != &"":
+			Garage.deliver_bike(item.garage_bike, at)
+		else:
+			Vehicle.spawn_from_item(item, player.get_parent(), at.origin, at.basis.get_euler().y)
 	else:
 		player.inventory.add(InventoryEntry.make_item(item, null))
 	Stats.add(&"shop_purchases")

@@ -68,6 +68,7 @@
 [ext_resource type="Resource" path="res://data/items/soup.tres" id="r65"]
 [ext_resource type="Resource" path="res://data/items/soda.tres" id="r66"]
 [ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="r67"]
+[ext_resource type="Script" path="res://scripts/world/shop_schedule.gd" id="shop_sched"]
 
 [sub_resource type="StandardMaterial3D" id="s0"]
 albedo_texture = ExtResource("r0")
@@ -831,3 +832,9 @@ shop_title = "Waffle Diner - menu"
 shop_answer = "Let me see the menu again."
 open_shop_right_away = true
 buy_stat = &"diner_meals"
+
+[node name="Schedule" type="Node" parent="."]
+script = ExtResource("shop_sched")
+open_days = Array[int]([0, 1, 2, 3, 4, 5, 6])
+open_from = 6.0
+open_to = 23.0

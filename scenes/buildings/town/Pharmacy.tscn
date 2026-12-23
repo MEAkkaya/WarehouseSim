@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/shop/wall_lantern.glb" id="fit13"]
 [ext_resource type="PackedScene" path="res://scenes/props/shop/bench.tscn" id="fit14"]
 [ext_resource type="PackedScene" path="res://scenes/props/pizzeria/bins.tscn" id="fit15"]
+[ext_resource type="Script" path="res://scripts/world/shop_schedule.gd" id="shop_sched"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_texture = ExtResource("fit0")
@@ -381,3 +382,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.7, 0, 4.45)
 
 [node name="Bins" parent="Outside" instance=ExtResource("fit15")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2, 0, -4.45)
+
+[node name="Schedule" type="Node" parent="."]
+script = ExtResource("shop_sched")
+open_days = Array[int]([0, 1, 2, 3, 4, 5])
+open_from = 9.0
+open_to = 19.0

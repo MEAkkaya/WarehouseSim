@@ -57,6 +57,9 @@ extends Resource
 @export_file("*.tscn") var vehicle_scene: String = ""
 ## Too big for a pocket: a shop does not hand it to you, it puts it down outside (the bicycle).
 @export var delivered: bool = false
+## Not empty: buying it gives you this bicycle of the Garage (Garage.BIKES) instead of an item: it is put outside the shop, and
+## from then on it is one of your registered bikes.
+@export var garage_bike: StringName = &""
 ## A ball: it rolls and bounces when dropped or thrown (see WorldItem). 0 = not a ball, else how bouncy, up to 1.
 @export_range(0.0, 1.0) var ball_bounce: float = 0.0
 ## What a left click does with it in your hand (swing it...). Empty = a click puts it down, like any product.

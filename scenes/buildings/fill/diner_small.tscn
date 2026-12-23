@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/civic/wall_clock.glb" id="fit9"]
 [ext_resource type="PackedScene" path="res://scenes/props/pizzeria/jukebox.tscn" id="fit10"]
 [ext_resource type="PackedScene" path="res://scenes/props/diner/gumball.tscn" id="fit11"]
+[ext_resource type="Script" path="res://scripts/world/shop_schedule.gd" id="shop_sched"]
 
 [sub_resource type="StandardMaterial3D" id="fit_mat"]
 albedo_texture = ExtResource("fit2")
@@ -214,3 +215,9 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.85, 0, -0.4)
 
 [node name="Gumball" parent="Fit" instance=ExtResource("fit11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.75, 0, 2.9)
+
+[node name="Schedule" type="Node" parent="."]
+script = ExtResource("shop_sched")
+open_days = Array[int]([0, 1, 2, 3, 4, 5, 6])
+open_from = 6.0
+open_to = 15.0

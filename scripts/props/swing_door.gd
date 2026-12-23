@@ -36,6 +36,9 @@ const LEAF_THICKNESS := 0.1
 @export var locked: bool = false
 ## Shown in the prompt and in the message when you click a locked door.
 @export var locked_text: String = "Locked"
+## A point on the INSIDE of the door (the middle of a shop, set by its ShopSchedule): while the door is locked, somebody on that
+## side can still open it, so nobody is shut in. INF = no inside: locked is locked from both sides.
+var inside_point: Vector3 = Vector3.INF
 ## How far the door swings open, in degrees.
 @export var open_angle: float = 100.0
 ## Name shown in the prompt ("Open <name>").
@@ -84,14 +87,28 @@ func _stretch(model: Node3D) -> void:
 	add_child(model)
 
 
-func get_prompt(_who: Node) -> String:
-	if locked and _known_locked:
+## Is `at` on the inside of the door (see `inside_point`)?
+func is_inside(at: Vector3) -> bool:
+	if inside_point == Vector3.INF:
+		return false
+	var to_inside := Vector3(inside_point.x - global_position.x, 0.0, inside_point.z - global_position.z)
+	var to_point := Vector3(at.x - global_position.x, 0.0, at.z - global_position.z)
+	return to_inside.dot(to_point) > 0.0
+
+
+## Shuts an open door whatever the lock (closing time).
+func set_open_even_locked(open: bool) -> void:
+	_set_open(open, 1.0)
+
+
+func get_prompt(who: Node) -> String:
+	if locked and _known_locked and not is_inside((who as Node3D).global_position):
 		return "%s (%s)" % [locked_text, door_name]
 	return ("Close the %s" if _is_open else "Open the %s") % door_name
 
 
 func interact(who: Node) -> void:
-	if locked:
+	if locked and not is_inside((who as Node3D).global_position):
 		_rattle()
 		Cues.at(self, &"rattle", 2.0)
 		_known_locked = true

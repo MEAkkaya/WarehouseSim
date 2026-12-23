@@ -35,6 +35,7 @@ var _places: Array[Dictionary] = []     ## MapPlaces.resolve: the icons and wher
 var _icons: Dictionary = {}              ## icon id -> Texture2D (or null when the file is missing)
 var _icon_boxes: Array[Dictionary] = []  ## the icons drawn last time: {rect, name}, for pointing at them
 var _hover: int = -1                     ## index into _icon_boxes of the icon under the mouse
+var _street_names: Dictionary = {}       ## road node name -> street name (StreetNames.build), made when first needed
 
 ## The part of the world in the picture: the town (TownLayout.BOUNDS) and 90 m of the meadows, woods and hills round it. At zoom 1
 ## the phone's wide screen shows the whole width, with the town in the middle; drag up or down to see the hills north and south.
@@ -48,6 +49,9 @@ const CAMERA_HEIGHT := 150.0
 const ZOOM_MIN := 1.0
 const ZOOM_MAX := 6.0
 const ZOOM_STEP := 1.25
+## From this zoom on the streets show their names, along the road.
+const STREET_NAMES_ZOOM := 2.0
+const STREET_NAME_COLOR := Color(1.0, 0.95, 0.7)
 ## How much closer "Me" zooms in on the player.
 const ME_ZOOM := 3.0
 
@@ -287,6 +291,7 @@ func _draw() -> void:
 	_label("Neighbourhood", Vector2(36, 150), 1.0, true)
 	_label("Lakes", Vector2(195, 175))
 	_label("Farmland", Vector2(250, 20))
+	_draw_street_names()
 	_draw_places()
 	# North marker
 	_text("N", Vector2(size.x - 14, 14), Color.WHITE)
@@ -294,6 +299,53 @@ func _draw() -> void:
 	# You
 	if player != null:
 		_draw_player()
+
+
+## The streets' names, written along the road (upright, the right way up) once you have zoomed in; repeated on a long street, left out
+## where the road bends too much under the text or the text would run off the screen. The icons are drawn over them.
+func _draw_street_names() -> void:
+	if _zoom < STREET_NAMES_ZOOM or TownLayout.ROADS.is_empty() or _places.is_empty():
+		return   # (without the places the streets would all get numbers)
+	if _street_names.is_empty():
+		_street_names = StreetNames.build(_places)
+	var font := ThemeDB.fallback_font
+	var font_size := 11
+	var screen := Rect2(Vector2.ZERO, size).grow(-6.0)
+	for road in TownLayout.ROADS:
+		var label: String = _street_names.get(String(road.name), "")
+		if label.is_empty():
+			continue
+		var line := _polyline_to_map(road.points)
+		var along := PackedFloat32Array([0.0])
+		for i in range(1, line.size()):
+			along.append(along[i - 1] + line[i - 1].distance_to(line[i]))
+		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var step := maxf(width * 3.0, 280.0)
+		var d := width * 0.5 + 24.0
+		while d < along[along.size() - 1] - width * 0.5:
+			var a := _at_distance(line, along, d - width * 0.5)
+			var b := _at_distance(line, along, d + width * 0.5)
+			var middle := _at_distance(line, along, d)
+			var chord := (a + b) * 0.5
+			if screen.has_point(a) and screen.has_point(b) and middle.distance_to(chord) < width * 0.1:
+				var angle := (b - a).angle()
+				if absf(angle) > PI * 0.5:
+					angle += PI   # (never upside down)
+				draw_set_transform(chord, angle)
+				var origin := Vector2(-width * 0.5, 4.0)
+				draw_string_outline(font, origin, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, Color(0.0, 0.0, 0.0, 0.85))
+				draw_string(font, origin, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, STREET_NAME_COLOR)
+				draw_set_transform(Vector2.ZERO, 0.0)
+			d += step
+
+
+## The point `distance` along a polyline whose running lengths are `along`.
+func _at_distance(line: PackedVector2Array, along: PackedFloat32Array, distance: float) -> Vector2:
+	for i in range(1, line.size()):
+		if along[i] >= distance:
+			var length := along[i] - along[i - 1]
+			return line[i - 1].lerp(line[i], clampf((distance - along[i - 1]) / length, 0.0, 1.0)) if length > 0.0 else line[i]
+	return line[line.size() - 1]
 
 
 ## The icons (they keep their size on screen while you zoom; a few more show with every zoom step).

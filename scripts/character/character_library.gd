@@ -28,6 +28,29 @@ const SHOE_COLORS: Array[Color] = [
 const FEMALE_NAMES: PackedStringArray = ["Ada", "Cleo", "Edda", "Hana", "Lena", "Nia", "Pia", "Rhea", "Tess", "Uma", "Xena", "Bea",
 		"Dot", "Fay", "Isla", "Jo", "Mae", "Wren", "Rosa", "Patty", "Nora", "Marge", "Ines", "Edith", "Odile", "Dee"]
 
+## The first names of the town's people (TownFolk, the paramedics, the passers-by), the common ones in the USA and England in the 2000s and 2010s;
+## a person gets the body of the list their first name is in.
+const TOWN_FEMALE_FIRST: PackedStringArray = ["Emma", "Olivia", "Sophia", "Isabella", "Ava", "Mia", "Emily", "Abigail", "Madison", "Charlotte",
+		"Harper", "Sarah", "Amelia", "Evelyn", "Hannah", "Chloe", "Grace", "Lily", "Megan", "Jessica", "Ashley", "Samantha", "Lauren", "Rachel",
+		"Amy", "Lucy", "Ella", "Holly", "Jasmine", "Natalie", "Brittany", "Kayla", "Victoria", "Zoe", "Alice", "Georgia", "Katie", "Molly",
+		"Daisy", "Poppy"]
+const TOWN_MALE_FIRST: PackedStringArray = ["Jacob", "Michael", "Ethan", "Joshua", "Daniel", "Matthew", "Noah", "Liam", "Mason", "William",
+		"James", "Logan", "Ryan", "Tyler", "Jack", "Harry", "Oliver", "Thomas", "George", "Charlie", "Callum", "Connor", "Jordan", "Dylan",
+		"Nathan", "Aaron", "Luke", "Adam", "Brandon", "Kyle", "Joe", "Sam", "Ben", "Alex", "Josh", "Jake", "Max", "Leo", "Owen", "Elliot"]
+const TOWN_LAST: PackedStringArray = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Miller", "Davis", "Wilson", "Taylor", "Anderson",
+		"Thomas", "Moore", "Martin", "Jackson", "Thompson", "White", "Harris", "Clark", "Lewis", "Robinson", "Walker", "Young", "Allen", "King",
+		"Wright", "Scott", "Green", "Baker", "Adams", "Hall", "Turner", "Hill", "Cooper", "Evans", "Edwards", "Morgan", "Bell", "Murphy",
+		"Bailey", "Cook"]
+
+## A name for somebody of the town: a first name from the female or male list and a surname.
+static func random_town_name(rng: RandomNumberGenerator = null) -> String:
+	var roll := rng.randi() if rng != null else randi()
+	var female := roll % 2 == 0
+	var firsts := TOWN_FEMALE_FIRST if female else TOWN_MALE_FIRST
+	var first := firsts[(rng.randi() if rng != null else randi()) % firsts.size()]
+	return "%s %s" % [first, TOWN_LAST[(rng.randi() if rng != null else randi()) % TOWN_LAST.size()]]
+
+
 static var _options: Dictionary = {}    # layer -> Array[String]
 static var _textures: Dictionary = {}   # "layer/name" -> Texture2D
 static var _flat: Dictionary = {}       # "solid" or "clear" -> Texture2D
@@ -36,7 +59,7 @@ static var _flat: Dictionary = {}       # "solid" or "clear" -> Texture2D
 ## The body type that goes with a person's name (see FEMALE_NAMES).
 static func body_for_name(person_name: String) -> StringName:
 	for word in person_name.split(" ", false):
-		if word in FEMALE_NAMES:
+		if word in FEMALE_NAMES or word in TOWN_FEMALE_FIRST:
 			return &"female"
 	return &"male"
 

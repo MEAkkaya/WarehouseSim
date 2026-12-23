@@ -35,6 +35,21 @@ func _ready() -> void:
 	super._ready()
 	_guide = DeliveryGuide.new()
 	add_child(_guide)
+	_join_the_pizzeria.call_deferred()
+
+
+## He stands in the world scene, not in the pizzeria's: the pizzeria's opening hours still send him home (see ShopSchedule).
+func _join_the_pizzeria() -> void:
+	var best: ShopSchedule = null
+	var best_distance := 25.0
+	for node in get_tree().get_nodes_in_group("shop_schedules"):
+		var schedule := node as ShopSchedule
+		var building := schedule.get_parent() as Node3D if schedule != null else null
+		if building != null and building.global_position.distance_to(global_position) < best_distance:
+			best_distance = building.global_position.distance_to(global_position)
+			best = schedule
+	if best != null:
+		best.adopt(self)
 
 
 ## The first time you talk he is after a driver, and gives you his number.

@@ -13,6 +13,6 @@ weight = 14.0
 price = 180
 model = ExtResource("2_model")
 delivered = true
-vehicle_scene = "res://scenes/props/bike_bought.tscn"
+garage_bike = &"green"
 placeholder_size = Vector3(0.5, 1.1, 1.8)
 placeholder_color = Color(0.7, 0.1, 0.1, 1)

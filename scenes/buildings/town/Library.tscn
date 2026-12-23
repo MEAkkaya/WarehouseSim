@@ -48,6 +48,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/shopfit/lamp_green.glb" id="fit14"]
 [ext_resource type="PackedScene" path="res://assets/models/civic/return_box.glb" id="fit15"]
 [ext_resource type="PackedScene" path="res://scenes/props/civic/flower_bed.tscn" id="fit16"]
+[ext_resource type="Script" path="res://scripts/world/shop_schedule.gd" id="shop_sched"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_texture = ExtResource("fit2")
@@ -635,3 +636,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, 6.366)
 
 [node name="FlowerBed2" parent="Outside" instance=ExtResource("fit16")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.6, 0, 6.366)
+
+[node name="Schedule" type="Node" parent="."]
+script = ExtResource("shop_sched")
+open_days = Array[int]([0, 1, 2, 3, 4, 5])
+open_from = 10.0
+open_to = 18.0

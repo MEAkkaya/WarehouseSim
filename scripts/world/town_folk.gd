@@ -6,6 +6,10 @@ extends Node
 ## times, so where they are at any moment is simply worked out from the clock. Only the few near the player get a real body
 ## (a WalkingNPC with the shared HumanModel) which is thrown away again when they are far. That keeps hundreds of walks free.
 ##
+## The six co-workers of the warehouse (Career.employees) are among them: each lives in a home of the town and works a shift in the
+## warehouse, which is open round the clock (6-14, 14-22 or 22-6, one day a week off). They walk to work, or drive when it is far (a
+## "drive" leg: a real car appears on the road when you are near, see Traffic.commute), and go home again.
+##
 ## Every morning each person decides their day: some stay home (`stay_home_chance`), some go to work in one of the shops
 ## (inside, unseen, until the afternoon), the rest do a few simple things: shopping, the park, the pier, the diner, the pub,
 ## a jog, a visit to a neighbour, church on Sunday. A car that hits a person throws them down (and the ambulance comes).
@@ -13,14 +17,18 @@ extends Node
 @export var flats_per_block: int = 6
 @export var stay_home_chance: float = 0.25
 @export var show_distance: float = 75.0
+## Behind the player (out of sight) people nearer than this are kept (somebody may walk up behind you); farther they are put away,
+## and made again when they are in front of the camera or come this close.
+@export var keep_behind: float = 30.0
 @export var max_visible: int = 24
 @export var walk_speed: float = 1.35
+## A commute longer than this (m on foot) is driven.
+@export var drive_over: float = 150.0
+@export var drive_speed: float = 8.5   ## the pace of a drive on the clock (m/s)
 
-const FIRST_NAMES: PackedStringArray = ["Ada", "Ben", "Cleo", "Dan", "Edda", "Finn", "Gus", "Hana", "Ivo", "Jun", "Kai", "Lena", "Milo",
-		"Nia", "Otto", "Pia", "Quin", "Rhea", "Sol", "Tess", "Uma", "Vic", "Wes", "Xena", "Yuri", "Zed", "Abe", "Bea", "Cy", "Dot",
-		"Eli", "Fay", "Gil", "Hugo", "Isla", "Jo", "Kit", "Lou", "Mae", "Ned"]
-const LAST_NAMES: PackedStringArray = ["Archer", "Birch", "Cobb", "Dunn", "Ellis", "Frost", "Grey", "Hale", "Ives", "Jones", "Kemp", "Lowe",
-		"Marsh", "Nash", "Oakes", "Pike", "Quill", "Reed", "Shaw", "Tate", "Vance", "Wick", "Yates", "Zane"]
+## The warehouse shifts (start hour); each lasts eight hours.
+const SHIFTS: Array[float] = [6.0, 14.0, 22.0]
+
 
 ## Where people go. `inside`: they go through a door and are not seen there. `spread`: outdoors they stand anywhere in this radius.
 const PLACES: Array[Dictionary] = [
@@ -53,6 +61,7 @@ var _scene: PackedScene = preload("res://scenes/npc/walking_npc.tscn")
 var _vehicles: Array = []
 var _vehicle_wait: float = 0.0
 var _hit_wait: Dictionary = {}
+var _grace: Dictionary = {}           # index -> seconds somebody has walked on after their day put them out of sight (see _process)
 
 
 func _enter_tree() -> void:
@@ -90,11 +99,45 @@ func _make_people() -> void:
 	var worker_every := 4
 	for i in homes.size():
 		var person := {
-			"name": "%s %s" % [FIRST_NAMES[rng.randi() % FIRST_NAMES.size()], LAST_NAMES[rng.randi() % LAST_NAMES.size()]],
+			"name": CharacterLibrary.random_town_name(rng),
 			"home": homes[i], "job": jobs[(i / worker_every) % jobs.size()] if i % worker_every == 0 else {},
 			"legs": [], "state_hidden": true, "seed": rng.randi(),
 		}
 		_people.append(person)
+	_make_employees()
+
+
+## The warehouse co-workers (Career.employees) take the place of some people: a home, a shift and a day off each.
+func _make_employees() -> void:
+	var names: Array[String] = []
+	for employee in Career.employees:
+		names.append(str(employee.name))
+	if names.is_empty() or _people.size() < names.size():
+		return
+	for k in names.size():
+		var person := _people[(k * _people.size()) / names.size() + 5 + k]   # (spread over the town)
+		person.name = names[k]
+		person.job = {}
+		person.shift = {"from": SHIFTS[k % SHIFTS.size()], "off": (k * 3 + 2) % 7}
+
+
+## The warehouse door: the place in front of the warehouse where its people go in and come out.
+func _warehouse_door() -> Vector2:
+	var marker := get_parent().get_node_or_null("Town/CarSpots/Warehouse") as Node3D
+	return Vector2(marker.global_position.x, marker.global_position.z - 3.5) if marker != null else Vector2(7.0, 18.5)
+
+
+## The names of the co-workers who are at the warehouse now (their shift is on).
+func on_shift_names() -> Array[String]:
+	var names: Array[String] = []
+	var hour: float = GameState.hour
+	for person in _people:
+		if not person.has("shift"):
+			continue
+		var from := float(person.shift.from)
+		if fposmod(hour - from, 24.0) < 8.0 and GameState.weekday != int(person.shift.off):
+			names.append(person.name)
+	return names
 
 
 ## The spot in front of a building: `out` metres from its middle towards the nearest road.
@@ -123,7 +166,7 @@ func walk_off(who: String, from: Vector3, stops: Array, vanish: StringName) -> W
 
 
 func random_name() -> String:
-	return "%s %s" % [FIRST_NAMES[randi() % FIRST_NAMES.size()], LAST_NAMES[randi() % LAST_NAMES.size()]]
+	return CharacterLibrary.random_town_name()
 
 
 ## The front door of somebody's home.
@@ -223,6 +266,7 @@ func _move_strollers(delta: float, player: Node3D) -> void:
 		var to := body.global_position - player.global_position
 		var distance := to.length()
 		var unseen := distance > 60.0 or (distance > 15.0 and camera != null and to.normalized().dot(-camera.global_basis.z) < 0.2)
+		var out_of_sight := distance > keep_behind and camera != null and to.normalized().dot(-camera.global_basis.z) < 0.0
 		var arrived: bool = stroller.walked >= stroller.length
 		var over: bool = arrived and (stroller.stops as Array).is_empty() and float(stroller.wait) <= 0.0
 		var gone := false
@@ -230,7 +274,7 @@ func _move_strollers(delta: float, player: Node3D) -> void:
 			&"unseen":
 				gone = unseen
 			&"home":
-				gone = over or (unseen and distance > show_distance)
+				gone = over or out_of_sight or (unseen and distance > show_distance)
 			&"job":
 				gone = over or distance > 130.0
 		if gone:
@@ -242,7 +286,9 @@ func _move_strollers(delta: float, player: Node3D) -> void:
 			if stroller.wait <= 0.0 and not (stroller.stops as Array).is_empty():
 				_next_stop(stroller, Vector2(body.global_position.x, body.global_position.z))
 		elif not body.is_returning() and not body.is_fleeing():
-			stroller.walked = float(stroller.walked) + walk_speed * 1.2 * delta
+			var due := _along(stroller.path, minf(stroller.walked, stroller.length)).pos as Vector2
+			if body.lag_to(Vector3(due.x, 0.1, due.y)) < 2.5:   # (held up by something: the walk waits for them)
+				stroller.walked = float(stroller.walked) + walk_speed * 1.2 * delta
 		var state := _along(stroller.path, minf(stroller.walked, stroller.length))
 		var pos: Vector2 = state.pos
 		body.follow_schedule(Vector3(pos.x, 0.1, pos.y), Vector2.ZERO if arrived else state.heading, delta)
@@ -269,9 +315,18 @@ func _plan_day(index: int, day: int, weekday: int) -> void:
 	var home: Vector2 = person.home
 	var at := home
 	var t := day * 24.0
-	if rng.randf() < stay_home_chance:
+	var shift: Dictionary = person.get("shift", {})
+	var count_override := -1
+	if not shift.is_empty() and weekday != int(shift.off):
+		var done := _plan_shift(legs, person, day, rng)
+		if float(shift.from) >= 14.0:
+			return   # (the evening and night shifts end the plan at the warehouse or at home)
+		t = done.t
+		at = done.at
+		count_override = rng.randi_range(0, 1)
+	elif rng.randf() < stay_home_chance:
 		return
-	var weekday_work: bool = weekday < 5 and not (person.job as Dictionary).is_empty()
+	var weekday_work: bool = shift.is_empty() and weekday < 5 and not (person.job as Dictionary).is_empty()
 	if weekday_work:
 		t += rng.randf_range(7.2, 8.4)
 		var job: Dictionary = person.job
@@ -281,7 +336,7 @@ func _plan_day(index: int, day: int, weekday: int) -> void:
 		legs.append({"t0": t, "t1": until, "kind": "stay", "at": at, "inside": true})
 		t = until
 	# the things done today
-	var count := rng.randi_range(0, 2) if weekday_work else rng.randi_range(1, 3)
+	var count := count_override if count_override >= 0 else (rng.randi_range(0, 2) if weekday_work else rng.randi_range(1, 3))
 	for _n in count:
 		var kind := _pick_kind(rng, weekday, t - day * 24.0, weekday_work)
 		var start := maxf(t, day * 24.0 + _window_start(kind, rng))
@@ -314,6 +369,54 @@ func _plan_day(index: int, day: int, weekday: int) -> void:
 	if at.distance_to(home) > 3.0:
 		_walk_to(legs, t, at, home, walk_speed)
 		legs.append({"t0": legs[legs.size() - 1].t1, "t1": legs[legs.size() - 1].t1 + 100.0, "kind": "stay", "at": home, "inside": true})
+
+
+## A day with a shift at the warehouse. Returns {t, at}: when and where the plan goes on (the day shift ends at home).
+func _plan_shift(legs: Array, person: Dictionary, day: int, rng: RandomNumberGenerator) -> Dictionary:
+	var home: Vector2 = person.home
+	var door := _warehouse_door()
+	var base := day * 24.0
+	var from_h := float(person.shift.from)
+	var scratch: Array = []
+	var trip := _commute(scratch, 0.0, home, door)   # (how long it takes to get there)
+	var leave := base + from_h - trip - rng.randf_range(0.1, 0.3)
+	if from_h >= 22.0:   # the night shift: the end of last night's, home to sleep, and tonight's
+		var end := base + from_h + 8.0 - 24.0
+		legs.append({"t0": base, "t1": end, "kind": "stay", "at": door, "inside": true})
+		var t := _commute(legs, end + rng.randf_range(0.0, 0.2), door, home)
+		legs.append({"t0": t, "t1": leave, "kind": "stay", "at": home, "inside": true})
+		t = _commute(legs, leave, home, door)
+		legs.append({"t0": t, "t1": base + 24.0, "kind": "stay", "at": door, "inside": true})
+		return {"t": base + 24.0, "at": door}
+	legs.append({"t0": base, "t1": leave, "kind": "stay", "at": home, "inside": true})
+	var arrive := _commute(legs, leave, home, door)
+	var until := base + from_h + 8.0
+	legs.append({"t0": arrive, "t1": until, "kind": "stay", "at": door, "inside": true})
+	var back := _commute(legs, until + rng.randf_range(0.0, 0.2), door, home)
+	if from_h >= 14.0:
+		legs.append({"t0": back, "t1": back + 100.0, "kind": "stay", "at": home, "inside": true})
+	return {"t": back, "at": home}
+
+
+## From `from` to `to` on foot, or in a car when it is far: walk to the road, drive, walk in. Returns when they are there.
+func _commute(legs: Array, t: float, from: Vector2, to: Vector2) -> float:
+	var on_foot := _walk_path(from, to)
+	var length := 0.0
+	for i in range(1, on_foot.size()):
+		length += on_foot[i - 1].distance_to(on_foot[i])
+	if length <= drive_over:
+		return _walk_to(legs, t, from, to, walk_speed)
+	var a: Vector2 = RoadNet.nearest_on_road(from).point
+	var b: Vector2 = RoadNet.nearest_on_road(to).point
+	t = _walk_to(legs, t, from, a, walk_speed)
+	var route := RoadNet.route(a, b)
+	var drive_length := 0.0
+	for i in range(1, route.size()):
+		drive_length += route[i - 1].distance_to(route[i])
+	var hours := drive_length / drive_speed * GameState.minutes_per_second / 60.0
+	legs.append({"t0": t, "t1": t + hours, "kind": "drive", "path": route, "length": drive_length, "door": to})
+	t += hours
+	return _walk_to(legs, t, b, to, walk_speed)
 
 
 func _pick_kind(rng: RandomNumberGenerator, weekday: int, hour: float, working: bool) -> String:
@@ -409,7 +512,12 @@ func _where(person: Dictionary, now: float) -> Dictionary:
 				return {"pos": leg.at, "heading": Vector2.ZERO, "hidden": leg.inside}
 			var span: float = leg.t1 - leg.t0
 			var along: float = (now - leg.t0) / maxf(span, 0.0001) * leg.length
-			return _along(leg.path, along)
+			var state := _along(leg.path, along)
+			if leg.kind == "drive":
+				state["driving"] = true
+				state["leg"] = leg
+				state["along"] = along
+			return state
 	return {"pos": person.home, "heading": Vector2.ZERO, "hidden": true}
 
 
@@ -433,14 +541,36 @@ func _process(delta: float) -> void:
 		return
 	var now := _now()
 	var player_at := Vector2(player.global_position.x, player.global_position.z)
+	var camera := get_viewport().get_camera_3d()
+	var look := Vector2.ZERO   # where the camera looks (on the ground)
+	var eye := player_at
+	if camera != null:
+		look = Vector2(-camera.global_basis.z.x, -camera.global_basis.z.z).normalized()
+		eye = Vector2(camera.global_position.x, camera.global_position.z)
 	var created := 0
 	for index in _people.size():
 		var state := _where(_people[index], now)
 		var pos: Vector2 = state.pos
-		var near: bool = not state.hidden and pos.distance_to(player_at) < show_distance
+		var distance := pos.distance_to(player_at)
+		# out of sight: behind the camera and not close (a little more than the way in, so nobody comes and goes at the edge)
+		var behind := camera != null and (pos - eye).normalized().dot(look) < 0.0
 		var body: WalkingNPC = _bodies.get(index)
+		if state.get("driving", false):
+			if body != null and not body.is_busy():   # (they get into the car)
+				body.queue_free()
+				_bodies.erase(index)
+			_drive_commute(index, state, distance, delta, behind)
+			continue
+		var near: bool = not state.hidden and distance < show_distance \
+				and not (behind and distance > (keep_behind + 6.0 if body != null else keep_behind))
 		if not near:
 			if body != null and not body.is_busy():
+				var door := Vector3(pos.x, 0.1, pos.y)
+				if state.hidden and distance < show_distance and body.lag_to(door) > 1.5 and float(_grace.get(index, 0.0)) < 10.0:
+					_grace[index] = float(_grace.get(index, 0.0)) + delta   # (not at the door yet: walk the last bit, in sight)
+					body.follow_schedule(door, state.heading, delta)
+					continue
+				_grace.erase(index)
 				body.queue_free()
 				_bodies.erase(index)
 			continue
@@ -457,6 +587,42 @@ func _process(delta: float) -> void:
 		body.follow_schedule(Vector3(pos.x, 0.1, pos.y), state.heading, delta)   # (a person in a fight is left alone)
 	_move_strollers(delta, player)
 	_hit_by_cars(delta)
+
+
+## Somebody on a drive leg of their day: a real car is made when they come into view, on the road where the clock says they are, and
+## drives the rest of the way (Traffic.commute). Out of view nothing is made: the clock alone moves them.
+func _drive_commute(index: int, state: Dictionary, distance: float, delta: float, behind: bool) -> void:
+	var person := _people[index]
+	var leg: Dictionary = state.leg
+	if distance > show_distance or Traffic.instance == null or (behind and distance > keep_behind):
+		return   # (out of sight: the traffic would take the car away again at once)
+	if is_instance_valid(person.get("car", null)) or float(person.get("dropped_leg", -1.0)) == float(leg.t0):
+		return
+	person["wait"] = float(person.get("wait", 0.0)) - delta
+	if float(person.wait) > 0.0:
+		return
+	person["wait"] = 1.0   # (not clear there: look again in a second)
+	var line := PackedVector2Array([state.pos])
+	var left := float(state.along)
+	var path: PackedVector2Array = leg.path
+	var walked := 0.0
+	for i in range(1, path.size()):
+		walked += path[i - 1].distance_to(path[i])
+		if walked > left + 0.5:
+			line.append(path[i])
+	var car := Traffic.instance.commute(index, person.name, line, leg.door)
+	if car != null:
+		person["car"] = car
+
+
+## The car of somebody on a drive leg parked (or its driver gave up): they get out and walk on to `door`.
+func commuter_arrived(index: int, who: String, from: Vector2, door: Vector2) -> void:
+	if index >= 0 and index < _people.size():
+		var now := _now()
+		for leg in _people[index].legs:
+			if leg.kind == "drive" and now >= float(leg.t0) and now < float(leg.t1) + 0.5:
+				_people[index]["dropped_leg"] = float(leg.t0)
+	walk_off(who, Vector3(from.x, 0.1, from.y), [{"to": door}], &"home")
 
 
 ## How fast a person hit by `car` leaves it: with its speed ahead of it, up, and a little to the side they were nearest to,

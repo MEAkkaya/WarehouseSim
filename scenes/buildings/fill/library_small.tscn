@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/civic/return_box.glb" id="fit14"]
 [ext_resource type="PackedScene" path="res://scenes/props/civic/flower_bed.tscn" id="fit15"]
 [ext_resource type="PackedScene" path="res://scenes/props/shop/bench.tscn" id="fit16"]
+[ext_resource type="Script" path="res://scripts/world/shop_schedule.gd" id="shop_sched"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(5, 0.35, 2.4)
@@ -317,3 +318,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.6, 0, 8.35)
 
 [node name="Bench" parent="Outside" instance=ExtResource("fit16")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, 6.1)
+
+[node name="Schedule" type="Node" parent="."]
+script = ExtResource("shop_sched")
+open_days = Array[int]([1, 2, 3, 4, 5])
+open_from = 10.0
+open_to = 17.0

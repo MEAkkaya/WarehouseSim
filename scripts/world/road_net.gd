@@ -33,23 +33,38 @@ static var _road_of: Array[String] = []
 static var _built_for: int = -1
 
 
+## The streets the graph is built from: the drive nodes of the scene (Town/DriveNet, see DriveStreet) when there are any, else the
+## road meshes (TownLayout.ROADS, without the farm tracks, the fishing track, driveways and footpaths).
+static func streets() -> Array[Dictionary]:
+	if not TownLayout.DRIVE.is_empty():
+		return TownLayout.DRIVE
+	var out: Array[Dictionary] = []
+	for road in TownLayout.ROADS:
+		var name: String = road.name
+		if not (name.begins_with("Farm") or name.begins_with("Fishing") or name.begins_with("Driveway") or name.begins_with("Footpath")):
+			out.append(road)
+	return out
+
+
+static func _key() -> int:
+	return TownLayout.DRIVE.size() * 100000 + TownLayout.ROADS.size()
+
+
 ## Builds the graph once (again when the road list changed).
 static func ensure() -> void:
-	if _astar != null and _built_for == TownLayout.ROADS.size():
+	if _astar != null and _built_for == _key():
 		return
 	_astar = Streets.new()
 	_rings.clear()
 	_points.clear()
 	_widths.clear()
 	_road_of.clear()
-	_built_for = TownLayout.ROADS.size()
+	_built_for = _key()
 	var lines: Array[Dictionary] = []   # {name, width, ids: Array[int]}
-	for road in TownLayout.ROADS:
+	for road in streets():
 		var name: String = road.name
-		if name.begins_with("Farm") or name.begins_with("Fishing") or name.begins_with("Driveway") or name.begins_with("Footpath"):
-			continue
 		var line: PackedVector2Array = road.points
-		var ring := name.begins_with(RING_PREFIX) and line.size() > 3
+		var ring: bool = (name.begins_with(RING_PREFIX) or bool(road.get("ring", false))) and line.size() > 3
 		var ids: Array[int] = []
 		for i in (line.size() - 1 if ring else line.size()):   # (a ring's last point is its first again)
 			ids.append(_add_point(line[i], road.width, name))
@@ -62,7 +77,7 @@ static func ensure() -> void:
 				middle += _points[id] / ids.size()
 			_rings.append(Vector3(middle.x, middle.y, middle.distance_to(_points[ids[0]])))
 			ids.append(ids[0])
-		lines.append({"name": name, "width": road.width, "ids": ids, "ring": ring})
+		lines.append({"name": name, "width": road.width, "ids": ids, "ring": ring, "join": float(road.get("join", JOIN_DISTANCE))})
 	# every end of a road is joined to the nearest other road
 	for line in lines:
 		var ids: Array[int] = line.ids
@@ -70,7 +85,7 @@ static func ensure() -> void:
 			continue
 		for end in [ids[0], ids[ids.size() - 1]]:
 			var here := _points[end]
-			var best_distance := JOIN_DISTANCE
+			var best_distance: float = line.join
 			var best_other: Dictionary = {}
 			var best_at := Vector2.ZERO
 			var best_index := -1
@@ -150,14 +165,51 @@ static func nearest_on_road(at: Vector2) -> Dictionary:
 ## The centre line from near `from` to near `to` as points (x, z), or empty when no way.
 static func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	ensure()
-	var a := _astar.get_closest_point(from)
-	var b := _astar.get_closest_point(to)
+	var temp: Array[int] = []
+	var a := _snap(from, temp)
+	var b := _snap(to, temp)
 	var path := PackedVector2Array()
-	if a < 0 or b < 0:
-		return path
-	for id in _astar.get_id_path(a, b):
-		path.append(_points[id])
+	if a >= 0 and b >= 0:
+		for id in _astar.get_id_path(a, b):
+			path.append(_astar.get_point_position(id))
+	for id in temp:
+		_astar.remove_point(id)
 	return path
+
+
+## The graph point to start or end a path at `at`: the nearest point ON a street, not just the nearest node (a street may run a
+## long way between its nodes, and the nearest node may belong to another street altogether: the path would jump across country).
+## Unless it is a node already, a temporary point is put on that stretch, joined to both its ends (and, when two such points lie
+## on one stretch, to each other); it is listed in `temp`, to be removed after the search.
+static func _snap(at: Vector2, temp: Array[int]) -> int:
+	var best := [-1, -1]
+	var on := at
+	var closest := INF
+	for id in _points.size():
+		for other in _astar.get_point_connections(id):
+			if other < id or other >= _points.size():   # (a temporary point of an earlier snap is not a stretch of street)
+				continue
+			var point := Geometry2D.get_closest_point_to_segment(at, _points[id], _points[other])
+			var distance := at.distance_to(point)
+			if distance < closest:
+				closest = distance
+				best = [id, other]
+				on = point
+	if best[0] < 0:
+		return -1
+	for end in best:
+		if on.distance_to(_points[end]) < 0.5:
+			return end
+	var id := _astar.get_available_point_id()
+	_astar.add_point(id, on)
+	_astar.connect_points(id, best[0])
+	_astar.connect_points(id, best[1])
+	for earlier in temp:
+		var p := _astar.get_point_position(earlier)
+		if Geometry2D.get_closest_point_to_segment(p, _points[best[0]], _points[best[1]]).distance_to(p) < 0.05:
+			_astar.connect_points(id, earlier)   # (the same stretch: straight from one to the other)
+	temp.append(id)
+	return id
 
 
 ## The centre line between two points that lie ON roads, starting and ending exactly there: the corner points beyond them
@@ -181,6 +233,26 @@ static func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 
 static func _lies_between(at: Vector2, a: Vector2, b: Vector2) -> bool:
 	return at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, b)) < 1.0
+
+
+## The streets of a junction that has traffic lights (JunctionSignals): unit vectors from `at` along each of them. Empty where nothing
+## meets (fewer than three ways), at a roundabout and on one of its entries.
+static func signal_arms(at: Vector2) -> Array[Vector2]:
+	ensure()
+	var out: Array[Vector2] = []
+	var id := _astar.get_closest_point(at)
+	if id < 0 or id >= _points.size() or _points[id].distance_to(at) > 1.0:
+		return out
+	var connected := _astar.get_point_connections(id)
+	if connected.size() < 3 or _road_of[id].begins_with(RING_PREFIX):
+		return out
+	for other in connected:
+		if other < _points.size():
+			if _road_of[other].begins_with(RING_PREFIX):
+				out.clear()
+				return out
+			out.append((_points[other] - _points[id]).normalized())
+	return out
 
 
 ## True where three or more ways meet (at a point of the road graph).
@@ -365,11 +437,96 @@ static func _at_metre(line: PackedVector2Array, at_metre: PackedFloat32Array, me
 
 
 ## A random point somewhere on the roads (not the main road when `local` is true), for a trip's start or end.
+static var _park: Array[Dictionary] = []   # {pos, dir, half}: straight stretches of street a car may stand beside (see parking_candidates)
+static var _park_for: int = -1
+
+
+## Places on the roads where a car may park beside the kerb: streets with a pavement (not the highway, a dirt track, a driveway or a
+## roundabout), on a straight stretch, never near a junction, a roundabout, a tunnel or a bend (a parked car there is in the way of
+## every car that turns). Each is {pos: on the road's middle, dir: along it, half: half the road's width}. Whether the pavement really
+## runs on both sides and the place is free is asked of the physics engine by whoever uses it (Traffic.parking_slot_ok).
+static func parking_candidates() -> Array[Dictionary]:
+	ensure()
+	if _park_for != _key():
+		_build_parking()
+	return _park
+
+
+const PARK_FROM_JUNCTION := 20.0
+const PARK_STEP := 3.0
+
+
+static func _build_parking() -> void:
+	_park_for = _key()
+	_park.clear()
+	var avoid: Array[Vector3] = []   # x, y: the spot, z: how far to keep away from it
+	for id in _points.size():
+		if _astar.get_point_connections(id).size() >= 3:
+			avoid.append(Vector3(_points[id].x, _points[id].y, PARK_FROM_JUNCTION))
+	for ring in _rings:
+		avoid.append(Vector3(ring.x, ring.y, ring.z + PARK_FROM_JUNCTION))
+	for tunnel in TownLayout.TUNNELS:
+		avoid.append(Vector3(tunnel.spot.x, tunnel.spot.y, 40.0))
+	for road in streets():
+		var name := String(road.name)
+		if name.begins_with("Driveway") or name.begins_with("Roundabout") or name == "MainRoad" or road.dirt or not road.walk or float(road.width) > 9.0:
+			continue
+		var points: PackedVector2Array = road.points
+		var length := 0.0
+		for i in points.size() - 1:
+			length += points[i].distance_to(points[i + 1])
+		var s := 10.0
+		while s < length - 10.0:
+			var at := _along(points, s)
+			var behind := _along(points, s - 8.0)
+			var ahead := _along(points, s + 8.0)
+			s += PARK_STEP
+			if absf((at - behind).normalized().angle_to((ahead - at).normalized())) > deg_to_rad(15.0):
+				continue
+			var clear := true
+			for spot in avoid:
+				if at.distance_to(Vector2(spot.x, spot.y)) < spot.z:
+					clear = false
+					break
+			if clear:
+				_park.append({"pos": at, "dir": (ahead - behind).normalized(), "half": float(road.width) * 0.5})
+
+
+## The point `distance` metres along the polyline.
+static func _along(points: PackedVector2Array, distance: float) -> Vector2:
+	var left := maxf(distance, 0.0)
+	for i in points.size() - 1:
+		var step := points[i].distance_to(points[i + 1])
+		if left <= step:
+			return points[i].lerp(points[i + 1], 0.0 if step < 0.001 else left / step)
+		left -= step
+	return points[points.size() - 1]
+
+
 static func random_point(local: bool) -> Vector2:
 	ensure()
 	for _try in 20:
 		var id := randi() % _points.size()
 		if local and _road_of[id] == "MainRoad":
 			continue
+		if _near_blind_end(_points[id]):
+			continue   # (a car made there stands against the road barrier: it could never drive off)
 		return _points[id]
 	return _points[0]
+
+
+const BLIND_END_REACH := 14.0   ## a trip does not start this close to a street that ends in the open
+
+
+## Is `at` close to the end of a street that stops in the open (not at a tunnel, where cars come and go)? Those ends have a road barrier.
+static func _near_blind_end(at: Vector2) -> bool:
+	for id in _points.size():
+		if _astar.get_point_connections(id).size() != 1 or _points[id].distance_to(at) > BLIND_END_REACH:
+			continue
+		var tunnel := false
+		for t in TownLayout.TUNNELS:
+			if (t.spot as Vector2).distance_to(_points[id]) < 12.0:
+				tunnel = true
+		if not tunnel:
+			return true
+	return false

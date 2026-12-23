@@ -1004,9 +1004,12 @@ func _throw_selected(power: float) -> void:
 	if not hit.is_empty():
 		origin = hit.position - forward * 0.1
 	var speed := lerpf(THROW_MIN_SPEED, THROW_MAX_SPEED, clampf(power, 0.0, 1.0))
-	if entry.is_vehicle():   # (a thrown board flies, lands on its wheels and rolls off by itself)
-		var tossed := Vehicle.spawn_from_item(entry.item, get_parent(), origin + Vector3.DOWN * 0.15, _yaw)
-		tossed.launch(self, forward * speed * 0.6 + Vector3.UP * (1.0 + speed * 0.1) + Vector3(velocity.x, 0.0, velocity.z) * 0.5)
+	if entry.is_vehicle():   # (a thrown board is a plain tumbling object: it can land any way up, see WorldItem.turns_into_vehicle)
+		var tossed := WorldItem.spawn_loose(entry.item, _drop_parent(), origin + Vector3.DOWN * 0.15,
+				forward * speed * 0.6 + Vector3.UP * (1.0 + speed * 0.1) + Vector3(velocity.x, 0.0, velocity.z) * 0.5)
+		tossed.turns_into_vehicle = true
+		tossed.rotation.y = _yaw
+		tossed.angular_velocity = Vector3(randf_range(-9, 9), randf_range(-4, 4), randf_range(-9, 9))
 		return
 	var thrown := WorldItem.spawn_loose(entry.item, _drop_parent(), origin,
 			forward * speed + Vector3.UP * speed * 0.12 + Vector3(velocity.x, 0.0, velocity.z) * 0.5)

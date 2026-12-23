@@ -11,6 +11,7 @@ static func give(kind: String, player: Player, site: CoolKidsSite) -> String:
 		return "Prize: $%d" % CoolKids.REPEAT_PRIZE
 	if kind == "bmx":
 		CoolKids.eagle_bike = true
+		Garage.register_eagle()
 		site.bring_eagle_bike()
 		return "Prize: the Eagle bike, waiting at the car park"
 	var item := load(DEVICE) as ItemData

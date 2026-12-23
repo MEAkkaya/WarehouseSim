@@ -26,7 +26,12 @@ const CLINIC_AT := Vector2(15.3, 160.2)
 const MIN_SPAWN_DISTANCE := 60.0     ## new cars appear at least this far from the player (out of sight)
 const SPAWN_FAR := 105.0             ## ... and no farther than this
 
+const PARK_INSET := 0.81             ## a parked car's middle stands this far (m) beyond the road's edge: only its tyres are on the tarmac
+const PARK_SAMPLES: Array[float] = [-7.2, -4.2, 0.0, 4.2, 7.2]   ## along the street (m): the pavement must run under all of these, ahead of the car and behind it
+const PAVEMENT_Y := Vector2(0.14, 0.27)   ## the height of a pavement's top (0.177): lower is the ground, higher is something standing there
+const TUNNEL_DEPTH := 44.0           ## how far into a tunnel (m) cars are made / driven before they are taken away: out of sight from the street
 const DESPAWN_DISTANCE := 45.0       ## a finished car is removed only when the player is farther than this
+const DESPAWN_BEHIND := 55.0         ## a car on its way is taken away when it is behind the camera and farther than this (out of sight)
 
 @export var max_cars: int = 7
 ## Beyond this (m) from the player nothing drives: the car is taken away.
@@ -88,11 +93,11 @@ func _with_tunnel(line: PackedVector2Array, tunnel: Dictionary, entering: bool) 
 			kept.append(point)
 	var out := PackedVector2Array()
 	if entering:
-		out.append_array(PackedVector2Array([spot + dir * 14.0, spot, spot - dir * 4.0]))
+		out.append_array(PackedVector2Array([spot + dir * TUNNEL_DEPTH, spot, spot - dir * 4.0]))
 		out.append_array(kept)
 	else:
 		out.append_array(kept)
-		out.append_array(PackedVector2Array([spot - dir * 4.0, spot, spot + dir * 14.0]))
+		out.append_array(PackedVector2Array([spot - dir * 4.0, spot, spot + dir * TUNNEL_DEPTH]))
 	return out
 
 
@@ -117,8 +122,10 @@ func _spawn_trip() -> void:
 	var stop := true
 	if roll < 0.35:
 		kind = &"in"
-		var goal := RoadNet.random_point(true)
-		line = _with_tunnel(RoadNet.find_path(spot, goal), tunnel, true)
+		var goal := _pick_parking()
+		if goal == Vector2.INF:
+			return
+		line = _with_tunnel(RoadNet.route(spot, goal), tunnel, true)
 	else:
 		var start := RoadNet.random_point(true)
 		for _try in 30:
@@ -134,9 +141,10 @@ func _spawn_trip() -> void:
 			way.insert(0, start)
 			line = _with_tunnel(way, tunnel, false)
 		else:
-			var goal := RoadNet.random_point(true)
-			line = RoadNet.find_path(start, goal)
-			line.insert(0, start)
+			var park := _pick_parking()
+			if park == Vector2.INF:
+				return
+			line = RoadNet.route(start, park)
 	if line.size() < 2:
 		return
 	var from_far := line[0].distance_to(player_at)
@@ -181,9 +189,9 @@ func _in_spawn_ring(at: Vector2, player_at: Vector2) -> bool:
 
 
 ## Makes the car and starts it along `centre_line` (it is shifted to the right-hand lane).
-func _launch(centre_line: PackedVector2Array, kind: StringName, stop: bool) -> void:
-	if not _is_clear(Vector3(centre_line[0].x, 0.0, centre_line[0].y), 11.0):
-		return
+func _launch(centre_line: PackedVector2Array, kind: StringName, stop: bool, clear: float = 11.0) -> Car:
+	if not _is_clear(Vector3(centre_line[0].x, 0.0, centre_line[0].y), clear):
+		return null
 	var width := RoadNet.width_at(centre_line[mini(1, centre_line.size() - 1)])
 	var offset := width * 0.22
 	var lane := RoadNet.shifted(centre_line, offset)
@@ -204,8 +212,88 @@ func _launch(centre_line: PackedVector2Array, kind: StringName, stop: bool) -> v
 	car.global_position = Vector3(lane[0].x, 0.35, lane[0].y)
 	var driver := _new_driver(car)
 	driver.setup(car, centre_line, offset, speed, stop)
+	if stop and kind != &"truck":
+		driver.park_shift = _pull_over(lane, offset)
 	driver.start_heading()
 	_trips.append({"car": car, "driver": driver, "kind": kind, "park_left": randf_range(20.0, 60.0), "age": 0.0})
+	return car
+
+
+## Somebody of the town drives to work or home (TownFolk, a "drive" leg): their car starts along `line` (the road, from where the clock
+## says they are now) and parks at its end; the driver gets out there and walks to `door` (see _update_trips). `person` is TownFolk's
+## index of them. Null when the place is not clear.
+func commute(person: int, who: String, line: PackedVector2Array, door: Vector2) -> Car:
+	if line.size() < 2:
+		return null
+	RoadNet.ensure()
+	var car := _launch(line, &"commute", true, 3.5)   # (a car parked at the kerb is no reason to wait)
+	if car != null:
+		_trips[_trips.size() - 1]["who"] = {"person": person, "name": who, "door": door}
+	return car
+
+
+## The driver of a commuting car is out at the end of the drive (or gave up): they walk on to where they were going.
+func _drop_commuter(trip: Dictionary, car: Car) -> void:
+	if trip.get("dropped", false) or not trip.has("who"):
+		return
+	trip["dropped"] = true
+	var folk := TownFolk.instance
+	if folk != null:
+		var door := car.global_position - car.get_forward().cross(Vector3.UP) * 1.7
+		folk.commuter_arrived(trip.who.person, trip.who.name, Vector2(door.x, door.z), trip.who.door)
+
+
+## A place to park: a straight stretch of street with a pavement under the car's place and ahead and behind it, on BOTH sides (a car does
+## not know which side it will arrive on), and nothing standing there. INF when a few tries find none.
+func _pick_parking() -> Vector2:
+	var candidates := RoadNet.parking_candidates()
+	if candidates.is_empty():
+		return Vector2.INF
+	for _try in 12:
+		var c: Dictionary = candidates[randi() % candidates.size()]
+		if parking_slot_ok(c.pos, c.dir, c.half, 1.0) and parking_slot_ok(c.pos, c.dir, c.half, -1.0):
+			return c.pos
+	return Vector2.INF
+
+
+## Can a car stand beside the road at `pos` (the road's middle, `dir` along it, `half` the road's half width) on the `side` (1: right
+## of `dir`, -1: left)? There must be a pavement under the place and 4 and 7 m ahead and behind it (so never at a corner, a driveway or
+## where the pavement ends), and a car-sized box there must be free of trees, lamps and other cars. `exclude`: a body to ignore.
+func parking_slot_ok(pos: Vector2, dir: Vector2, half: float, side: float, exclude: Array[RID] = [], need_pavement: bool = true) -> bool:
+	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
+	var right := Vector2(-dir.y, dir.x) * side
+	for along in (PARK_SAMPLES if need_pavement else ([] as Array[float])):
+		var p: Vector2 = pos + dir * along + right * (half + 1.0)
+		var ray := PhysicsRayQueryParameters3D.create(Vector3(p.x, 1.2, p.y), Vector3(p.x, -1.0, p.y))
+		ray.exclude = exclude
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or hit.position.y < PAVEMENT_Y.x or hit.position.y > PAVEMENT_Y.y:
+			return false
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.5, 0.9, 5.0)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	query.exclude = exclude
+	var middle: Vector2 = pos + right * (half + PARK_INSET)
+	query.transform = Transform3D(Basis.looking_at(Vector3(dir.x, 0.0, dir.y)), Vector3(middle.x, 0.95, middle.y))
+	return space.intersect_shape(query, 1).is_empty()
+
+
+## How far to the right of its lane a car that parks at the end of `lane` pulls over: to where only its tyres are on the road (0 when
+## the place is not free after all: it stops in the lane).
+func _pull_over(lane: PackedVector2Array, offset: float) -> float:
+	if lane.size() < 2:
+		return 0.0
+	var end := lane[lane.size() - 1]
+	var way := (end - lane[lane.size() - 2]).normalized()
+	if way == Vector2.ZERO:
+		return 0.0
+	var half := RoadNet.width_at(end) * 0.5
+	var middle := end - Vector2(-way.y, way.x) * offset   # (the road's middle, from the lane)
+	if not parking_slot_ok(middle, way, half, 1.0):
+		return 0.0
+	return half + PARK_INSET - offset
 
 
 func _new_driver(car: Car) -> CarDriver:
@@ -234,7 +322,9 @@ func _on_abandoned(car: Car) -> void:
 		if trip.car != car:
 			continue
 		if folk != null:
-			if trip.kind == &"local":
+			if trip.has("who"):
+				_drop_commuter(trip, car)
+			elif trip.kind == &"local":
 				folk.walk_off(folk.random_name(), door, [{"to": folk.random_home()}], &"home")
 			else:
 				folk.walk_off(folk.random_name(), door, [{"to": folk.motel_door()}], &"unseen")
@@ -276,6 +366,7 @@ func _update_trips(delta: float) -> void:
 			trip.park_left -= delta * 0.2   # (a wreck stays a good while)
 			gone = trip.park_left <= 0.0 and far
 		elif driver.done:
+			_drop_commuter(trip, car)
 			if trip.kind == &"out" or trip.kind == &"truck":
 				gone = true   # (it drove into the tunnel)
 			else:
@@ -288,9 +379,25 @@ func _update_trips(delta: float) -> void:
 			gone = far
 		if car.rider == null and player != null and car.global_position.distance_to(player.global_position) > active_radius:
 			gone = true
+		elif car.rider == null and not car.is_in_group(&"sirens") and _out_of_sight(car.global_position):
+			gone = true   # (nobody can see it: no reason to keep driving it)
 		if gone:
 			car.queue_free()
 			_trips.remove_at(i)
+
+
+## Behind the camera and farther than DESPAWN_BEHIND: a car there is not seen, so it is not kept.
+func _out_of_sight(at: Vector3) -> bool:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return false
+	var to := at - camera.global_position
+	to.y = 0.0
+	var distance := to.length()
+	if distance < DESPAWN_BEHIND:
+		return false
+	var look := Vector3(-camera.global_basis.z.x, 0.0, -camera.global_basis.z.z).normalized()
+	return to.normalized().dot(look) < -0.1
 
 
 # ---------------------------------------------------------------------------------------------------- the ambulance
@@ -319,8 +426,36 @@ func _send_ambulance(at: Vector3) -> void:
 	var driver := _new_driver(car)
 	driver.setup(car, line, offset, 17.0, true)
 	driver.start_heading()
+	set_siren(car, true)   # (on its way to a scene: siren on, and everybody else gets out of its way)
 	_ambulance = {"car": car, "driver": driver, "stage": &"going", "wait": 0.0, "home": start, "scene": goal, "age": 0.0}
 	_ambulance_cooldown = 60.0
+
+
+## The ambulance's siren: a looping sound from the car (`ambulance_siren`), and while it is on the car is in the group "sirens":
+## the other drivers pull over for those (CarDriver._scan_sirens).
+static func set_siren(car: Car, on: bool) -> void:
+	var voice := car.get_node_or_null("Siren") as AudioStreamPlayer3D
+	if on == car.is_in_group(&"sirens"):
+		return
+	if on:
+		car.add_to_group(&"sirens")
+		var stream := Cues.fetch(&"ambulance_siren")
+		if stream != null:
+			var loop := stream.duplicate() as AudioStream
+			if "loop" in loop:
+				loop.set("loop", true)
+			voice = AudioStreamPlayer3D.new()
+			voice.name = "Siren"
+			voice.stream = loop
+			voice.unit_size = 16.0
+			voice.max_distance = 260.0
+			voice.volume_db = 2.0
+			car.add_child(voice)
+			voice.play()
+	else:
+		car.remove_from_group(&"sirens")
+		if voice != null:
+			voice.queue_free()
 
 
 func _update_ambulance(delta: float) -> void:
@@ -333,6 +468,7 @@ func _update_ambulance(delta: float) -> void:
 	var driver: CarDriver = _ambulance.driver
 	if car.is_wrecked():
 		# the wreck is cleared like any other car's, once nobody is near
+		set_siren(car, false)
 		_trips.append({"car": car, "driver": driver, "kind": &"wreck", "park_left": 30.0, "age": 0.0})
 		_ambulance = {}
 		return
@@ -345,6 +481,7 @@ func _update_ambulance(delta: float) -> void:
 		_ambulance = {}
 		return
 	if _ambulance.stage == &"going" and driver.done:
+		set_siren(car, false)   # (at the scene: the road is not held up any longer)
 		_ambulance.stage = &"waiting"
 		_ambulance.wait = 22.0
 		car.throttle = 0.0
