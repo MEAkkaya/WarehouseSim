@@ -95,7 +95,12 @@ before the attack, under a second each, and about the same loudness.
 | `car_explosion` | the burning car blowing up |
 | `car_fire` | a car catches fire (add a loop if you like) |
 | `message` | a phone message pops up |
+| `pizza_delivered` | the pizza box lies at the customer's door |
 | `pizza_failed` | a pizza order ran 100 s late and the box was taken from you |
+| `farmer_snore` | old Emir snoring in his hammock (every 3-5 s while you are within 28 m; from him) |
+| `tutorial_step` | a tutorial card was done |
+| `door_unlock` | your flat door is unlocked with the key (from the door) |
+| `intro_handover` | Nora holds out the PHANTOSS box in the opening |
 | `smash_metal` | a sign, lamp, hydrant or traffic light going over |
 | `smash_wood` | a bench breaking |
 | `smash_plastic` | a bin, cone or planter knocked flying |

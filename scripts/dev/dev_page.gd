@@ -107,8 +107,9 @@ func _ready() -> void:
 	_section(column, "Body")
 	var body := _grid(column)
 	_button(body, "Refill energy", func() -> void:
-		GameState.rest(100.0)
+		GameState.sleep_off(100.0)
 		GameState.restore_energy(GameState.max_energy))
+	_button(body, "Get tired", func() -> void: GameState.rest(-100.0))
 	_button(body, "Refill health", func() -> void: GameState.heal(GameState.max_health))
 	var infinite := CheckBox.new()
 	infinite.text = "Infinite energy"

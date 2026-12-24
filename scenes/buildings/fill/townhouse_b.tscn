@@ -1,9 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/townhouse_b.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="near_only"]
+[ext_resource type="PackedScene" path="res://assets/models/home/trim_townhouse_b.glb" id="home_trim"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/leak.tscn" id="d_leak"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="d_grime"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/mould.tscn" id="d_mould"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/crack.tscn" id="d_crack"]
 
 [sub_resource type="BoxShape3D" id="Box_body"]
 size = Vector3(5.4, 8.6, 9.4)
+
+[sub_resource type="BoxShape3D" id="Box_doorstep"]
+size = Vector3(1.4, 0.4, 0.64)
 
 [node name="TownhouseB" type="Node3D"]
 
@@ -14,3 +23,51 @@ size = Vector3(5.4, 8.6, 9.4)
 [node name="Collision" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 0)
 shape = SubResource("Box_body")
+
+[node name="Doorstep" type="StaticBody3D" parent="."]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Doorstep"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.2, 5.02)
+shape = SubResource("Box_doorstep")
+
+[node name="DeliverySpot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0, 5.7)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("near_only")
+distance = 85
+slack = 4.0
+
+[node name="Fittings" parent="Outside" instance=ExtResource("home_trim")]
+
+[node name="Leak1" parent="Outside" instance=ExtResource("d_leak")]
+transform = Transform3D(1, 0, 0, 0, 0, -0.9, 0, 1, 0, 0.3, 1.9, 4.7)
+
+[node name="Grime2" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(-1.764, 0, 0, 0, 0, -0.95, 0, -1, 0, 0, 0.36, -4.7)
+
+[node name="Grime3" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(0, 1, 0, 0, 0, -0.95, -1.53533, 0, 0, 2.7, 0.36, 2.35)
+
+[node name="Grime4" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(0, 1, 0, 0, 0, -0.95, -1.53533, 0, 0, 2.7, 0.36, -2.35)
+
+[node name="Grime5" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(0, -1, 0, 0, 0, -0.95, 1.53533, 0, 0, -2.7, 0.36, -2.35)
+
+[node name="Grime6" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(0, -1, 0, 0, 0, -0.95, 1.53533, 0, 0, -2.7, 0.36, 2.35)
+
+[node name="Mould7" parent="Outside" instance=ExtResource("d_mould")]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, -1.674, 0.85, -4.7)
+
+[node name="Leak8" parent="Outside" instance=ExtResource("d_leak")]
+transform = Transform3D(-1.2, 0, 0, 0, 0, -1, 0, -1, 0, 0.324, 4.75, -4.7)
+
+[node name="Crack9" parent="Outside" instance=ExtResource("d_crack")]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 2.7, 3.66, 2.585)
+
+[node name="Leak10" parent="Outside" instance=ExtResource("d_leak")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1.2, 0, 0, -2.7, 4.8, 1.41)

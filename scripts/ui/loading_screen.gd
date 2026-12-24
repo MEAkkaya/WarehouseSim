@@ -128,4 +128,4 @@ func _world_stands() -> bool:
 		if not site.warm_up_done:
 			return false
 	_target = maxf(_target, 0.92)
-	return not (_wait_for_creator and CharacterCreator.active == null)
+	return not (_wait_for_creator and CharacterCreator.active == null and IntroCinematic.active == null)

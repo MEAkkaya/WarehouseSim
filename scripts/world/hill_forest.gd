@@ -3,10 +3,12 @@ extends Node3D
 ## The trees on the hills and mountain slopes of the Landscape: far too many to place by hand,
 ## so they are planted by a seeded scatter (the same forest every run) and drawn as MultiMesh
 ## chunks with TWO levels of detail:
-##   - close up (within `near_range`): your pine model, tree2.glb,
-##   - further away: a plain 6-sided cone of the same size and colour (12 triangles instead of
-##     about 480), visible out to `far_range`.
-## The two overlap a little and cross-fade, so nothing pops. The trees stand on the slopes
+##   - close up (within `near_range`): your pine model, tree2.glb (about 480 triangles),
+##   - further away: a flat card with a picture of that pine on it (2 triangles), turned towards
+##     you around the vertical axis (assets/shaders/forest_card.gdshader), out to `far_range`.
+## The two overlap a little and cross-fade, so nothing pops: walk towards a tree on the hill and
+## its card turns into the 3D pine. The picture is assets/textures/trees/pine_card.png (the
+## pine seen from the side, made by rendering tree2.glb; render it again if the model changes). The trees stand on the slopes
 ## between `min_height` and the tree line (`tree_line`), thinning out towards it, and keep off
 ## steep rock and off the tunnels' entrances. Where the hills stand back from the border wall, the open meadow in between
 ## (Landscape.meadow_at) is planted too, densest by the wall, so the invisible wall always stands in a wood. They have no collision (the hills cannot be
@@ -14,12 +16,12 @@ extends Node3D
 
 const MODEL := "res://assets/models/tree2.glb"
 const CHUNK := 90.0
-## The pine's crown, measured from the model: it starts 0.83 m above the origin, is 5.9 m tall
-## and 2.15 m in radius; the trunk reaches 1 m below the origin.
-const CROWN_BOTTOM := 0.83
-const CROWN_HEIGHT := 5.9
-const CROWN_RADIUS := 2.15
-const CROWN_COLOR := Color(0.2, 0.44, 0.2)
+## The card: its picture shows y from -1 to 7 (8 m tall) and 4.8 m across in the model's units
+## (the trunk reaches 1 m below the model's origin).
+const CARD_TEXTURE := "res://assets/textures/trees/pine_card.png"
+const CARD_SHADER := "res://assets/shaders/forest_card.gdshader"
+const CARD_SIZE := Vector2(4.8, 8.0)
+const CARD_CENTRE_Y := 3.0
 
 ## The landscape whose height decides where trees stand (set by TownBuilder).
 var landscape: Landscape = null
@@ -27,8 +29,8 @@ var landscape: Landscape = null
 var blocked: Dictionary = {}
 ## Distance between planting spots, in metres (a tree stands on most of them).
 @export var spacing: float = 8.0
-## Full model within this distance of you, cone beyond it (and out to `far_range`).
-@export var near_range: float = 170.0
+## Full model within this distance of you, card beyond it (and out to `far_range`).
+@export var near_range: float = 80.0
 @export var far_range: float = 1000.0
 ## Trees grow on ground higher than this (the flat land round the town is left to the grass)
 ## and thin out towards the tree line.
@@ -72,7 +74,7 @@ func build() -> void:
 	far_trees = near_trees.duplicate()
 	_count = near_trees.size()
 	_batch_model(near_trees)
-	_batch_cones(far_trees)
+	_batch_cards(far_trees)
 
 
 ## The transform of the tree planted at `p`, or IDENTITY when none grows there.
@@ -139,40 +141,37 @@ func _batch_model(trees: Array[Transform3D]) -> void:
 			if part.material != null:
 				holder.material_override = part.material
 			holder.visibility_range_end = near_range
-			holder.visibility_range_end_margin = 25.0
+			holder.visibility_range_end_margin = 20.0
 			holder.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 			group.add_child(holder)
 			Graphics.register_thinnable(holder, "forest")
 
 
-func _batch_cones(trees: Array[Transform3D]) -> void:
+func _batch_cards(trees: Array[Transform3D]) -> void:
 	if trees.is_empty():
 		return
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = CROWN_RADIUS
-	cone.height = CROWN_HEIGHT
-	cone.radial_segments = 6
-	cone.rings = 1
-	cone.cap_bottom = false
-	var material := StandardMaterial3D.new()
-	material.albedo_color = CROWN_COLOR
-	material.roughness = 1.0
-	cone.material = material
-	var local := Transform3D(Basis(), Vector3(0, CROWN_BOTTOM + CROWN_HEIGHT / 2.0, 0))
+	var card := QuadMesh.new()
+	card.size = CARD_SIZE
+	card.center_offset = Vector3(0.0, CARD_CENTRE_Y, 0.0)
+	var material := ShaderMaterial.new()
+	material.shader = load(CARD_SHADER) as Shader
+	material.set_shader_parameter("card", load(CARD_TEXTURE))
+	card.material = material
 	var group := Node3D.new()
 	group.name = "FarPines"
 	add_child(group)
 	var chunks := _chunks(trees)
 	for key in chunks:
-		var holder := _holder(cone, chunks[key] as Array, local)
+		var holder := _holder(card, chunks[key] as Array, Transform3D.IDENTITY)
 		holder.name = "Chunk_%d_%d" % [key.x, key.y]
-		holder.visibility_range_begin = near_range - 25.0
-		holder.visibility_range_begin_margin = 25.0
+		holder.visibility_range_begin = near_range - 20.0
+		holder.visibility_range_begin_margin = 20.0
 		holder.visibility_range_end = far_range
 		holder.visibility_range_end_margin = 50.0
 		holder.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		holder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# the card moves in the vertex shader, so give its box some room for the tree's height
+		holder.extra_cull_margin = 20.0
 		group.add_child(holder)
 		Graphics.register_thinnable(holder, "forest")
 

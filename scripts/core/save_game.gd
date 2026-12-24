@@ -8,8 +8,9 @@ extends Node
 ## Loading falls back to the backup when the main file cannot be read.
 ##
 ## What is saved: the bank, health, energy, the date, the furniture you own, a ban,
-## the Stats - and where you stand (position, which way you look), your hotbar and where
-## your vehicles are.
+## the Stats - and where you stand (position, which way you look), your hotbar, where
+## the vehicles are (also the one you used last when it is not yours: `last_vehicle`), the
+## things you dropped or threw in the town (id and place, `dropped`) and a running pizza order.
 ##
 ## THE WAREHOUSE IS NOT SAVED. If you are inside it (clocked in, or in its lobby), you are
 ## saved as CLOCKED OUT: standing in front of the warehouse, with an empty hotbar (leaving
@@ -44,9 +45,18 @@ var pending_player: Dictionary = {}
 ## Saved vehicle places ({id: [x, y, z, yaw]}), waiting for the vehicles of the world scene (Vehicle._ready).
 var pending_vehicles: Dictionary = {}
 ## The vehicles you can pocket (the skateboard): [{item, at: [x, y, z, yaw]}] of those left in the world, waiting to be
-## put there (see restore_item_vehicles). null = nothing to restore: they stay as the world scene has them.
+## put there (see restore_world). null = nothing to restore: they stay as the world scene has them.
 var pending_item_vehicles: Variant = null
 
+## The vehicle you used last when it is a borrowed or stolen one, that no scene makes by itself ({} = none): {scene, id, at, paint}.
+var pending_last_vehicle: Dictionary = {}
+## The things lying about in the town: [[item id, x, y, z, turn x, turn y, turn z]].
+var pending_dropped: Array = []
+## The pizza order (see PizzaCook.get_save_data).
+var pending_pizza: Dictionary = {}
+
+## A game was loaded and its world is not complete yet: saving now would lose what still has to be put back.
+var _restoring: bool = false
 var _timer: Timer
 var _quit_dialog: ConfirmationDialog = null
 
@@ -161,6 +171,7 @@ func load_game() -> bool:
 	Contacts.load_save_data(data.get("contacts", {}))
 	CoolKids.load_save_data(data.get("coolkids", {}))
 	HomeStorage.load_save_data(data.get("storage", []))
+	Tutorial.load_save_data(data.get("tutorial", {}))
 	CharacterRegistry.load_save_data(data.get("characters", {}))
 	pending_player = data.get("player", {})
 	pending_vehicles = data.get("vehicles", {})
@@ -170,7 +181,29 @@ func load_game() -> bool:
 		pending_vehicles = {}
 		pocketable = null
 	pending_item_vehicles = pocketable if pocketable is Array else null
+	pending_last_vehicle = data.get("last_vehicle", {})
+	pending_dropped = data.get("dropped", [])
+	pending_pizza = data.get("pizza", {})
+	_restoring = true
 	return true
+
+
+## A new game: nothing of the old one is put back.
+func forget_pending() -> void:
+	pending_player = {}
+	pending_vehicles = {}
+	pending_item_vehicles = null
+	pending_last_vehicle = {}
+	pending_dropped = []
+	pending_pizza = {}
+	_restoring = false
+
+
+## Mario asks for the order that was running (once).
+func take_pending_pizza() -> Dictionary:
+	var data := pending_pizza
+	pending_pizza = {}
+	return data
 
 
 ## The Player calls this when the world starts: is this a new game that still has to make its character? (once)
@@ -203,18 +236,50 @@ func _in_the_warehouse_walls(x: float, z: float) -> bool:
 	return WarehouseLayout.BUILDING.grow(0.5).has_point(Vector2(x, z))
 
 
-## The Player asks for this once the world is ready: makes the pocketable vehicles the save lists. (The ones in the
-## world scene took themselves away: see Vehicle._ready.)
-func restore_item_vehicles(world: Node) -> void:
-	if pending_item_vehicles == null or not is_instance_valid(world):
+## The Player asks for this once the world is ready: puts back what the world scene does not make by itself, the pocketable
+## vehicles (the ones in the scene took themselves away: see Vehicle._ready), the vehicle used last and the things that were dropped.
+func restore_world(world: Node) -> void:
+	if not is_instance_valid(world):
 		return
-	var list: Array = pending_item_vehicles
-	pending_item_vehicles = null
-	for saved: Dictionary in list:
-		var item := find_item(str(saved.get("item", "")))
-		var at: Array = saved.get("at", [])
-		if item != null and item.vehicle_scene != "" and at.size() == 4:
-			Vehicle.spawn_from_item(item, world, Vector3(float(at[0]), float(at[1]), float(at[2])), float(at[3]))
+	if pending_item_vehicles != null:
+		var list: Array = pending_item_vehicles
+		pending_item_vehicles = null
+		for saved: Dictionary in list:
+			var item := find_item(str(saved.get("item", "")))
+			var at: Array = saved.get("at", [])
+			if item != null and item.vehicle_scene != "" and at.size() == 4:
+				Vehicle.spawn_from_item(item, world, Vector3(float(at[0]), float(at[1]), float(at[2])), float(at[3]))
+	_restore_last_vehicle(world)
+	for thing: Array in pending_dropped:
+		var item := find_item(str(thing[0])) if thing.size() == 7 else null
+		if item == null:
+			continue
+		var loose := WorldItem.spawn_loose(item, world, Vector3(float(thing[1]), float(thing[2]) + 0.01, float(thing[3])))
+		loose.rotation = Vector3(float(thing[4]), float(thing[5]), float(thing[6]))
+		loose.turns_into_vehicle = item.vehicle_scene != ""
+	pending_dropped = []
+	_restoring = false
+
+
+func _restore_last_vehicle(world: Node) -> void:
+	var data := pending_last_vehicle
+	pending_last_vehicle = {}
+	var at: Array = data.get("at", [])
+	var path := str(data.get("scene", ""))
+	if at.size() != 4 or not ResourceLoader.exists(path):
+		return
+	var vehicle := (load(path) as PackedScene).instantiate() as Vehicle
+	if vehicle == null:
+		return
+	vehicle.vehicle_id = StringName(str(data.get("id", "")))
+	vehicle.transient = true
+	var car := vehicle as Car
+	if car != null and str(data.get("paint", "")) != "":
+		car.paint = Color.html(str(data.paint))
+	vehicle.position = Vector3(float(at[0]), float(at[1]), float(at[2]))
+	vehicle.rotation.y = float(at[3])
+	world.add_child(vehicle, true)
+	Garage.last_used = vehicle
 
 
 ## The main file if it is readable, otherwise the backup, otherwise {}.
@@ -242,7 +307,8 @@ func _read_file(path: String) -> Dictionary:
 # ---- Writing ---------------------------------------------------------------------------
 
 func save() -> void:
-	if not active:
+	# (nothing while a world is loading: there is no player yet, or not everything is back in its place)
+	if not active or _restoring or get_tree().get_first_node_in_group("players") == null:
 		return
 	var data := {
 		"version": VERSION,
@@ -258,6 +324,7 @@ func save() -> void:
 		"contacts": Contacts.get_save_data(),
 		"coolkids": CoolKids.get_save_data(),
 		"storage": HomeStorage.get_save_data(),
+		"tutorial": Tutorial.get_save_data(),
 		"characters": CharacterRegistry.get_save_data(),
 	}
 	var player_data := _get_player_data()
@@ -275,7 +342,39 @@ func save() -> void:
 			vehicles[String(vehicle.get_save_id())] = vehicle.get_save_data()
 	data["vehicles"] = vehicles
 	data["item_vehicles"] = pocketable
+	data["last_vehicle"] = _last_vehicle_data()
+	data["dropped"] = _dropped_data()
+	var cook := get_tree().get_first_node_in_group("pizza_cook") as PizzaCook
+	data["pizza"] = cook.get_save_data() if cook != null else {}
 	_write(JSON.stringify(data, "\t"))
+
+
+## The vehicle you used last, if nothing else would bring it back: Mario's bicycle, a car off the street. Not a wreck, and not
+## the boards the skate event lends you.
+func _last_vehicle_data() -> Dictionary:
+	var vehicle := Garage.last_used
+	if not is_instance_valid(vehicle) or vehicle.is_queued_for_deletion() or not vehicle.transient or vehicle.item_id != &"" or vehicle.scene_file_path == "":
+		return {}
+	var car := vehicle as Car
+	if car != null and car.is_wrecked():
+		return {}
+	var paint := car.paint.to_html() if car != null and car.paint.a > 0.0 else ""
+	return {"scene": vehicle.scene_file_path, "id": String(vehicle.vehicle_id), "at": vehicle.get_save_data(), "paint": paint}
+
+
+## The loose things in the town (nothing on a shelf, and nothing in the warehouse: that is not saved).
+func _dropped_data() -> Array:
+	var list: Array = []
+	var world := get_tree().get_first_node_in_group("players").get_parent()
+	for node in get_tree().get_nodes_in_group("world_items"):
+		var thing := node as WorldItem
+		if thing.shelf != null or thing.item == null or thing.get_parent() != world or thing.is_queued_for_deletion():
+			continue
+		var at := thing.global_position
+		var turn := thing.global_rotation
+		list.append([String(thing.item.id), snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(at.z, 0.01),
+				snappedf(turn.x, 0.01), snappedf(turn.y, 0.01), snappedf(turn.z, 0.01)])
+	return list
 
 
 ## Temp file first, then the old good file becomes the backup, then the temp file

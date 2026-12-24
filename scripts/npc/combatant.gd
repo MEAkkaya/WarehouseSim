@@ -262,6 +262,34 @@ func _go_down(away: Vector3, push: float = 0.0) -> void:
 	_revive()
 
 
+## Hurt by a car or a blast. `lethal` false leaves them at 1 health at least. True when this took the last of it (then call
+## `go_down_limp` once they are flying).
+func hurt(amount: float, lethal: bool = true) -> bool:
+	if down or amount <= 0.0:
+		return false
+	health = maxf(0.0 if lethal else minf(health, 1.0), health - amount)
+	return health <= 0.0
+
+
+## Dead to the world after a car or a blast (WalkingNPC did the ragdoll itself): the ambulance comes, and later they get up healed.
+## The ambulance is called for this and for a beaten person only: anybody just thrown down gets up by themselves.
+func go_down_limp() -> void:
+	if down:
+		return
+	down = true
+	if angry:
+		angry = false
+		calmed.emit()
+	_sequence += 1
+	if _capsule != null:
+		_capsule.set_deferred("disabled", true)
+	Traffic.call_ambulance(_body.global_position)
+	await get_tree().create_timer(revive_seconds).timeout
+	if not down or not is_inside_tree():
+		return
+	_revive()
+
+
 ## Flung by an explosion or a car (WalkingNPC does the ragdoll itself): they start no fight over it.
 func _revive() -> void:
 	if _rising:

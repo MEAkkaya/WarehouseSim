@@ -5,6 +5,7 @@
 
 [node name="CarPolice" instance=ExtResource("suv")]
 display_name = "police SUV"
+person_damage = 4.0
 paint = Color(0.9, 0.91, 0.93, 1)
 
 [node name="PoliceKit" parent="Visual/Chassis" instance=ExtResource("bk_car_police_chassis")]

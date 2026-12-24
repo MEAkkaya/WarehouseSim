@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/home/paddling_pool.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/props/breakable.gd" id="breakable_script"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(1.7, 0.36, 1.7)
+
+[node name="PaddlingPool" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("s0")
+
+[node name="Breakable" type="Node" parent="."]
+script = ExtResource("breakable_script")
+kind = &"bin"
+solid = NodePath(".")

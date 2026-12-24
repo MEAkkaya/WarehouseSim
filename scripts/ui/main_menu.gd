@@ -63,11 +63,12 @@ func _start_new_game() -> void:
 		return
 	_starting = true
 	GameState.reset()  # a fresh game: no money, Monday, 08:00 (and nobody remembers how anybody looks)
+	Tutorial.start_new_game()   # the key in the wardrobe, the flat door locked, the first card
 	# You start as somebody picked at random (and change it in the mirror at home).
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	CharacterRegistry.set_look(CharacterRegistry.PLAYER_ID, CharacterLook.make_random(rng))
-	SaveGame.pending_player = {}
+	SaveGame.forget_pending()
 	SaveGame.new_game = true
 	SaveGame.active = true
 	LoadingScreen.start(get_tree(), WORLD_SCENE, true)   # (the cover stays until the creator is open at the mirror)

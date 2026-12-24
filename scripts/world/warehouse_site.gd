@@ -24,7 +24,7 @@ extends Node3D
 ## The door between lobby and warehouse floor (a CSGBox3D). It is shut while the
 ## interior is loading or absent.
 @export var inner_door: CSGBox3D
-## Where the player wakes up after passing out (just outside the door).
+## Where the player is put when thrown out (just outside the door).
 @export var wake_position: Vector3 = Vector3(0, 0.1, 17)
 
 ## Seconds the door takes to open or close fully, and how far it slides (negative =
@@ -65,7 +65,6 @@ func _ready() -> void:
 	_lobby_zone.body_exited.connect(_on_zone_changed.bind(true, false))
 	_work_zone.body_entered.connect(_on_zone_changed.bind(false, true))
 	_work_zone.body_exited.connect(_on_zone_changed.bind(false, false))
-	GameState.passed_out.connect(_on_passed_out)
 	Career.caught.connect(_on_caught)
 	GameState.knocked_out.connect(_on_knocked_out)
 	if OS.has_environment("NO_WARMUP"):
@@ -315,30 +314,7 @@ func _close_door() -> void:
 	_door_tween.tween_callback(_finish_unload)
 
 
-# ---- Passing out ---------------------------------------------------------------------
-
-## Energy hit zero at work: the screen fades out, the player is carried outside and
-## wakes up there, with a reduced payout, a little energy, and two hours lost.
-func _on_passed_out() -> void:
-	if _player == null:
-		GameState.wake_up()
-		return
-	var player := _player
-	player.frozen = true
-	player.hud.phone.close()
-	await player.fall_over(1.0)   # the camera drops to the floor and tips onto its side
-	await player.hud.fade_to(1.0, 0.9)
-	GameState.shift_pay_factor = GameState.PASSED_OUT_PAY_FACTOR
-	# Moving out of the zones makes the warehouse clock the player out and pay the
-	# reduced amount.
-	_wake_in_clinic(player)
-	GameState.wake_up()
-	await get_tree().create_timer(0.6).timeout
-	player.faint_blend = 1.0   # you wake up lying on the ground...
-	player.hud.fade_to(0.0, 1.0)
-	await player.get_up(1.8)   # ...and get up
-	player.frozen = false
-
+# ---- Thrown out, knocked out ---------------------------------------------------------
 
 ## Caught breaking the rules (the multiplier is already halved, see Career.catch). The
 ## scene: the camera turns to the supervisor who caught you, he says why you are being
@@ -377,7 +353,7 @@ func _on_caught(reason: String, by: Node3D) -> void:
 var _knocked_out_busy: bool = false
 
 
-## Whoever faints or is knocked out wakes up in the town clinic, in the bed marked by the "wake_spot" node
+## Whoever is knocked out wakes up in the town clinic, in the bed marked by the "wake_spot" node
 ## (without a clinic they wake up at `wake_position`, outside the warehouse).
 func _wake_in_clinic(player: Player) -> void:
 	Traffic.call_ambulance(player.global_position)   # (somebody was downed: the ambulance comes to the spot)
@@ -401,7 +377,7 @@ func _on_knocked_out(_reason: String) -> void:
 	await player.fall_over(0.9)   # the camera drops to the floor and tips onto its side
 	await player.hud.fade_to(1.0, 0.8)
 	if GameState.on_shift:
-		GameState.shift_pay_factor = GameState.PASSED_OUT_PAY_FACTOR   # (half pay for that shift)
+		GameState.shift_pay_factor = GameState.KNOCKED_OUT_PAY_FACTOR   # (half pay for that shift)
 	_wake_in_clinic(player)
 	GameState.advance_hours(1.0)
 	# Some knock-outs (the wrecking ball, the burning floor) leave you almost dead.

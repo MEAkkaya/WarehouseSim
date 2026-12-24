@@ -10,8 +10,9 @@ extends Node
 ##   is the prize of the BMX run (CoolKidsSite keeps that one by the car park). The ACTIVE bicycle is the one you rode last: it waits
 ##   in front of your flat (the `HomeBike` marker, in the small park); the other registered bicycles stand in the `BikeBay` markers
 ##   by the car park.
-## - So the active car (on the pavement by your flat) and the active bicycle are always at home, the other cars and bicycles you
-##   own in the car park: when the game starts, and again whenever you go into the flat or the warehouse.
+## - So whenever you go into the flat or the warehouse the active car (on the pavement by your flat) and the active bicycle are
+##   at home, the other cars and bicycles you own in the car park. A loaded game has them where you left them (Vehicle.from_save).
+## - `last_used` is the vehicle you were on last, whoever owns it: the save keeps that one too (see SaveGame).
 ## - No fees anywhere: repairs are free, the point is only to have fun.
 
 signal changed
@@ -44,6 +45,9 @@ var active_place: StringName = &"autopark"
 ## The ids of the bicycles you own (BIKES, and EAGLE_ID after the BMX run), and the one you rode last.
 var bikes: Array[StringName] = [&"rusty"]
 var active_bike: StringName = &"rusty"
+
+## The vehicle the player got on last: theirs, a borrowed one or a stolen one (null = none, or it is gone).
+var last_used: Vehicle = null
 
 var _next_uid: int = 1
 var _spots: Node3D = null
@@ -104,6 +108,7 @@ func has_free_bay() -> bool:
 
 ## The player got into a car: if it is one of theirs it is now the active one.
 func on_driven(car: Vehicle) -> void:
+	last_used = car
 	var uid := get_uid_of(car)
 	if uid >= 0 and uid != active_uid:
 		active_uid = uid
@@ -113,6 +118,12 @@ func on_driven(car: Vehicle) -> void:
 	if id != &"" and id != active_bike:
 		active_bike = id
 		changed.emit()
+
+
+## The bicycle you ride (the one at your flat at the start), or null before the world has made it.
+func get_active_bike() -> Bicycle:
+	var bike: Bicycle = _bikes.get(active_bike)
+	return bike if is_instance_valid(bike) else null
 
 
 ## The id of an owned bicycle, or &"".
@@ -194,7 +205,7 @@ func _spawn(entry: Dictionary, loading: bool) -> void:
 	if parent == null:
 		parent = _spots.get_parent()
 	parent.add_child(car)
-	if spot != null:
+	if spot != null and not car.from_save:
 		car.global_transform = spot.global_transform
 	_cars[entry.uid] = car
 
@@ -236,12 +247,12 @@ func _make_bike(id: StringName) -> Bicycle:
 	return bike
 
 
-## At the start of a world: the active bicycle in front of the flat, the others in the bays.
+## At the start of a world: where the save says it was left, else the active bicycle in front of the flat and the others in the bays.
 func _spawn_bike(id: StringName) -> void:
 	if _bike_scene(id) == "" or _spots == null:
 		return
 	var bike := _make_bike(id)
-	if bike != null:
+	if bike != null and not bike.from_save:
 		_put_bike(bike, id)
 
 
@@ -342,5 +353,6 @@ func reset() -> void:
 	_next_uid = 1
 	_cars.clear()
 	_bikes.clear()
+	last_used = null
 	bikes = [&"rusty"]
 	active_bike = &"rusty"

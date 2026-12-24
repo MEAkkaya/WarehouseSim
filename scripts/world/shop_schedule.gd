@@ -19,6 +19,7 @@ var _door: SwingDoor = null
 var _keepers: Array[Node3D] = []
 var _open: bool = true
 var _look_in: float = randf() * 0.5
+var _held_open: bool = false
 
 
 func _ready() -> void:
@@ -42,7 +43,9 @@ func _process(delta: float) -> void:
 	if _look_in > 0.0:
 		return
 	_look_in = 0.5
-	var want := _hours.is_open_now()
+	if _held_open:
+		return
+	var want := _hours.is_open_now() or _keeper_waits()
 	if want == _open:
 		return
 	if not want and _someone_inside():
@@ -52,6 +55,13 @@ func _process(delta: float) -> void:
 
 func is_open() -> bool:
 	return _open
+
+
+## A cutscene wants the keeper there whatever the hour (the opening of a new game, at 08:00, in the pharmacy that opens at 9).
+## Let go again and the hours decide at once.
+func hold_open(on: bool) -> void:
+	_held_open = on
+	_apply(true if on else _hours.is_open_now())
 
 
 ## A keeper who is not part of the building's scene (Mario stands in the world scene): he goes home with the others.
@@ -78,6 +88,11 @@ func _apply(open: bool) -> void:
 		if is_instance_valid(keeper):
 			keeper.visible = open
 			keeper.process_mode = Node.PROCESS_MODE_INHERIT if open else Node.PROCESS_MODE_DISABLED
+
+
+## A keeper who is still waiting for you (Mario, while you are out with a pizza or have your pay to come) keeps the shop open.
+func _keeper_waits() -> bool:
+	return _keepers.any(func(keeper: Node3D) -> bool: return is_instance_valid(keeper) and keeper.has_method(&"is_waiting") and keeper.call(&"is_waiting"))
 
 
 ## The player is in the shop (the middle side of the door, and near).

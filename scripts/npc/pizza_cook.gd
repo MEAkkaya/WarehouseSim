@@ -1,41 +1,52 @@
 class_name PizzaCook
 extends Talker
 ## Mario at the pizzeria: gives the pizza delivery job. A bicycle waits in front of the place. You get an order (a person in town and
-## a time that grows with the distance); ride there before the time is up, then come back for the next one.
+## a time that grows with the distance) and the pizza in its box. The BOX has to get there: put it down or throw it, and when it lies in
+## front of the customer's door (the ring of the beacon: the `DeliverySpot` marker of the house's scene) it is delivered. Then
+## go back to Mario: he pays you and has the next order.
 ##
 ## Pay: a base price from the distance. Every second LATE takes 1 % of the base price off; every second EARLY adds 1 % as a tip.
-## The beacon (a column of light) shows where the pizza goes. While an order is on, a DeliveryGuide shows the clock and what
-## it pays right now at the top of the screen, with a 3D arrow that points at the place.
+## What it comes to is fixed when the box lands. While an order is on, a DeliveryGuide shows the clock and what it pays right now.
+## The job is saved with the game (get_save_data): the order you are out with, or the pay that still waits for you.
 
 enum Stage { IDLE, DELIVERING, RETURNING }
 
 const BIKE_SCENE := "res://scenes/props/bike.tscn"
+const BIKE_ID := &"pizza_bike"
 const BOX_ITEM := "res://data/items/pizza_box.tres"
 const FAIL_SECONDS := 100.0    ## this long late the pay is down to nothing: the pizza is gone and the order is failed
 const BIKE_SPEED := 5.2        ## the pace the time limit is worked out with (m/s), a bit under the real thing
 const EXTRA_SECONDS := 25.0    ## time to get on the bike and find the door
-const ARRIVE_DISTANCE := 3.4
+const LAND_DISTANCE := 1.6      ## the box counts this close to the middle of the ring (which is 1.3 m wide)...
+const LAND_HEIGHT := 1.0        ## ...and not more than this above or below it (on the canopy over the door is not at the door)
+const LOOK_EVERY := 0.2         ## seconds between two looks for the box
+const NEAREST := 60.0           ## how far away the customers live (m)
+const FURTHEST := 330.0
 
 @export var bike_spot_path: NodePath = ^"../PizzaBikeSpot"
 
 var stage: Stage = Stage.IDLE
-var _target: Vector2 = Vector2.ZERO
+var _target: Vector3 = Vector3.ZERO    # in front of the customer's door
 var _target_name: String = ""
 var _base: int = 0
 var _time_left: float = 0.0
-var _beacon: Node3D = null
 var _bike: Vehicle = null
 var _tick: float = 0.0
 var _streak: int = 0
 var _guide: DeliveryGuide = null
 var _pay_now: int = 0
+var _owed: int = 0             # delivered: what Mario has for you when you are back
+var _look_in: float = 0.0
+var _still_box: WorldItem = null    # lay still at the door at the last look
 
 
 func _ready() -> void:
 	super._ready()
+	add_to_group("pizza_cook")
 	_guide = DeliveryGuide.new()
 	add_child(_guide)
 	_join_the_pizzeria.call_deferred()
+	_go_on_from_save()
 
 
 ## He stands in the world scene, not in the pizzeria's: the pizzeria's opening hours still send him home (see ShopSchedule).
@@ -52,8 +63,17 @@ func _join_the_pizzeria() -> void:
 		best.adopt(self)
 
 
-## The first time you talk he is after a driver, and gives you his number.
+## He does not close up while you are out with a pizza or have money to come (see ShopSchedule).
+func is_waiting() -> bool:
+	return stage == Stage.DELIVERING or _owed > 0
+
+
+## The first time you talk he is after a driver, and gives you his number. Back from a delivery he pays you.
 func _greet(player: Player, dialogue: DialogueBox) -> void:
+	if _owed > 0:
+		_pay_out()
+		await dialogue.say(person_name, ["Good job, kid. Here's your money.", "Back already? This is yours.", "Another happy customer. Here you go."][_streak % 3])
+		return
 	if Contacts.has(&"mario"):
 		await super._greet(player, dialogue)
 		return
@@ -88,8 +108,7 @@ func _give_order(player: Player, dialogue: DialogueBox, first: bool) -> void:
 	_make_bike(player)
 	player.inventory.add(InventoryEntry.make_item(load(BOX_ITEM) as ItemData, null))      # the closed pizza box
 	stage = Stage.DELIVERING
-	_set_beacon(Vector3(_target.x, 0.1, _target.y), Color(1.0, 0.62, 0.15))
-	_guide.show_order(Vector3(_target.x, 0.0, _target.y))
+	_guide.show_order(_target)
 	if first:
 		await dialogue.say(person_name, "Great! The bike out front is yours. Hot pizza, fast delivery.")
 	await dialogue.say(person_name, "Order for %s. Make it quick." % _target_name)
@@ -100,22 +119,27 @@ func _give_order(player: Player, dialogue: DialogueBox, first: bool) -> void:
 ## A person of the town and the time for the trip.
 func _pick_destination() -> bool:
 	var folk := get_tree().current_scene.get_node_or_null("TownFolk") as TownFolk
-	if folk == null or folk._people.is_empty():
+	var customer := folk.pick_customer(global_position, NEAREST, FURTHEST) if folk != null else {}
+	if customer.is_empty():
 		return false
-	var here := Vector2(global_position.x, global_position.z)
-	for _try in 40:
-		var person: Dictionary = folk._people[randi() % folk._people.size()]
-		var home: Vector2 = person.home
-		var distance := here.distance_to(home)
-		if distance < 60.0 or distance > 330.0:
-			continue
-		_target = home
-		_target_name = person.name
-		_base = roundi(10.0 + distance * 0.1)
-		_time_left = distance * 1.35 / BIKE_SPEED + EXTRA_SECONDS
-		_pay_now = _pay_for(_time_left)
-		return true
-	return false
+	_target = _on_the_floor(customer.door)
+	_target_name = customer.name
+	var distance := _flat_distance(global_position, _target)
+	_base = roundi(10.0 + distance * 0.1)
+	_time_left = distance * 1.35 / BIKE_SPEED + EXTRA_SECONDS
+	_pay_now = _pay_for(_time_left)
+	return true
+
+
+## The marker at the door, on what really lies there: some doors have a raised pavement in front of them.
+func _on_the_floor(spot: Vector3) -> Vector3:
+	var ray := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.35, spot + Vector3.DOWN, WorldItem.SOLID_MASK)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.position if not hit.is_empty() else spot
+
+
+static func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 ## The bicycle in front of the pizzeria (a new one when the old one was left far away).
@@ -123,13 +147,17 @@ func _make_bike(player: Player) -> void:
 	var spot := get_node_or_null(bike_spot_path) as Node3D
 	if spot == null:
 		return
+	if not is_instance_valid(_bike):   # (the one the save put back where you left it: see SaveGame)
+		for vehicle: Vehicle in get_tree().get_nodes_in_group("vehicles"):
+			if vehicle.vehicle_id == BIKE_ID:
+				_bike = vehicle
 	if is_instance_valid(_bike) and (_bike.global_position.distance_to(spot.global_position) < 40.0 or _bike.rider != null):
 		return
 	if is_instance_valid(_bike):
 		_bike.queue_free()
 	_bike = (load(BIKE_SCENE) as PackedScene).instantiate() as Vehicle
 	_bike.transient = true
-	_bike.vehicle_id = &"pizza_bike"
+	_bike.vehicle_id = BIKE_ID
 	get_tree().current_scene.add_child(_bike)
 	_bike.global_transform = spot.global_transform
 
@@ -140,12 +168,13 @@ func _finish(player: Player, dialogue: DialogueBox, line: String) -> void:
 	_end_conversation = true
 
 
-## The order is over (given up, failed or the last one done): the box leaves your hands, the guide and the beacon go.
+## The order is over (given up, failed or the last one done): the box is gone, from your hands or from where it lies, and so are the guide and the beacon.
 func _end_order(player: Player) -> void:
 	stage = Stage.IDLE
-	_clear_beacon()
 	_guide.hide_guide()
 	_take_box(player)
+	for box in _loose_boxes():
+		box.queue_free()
 	Quests.complete(&"pizza")
 
 
@@ -167,42 +196,75 @@ func _take_box(player: Player) -> bool:
 	return true
 
 
+## The pizza boxes that lie about in the town.
+func _loose_boxes() -> Array[WorldItem]:
+	var boxes: Array[WorldItem] = []
+	for node in get_tree().get_nodes_in_group("world_items"):
+		var thing := node as WorldItem
+		if thing != null and thing.item != null and thing.item.id == &"pizza_box" and not thing.is_queued_for_deletion():
+			boxes.append(thing)
+	return boxes
+
+
 # ---------------------------------------------------------------------------------------------------- the ride
 func _process(delta: float) -> void:
-	if stage == Stage.IDLE:
+	if stage != Stage.DELIVERING:
 		return
 	var player := get_tree().get_first_node_in_group("players") as Player
 	if player == null:
 		return
-	var at := Vector2(player.global_position.x, player.global_position.z)
-	if stage == Stage.DELIVERING:
-		_time_left -= delta
-		_tick -= delta
-		if _tick <= 0.0:                          # the pay changes once a second (a whole second early / late)
-			_tick = 1.0
-			_pay_now = _pay_for(_time_left)
-		_guide.update_order(_time_left, _pay_now)
-		if _time_left <= -FAIL_SECONDS:                  # the pay is down to nothing: the pizza is gone
-			_fail(player)
-		elif at.distance_to(_target) < ARRIVE_DISTANCE and player.global_position.y < 3.0 and _box_slot(player) >= 0:
-			_deliver(player)
-	elif stage == Stage.RETURNING and at.distance_to(Vector2(global_position.x, global_position.z)) < 5.0:
-		_clear_beacon()
-		_guide.hide_guide()
+	_time_left -= delta
+	_tick -= delta
+	if _tick <= 0.0:                          # the pay changes once a second (a whole second early / late)
+		_tick = 1.0
+		_pay_now = _pay_for(_time_left)
+	_guide.update_order(_time_left, _pay_now)
+	if _time_left <= -FAIL_SECONDS:                  # the pay is down to nothing: the pizza is gone
+		_fail(player)
+		return
+	_look_in -= delta
+	if _look_in <= 0.0:
+		_look_in = LOOK_EVERY
+		_look_for_box()
 
 
-## Handed over: the base price, minus 1 % per second late or plus 1 % per second early.
-func _deliver(player: Player) -> void:
-	_take_box(player)
-	var pay := _pay_for(_time_left)
-	GameState.add_money(pay)
+## Does the box lie in front of the door? (still at two looks in a row: one that slides past does not count)
+func _look_for_box() -> void:
+	var before := _still_box
+	_still_box = null
+	for box in _loose_boxes():
+		if box.linear_velocity.length() < 0.4 and _flat_distance(box.global_position, _target) <= LAND_DISTANCE \
+				and absf(box.global_position.y - _target.y) <= LAND_HEIGHT:
+			_still_box = box
+			if box == before:
+				_deliver(box)
+			return
+
+
+## It is there: what it pays is fixed (the base price, minus 1 % per second late or plus 1 % per second early), and waits at Mario's.
+func _deliver(box: WorldItem) -> void:
+	_still_box = null
+	box.take_in()
+	_owed = _pay_for(_time_left)
 	Stats.add(&"pizzas_delivered")
-	Cues.play(self, &"coin", -6.0)
+	Cues.play(self, &"pizza_delivered", -6.0)
 	stage = Stage.RETURNING
 	_streak += 1
-	_set_beacon(global_position + global_transform.basis.z * 1.5, Color(0.4, 0.9, 0.45))
-	_guide.show_return(global_position)
+	_show_way_back()
 	Quests.add(&"pizza", "Back to the pizzeria", "")
+
+
+func _show_way_back() -> void:
+	_guide.show_return(global_position + global_transform.basis.z * 1.5, _owed)
+
+
+## Back at Mario's: he pays what you earned.
+func _pay_out() -> void:
+	GameState.add_money(_owed)
+	Cues.play(self, &"coin", -6.0)
+	_owed = 0
+	_guide.hide_guide()
+	Quests.complete(&"pizza")
 
 
 ## 100 seconds late: the box is taken out of your hands and the order is over (Mario has the next one when you come back).
@@ -226,38 +288,35 @@ func _clock(seconds: float) -> String:
 	return "%d:%02d" % [whole / 60, whole % 60]
 
 
-# ---------------------------------------------------------------------------------------------------- the beacon
-func _set_beacon(at: Vector3, colour: Color) -> void:
-	_clear_beacon()
-	_beacon = Node3D.new()
-	var column := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.7
-	mesh.bottom_radius = 0.7
-	mesh.height = 16.0
-	mesh.radial_segments = 12
-	column.mesh = mesh
-	column.position.y = 8.0
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(colour.r, colour.g, colour.b, 0.28)
-	material.emission_enabled = true
-	material.emission = colour
-	material.emission_energy_multiplier = 1.6
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	column.material_override = material
-	column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_beacon.add_child(column)
-	get_tree().current_scene.add_child(_beacon)
-	_beacon.global_position = at
+# ---------------------------------------------------------------------------------------------------- saving
+## The order you are out with, or the pay that waits for you ({} = neither). The box itself is saved like any other thing.
+func get_save_data() -> Dictionary:
+	if not is_waiting():
+		return {}
+	return {"stage": int(stage), "at": [_target.x, _target.y, _target.z], "name": _target_name, "base": _base, "time": _time_left, "owed": _owed, "streak": _streak}
 
 
-func _clear_beacon() -> void:
-	if is_instance_valid(_beacon):
-		_beacon.queue_free()
-	_beacon = null
-
-
-func _exit_tree() -> void:
-	_clear_beacon()
+## A loaded game: on with the order it was saved in (once the world is there).
+func _go_on_from_save() -> void:
+	var data := SaveGame.take_pending_pizza()
+	while get_tree().current_scene == null or not get_tree().current_scene.is_ancestor_of(self):
+		await get_tree().process_frame
+	await get_tree().process_frame
+	var player := get_tree().get_first_node_in_group("players") as Player
+	var at: Array = data.get("at", [])
+	if at.size() != 3:
+		if Quests.has(&"pizza") and player != null and stage == Stage.IDLE:   # (an order from a save that did not keep it)
+			_end_order(player)
+		return
+	_target = Vector3(float(at[0]), float(at[1]), float(at[2]))
+	_target_name = str(data.get("name", ""))
+	_base = int(data.get("base", 10))
+	_time_left = float(data.get("time", 0.0))
+	_owed = int(data.get("owed", 0))
+	_streak = int(data.get("streak", 0))
+	if _owed > 0:
+		stage = Stage.RETURNING
+		_show_way_back()
+	else:
+		stage = Stage.DELIVERING
+		_guide.show_order(_target)

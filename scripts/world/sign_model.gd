@@ -1,6 +1,6 @@
 class_name SignModel
 extends RefCounted
-## Named signs are Blender models in assets/models/signs/ (built by RAW/WarehouseSim/blender_scripts/signs.py).
+## Named signs are Blender models in assets/models/signs/ (built by RAW/Phantoss/blender_scripts/signs.py).
 ## A sign's back is at its origin, its front faces +Z, and the origin is the middle of the board.
 
 const DIR := "res://assets/models/signs/"

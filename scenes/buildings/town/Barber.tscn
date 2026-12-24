@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="PackedScene" path="res://assets/models/buildings/barber_shell.glb" id="shell_glb"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="fit5"]
 [ext_resource type="PackedScene" path="res://scenes/props/decals/leak.tscn" id="fit6"]
 [ext_resource type="Script" path="res://scripts/world/shop_schedule.gd" id="shop_sched"]
+[ext_resource type="Script" path="res://scripts/props/interior_prop.gd" id="dress_ip"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.74, 0.7, 0.64, 1)
@@ -173,6 +174,89 @@ locked_text = "Closed"
 
 [node name="Interior" type="Node3D" parent="."]
 
+[node name="Dress_BarberStation" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.000, 0, -3.520)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_station.glb"
+
+[node name="Dress_BarberChair" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, -1.00000, -2.000, 0, -2.730)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_chair.glb"
+collider_fit = 0.8
+
+[node name="Dress_BarberStation2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -0.400, 0, -3.520)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_station.glb"
+
+[node name="Dress_BarberChair2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, -1.00000, -0.400, 0, -2.730)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_chair.glb"
+collider_fit = 0.8
+
+[node name="Dress_BarberStation3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 1.200, 0, -3.520)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_station.glb"
+
+[node name="Dress_BarberChair3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, -1.00000, 1.200, 0, -2.730)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_chair.glb"
+collider_fit = 0.8
+
+[node name="Dress_BarberWashChair" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 2.565, 0, -2.200)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_wash_chair.glb"
+collider_fit = 0.8
+
+[node name="Dress_BarberTrolley" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.600, 0, -0.600)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_trolley.glb"
+collider_fit = 0.8
+
+[node name="Dress_BarberWallCabinet" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 3.085, 0, 0.500)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_wall_cabinet.glb"
+solid = false
+lift = 1.400
+
+[node name="Dress_BarberSofa" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -2.870, 0, 1.300)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_sofa.glb"
+
+[node name="Dress_BarberCoffeeTable" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -1.900, 0, 1.300)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_coffee_table.glb"
+collider_fit = 0.9
+
+[node name="Dress_BarberPriceBoard" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, -1.00000, 1.700, 0, 3.725)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_price_board.glb"
+solid = false
+lift = 2.300
+
+[node name="Dress_BarberClock" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -0.400, 0, -3.705)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/barber_clock.glb"
+solid = false
+lift = 3.050
+
+[node name="Dress_CoatStand" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.800, 0, 3.100)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/pizzeria/coat_stand.glb"
+collider_fit = 0.7
+
 [node name="NameSign" parent="." instance=ExtResource("x_barber")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.825, 4.003)
 
@@ -208,3 +292,32 @@ script = ExtResource("shop_sched")
 open_days = Array[int]([1, 2, 3, 4, 5])
 open_from = 10.0
 open_to = 19.0
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Lamp1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.85, -1.5)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.4
+omni_range = 5.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.85, -1.5)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.4
+omni_range = 5.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 2.85, 2.0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.4
+omni_range = 5.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0

@@ -8,7 +8,7 @@ and cheap, and lets anyone wear anything.
 ## The UV atlas
 
 `assets/models/human_male.glb` was unwrapped (source `human_male.blend`; the old file is kept as `human_male_before_uv.blend/.glb` next
-to it in `RAW/WarehouseSim`). All three meshes (`upperbody`, `arms`, `lowerbody`) share one atlas:
+to it in `RAW/Phantoss`). All three meshes (`upperbody`, `arms`, `lowerbody`) share one atlas:
 
 - 256x256, no two faces share a texel (left and right limbs are separate islands, so the sides can differ), islands sit on the pixel
   grid with at least 2 px padding, upright, unmirrored, about 111 px/m on the body and 1.5x on the head.
@@ -53,6 +53,10 @@ same for that id, then REMEMBERS it and saves it, so adding textures later never
 (co-workers, from `employee_name`), `supervisor:<n>` (red shirt, dark trousers: `ensure_uniform`), `black_market` (green jacket), and for anyone
 placed in a scene without an id `node:<path in the scene>` (the dummies). Give your own persistent characters a `character_id` (set it before
 the model enters the tree, as `WalkingNPC` does in `_enter_tree`), or call `CharacterRegistry.set_look` to dress somebody by hand.
+
+**Textures only for one person:** a file whose name starts with `npc_` (the farmer's `npc_farmer*`) is skipped by `CharacterLibrary._scan`, so the
+creator does not list it and random people never wear it; `CharacterLibrary.texture()` still loads it by name. Draw them with
+`tools/make_farmer_textures.py` as an example (it reuses the helpers of `tools/make_character_textures.py`).
 
 ## Making your own look
 
@@ -133,7 +137,7 @@ about 20% thinner, head 5% smaller. Height is unchanged (the player's capsule an
   clip (checked idle, walk, run, guard, jabs, crouch walk); the other axes differ by about 1 cm.
 - The game picks it by `CharacterLook.body` (see "Body types" below); there is no need to set `model_scene`.
 - To retune: edit the tables at the top of `femalize.py` (`TORSO_X`, `ARM_THICK`, `ARM_DX`, `LEG_X`, ...) and run
-  `blender -b RAW/WarehouseSim/human_female.blend --python femalize.py -- out.blend out.glb`, then re-import in Godot. Your own
+  `blender -b RAW/Phantoss/human_female.blend --python femalize.py -- out.blend out.glb`, then re-import in Godot. Your own
   `human_female.blend` is not touched; the result is saved as `human_female_slim.blend`.
 
 ## Removed

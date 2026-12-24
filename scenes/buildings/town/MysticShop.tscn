@@ -1,0 +1,553 @@
+[gd_scene load_steps=39 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/mystic_shell.glb" id="shell_glb"]
+[ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/closed_plank.glb" id="closed_sign"]
+[ext_resource type="PackedScene" path="res://assets/models/signs/mystic.glb" id="name_sign"]
+[ext_resource type="Script" path="res://scripts/world/chimney_smoke.gd" id="smoke"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="near_only"]
+[ext_resource type="Script" path="res://scripts/props/interior_prop.gd" id="ip"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/zodiac_wheel.glb" id="g_zodiac_wheel"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/tapestry.glb" id="g_tapestry"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/dreamcatcher.glb" id="g_dreamcatcher"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/moon_phases.glb" id="g_moon_phases"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/curtain_pair.glb" id="g_curtain_pair"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/crystal_chandelier.glb" id="g_crystal_chandelier"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/cord.glb" id="g_cord"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/paper_lantern_moon.glb" id="g_paper_lantern_moon"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/candle_cluster_hanging.glb" id="g_candle_cluster_hanging"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/hanging_herb_hoop.glb" id="g_hanging_herb_hoop"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/wind_chimes.glb" id="g_wind_chimes"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="talker_scene"]
+[ext_resource type="Script" path="res://scripts/npc/mystic_owner.gd" id="owner_script"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/flagstones.glb" id="g_flagstones"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/mushroom_ring.glb" id="g_mushroom_ring"]
+[ext_resource type="PackedScene" path="res://assets/models/mystic/lantern_iron.glb" id="g_lantern_iron"]
+[ext_resource type="PackedScene" path="res://scenes/props/vines/vine_hang.tscn" id="vine_hang"]
+[ext_resource type="PackedScene" path="res://scenes/props/vines/vine_climb.tscn" id="vine_climb"]
+[ext_resource type="PackedScene" path="res://scenes/props/vines/vine_patch.tscn" id="vine_patch"]
+[ext_resource type="Script" path="res://scripts/world/shop_schedule.gd" id="shop_sched"]
+
+[sub_resource type="BoxShape3D" id="WS_Wall1"]
+size = Vector3(3.950, 3.800, 0.300)
+
+[sub_resource type="BoxShape3D" id="WS_Wall2"]
+size = Vector3(3.950, 3.800, 0.300)
+
+[sub_resource type="BoxShape3D" id="WS_Wall3"]
+size = Vector3(3.950, 3.800, 0.300)
+
+[sub_resource type="BoxShape3D" id="WS_Wall4"]
+size = Vector3(3.950, 3.800, 0.300)
+
+[sub_resource type="BoxShape3D" id="WS_Wall5"]
+size = Vector3(3.950, 3.800, 0.300)
+
+[sub_resource type="BoxShape3D" id="WS_Wall6"]
+size = Vector3(3.950, 3.800, 0.300)
+
+[sub_resource type="BoxShape3D" id="WS_Wall7"]
+size = Vector3(3.950, 3.800, 0.300)
+
+[sub_resource type="BoxShape3D" id="WS_FrontLeft"]
+size = Vector3(1.200, 3.800, 0.300)
+
+[sub_resource type="BoxShape3D" id="WS_FrontRight"]
+size = Vector3(1.200, 3.800, 0.300)
+
+[sub_resource type="BoxShape3D" id="WS_FrontHeader"]
+size = Vector3(1.500, 1.650, 0.300)
+
+[sub_resource type="CylinderShape3D" id="RoofShape"]
+radius = 4.5
+height = 0.2
+
+[node name="MysticShop" type="Node3D"]
+
+[node name="Shell" parent="." instance=ExtResource("shell_glb")]
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="Wall1" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, 0.70711, 3.147, 1.900, 3.147)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Wall1"]
+shape = SubResource("WS_Wall1")
+
+[node name="Wall2" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 4.450, 1.900, 0.000)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Wall2"]
+shape = SubResource("WS_Wall2")
+
+[node name="Wall3" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, -0.70711, 3.147, 1.900, -3.147)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Wall3"]
+shape = SubResource("WS_Wall3")
+
+[node name="Wall4" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 0.000, 1.900, -4.450)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Wall4"]
+shape = SubResource("WS_Wall4")
+
+[node name="Wall5" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1.00000, 0, 0.70711, 0, -0.70711, -3.147, 1.900, -3.147)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Wall5"]
+shape = SubResource("WS_Wall5")
+
+[node name="Wall6" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(-0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, -0.00000, -4.450, 1.900, -0.000)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Wall6"]
+shape = SubResource("WS_Wall6")
+
+[node name="Wall7" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1.00000, 0, 0.70711, 0, 0.70711, -3.147, 1.900, 3.147)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Wall7"]
+shape = SubResource("WS_Wall7")
+
+[node name="FrontLeft" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -1.350, 1.900, 4.450)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontLeft"]
+shape = SubResource("WS_FrontLeft")
+
+[node name="FrontRight" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 1.350, 1.900, 4.450)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontRight"]
+shape = SubResource("WS_FrontRight")
+
+[node name="FrontHeader" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 0.000, 2.975, 4.450)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/FrontHeader"]
+shape = SubResource("WS_FrontHeader")
+
+[node name="FrontDoor" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -0.750, 0.000, 4.450)
+script = ExtResource("swing_door")
+door_size = Vector2(1.5, 2.15)
+paint = Color(0.33, 0.17, 0.42, 1)
+door_name = "door of Starlit Curios"
+locked = true
+locked_text = "Closed"
+
+[node name="ClosedSign" parent="Walls" instance=ExtResource("closed_sign")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 1.500, 1.250, 4.660)
+
+[node name="Roof" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 0.000, 3.850, 0.000)
+
+[node name="Collision" type="CollisionShape3D" parent="Roof"]
+shape = SubResource("RoofShape")
+
+[node name="NameSign" parent="." instance=ExtResource("name_sign")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 0.000, 3.260, 4.670)
+
+[node name="Smoke" type="Node3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -3.720, 8.450, -3.620)
+script = ExtResource("smoke")
+
+[node name="Interior" type="Node3D" parent="."]
+script = ExtResource("near_only")
+distance = 38.0
+casts_shadows = false
+
+[node name="ReadingTable" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 0.000, 0.000, -0.250)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/reading_table.glb"
+collider_fit = 0.90
+
+[node name="ClientChair" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 0.000, 0.000, 0.950)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/client_chair.glb"
+collider_fit = 0.80
+
+[node name="SeerChair" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 0.000, 0.000, -1.550)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/seer_chair.glb"
+collider_fit = 0.80
+
+[node name="Stool" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -1.700, 0.000, 0.950)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/stool_cushion.glb"
+collider_fit = 0.80
+
+[node name="Stool2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 1.850, 0.000, 0.700)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/stool_cushion.glb"
+collider_fit = 0.80
+
+[node name="Candelabra" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -1.950, 0.000, -0.550)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/candelabra_floor.glb"
+collider_fit = 0.60
+
+[node name="Candelabra2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 1.950, 0.000, -0.550)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/candelabra_floor.glb"
+collider_fit = 0.60
+
+[node name="Crystals" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1.00000, 0, -0.34202, 0, 0.93969, -2.200, 0.000, 1.700)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/crystal_cluster.glb"
+collider_fit = 0.70
+
+[node name="Apothecary" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, 1.00000, 1.200, 0.000, -3.980)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/apothecary_shelf.glb"
+
+[node name="Curio" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, 1.00000, -1.200, 0.000, -3.970)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/curio_cabinet.glb"
+
+[node name="Trunks" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, 1.00000, 0.000, 0.000, -3.870)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/trunk_stack.glb"
+collider_fit = 0.90
+
+[node name="Apothecary2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1.00000, 0, 0.70711, 0, 0.70711, 2.036, 0.000, -3.592)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/apothecary_shelf.glb"
+
+[node name="Owl" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1.00000, 0, 0.70711, 0, 0.70711, 3.557, 0.000, -2.001)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/owl_perch.glb"
+collider_fit = 0.60
+
+[node name="Bookshelf" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, 0.70711, -2.072, 0.000, -3.627)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/bookshelf_crooked.glb"
+
+[node name="OddTree" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, 0.70711, -3.514, 0.000, -1.959)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/plant_odd_c.glb"
+collider_fit = 0.50
+
+[node name="Bookshelf2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, -0.70711, -3.627, 0.000, 2.072)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/bookshelf_crooked.glb"
+
+[node name="OddPlant" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1.00000, 0, 0.70711, 0, -0.70711, 3.235, 0.000, 1.679)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/plant_odd_a.glb"
+collider_fit = 0.50
+
+[node name="Cauldron" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(-0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, -0.00000, 3.620, 0.000, 0.000)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/cauldron.glb"
+collider_fit = 0.80
+
+[node name="PitcherPlant" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(-0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, -0.00000, 3.930, 0.000, 1.200)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/plant_odd_b.glb"
+collider_fit = 0.60
+
+[node name="HerbRack" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, -3.600, 0.000, -0.000)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/herb_rack.glb"
+collider_fit = 0.90
+
+[node name="ZodiacWheel" parent="Interior" instance=ExtResource("g_zodiac_wheel")]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1.00000, 0, 0.70711, 0, -0.70711, 2.242, 1.850, 3.797)
+
+[node name="Tapestry" parent="Interior" instance=ExtResource("g_tapestry")]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 1.270, 2.900, 4.270)
+
+[node name="Dreamcatcher" parent="Interior" instance=ExtResource("g_dreamcatcher")]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, -1.270, 2.050, 4.270)
+
+[node name="MoonPhases" parent="Interior" instance=ExtResource("g_moon_phases")]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 0.000, 3.300, 4.270)
+
+[node name="Curtains" parent="Interior" instance=ExtResource("g_curtain_pair")]
+transform = Transform3D(-0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, -0.00000, 4.270, 1.200, 0.000)
+
+[node name="Chandelier" parent="Interior" instance=ExtResource("g_crystal_chandelier")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 0.000, 2.200, -0.250)
+
+[node name="Cord" parent="Interior" instance=ExtResource("g_cord")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 2.76000, 0, -0.00000, 0, 1.00000, 0.000, 6.200, -0.250)
+
+[node name="MoonLantern" parent="Interior" instance=ExtResource("g_paper_lantern_moon")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -2.300, 2.550, 1.000)
+
+[node name="Cord2" parent="Interior" instance=ExtResource("g_cord")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 3.15000, 0, -0.00000, 0, 1.00000, -2.300, 3.450, 1.000)
+
+[node name="MoonLantern2" parent="Interior" instance=ExtResource("g_paper_lantern_moon")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 2.200, 2.550, 1.400)
+
+[node name="Cord3" parent="Interior" instance=ExtResource("g_cord")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 2.91000, 0, -0.00000, 0, 1.00000, 2.200, 3.450, 1.400)
+
+[node name="MoonLantern3" parent="Interior" instance=ExtResource("g_paper_lantern_moon")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -1.700, 2.550, -2.400)
+
+[node name="Cord4" parent="Interior" instance=ExtResource("g_cord")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 2.53000, 0, -0.00000, 0, 1.00000, -1.700, 3.450, -2.400)
+
+[node name="MoonLantern4" parent="Interior" instance=ExtResource("g_paper_lantern_moon")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 2.100, 2.550, -2.300)
+
+[node name="Cord5" parent="Interior" instance=ExtResource("g_cord")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 2.32000, 0, -0.00000, 0, 1.00000, 2.100, 3.450, -2.300)
+
+[node name="Candles" parent="Interior" instance=ExtResource("g_candle_cluster_hanging")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -2.900, 1.000, -1.200)
+
+[node name="Cord6" parent="Interior" instance=ExtResource("g_cord")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 2.68000, 0, -0.00000, 0, 1.00000, -2.900, 3.300, -1.200)
+
+[node name="Candles2" parent="Interior" instance=ExtResource("g_candle_cluster_hanging")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1.00000, 0, -0.64279, 0, 0.76604, 2.900, 1.000, -0.900)
+
+[node name="Cord7" parent="Interior" instance=ExtResource("g_cord")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 2.68000, 0, -0.00000, 0, 1.00000, 2.900, 3.300, -0.900)
+
+[node name="HerbHoop" parent="Interior" instance=ExtResource("g_hanging_herb_hoop")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -1.000, 1.750, 2.500)
+
+[node name="Cord8" parent="Interior" instance=ExtResource("g_cord")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 2.76000, 0, -0.00000, 0, 1.00000, -1.000, 3.650, 2.500)
+
+[node name="Chimes" parent="Interior" instance=ExtResource("g_wind_chimes")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 1.300, 2.850, 2.700)
+
+[node name="Cord9" parent="Interior" instance=ExtResource("g_cord")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 2.31000, 0, -0.00000, 0, 1.00000, 1.300, 3.750, 2.700)
+
+[node name="Odalys" parent="Interior" instance=ExtResource("talker_scene")]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 1.050, 0.020, -1.350)
+script = ExtResource("owner_script")
+person_name = "Madame Odalys"
+role = "fortune teller"
+shirt = Color(0.4, 0.2, 0.52, 1)
+pants = Color(0.14, 0.1, 0.22, 1)
+greeting = PackedStringArray("Welcome back, dear. The cards said you would, and for once I believe them.")
+small_talk = PackedStringArray("Business is wonderful. Nobody buys anything, and I have never been happier.", "The cat? Ah, he left years ago. I keep the bowl out so people think he is in the back.", "People think I know their future. I only know their faces when they ask.")
+farewell = PackedStringArray("Mind the step. The cards are rarely wrong about the step.")
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("near_only")
+distance = 95.0
+
+[node name="Flagstones" parent="Outside" instance=ExtResource("g_flagstones")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 0.000, 0.000, 5.900)
+
+[node name="Cauldron2" type="StaticBody3D" parent="Outside"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -2.550, 0.000, 5.400)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/cauldron_planter.glb"
+collider_fit = 0.80
+
+[node name="Cauldron3" type="StaticBody3D" parent="Outside"]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1.00000, 0, -0.57358, 0, 0.81915, 2.550, 0.000, 5.400)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/cauldron_planter.glb"
+collider_fit = 0.80
+
+[node name="MushroomSeat" type="StaticBody3D" parent="Outside"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 3.500, 0.000, 5.000)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/mushroom_seat.glb"
+collider_fit = 0.80
+
+[node name="MushroomSeat2" type="StaticBody3D" parent="Outside"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 4.300, 0.000, 6.100)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/mushroom_seat.glb"
+collider_fit = 0.80
+
+[node name="BottleTree" type="StaticBody3D" parent="Outside"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 5.900, 0.000, 7.100)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/bottle_tree.glb"
+collider_fit = 0.25
+
+[node name="MushroomRing" parent="Outside" instance=ExtResource("g_mushroom_ring")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -5.800, 0.000, 7.200)
+
+[node name="SignPost" type="StaticBody3D" parent="Outside"]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1.00000, 0, 0.57358, 0, 0.81915, 2.600, 0.000, 12.400)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/moon_signpost.glb"
+collider_fit = 0.30
+
+[node name="Fence" type="StaticBody3D" parent="Outside"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1.00000, 0, -0.06976, 0, 0.99756, -3.200, 0.000, 11.600)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/crooked_fence.glb"
+
+[node name="Fence2" type="StaticBody3D" parent="Outside"]
+transform = Transform3D(0.99863, 0, -0.05234, 0, 1.00000, 0, 0.05234, 0, 0.99863, 3.400, 0.000, 11.600)
+script = ExtResource("ip")
+model_path = "res://assets/models/mystic/crooked_fence.glb"
+
+[node name="DoorLantern" parent="Outside" instance=ExtResource("g_lantern_iron")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -1.050, 1.750, 4.900)
+
+[node name="DoorLantern2" parent="Outside" instance=ExtResource("g_lantern_iron")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 1.050, 1.750, 4.900)
+
+[node name="Chimes2" parent="Outside" instance=ExtResource("g_wind_chimes")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 2.300, 2.650, 5.200)
+
+[node name="MoonLantern5" parent="Outside" instance=ExtResource("g_paper_lantern_moon")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -3.150, 2.620, 4.950)
+
+[node name="MoonLantern6" parent="Outside" instance=ExtResource("g_paper_lantern_moon")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 3.150, 2.620, 4.950)
+
+[node name="Vine" parent="Outside" instance=ExtResource("vine_hang")]
+transform = Transform3D(0.62000, 0, 0.00000, 0, 0.62000, 0, -0.00000, 0, 0.62000, -1.500, 3.500, 4.689)
+
+[node name="Vine2" parent="Outside" instance=ExtResource("vine_hang")]
+transform = Transform3D(0.55000, 0, 0.00000, 0, 0.55000, 0, -0.00000, 0, 0.55000, 1.550, 3.500, 4.689)
+
+[node name="Vine3" parent="Outside" instance=ExtResource("vine_climb")]
+transform = Transform3D(1.02530, 0, 1.02530, 0, 1.45000, 0, -1.02530, 0, 1.02530, 2.715, 0.100, 3.917)
+
+[node name="Vine4" parent="Outside" instance=ExtResource("vine_hang")]
+transform = Transform3D(0.60104, 0, 0.60104, 0, 0.85000, 0, -0.60104, 0, 0.60104, 4.023, 3.500, 2.609)
+
+[node name="Vine5" parent="Outside" instance=ExtResource("vine_hang")]
+transform = Transform3D(0.00000, 0, 1.15000, 0, 1.15000, 0, -1.15000, 0, 0.00000, 4.689, 3.500, 1.400)
+
+[node name="Vine6" parent="Outside" instance=ExtResource("vine_climb")]
+transform = Transform3D(0.00000, 0, 1.20000, 0, 1.20000, 0, -1.20000, 0, 0.00000, 4.689, 0.100, -1.200)
+
+[node name="Vine7" parent="Outside" instance=ExtResource("vine_patch")]
+transform = Transform3D(-0.60104, 0, 0.60104, 0, 0.85000, 0, -0.60104, 0, -0.60104, 4.660, 0.100, -1.973)
+
+[node name="Vine8" parent="Outside" instance=ExtResource("vine_hang")]
+transform = Transform3D(-0.63640, 0, 0.63640, 0, 0.90000, 0, -0.63640, 0, -0.63640, 2.468, 3.500, -4.165)
+
+[node name="Vine9" parent="Outside" instance=ExtResource("vine_hang")]
+transform = Transform3D(-1.10000, 0, 0.00000, 0, 1.10000, 0, -0.00000, 0, -1.10000, 1.500, 3.500, -4.690)
+
+[node name="Vine10" parent="Outside" instance=ExtResource("vine_hang")]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, -1.450, 3.500, -4.690)
+
+[node name="Vine11" parent="Outside" instance=ExtResource("vine_climb")]
+transform = Transform3D(-0.95000, 0, 0.00000, 0, 0.95000, 0, -0.00000, 0, -0.95000, 0.000, 0.100, -4.690)
+
+[node name="Vine12" parent="Outside" instance=ExtResource("vine_climb")]
+transform = Transform3D(-0.91924, 0, -0.91924, 0, 1.30000, 0, 0.91924, 0, -0.91924, -4.236, 0.100, -2.397)
+
+[node name="Vine13" parent="Outside" instance=ExtResource("vine_hang")]
+transform = Transform3D(-0.00000, 0, -1.10000, 0, 1.10000, 0, 1.10000, 0, -0.00000, -4.690, 3.500, -1.300)
+
+[node name="Vine14" parent="Outside" instance=ExtResource("vine_climb")]
+transform = Transform3D(-0.00000, 0, -1.15000, 0, 1.15000, 0, 1.15000, 0, -0.00000, -4.690, 0.100, 1.150)
+
+[node name="Vine15" parent="Outside" instance=ExtResource("vine_climb")]
+transform = Transform3D(0.98995, 0, -0.98995, 0, 1.40000, 0, 0.98995, 0, 0.98995, -2.751, 0.100, 3.882)
+
+[node name="Vine16" parent="Outside" instance=ExtResource("vine_patch")]
+transform = Transform3D(0.53033, 0, -0.53033, 0, 0.75000, 0, 0.53033, 0, 0.53033, -4.660, 0.100, 1.973)
+
+[node name="Schedule" type="Node" parent="."]
+script = ExtResource("shop_sched")
+open_days = Array[int]([1, 2, 3, 4, 5, 6])
+open_from = 13.0
+open_to = 22.0
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Lamp1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 0.000, 2.700, 0.000)
+light_color = Color(1.00, 0.78, 0.55, 1)
+light_energy = 1.5
+omni_range = 7.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 2.600, 2.400, -2.200)
+light_color = Color(0.78, 0.62, 1.00, 1)
+light_energy = 1.0
+omni_range = 5.0
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -2.600, 2.400, -2.200)
+light_color = Color(0.78, 0.62, 1.00, 1)
+light_energy = 1.0
+omni_range = 5.0
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 0.000, 1.250, -0.250)
+light_color = Color(0.72, 0.50, 1.00, 1)
+light_energy = 0.8
+omni_range = 2.6
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 3.300, 0.950, 0.000)
+light_color = Color(0.50, 1.00, 0.60, 1)
+light_energy = 0.9
+omni_range = 3.2
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -2.800, 2.400, 2.200)
+light_color = Color(1.00, 0.80, 0.60, 1)
+light_energy = 1.0
+omni_range = 5.0
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="OutLamp1" type="OmniLight3D" parent="Outside"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 0.000, 2.600, 5.700)
+light_color = Color(1.00, 0.82, 0.55, 1)
+light_energy = 1.0
+omni_range = 6.5
+distance_fade_enabled = true
+distance_fade_begin = 35.0
+distance_fade_length = 10.0
+
+[node name="OutLamp2" type="OmniLight3D" parent="Outside"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, -5.800, 0.400, 7.200)
+light_color = Color(0.70, 0.55, 1.00, 1)
+light_energy = 0.6
+omni_range = 3.5
+distance_fade_enabled = true
+distance_fade_begin = 35.0
+distance_fade_length = 10.0

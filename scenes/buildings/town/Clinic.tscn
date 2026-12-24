@@ -583,7 +583,7 @@ role = "nurse"
 shirt = Color(0.55, 0.8, 0.8, 1)
 pants = Color(0.5, 0.75, 0.75, 1)
 greeting = PackedStringArray("Town clinic. How can I help?")
-small_talk = PackedStringArray("Most people just need sleep and a decent meal. The medicine is for show.", "If you faint at work, you wake up in the ward. The bed is surprisingly comfy.", "A tall fall hurts less if you land on something soft. Like a car roof.")
+small_talk = PackedStringArray("Most people just need sleep and a decent meal. The medicine is for show.", "If you get knocked out, you wake up in the ward. The bed is surprisingly comfy.", "A tall fall hurts less if you land on something soft. Like a car roof.")
 farewell = PackedStringArray("Take care of yourself.")
 script = ExtResource("nurse_script")
 

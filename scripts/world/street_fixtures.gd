@@ -4,7 +4,7 @@ extends RefCounted
 ## The shapes of the street furniture (Blender models in assets/models/baked/):
 ## the street lamp, the utility pole (with its cable attach points) and the pool of light
 ## under a lamp. Shared by the street generator (StreetFurniture) and by hand-placed lamps
-## (StreetLamp). To change a lamp or a pole, edit RAW/WarehouseSim/blender_scripts/codeprops.py.
+## (StreetLamp). To change a lamp or a pole, edit RAW/Phantoss/blender_scripts/codeprops.py.
 ##
 ## All shapes stand on y = 0 with the lamp's arm pointing along +X.
 

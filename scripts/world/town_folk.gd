@@ -62,6 +62,12 @@ var _vehicles: Array = []
 var _vehicle_wait: float = 0.0
 var _hit_wait: Dictionary = {}
 var _grace: Dictionary = {}           # index -> seconds somebody has walked on after their day put them out of sight (see _process)
+## Somebody more than WAITS_FROM metres behind where the clock says they are is late: the clock of their own day stands still
+## (hours, by index in _people) until they are back, at most LATE_AT_MOST.
+const WAITS_FROM := 1.2
+const LATE_AT_MOST := 1.5
+var _late: Dictionary = {}
+var _last_now: float = 0.0
 
 
 func _enter_tree() -> void:
@@ -85,22 +91,25 @@ func _make_people() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7311
 	var homes: Array[Vector2] = []
+	var doors: Array[Vector3] = []
 	var world := get_parent()
 	var houses := world.get_node_or_null("Town/Buildings/Houses")
 	if houses != null:
 		for house in houses.get_children():
 			homes.append(_door_of(house as Node3D, 7.0))
+			doors.append(_doorstep_of(house as Node3D, homes[-1]))
 	var blocks := world.get_node_or_null("Town/Buildings/Apartments")
 	if blocks != null:
 		for block in blocks.get_children():
 			for _flat in flats_per_block:
 				homes.append(_door_of(block as Node3D, 11.0))
+				doors.append(_doorstep_of(block as Node3D, homes[-1]))
 	var jobs: Array[Dictionary] = PLACES.filter(func(p: Dictionary) -> bool: return p.kind == "work" or p.kind == "shop" or p.kind == "pub")
 	var worker_every := 4
 	for i in homes.size():
 		var person := {
 			"name": CharacterLibrary.random_town_name(rng),
-			"home": homes[i], "job": jobs[(i / worker_every) % jobs.size()] if i % worker_every == 0 else {},
+			"home": homes[i], "door": doors[i], "job": jobs[(i / worker_every) % jobs.size()] if i % worker_every == 0 else {},
 			"legs": [], "state_hidden": true, "seed": rng.randi(),
 		}
 		_people.append(person)
@@ -138,6 +147,21 @@ func on_shift_names() -> Array[String]:
 		if fposmod(hour - from, 24.0) < 8.0 and GameState.weekday != int(person.shift.off):
 			names.append(person.name)
 	return names
+
+
+## Right in front of a building's front door: its `DeliverySpot` marker (in the building's scene). `otherwise`: for one without.
+func _doorstep_of(building: Node3D, otherwise: Vector2) -> Vector3:
+	var marker := building.get_node_or_null(^"DeliverySpot") as Node3D
+	return marker.global_position if marker != null else Vector3(otherwise.x, 0.1, otherwise.y)
+
+
+## Somebody to bring something to: {name, door (Vector3, in front of their front door)}, with the door between `nearest` and `furthest`
+## metres (as the crow flies) from `from`. Empty when nobody lives there.
+func pick_customer(from: Vector3, nearest: float, furthest: float) -> Dictionary:
+	var there := _people.filter(func(person: Dictionary) -> bool:
+		var distance := Vector2(from.x - person.door.x, from.z - person.door.z).length()
+		return distance >= nearest and distance <= furthest)
+	return there.pick_random() if not there.is_empty() else {}
 
 
 ## The spot in front of a building: `out` metres from its middle towards the nearest road.
@@ -214,6 +238,7 @@ func _resume_day(index: int) -> void:
 	var person := _people[index]
 	var legs: Array = person.legs
 	var now := _now()
+	_late.erase(index)   # (the rest of the day is planned anew from here)
 	var at := Vector2(body.global_position.x, body.global_position.z)
 	var k := 0
 	while k < legs.size() and float(legs[k].t1) <= now:
@@ -549,12 +574,15 @@ func _process(delta: float) -> void:
 		eye = Vector2(camera.global_position.x, camera.global_position.z)
 	var created := 0
 	for index in _people.size():
-		var state := _where(_people[index], now)
+		var late: float = _late.get(index, 0.0)
+		var state := _where(_people[index], now - late)
 		var pos: Vector2 = state.pos
 		var distance := pos.distance_to(player_at)
 		# out of sight: behind the camera and not close (a little more than the way in, so nobody comes and goes at the edge)
 		var behind := camera != null and (pos - eye).normalized().dot(look) < 0.0
 		var body: WalkingNPC = _bodies.get(index)
+		if body == null or state.get("driving", false):
+			_late.erase(index)   # (nobody to see being late)
 		if state.get("driving", false):
 			if body != null and not body.is_busy():   # (they get into the car)
 				body.queue_free()
@@ -585,6 +613,10 @@ func _process(delta: float) -> void:
 			_bodies[index] = body
 			created += 1
 		body.follow_schedule(Vector3(pos.x, 0.1, pos.y), state.heading, delta)   # (a person in a fight is left alone)
+		# held up (went round a parked car, let one pass at the kerb): their day waits for them, so they need not run after it
+		if body.lag_to(Vector3(pos.x, 0.1, pos.y)) > WAITS_FROM and late < LATE_AT_MOST and not body.is_returning():
+			_late[index] = late + maxf(0.0, now - _last_now)
+	_last_now = now
 	_move_strollers(delta, player)
 	_hit_by_cars(delta)
 
@@ -635,7 +667,8 @@ func _thrown_by(car: Vehicle, body: Node3D) -> Vector3:
 	return heading * 0.95 + right * side * 2.5 + Vector3.UP * clampf(1.8 + absf(car.speed) * 0.15, 2.5, 4.5)
 
 
-## A moving car that touches a person throws them down. The ambulance comes.
+## A moving car that touches a person throws them down and hurts them by its speed and weight (the ambulance comes only when
+## that was the last of their health; a bicycle never takes it).
 func _hit_by_cars(delta: float) -> void:
 	_vehicle_wait -= delta
 	if _vehicle_wait > 0.0:
@@ -654,7 +687,7 @@ func _hit_by_cars(delta: float) -> void:
 			if car == null or absf(car.speed) < 3.5:
 				continue
 			if car.strikes(body.global_position, 0.3, 0.1):   # (its own size: a bicycle is far narrower than a car)
-				body.blast(car.global_position, clampf(absf(car.speed) * 0.9, 4.0, 14.0), [car.get_rid()], _thrown_by(car, body))
+				body.blast(car.global_position, clampf(absf(car.speed) * 0.9, 4.0, 14.0), [car.get_rid()], _thrown_by(car, body),
+						car.person_hit_damage(), car.lethal_to_people)
 				Stats.add(&"pedestrians_hit")
-				Traffic.call_ambulance(body.global_position)
 				break

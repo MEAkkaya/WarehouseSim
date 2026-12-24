@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/home/hay_bales.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(2.6, 1.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(1.2, 1, 1.1)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(1.1, 1.2, 1.2)
+
+[node name="HayBales" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("s0")
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+shape = SubResource("s1")
+
+[node name="Collision2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.6, 0.7)
+shape = SubResource("s2")

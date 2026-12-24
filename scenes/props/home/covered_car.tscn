@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/home/covered_car.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(1.85, 1, 4.2)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(1.4, 0.4, 1.9)
+
+[node name="CoveredCar" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("s0")
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.1)
+shape = SubResource("s1")

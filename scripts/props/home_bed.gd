@@ -10,8 +10,8 @@ extends Interactable
 @export var night_hours: float = 8.0
 ## In-game minutes that pass per real second while sleeping (the normal clock is 1).
 @export var sleep_minutes_per_second: float = 30.0
-## Where on the bed your head rests (in the bed's own space) and how high above the bed.
-@export var head_offset: Vector3 = Vector3(0.0, 0.85, -0.6)
+## Where you lie (in the bed's own space): the soles of your feet, at the height of your spine. The head is towards -z.
+@export var feet_offset: Vector3 = Vector3(0.0, 0.82, 0.84)
 
 var _sleeping: bool = false
 ## True once the camera is on the mattress: only then does a click get you up (the click that
@@ -40,8 +40,8 @@ func interact(who: Node) -> void:
 	player.frozen = true
 	player.hud.phone.close()
 	_normal_speed = GameState.minutes_per_second
-	# Lie down: the camera glides onto the mattress and looks up at the ceiling.
-	player.sleep_eye = global_transform * head_offset
+	# Lie down: you go over onto your back, head on the pillow, feet to the foot of the bed.
+	player.lie_down(lying_place())
 	var down := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	down.tween_property(player, "sleep_blend", 1.0, 1.0)
 	player.hud.fade_to(0.55, 1.2)
@@ -65,7 +65,7 @@ func _process(_delta: float) -> void:
 	_last_total_hours = now
 	if hours <= 0.0:
 		return
-	GameState.rest(Career.sleep_restore / night_hours * hours)
+	GameState.sleep_off(Career.sleep_restore / night_hours * hours)
 	GameState.heal(GameState.max_health / night_hours * hours)
 
 
@@ -93,7 +93,15 @@ func _get_up() -> void:
 	var up := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	up.tween_property(player, "sleep_blend", 0.0, 0.8)
 	await up.finished
+	if not is_instance_valid(player):
+		return
+	player.rise()
 	player.frozen = false
+
+
+## Where the sleeper's model goes, in the world: on its back along the bed.
+func lying_place() -> Transform3D:
+	return global_transform.orthonormalized() * Transform3D(Basis.from_euler(Vector3(PI / 2.0, PI, 0.0)), feet_offset)
 
 
 func _exit_tree() -> void:

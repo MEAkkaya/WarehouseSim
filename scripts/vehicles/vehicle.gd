@@ -35,6 +35,10 @@ signal rider_changed(rider: Player)
 @export var pocketable: bool = true
 ## False: the warehouse lobby makes you get off.
 @export var allowed_at_work: bool = false
+## What a hit costs a person: health per m/s above `HIT_SOFT_SPEED` (a car 3.5, a truck or ambulance more, a bicycle or board little).
+@export var person_damage: float = 3.5
+## False: it can knock people down but never kill them (a bicycle, a skateboard).
+@export var lethal_to_people: bool = true
 ## What the vehicle hits while ridden: 1 = the world, 8 = the "no bikes" barrier at the warehouse door.
 ## Q / E gets you off at once instead of braking first (cars). Faster than `ragdoll_exit_speed` (m/s) you fly off as a ragdoll.
 @export var instant_exit: bool = false
@@ -69,6 +73,8 @@ func is_occupied() -> bool:
 var ai_driven: bool = false
 ## Made by the traffic / the ambulance for a while: not saved, nothing you own (the Garage and SaveGame skip it).
 var transient: bool = false
+## It stands where the save says it was left (set in _ready): whoever makes it leaves it there.
+var from_save: bool = false
 ## True: made from an item (put down, thrown, or restored from a save), not part of the world scene.
 var from_item: bool = false
 ## The controls, set by the rider: throttle -1 (brake / back) .. 1, steer_input -1 (left) .. 1 (right).
@@ -102,7 +108,7 @@ var _left_time: float = 0.0
 
 func _ready() -> void:
 	if item_id != &"" and not from_item and SaveGame.pending_item_vehicles != null:
-		queue_free()   # (the save says where such things are: see SaveGame.restore_item_vehicles)
+		queue_free()   # (the save says where such things are: see SaveGame.restore_world)
 	else:
 		add_to_group("vehicles")
 	_home = global_transform
@@ -117,6 +123,7 @@ func _ready() -> void:
 	_use_parked_shapes(false)
 	var saved := SaveGame.take_pending_vehicle(get_save_id())
 	if saved.size() == 4:
+		from_save = true
 		global_position = Vector3(float(saved[0]), float(saved[1]), float(saved[2]))
 		rotation = Vector3(0.0, float(saved[3]), 0.0)
 		reset_physics_interpolation()
@@ -456,6 +463,15 @@ func get_footprint() -> Rect2:
 			_footprint = flat if first else _footprint.merge(flat)
 			first = false
 	return _footprint
+
+
+## Below this speed (m/s) a touch costs nothing.
+const HIT_SOFT_SPEED := 3.0
+
+
+## The health it takes off a person it runs into now: by speed and by what kind of vehicle it is.
+func person_hit_damage() -> float:
+	return maxf(0.0, absf(speed) - HIT_SOFT_SPEED) * person_damage
 
 
 ## Does it run into somebody standing at `person` now, or within `lead` seconds at this speed? `reach` is their half width.

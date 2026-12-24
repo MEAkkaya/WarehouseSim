@@ -5,7 +5,7 @@ WASD move, Shift sprint, Space jump, Ctrl/C crouch, mouse look. **E** USES what 
 machines, desks, the bed). **Left click** HANDLES what you do over and over (take items, boxes and bills, buy shop products, pallet,
 belt). Which is which: a class returning `&"interact"` from `get_use_action()` is click, everything else is E
 (`Interactor`). With an item selected in the hotbar,
-**Left click** puts it into the box you aim at, or - if you aim at nothing usable - places it where you aim
+**Left click** puts it into the box you aim at, or - if you aim at nothing usable - places it where you aim (it stands on the ground there, also below a wall or the air you aim at: `Player._place_selected`)
 (an item with a function, like the bat or the golf club, is USED instead: "Usable items and stance" below);
 **Right click (hold)** throws it - the longer you hold, the harder (a bar fills under the crosshair and the item in your
 hand shakes more), **E** (aiming at nothing you can use with E) eat the selected edible item (takes 3 s, you cannot move meanwhile, and a supervisor who sees it catches you), **B** stick a bill from the hotbar
@@ -40,9 +40,13 @@ hotbar). There, **Left click** or **E** takes the chosen thing off, into the fir
 
 - `SaveGame` (scripts/core/save_game.gd): ONE save slot (user://savegame.json) + a backup of the last good save
   (savegame.bak; written via a temp file, loading falls back to the backup). Saves bank, health, energy, date, furniture,
-  ban, stats, the player's position/look direction, hotbar, equipment and where vehicles are. The warehouse is never saved: inside
+  ban, stats, the player's position/look direction, hotbar, equipment, where vehicles are, what you dropped and a running pizza order. The warehouse is never saved: inside
   it you are saved as clocked out, in front of the door, hotbar empty (but for a pocketed skateboard); closing the window
   inside asks first ("Clock out and quit").
+  **Left lying about:** `dropped` lists the loose things in the town (`WorldItem`s that are on no shelf): `[item id, x, y, z, and how it is turned]`,
+  nothing else. `last_vehicle` is the vehicle you were on last (`Garage.last_used`) when nothing else would bring it back: Mario's bicycle, a car off the
+  street (not a wreck, not the event's boards). Your own cars and bicycles and the boards are saved anyway. `SaveGame.restore_world` puts it all back once
+  the world is there; until then `save()` does nothing, so quitting during the loading screen cannot spoil the save.
   Autosave: Saves a second after money changes, at shift end, at midnight, every
   30 s and on window close - only while `SaveGame.active` (set by the main menu). `GameSettings` (class, not an autoload)
   keeps volume / fullscreen / mouse sensitivity in user://settings.cfg.
@@ -170,7 +174,7 @@ at your speed in the direction you walk, never up or down - so you can jump onto
 can be climbed without knocking the stock off.
 
 ## Dangers and mischief
-- Working makes you tired; at full tiredness on shift you pass out (half pay, wake outside, 2 h lost). See "Energy and meals".
+- Working makes you tired faster; when you are, the "Tired" status halves your energy until you sleep. See "Energy and meals".
 - **No supervisors or co-workers are in the warehouse at the moment** (persistent characters are to come), so nothing
   catches you: phone, smoking or eating at work have no consequence. The code for it is still there:
 - Getting caught (`WarehouseSite._on_caught`): the camera turns to whoever caught you (`Player.look_at_point`), they say
@@ -234,7 +238,7 @@ can be climbed without knocking the stock off.
   with a forested plateau on top that falls away gently, and mountain ranges (`max_height` 170 m) further out. One generated mesh (a RING of
   vertices round the border, rows 0.75 m apart at the cliff and further apart outward, no collision); tune it with the exports of the `Landscape`
   node (`cliff_height`, `cliff_start`, `cliff_jitter`, `cliff_width`, `plateau_end`, `max_height`). HillForest plants about 10,500 pines on the plateau and the
-  mountain slopes (not on the steep face): the full model (tree2.glb) within 170 m of you, a plain cone further out, cross-fading. Tunnels:
+  mountain slopes (not on the steep face): the full model (tree2.glb) within 80 m of you, a flat card with a picture of it further out (see "Starlit Curios" below), cross-fading. Tunnels:
   `tunnel.tscn` (CSG shell with an arched opening, lights, a shutter with a sign, runs along its local -Z) sits in the cliff foot, under the nodes
   `Town/Tunnels`; the world border has a gap where a tunnel passes. Fog density is 0.0016 (it was 0.0045) in the Environment of world.tscn.
 - **Street furniture** (`scripts/world/street_furniture.gd`, shapes in `street_fixtures.gd`, no models): made at game start from
@@ -341,7 +345,8 @@ Such a thing pops the bike up onto it with a bounce, like a ramp (more with spee
 **Hitting things** depends on the angle between your path and the surface (export group "Crashing" on the bike):
 - **Flatter than 50 degrees** (`throw_angle_degrees`): a scrape. The bike swings round to lie along the wall and rolls on with
   most of the speed that ran along it; hitting INTO the wall faster than 2.5 m/s costs some health (at most 12).
-- **Steeper, above 5.5 m/s** (`throw_speed`): you are thrown off (5-30 health, never fatal; the bike lies there until you get on
+- **Steeper, going into it faster than 7.5 m/s** (`throw_speed`, 27 km/h; counted straight into the surface and by how fast the bike really
+  moved, slower than that it just stops): you are thrown off (5-30 health, never fatal; the bike lies there until you get on
   again). **Steeper but slower:** the bike just stops.
 - Anything lower than 2.4 m (`vault_below`: a car) you are thrown OVER (`vault_up`, `vault_forward`); against a wall you fly into it.
 
@@ -467,7 +472,7 @@ white with a light bar). Every parked car in the town, the warehouse parking lot
 
 **Handling** (exports on the node): sedan 24 m/s (86 km/h), SUV 22 m/s; reverse 6 m/s. It turns only while rolling, less sharply
 the faster it goes and never more than the tyres hold (`turn_grip`), so brake before corners. Rain: 30% less grip. It climbs
-kerbs (the tyre collision balls). Hitting something shakes you and NEVER hurts you: the car takes the damage (below). Deep water puts you out and the car sinks. Where you leave a car is saved. A parked car standing still costs next to nothing.
+kerbs (the tyre collision balls). Hitting something shakes you and does not hurt you: the car takes the damage (below); you are only hurt by the fall when you are thrown (see "Health, hits and falls" at the end). Deep water puts you out and the car sinks. Where you leave a car is saved. A parked car standing still costs next to nothing.
 
 **Damage** (`CarDamage`, scripts/vehicles/car_damage.gd, a child node "Damage" made by the Car): the car has 100 health; hard knocks
 cost `(impact-3)*3.2`, smashed props a little. Where it was hit the panels of the model are crumpled in (vertices pushed along the
@@ -475,8 +480,7 @@ hit normal, noise, capped at 0.5 m; each car gets its own copy of the meshes on 
 HOOD off (the upward triangles over the engine are cut out and thrown as a loose panel, a dark engine bay shows). By health: under 60%
 light white smoke, under 35% grey, under 15% black smoke, flames and a flickering light, and the engine loses power (`get_power`). At
 0 it burns for 5 s and EXPLODES (fireball, smoke, sparks, light flash, the wreck jumps 2.4 m: `Vehicle.hop`). The blast (`CarDamage._blast`,
-radius 12 m, weaker with distance) throws the driver (or anyone near) out as a ragdoll, and that is the one thing in a crash that hurts
-(`hurt_in_crash`, up to 18); it smashes street props (Debris), throws loose items and debris (impulse), bounces and shoves other cars
+radius 12 m, weaker with distance) throws the driver (or anyone near) out as a ragdoll, and the burn costs a little (`hurt_in_crash`, up to 5, never your last health) on top of the fall; it smashes street props (Debris), throws loose items and debris (impulse), bounces and shoves other cars
 (`Vehicle.nudge`) and flings people as ragdolls for 6 s (`blast(from, force)` on `Fighter` and `WalkingNPC`; anything with such a method). A charred wreck stays (black paint, no glass, cannot be entered) and is
 made whole again (`repair`) when the player is 90 m away. Test it from a script with `car._damage.hit(point, normal, impact)`.
 
@@ -522,7 +526,8 @@ back into your eyes and the game goes on from the same spot, behind a loading sc
   Leaving: the room is freed a few ms per frame (`_destroy_sliced`), and a new one waits for that.
 
 ## Sleeping, notifications, box details
-- **Sleeping** (`HomeBed`): interact with the bed -> the camera lies on the mattress (Player.sleep_blend / sleep_eye), the screen dims and the
+- **Sleeping** (`HomeBed`): interact with the bed -> you lie on your back, head on the pillow, looking up past your feet (`HomeBed.lying_place`,
+  `Player.lie_down` / `rise`, `HumanModel.pose_on_back`, which the farmer in his hammock uses too), the screen dims and the
   clock runs at 30 in-game minutes per second. Tiredness goes (the bed's `sleep_restore` per 8 h night) and health comes back as the hours pass.
   E or a left click gets you up at any time.
 - **Order results** (belt check): the signal tower at the end of the belt (`VerdictLamp`) lights green or red with a ding or a buzzer.
@@ -654,7 +659,7 @@ Ground node. Edit the grass on `Town/Ground`'s mesh material.
   (the ceiling went up to 8.5 m, so the old 4.9 m chain was out of reach). The hit is tested against the real player capsule (sphere vs capsule,
   `Pendulum._hit_direction`): violent knockback, camera shake, red flash, hit points drop to 5, then the knock-out (`GameState.knockout_health`
   is what you wake up with, set by the event).
-- **Falling over:** passing out and knock-outs now play `Player.fall_over()` (the camera drops to the floor and tips onto its side, random side),
+- **Falling over:** knock-outs play `Player.fall_over()` (the camera drops to the floor and tips onto its side, random side),
   you wake up lying outside and `get_up()`.
 - **Earthquake:** the shake lasts 1 s (`add_shake(amount, seconds)`); every shelf item within 32 m (nearest 650, 90 per frame) is un-frozen and thrown
   up and sideways, and 6 stacks collapse. (Shelf items are frozen; walking or jumping on shelves does not move them, by design.)
@@ -851,8 +856,12 @@ punches (4 each, halved with the guard up): ten quick ones put you on the ground
 - **Energy is stamina.** Sprinting, jumping, swimming, punching, throwing, carrying while sprinting, fast pedalling, wheelies, bunny hops,
   ollies and skate pushes use it (`Player.*_ENERGY`, `Vehicle.exertion`). Sprinting empties a full bar in about 12 s. It refills 1.5 s after
   you stop. Run it to zero and you are winded: nothing strenuous until a quarter is back.
-- **Tiredness** builds only with the hours (`TIRED_PER_ENERGY` is 0: effort no longer tires you; `TIRED_SHARE` 0.3 is how much of the bar it can
-  take at most) and takes the top off the energy bar (the dark segment). Sleep removes it.
+- **The maximum:** 100 is always yours; a meal (for its hours) or furniture adds to it. The only thing that lowers it is the "Tired" status.
+- **Tiredness** (hidden) builds with the hours (`TIRED_PER_HOUR` 2.5, 5 at work). At 100 you get the **"Tired" status**
+  (`GameState.tired`, signal `tired_changed`): the maximum energy, meals included, is halved (`TIRED_ENERGY_SHARE`), and a "Tired" plate
+  stands right of the energy bar (`HUD._make_status`, icon `assets/icons/status/tired.svg`; use it for more statuses). Only sleeping removes it
+  (`sleep_off`, once tiredness is down to `SLEPT_OFF_AT` 90: about an hour in the starter bed). Coffee, breaks and the like (`rest`) only
+  put it off. It is saved. Nobody passes out from tiredness any more. Test it with "Get tired" in the phone's Dev app.
 - **Food is optional.** Not eating never damages anything; a meal is a reward (more max health / energy, faster recovery). See `no-punishing-economy`:
   there are no bills, rent or repair fees anywhere. Fun first, like the old GTA games.
 - **Meals:** the last three things you ate are active, each for some in-game hours: more max health, more max energy, faster recovery,
@@ -878,7 +887,8 @@ punches (4 each, halved with the guard up): ten quick ones put you on the ground
   (dents, fire, wreck) and put at `CarSpots/Home` (the loop road in front of the flat) or `CarSpots/Warehouse`; every other wrecked car is
   repaired where it stands; all smashed street props come back (`Debris.reset_all`) and loose debris and tyre marks are freed (memory). Repairs
   cost nothing.
-- `Vehicle.transient` marks cars made for a moment (traffic, ambulance, pizza bike): not saved, not the Garage's.
+- `Vehicle.transient` marks cars made for a moment (traffic, ambulance, pizza bike): not saved (except the one you used last, see `SaveGame`), not the Garage's.
+  `Vehicle.from_save`: it stands where the save says, so whoever made it leaves it there.
 
 ## Road sides, driveways and the outline of the world
 - **`RoadSide`** (scripts/world/road_side.gd, built by TownBuilder): a **guard rail** along both sides of every road with `TownRoad.guard_rails` (only MainRoad, the highway, which has no sidewalks):
@@ -980,8 +990,7 @@ punches (4 each, halved with the guard up): ten quick ones put you on the ground
   now skips every node within 14 m of such an end (tunnel mouths excepted: through traffic still starts there).
 - **Out of sight:** a car on a trip that is behind the camera and more than 55 m from it is taken away (`Traffic.DESPAWN_BEHIND`), besides the 130 m radius; the
   ambulance and anything with a rider stay.
-- **Ambulance:** `Traffic.call_ambulance(position)` (a car exploded: `CarDamage.explode`; somebody was downed: `WarehouseSite._wake_in_clinic`; a car hit
-  a person) sends `car_ambulance.tscn` from the clinic to the nearest road point, waits 22 s with its beacons flashing and drives back. One at a time,
+- **Ambulance:** `Traffic.call_ambulance(position)` (only when a person's health runs out: `Combatant._go_down` after a beating, `Combatant.go_down_limp` after a car or a blast; an exploding car alone does not call it; you waking in the clinic: `WarehouseSite._wake_in_clinic`) sends `car_ambulance.tscn` from the clinic to the nearest road point, waits 22 s with its beacons flashing and drives back. One at a time,
   at least 60 s apart. Its route starts and ends exactly on the road (`RoadNet.route`), so it never runs on past the scene and doubles back. A trip
   that drags on for 3 minutes is dropped out of sight, and a wrecked one is cleared like any wreck.
 - `TownFolk` (scripts/world/town_folk.gd): one person per house and 6 per apartment block (66 now). Each morning every person plans a day as a list
@@ -996,23 +1005,29 @@ punches (4 each, halved with the guard up): ten quick ones put you on the ground
   (walls, parked cars, trees, people, the player); a hit makes them go ALONG that surface (towards the goal, or the side with more room when they
   face it straight on), keep that way for 0.5 s and turn back when clear; no progress for 2 s tries the other way. A moving car that would pass
   within 2.4 m of them in the next 2 s makes them wait at the kerb (`_car_coming`: not for a car nearer than 4 m, a slow one, or after 8 s). Whoever is
-  behind the schedule walks up to 3 times faster to catch up (a stroller's walk waits for them); more than 9 m behind and out of sight, they are put back on the schedule.
+  behind the schedule walks a little faster (`CATCH_UP` 1.45, never a run), and more than 1.2 m behind their own day waits for them (`TownFolk.WAITS_FROM`); more than 9 m behind and out of sight, they are put back on the schedule.
   A person whose day sends them in a building keeps walking to its door while in sight (10 s at most). **Out of sight:** behind the camera and more than
   30 m away (36 for one already there) nobody has a body (`TownFolk.keep_behind`), and a stroller going "home" is gone when behind and more than 30 m away. Tested: an 8 m
   wall across the way is walked round (20 m instead of 10), 25 s of the town's people never inside a solid, a car 16 m away aimed at a person crossing is waited for.
 - **Pizza delivery** (`PizzaCook`, Mario next to the pizzeria): "I'll deliver some pizzas" puts a bicycle in front of the place and gives an order for a
-  person of the town: base price `10 + distance x 0.1`, time `distance x 1.35 / 5.2 m/s + 25 s`. A column of light shows the door. Each second late takes 1 % off the base price, each second early adds a 1 % tip. Mario no longer
-  recites the rules or the price. Afterwards ride back to Mario for the next order.
-  **Box and failing**: taking an order puts a closed pizza box (`pizza_box`, `data/items/pizza_box.tres`) in your hotbar (a full hotbar: no order) and the
-  conversation ends right away (a subclass sets `Talker._end_conversation` from an answer to do that). Handing the order over takes the box and needs it:
-  without it nothing is delivered. 100 seconds late the pay is down to 0 %, the box is taken out of your hands, the beacon and guide go and the order is
-  failed (`PizzaCook._fail`, sound hook `pizza_failed`); Mario has the next one when you come back. Giving the order up does the same.
+  person of the town: base price `10 + distance x 0.1`, time `distance x 1.35 / 5.2 m/s + 25 s`. Each second late takes 1 % off the base price, each second
+  early adds a 1 % tip. Mario does not recite the rules or the price.
+  **Where to**: in front of the customer's front door: the `DeliverySpot` marker in every house and apartment scene (`TownFolk.pick_customer`). A new
+  kind of house needs one too, on the ground or porch outside its door. The houses' `Doorstep` bodies are on physics layer 8 ("doorstep"), which
+  only loose items collide with (`WorldItem.SOLID_MASK`), so a box lies on the step and nobody trips over it. Keep parked cars away from the doors.
+  **The box**: an order puts a closed pizza box (`pizza_box`) in your hotbar (a full hotbar: no order) and the conversation ends (`Talker._end_conversation`).
+  The BOX has to get there: put it down or throw it. Lying still within 1.6 m of the middle of the beacon's ring (`LAND_DISTANCE`) it is delivered, and
+  somebody takes it in (`WorldItem.take_in`). In your hands it does not count. What it pays is fixed at that moment.
+  **The pay**: Mario gives it to you when you are back and talk to him (`_pay_out`). Until then the money that waits shows where the clock was, and the pizzeria does not
+  close (`PizzaCook.is_waiting`, asked by `ShopSchedule`; any keeper with that function can hold the shop open).
+  **Failing**: 100 seconds late the pay is down to 0 %: the box is gone, wherever it is, and the order is failed (`_fail`, sound hook `pizza_failed`).
+  Giving the order up does the same. The order and the pay to come are saved (`PizzaCook.get_save_data`).
   **Buying**: Mario also sells the whole pizza (`pizza`, $16, a meal: +30 max health, +15 max energy for 8 h, heals 12) through his shop container
   ("A pizza, please.").
   **Delivery guide** (`scripts/ui/delivery_guide.gd`, `DeliveryGuide`, a child of `PizzaCook`): the clock at the top middle of the screen (green while
-  early, red with a minus sign when late), under it what the order pays if handed over this second (updates every second) and the distance. A 3D arrow
-  (`assets/models/props/nav_arrow.glb`, made by `nav_arrow.py`) floats under the clock, drawn on top of everything, and points straight at the target in the
-  world like in the old driving games (NOT along the roads). On the way back it turns green, points at Mario and only the distance shows.
+  early, red with a minus sign when late), under it what the order pays if handed over this second (updates every second). The distance and the 3D arrow
+  (`assets/models/props/nav_arrow.glb`, a thick half transparent arrow made by `nav_arrow_3d.py`) come from `Navigation` (below); the arrow points straight
+  at the target in the world like in the old driving games (NOT along the roads). On the way back the pin and beacon are green at Mario's, and the pay that waits shows without a clock.
   The job owns the numbers (`PizzaCook._pay_for`) and calls `show_order` / `show_return` / `update_order` / `hide_guide`, so another timed job can reuse it.
 
 ## Ambulance, parking and the apartment loop
@@ -1059,7 +1074,7 @@ in its place, `broken = false`); at most 36 are loose at once (the oldest is put
 - Also fixed: `CarDamage._tear_off_hood` set the material on the wrong surface index (an error when a car lost its hood).
 
 ## Traffic signs (TrafficSign)
-- `assets/models/props/trafficsigns.glb` (made in Blender by you, source `RAW/WarehouseSim/trafficsigns.blend`) has nine signs with pole and textures:
+- `assets/models/props/trafficsigns.glb` (made in Blender by you, source `RAW/Phantoss/trafficsigns.blend`) has nine signs with pole and textures:
   stop, no entry, no parking, pedestrian, road closed, go ahead, go left, go right, turn left or right. `scripts/props/traffic_sign.gd` (`TrafficSign`, a
   Node3D, tool script) shows ONE of them by its `kind` (a drop-down): the origin of the node is the foot of the pole, the face looks along +Z. It adds a thin
   pole collider and a `Breakable` (kind "sign"), so a car at speed knocks it over like any street sign. Put one in the world as a Node3D with this script
@@ -1287,7 +1302,7 @@ and the run-ups and ground checkpoints of the BMX course clear.
 
 ## Shop hours, bicycles, the half globe, thrown boards and names (2026-12-23)
 - **Opening hours** (`ShopSchedule`, `scripts/world/shop_schedule.gd`): a `Schedule` child node of each shop building (open days, `open_from`, `open_to`; `open_to` smaller than `open_from` = until the small hours, the pub). Outside the hours the front door is locked and whoever keeps the shop has gone home (hidden, switched off); at opening time they are back. The door says "Closed, opens ..." once you have tried it (a locked door always opens from the inside, `SwingDoor.inside_point`: nobody is shut in, and the shop only closes once the player has left). Polled twice a second. 18 shops have one (bakery Tue-Sun 6-14, market 8-21, pub 16-02, pizzeria 11-23, ...); the clinic, police and fire stations, school and the others have none (always open). A keeper who lives in the world scene (Mario) is `adopt`ed by the nearest schedule. Hours are exports: change them in the editor.
-- **Bicycles** (Garage, `BIKES`): three of them. The **rusty bicycle** (`bike_rusty.tscn`, `RustyBike`: slower, cruise 6.8 / sprint 10.5 m/s against the green one's 9.5 / 15) is yours from the start. The **green bicycle** is bought at the sports shop (`ItemData.garage_bike`; it is put outside the shop and registered). The **Eagle bike** is the BMX prize (registered by `TourneyPrize`). The **active** bicycle is the one you rode last; it stands in front of your flat (`Town/CarSpots/HomeBike`, in the small park), the others in `BikeBay1..6` by the car park. Same for cars: the active car is on the pavement by your flat (`Home`), the others in the car park (bays), when the game starts and whenever you go into the flat or the warehouse. Saved: `bikes` and `active_bike`. The free green bike that stood in the world is gone.
+- **Bicycles** (Garage, `BIKES`): three of them. The **rusty bicycle** (`bike_rusty.tscn`, `RustyBike`: slower, cruise 6.8 / sprint 10.5 m/s against the green one's 9.5 / 15) is yours from the start. The **green bicycle** is bought at the sports shop (`ItemData.garage_bike`; it is put outside the shop and registered). The **Eagle bike** is the BMX prize (registered by `TourneyPrize`). The **active** bicycle is the one you rode last; it stands in front of your flat (`Town/CarSpots/HomeBike`, in the small park), the others in `BikeBay1..6` by the car park. Same for cars: the active car is on the pavement by your flat (`Home`), the others in the car park (bays), whenever you go into the flat or the warehouse. A loaded game has them all where you left them. Saved: `bikes` and `active_bike`. The free green bike that stood in the world is gone.
 - **Half globe**: the roundabout's centrepiece is now a low dome (2.7 m foot, 1 m high, 40 degrees at the foot, flat on top) and its collision is the same shape (`roundabout_globe.tscn`, a convex hull): both bicycles ride up and over it at full speed without being thrown (checked head on, off centre and from the other side). `blender_scripts/roundabout_globe.py` builds it; the old tall one with the flower beds is `roundabout_globe_tall.py`.
 - **Thrown skateboards** are plain physics objects now (`WorldItem.turns_into_vehicle`): they tumble and land any way up. Lying still wheels down for 0.4 s they become the rideable board again; on the back or the side they stay an item ("Take Skateboard"): pick it up and put it down properly. In a test about 3 of 14 came up wheels down.
 - **Names**: the town's people are named from `CharacterLibrary.TOWN_FEMALE_FIRST / TOWN_MALE_FIRST / TOWN_LAST` (common in the USA and England in the 2000s and 2010s; a person's body follows the list their first name is in), the warehouse co-workers from `Career.NPC_NAMES`. The named shopkeepers and quest people are set by hand (`person_name` on the Talker nodes).
@@ -1299,3 +1314,155 @@ and the run-ups and ground checkpoints of the BMX course clear.
 - A commuter car does not wait for a clear 11 m like random traffic: 3.5 m is enough (cars stand at the kerb all over town).
 - Checked: a car appears for a driver on the clock, drives, parks and the driver walks to the warehouse door (7, 19). The interior co-workers of the warehouse (`VisitGenerator.worker_count`, 0 for now) are unchanged: when you want them back, `TownFolk.on_shift_names()` lists who is on shift now.
 - Shop keepers' names are all different now (the auto repair man is Walt).
+
+## Health, hits and falls (2026-12-24)
+- **Who calls the ambulance:** only somebody whose health reaches 0. A car hit or a blast that leaves a person alive calls nothing;
+  one that takes their last health does (`Combatant.go_down_limp`: they lie ragdolled for `revive_seconds`, then get up). A beaten
+  person calls it as before (`Combatant._go_down`). An exploding car with nobody close calls nothing.
+- **Cars hurting people** (`TownFolk._hit_by_cars` -> `WalkingNPC.blast(..., damage, lethal)`): the damage is
+  `(speed - 3) * Vehicle.person_damage` (default 3.5; truck 5.5, SUV, police and ambulance 4.5-4.0; bicycle 1.2, skateboard 0.8) against
+  60 health, so a car at 8 m/s takes 17, at 14 m/s 38, at 20 m/s nearly everything and a truck at 16 m/s kills. `Vehicle.lethal_to_people`
+  is false for the bicycle and skateboard: they leave at least 1 health (`Combatant.hurt(amount, lethal)`), so a bicycle never kills.
+- **Blasts:** a car explosion does up to 80 damage to people close by (falls off with distance; 2.5 m away is a death, 9 m leaves them
+  at about 40) and burns you for up to 5.
+- **Falling hurts, crashing does not.** A crash only shakes the screen (and throws you if you are not belted in the car: `crash_off_vehicle`
+  costs nothing itself); the cost comes when you land. On foot: landing faster than 10 m/s costs 4 per m/s over that, up to 40
+  (9 m fall about 13, a 3.5 m hop nothing). Thrown by a crash or a blast: each landing costs by the speed you lose in that frame (safe
+  under 3 m/s, 2 per m/s over, up to 14 each, 30 per throw, a 0.3 s gap between landings; a 14 m/s crash costs about 5). Riding anything
+  (car, bicycle, skateboard) is safe: a hard bicycle landing and scrapes only shake the screen. Falls never take your last health.
+- Tests: `hurt.gd` (hits by vehicle and speed, the ambulance trigger, falls, a thrown landing) and `boom.gd` (blast distances).
+
+## Dressing: the pub, post office, barber and church (2026-12-24)
+- Models: `RAW/Phantoss/blender_scripts/venue_props.py` -> `assets/models/venues/` (46 props; their `.import` files map painted,
+  glass, glow and chrome to the shared materials like the other prop folders, without that they come out white). The pizzeria's
+  jukebox and coat stand are reused. Props are `InteriorProp` nodes named `Dress_*` under each building's `Interior`, lights are a
+  `Lights` node with a few `OmniLight3D` (these four buildings had none and were nearly black).
+- **Pub** (39 props): a long bar with taps and hand pulls, the back bar with a mirror and bottles, stools, kegs, a pool table with
+  lamps, a dartboard, two green leather booths with tables and chairs, round tables, the jukebox, pictures and a mirror.
+- **Post office** (14): a counter with three windows and brass grilles, the post box wall, sorting table, mail cart, queue stanchions
+  (a 1.3 m gap in the middle), parcel shelf, ticket machine, two writing desks, the scale, notice boards and a clock.
+- **Barber** (14): three barber chairs at mirror stations, the shampoo chair and basin, a trolley, a sofa and coffee table, a wall cabinet,
+  the price board, a clock and the coat stand.
+- **Church** (27): 10 pews in two columns, a raised chancel with two steps (`scenes/props/venues/church_chancel.tscn`: a ramp
+  collider on the steps, the player cannot climb steps), altar, cross, pulpit, lectern, banners, candle stands, a pipe organ, font,
+  confessional, hymn board and three chandeliers.
+- Checked: a player capsule fills every room from the door and reaches every spot (the benches and tables count as "near"); a
+  character body walked up the chancel steps onto the platform; the new props add 46-66 draw calls and 22-48 thousand triangles to a
+  view of a venue.
+
+## Dressing: homes and the industrial corner (2026-12-24)
+- **Gardens and yards**: every house, townhouse, apartment block and midrise, both sheds, the storage units, the grain silos and the water
+  tower have a `Yard` node (`FarCull`, 75 m; 95 m for the big ones) as a child of their instance in `world.tscn`, 370 props over 41 buildings.
+  Move a building and its garden goes with it; move or delete single props in the editor. Each home has its own story (a gardener with a
+  greenhouse, families with a trampoline and a pool, a dog owner, a caravan, a neglected house with a sofa outside...).
+- **Wall fittings**: each building scene in `scenes/buildings/fill/` has an `Outside` holder (`NearOnly`) with one `Fittings` model for its type
+  (gutters, downpipes, lamps, shutters, window boxes, meters, vents, aerials) and leak, grime, mould and crack decals. The two sheds have names now
+  ("Bolt & Barrel Freight", "Frosty Bros Cold Store"), the storage doors are numbered 1 to 8.
+- **Props** are in `scenes/props/home/` (model + collision; light ones are `Breakable`), small things without collision are the glb itself.
+  The older `scenes/props/street/garden_shed.tscn` shows the new planked shed too.
+- **Checked**: 287 solid pieces, the nearest 1.97 m from a road edge, none inside another object; doorsteps, walkers and pizza delivery pass;
+  poles, lamps and cables stand where they were.
+- **Cost**: 0.04 to 0.20 ms a frame at six street spots (2 to 7 % more), up to 260 draw calls.
+
+## Starlit Curios, the fortune teller's shop, and flat cards for the far forest (2026-12-24)
+- **Building** (`scenes/buildings/town/MysticShop.tscn`, shell `mystic_shell.glb` from `mystic_shell.py`): an octagonal tower cottage with a
+  witch's-hat roof and a crooked chimney, lavender plaster, round windows, an arched door and a rose window at the back. It stands outside the
+  town centre, in the open meadow south-east of the town (112, 266), door towards the highway, under `Town/Buildings/Outskirts`. A dirt footpath
+  (`Town/Roads/FootpathMystic`) joins it to the nearest street, and the phone map has a crescent icon ("Starlit Curios").
+- **Rules like the other shops**: wall colliders round the octagon with a 1.5 m door, a roof collider, a `Schedule` (Tuesday-Sunday, 13:00-22:00:
+  the door says "Closed" and the keeper goes home outside those hours), ceiling lights (warm in the middle, violet round the crystal ball, green
+  at the cauldron) and an `Interior` that is only shown within 38 m (`near_only.gd`, no shadows). A player capsule reaches every spot of the room
+  from the door (54 m2 walkable).
+- **Madame Odalys** (`scripts/npc/mystic_owner.gd`, class `MysticOwner`, a `Talker`) sits behind the reading table. Nothing is for sale: she greets
+  you (first time and when you come back), reads three tarot cards for you (21 cards with dry, hoax-flavoured meanings; she gets tired of readings),
+  talks about the herbs and the cabinet, and admits it is theatre. `_story_answers()` is an empty hook for the storyline you will tell me later.
+- **Props**: 35 models in `assets/models/mystic/` (table, chairs, shelves, cabinet, herb rack, cauldron, crystals, odd plants, owl, wheel, tapestry,
+  hanging lanterns, chandelier, flagstones, mushroom ring, bottle tree, moon signpost...), made by `mystic_props.py`; the sign is
+  `assets/models/signs/mystic.glb` (`signs.py`).
+- **Vine cards**: flat transparent cards with a painted vine picture (`assets/textures/vines/vine_hang|climb|patch.png`, materials
+  `assets/materials/vine_*.tres`, scenes `scenes/props/vines/`) put on the walls and under the eaves instead of modelled ivy; each is 2
+  triangles. Reuse them anywhere: `vine_hang` hangs from its top edge, `vine_climb` grows up from its base, `vine_patch` is a corner patch.
+- **Moved for it**: two trees (`Town/Trees/Tree21`, `Tree24`) stood in its garden and were moved a few metres.
+- **Cost**: standing inside, the furnishings add 53 draw calls and about 37 thousand triangles (345 draw calls and 589k triangles with them,
+  292 and 552k without); the interior is hidden beyond 38 m.
+- **Flat cards for the far forest** (`hill_forest.gd`, `assets/shaders/forest_card.gdshader`, `assets/textures/trees/pine_card.png`): the far
+  trees are now a card with a picture of the pine (2 triangles, was a 12-triangle cone), turned to face you around the vertical axis only;
+  the 3D pine (about 480 triangles) is used within 80 m (was 170 m) and the two cross-fade. The card is lit by the world's light (it goes dark
+  at night) and darkened a little (`brightness` 0.8); its trunk is darkened in the picture. From the same viewpoints the picture needs 25-50%
+  fewer triangles than before (442k against 591k, 189k against 380k, 777k against 840k) with the same or fewer draw calls. If `tree2.glb`
+  changes, render it again (a side view, 480 x 800 px, y -1 to 7) and darken its trunk.
+
+## Emir, the sleeping farmer, and his hammock (2026-12-24)
+- **Who:** an old weathered farmer drawn from your picture `RAW/phantoss-refs/assets/ref/farmer.png`: tanned wrinkled face, bushy grey
+  brows, grey-white moustache and beard, brown hair, an olive work shirt with the sleeves rolled up, dark bib overalls with a belt, dark
+  trousers, boots, a straw hat and a stalk of wheat in his mouth. It is the normal male body with four new layer textures made by
+  `tools/make_farmer_textures.py` (`face/npc_farmer`, `hair/npc_farmer`, `shirt/npc_farmer_overalls`, `pants/npc_farmer_trousers`; skin
+  `weathered`, shoes `boots`). Textures whose name starts with `npc_` are never offered in the creator and never handed out at random
+  (`CharacterLibrary._scan`). His look is made in `Farmer._enter_tree` (`CharacterRegistry.set_look`), so it never changes.
+- **Straw hat:** `HeadAccessories` entry `straw` (`hat_straw.glb`) marked `hidden`: the creator's Hats tab skips it, nothing unlocks it. The
+  wheat stalk (`straw_stalk.glb`) hangs on his head bone. Both are made by `blender_scripts/hats.py` (`straw()`, `stalk()`).
+- **Hammock:** `scenes/props/farmer_hammock.tscn` = `hammock.glb` (striped cloth, rolled blanket for a pillow, rope ends wrapped twice round
+  a trunk, a stool and a jug; `blender_scripts/hammock.py`) + two real trees (`scenes/props/tree.tscn`, 5 m apart: they are its poles and
+  solid like any tree) + a solid stool + Emir (`scenes/npc/talker.tscn` with `scripts/npc/farmer.gd`).
+  It stands at `Town/Props/FarmerHammock`, (244, 127), on the lake's EAST shore (the barn side; the road side is the north-west), running
+  north-south along the shore. The cloth is not solid: he lies on it.
+- **`Farmer`** (a `Talker`): ASLEEP, AWAKE or MOVING.
+  - *Asleep* he lies on his back (the model turned onto it, the skeleton posed by code: idle stance, forearms aimed across his belly, head
+    turned, the hat tipped over his eyes), breathes (a small swing of the spine bone) and snores (`farmer_snore`, silent until you add the file)
+    while you are within 28 m. No animation is played and nothing runs when you are further away. His collider is a capsule on its side.
+  - *Talking:* he does not turn to you and mumbles in his sleep. The answer "Shake his shoulder." gets him up (1.4 s) beside the hammock; awake
+    he grumbles and has two answers ("Nice hammock.", "What do you grow?"), and "Sorry. Go back to sleep." ends the talk.
+  - *Punched:* `SleeperCombatant` (a `Combatant` made by the new `Talker._make_combatant()`) wakes him instantly just before the blow lands;
+    then he is a normal angry non-mobile person (guard, jabs, floored, ragdoll, up again at the hammock).
+  - *Back to sleep:* 25 s (`nap_after`) after he was last busy, and with you more than 8 m away, he lies down again (1.4 s).
+- `HumanModel.hat_piece()` gives the model worn on the head (to tip it). Test: `farmer_talk.gd` (asleep, mumble, shake, awake answers, nap
+  again, punch wakes and angers him, knocked out and up again).
+
+## PHANTOSS: the new-game opening, the tutorial and the navigation arrow (2026-12-24)
+- **The game is called PHANTOSS** (`config/name`, the main menu title, the export preset). The folder of saves and settings keeps its old name
+  (`config/custom_user_dir_name="WarehouseSimulator"`) so nobody loses a save.
+- **Navigation** (autoload, `scripts/core/navigation.gd`): the WAYPOINTS the game points you at. Each has an **importance**, a whole number (`Navigation.Importance`):
+  `PLAYER` 0 (your click on the map), `QUEST` 1 (quests, the tutorial), `JOB` 2 (work with a clock: the pizza delivery); any other number works, higher wins. Any number of
+  waypoints can share one importance. **Only the highest importance there is right now is shown** (`shown_points()`): the others wait and come back when those
+  are gone. Among the shown ones the arrow follows the CLOSEST, and changes only when another is 3 m closer (`SWITCH_MARGIN`), so it does not jump to and fro.
+  - Set one with `set_point(id, Vector3, importance, colour, label)` (a spot on a floor) or `drop_point(id, Vector2(x, z), importance, colour, label)` (a spot on the map:
+    it falls from the sky onto the ground); take it away with `clear_point(id)`. An id exists once, so your own (`PERSONAL`) is always the only one. It goes when you get within 5 m.
+  - Shown waypoints above `PLAYER` get a **beacon** by themselves (`FlagBeacon`, `scripts/world/flag_beacon.gd`): a 90 m beam (`flag_beam.gdshader`, wider the further away you are, no
+    fog) and a ring round the exact spot (`flag_ring.gdshader`), in the waypoint's colour. Never build a beacon of your own.
+  - The phone's map has a pin for EVERY waypoint, also the waiting ones (the followed one bigger). A waypoint only counts in the scene it was set in: one in the town
+    shows nothing in the warehouse. `set_arrow_hidden(reason, bool)` hides the arrow and the beacons for a cutscene.
+  **The arrow is HUD only**: it is not in the game world. It lives in a transparent `SubViewport` box of its own (`HUD_BOX`, top middle of the screen under
+  the pizza job's clock and pay, `HUD_TOP`): `SubViewport > Camera3D` and `NavigationPivot > ArrowModel` (the imported glb, never touched). The camera
+  stands still and looks LEVEL from right behind the arrow (0 degrees). **The direction** is taken from an invisible point `FACE_POINT` (1.5 m) in front of your
+  face; near a target it comes closer (half the distance at most) so it is never behind the target. That direction, split along your level right and ahead, gives
+  the turn and the tilt. The tilt is measured from where you LOOK: looking straight at the target the arrow points straight away from you (you see it end-on), look
+  above it and it points down, look below it and it points up (at most `MAX_TILT`, 50 degrees). Your own look only counts for targets in front of you. A flat arrow
+  seen level from its side is only a plank, so `_pose_arrow` leans its top towards you (`LEAN_SIDE`) as it turns sideways or back. The model is hung on its own
+  middle. **A point dropped on the map** (`Navigation.drop_point(id, Vector2(x, z), ...)`) falls from the sky and lands on the first GROUND below: roofs, trees and
+  the invisible border walls are passed through (`_ground_under`), so the arrow aims at the road. In the warehouse it waits until the town is there. Points set with
+  `set_point` stand on a floor and are aimed at `AIM_HEIGHT` above it (its last argument, `lift`). **No flipping**: the turn is counted on past a full turn (`_aim`) instead of jumping from +180 to
+  -180. Easing a wrapped angle (`lerp_angle`) made the arrow take the short cut BACKWARDS when you spun fast. The model is drawn solid and the finished picture
+  is made see-through (`HUD_ALPHA`), so the bottom never shows through the top. The distance is a plain 2D
+  label drawn in FRONT of the arrow, in the middle of the box. It eases to a new aim (`TURN_SPEED`) instead of snapping. The model (`nav_arrow.glb`) is green and
+  half transparent, unlit, back faces skipped, one colour for every pointer (the colour of a point only shows on the map pin).
+- **Map clicks** (`MapView._click`): a click that does not move (6 px) drops your own point there (on a place's icon it goes to the place);
+  clicking within 16 px of it takes it away. Dragging still moves the map. Pins are drawn for every point, the arrow's bigger.
+- **Intro cinematic** (`scripts/ui/intro_cinematic.gd`, `IntroCinematic.begin_new_game`, called by the Player in place of the creator): you stand at
+  the pharmacy counter; Nora says "You can use these when you are having a bad dream." (subtitle), the camera drops from her face to her hand
+  while she holds out a box of PHANTOSS (`phantoss_box.glb`; her arm is aimed by code), you shut your eyes, and wake up beside your own bed
+  (the same camera as when you sleep), blinking awake and standing up. Then the creator opens at the mirror as before. The loading screen stays
+  up until the pharmacy is staged (`IntroCinematic.active`); the clock stops, the HUD, the tutorial and the arrow wait. The pharmacy opens at
+  09:00 and the game starts at 08:00, so `ShopSchedule.hold_open(true)` keeps Nora there for the scene. Only for a new game.
+- **Tutorial** (autoload, `scripts/core/tutorial.gd`): cards in the top right, each asks for one thing and goes only when you did it: look
+  around (turn the head 1.6 rad) -> walk (press W, A, S and D; the keys light up) -> get your apartment key (from the wardrobe; arrow to it) ->
+  unlock the door (arrow to it) -> get on the bicycle (the one outside in the park; arrow to it, done when you ride it) -> go to the warehouse
+  (NO arrow on purpose: you find it, or open the map and drop your own pin; done when its inside starts to load) with an
+  OPTIONAL second card "Open the map" (Esc / M) that never holds anything up. Saved with the game (`tutorial`: stage, needs_key, door); an old
+  save counts as finished with a plain door. Paused by `Tutorial.hold(reason, true)`, and while the creator is open. The texts are on purpose:
+  this is the one place the game explains itself.
+- **Flat door** (`HomeDoor`, on `Flat3Door` of `HomeApartment` only): from the corridor an ordinary door. From INSIDE it will not open without
+  the apartment key (`apartment_key.tres`, a brass key with a red tag, `apartment_key.glb`) in your hotbar: the prompt says "Open the flat 3
+  door" until you try, then "Locked (flat 3 door)" (the usual learn-by-trying rule). The first time you use it with the key, the key is USED UP
+  (`Tutorial.use_key`) and the door is unlocked for good (`Tutorial.door_unlocked`): after that it is a plain door. A new game puts the key in the wardrobe
+  (`Tutorial.start_new_game`, called by the main menu). An old save has no key rule.
+- Sound hooks (silent until you add the files): `tutorial_step`, `door_unlock`, `intro_handover`.

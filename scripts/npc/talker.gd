@@ -70,10 +70,15 @@ func _ready() -> void:
 	_rest_yaw = rotation.y
 	_setup_head_look()
 	# They can be punched like anybody: they fight back from where they stand (they never leave their post).
-	_combatant = Combatant.new()
+	_combatant = _make_combatant()
 	_combatant.name = "Combatant"
 	_combatant.mobile = false
 	add_child(_combatant)
+
+
+## The fighting side of this person. A subclass returns its own kind (the sleeping farmer wakes up before the blow lands).
+func _make_combatant() -> Combatant:
+	return Combatant.new()
 
 
 ## The head follows the player's eyes while talking: a LookAtModifier3D on the head bone, blended in and out with `influence`.

@@ -359,6 +359,9 @@ func _update_trips(delta: float) -> void:
 			continue
 		var car: Car = trip.car
 		var driver: CarDriver = trip.driver
+		if car == Garage.last_used and driver.done:
+			_trips.remove_at(i)   # (the player took it: it is not the traffic's any more, it stays where they leave it)
+			continue
 		trip.age += delta
 		var far := player == null or car.global_position.distance_to(player.global_position) > DESPAWN_DISTANCE
 		var gone := false

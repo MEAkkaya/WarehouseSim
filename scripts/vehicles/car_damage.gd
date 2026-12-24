@@ -397,8 +397,7 @@ func explode() -> void:
 	wrecked = true
 	_fuse = -1.0
 	_wreck_time = 0.0
-	Stats.add(&"cars_exploded")
-	Traffic.call_ambulance(_car.global_position)
+	Stats.add(&"cars_exploded")   # (the ambulance comes only if the blast takes somebody's last health: see WalkingNPC.blast)
 	var at := _car.global_position + Vector3.UP * 0.9
 	Fx.burst(_car, at, {"amount": 90, "lifetime": 1.1, "speed": [3.0, 9.0], "spread": 180.0, "size": 0.75, "radius": 0.5, "glow": true,
 			"gravity": Vector3(0.0, 1.0, 0.0), "damping": [1.0, 2.0], "color": Color(1.0, 0.6, 0.12, 1.0), "to_color": Color(0.6, 0.05, 0.0, 0.0)})
@@ -469,6 +468,8 @@ func _blast(at: Vector3) -> void:
 			(body as RigidBody3D).apply_torque_impulse(Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 2.0 * fall)
 		elif body is Vehicle:
 			(body as Vehicle).nudge(away * 9.0 * fall, 1.1 * fall)
+		elif body is WalkingNPC:
+			(body as WalkingNPC).blast(at, 85.0 * fall, [], Vector3.ZERO, 80.0 * fall)
 		elif body.has_method(&"blast"):
 			body.call(&"blast", at, 85.0 * fall)
 	# the player: the driver is thrown out of the car, anyone else near is knocked about
@@ -482,7 +483,7 @@ func _blast(at: Vector3) -> void:
 		gap.y = 0.0
 		var heading := gap.normalized() if gap.length() > 0.2 else Vector3.RIGHT
 		var close := clampf(1.0 - player.global_position.distance_to(at) / BLAST_RADIUS, 0.3, 1.0)
-		player.hurt_in_crash(18.0 * close)
+		player.hurt_in_crash(5.0 * close)   # (the burn; the landing after the throw does the rest)
 		player.throw_body(heading * 11.0 * close + Vector3.UP * (7.0 + 4.0 * close),
 				Vector3(randf_range(-6.0, 6.0), randf_range(-4.0, 4.0), randf_range(-6.0, 6.0)))
 

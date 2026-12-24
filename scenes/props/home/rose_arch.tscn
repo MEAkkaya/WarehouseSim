@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/home/rose_arch.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/props/breakable.gd" id="breakable_script"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(0.2, 2.1, 0.5)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.2, 2.1, 0.5)
+
+[node name="RoseArch" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.05, 0)
+shape = SubResource("s0")
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
+shape = SubResource("s1")
+
+[node name="Breakable" type="Node" parent="."]
+script = ExtResource("breakable_script")
+kind = &"sign"
+solid = NodePath(".")

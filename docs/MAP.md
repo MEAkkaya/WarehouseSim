@@ -160,7 +160,7 @@ a generator (scenes/buildings/town/*.tscn, plain nodes: boxes, your furniture mo
 | Market | 14 x 11 | north side of High Street, x 43-57 | 8 vegetable and 3 fruit stands (apple, orange, banana: also stocked in the warehouse) (small health + energy), produce tables, fridges, checkout |
 | Hardware store | 11 x 11 | north side of High Street, x 59-70 | 8 stands: screwdriver, hammer, duct tape, padlock, paint, rope, crowbar, ladder; tool shelves |
 | Sports shop | 13 x 10 | north side of High Street, x 8.5-21.5, z 72-82 (paving to z 84.5) | basketball $25, golf ball $3, golf club $35, golf drone $600, baseball bat $30, skateboard $45, bicycle $180 (stood outside, right of the door) |
-| Town Clinic | 18 x 13 | east side of the entrance street, south of the post office, z 150-168 | waiting room, reception (pay $25 for full health), 2 exam rooms, a ward with 2 beds: the `WakeSpot` marker is where you wake up after fainting or a knock-out |
+| Town Clinic | 18 x 13 | east side of the entrance street, south of the post office, z 150-168 | waiting room, reception (pay $25 for full health), 2 exam rooms, a ward with 2 beds: the `WakeSpot` marker is where you wake up after a knock-out |
 | Fishing shop | 9 x 9 | north shore of the beach lake | rod, bait tin, tackle box; aquarium, rod rack |
 Outside the lake: the **fishing pier** (`scenes/props/fishing_pier.tscn`, 20 m into the lake; fish from it, from the shore or wading, see "Fishing" in docs/SYSTEMS.md), the **trash
 collection** bin left of the shop door (pays for the junk you fish out),
@@ -240,3 +240,14 @@ NACTO / local corner radii, rounded to the game's scale): bends at least **15 m*
 - **Later**: asphalt raised 3 cm (`TownRoad.ASPHALT_RAISE`) so grass no longer shows through it; the roundabout island holds a
   half globe of the Earth (`scenes/props/street/roundabout_globe.tscn`, model `roundabout_globe.py`) in place of its arrow signs;
   signs, lights, street trees and furniture were put back on the pavements.
+
+## Changes, 2026-12-24 (Emir's hammock)
+- `Town/Props/FarmerHammock` at (244, 127), yaw -90 degrees (the cloth runs north-south), on the lake's east shore towards Barn 2. No map icon.
+
+## Changes, 2026-12-24 (Starlit Curios)
+- New building `Town/Buildings/Outskirts/MysticShop` at (112, 266), yaw -139 degrees (door towards the highway), in the meadow south-east of the town.
+  A dirt footpath `Town/Roads/FootpathMystic` runs from (77, 243) to (102, 255). Two trees were moved out of its garden. Phone map icon: crescent.
+
+## Changes, 2026-12-24 (homes and industrial corner dressed)
+No building or road moved. Every home, the two sheds, the storage units, the silos and the water tower have a `Yard` node with their own
+garden, balcony or yard props (children of the building in `world.tscn`).

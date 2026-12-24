@@ -29,7 +29,9 @@ var _toast_id: int = 0
 var _deny_tween: Tween = null
 var _health_bar: ProgressBar
 var _energy_bar: ProgressBar
-var _tired_block: ColorRect
+## The "Tired" status, beside the energy bar.
+const TIRED_ICON: Texture2D = preload("res://assets/icons/status/tired.svg")
+var _tired_chip: Control
 var _meal_slots: Array[Dictionary] = []
 const BAR_PIXELS := 230.0
 var _inventory: Inventory = null
@@ -90,12 +92,48 @@ func _build_vitals() -> void:
 	$Root.add_child(column)
 	_health_bar = _make_bar(column, "HP", Color(0.85, 0.2, 0.2))
 	_energy_bar = _make_bar(column, "EN", Color(0.95, 0.8, 0.2))
-	# the part of the energy bar that tiredness has taken: dark, at its right end
-	_tired_block = ColorRect.new()
-	_tired_block.color = Color(0.36, 0.32, 0.5, 0.95)
-	_tired_block.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_energy_bar.add_child(_tired_block)
+	_tired_chip = _make_status(_energy_bar.get_parent(), TIRED_ICON, "Tired", Color(0.72, 0.7, 1.0))
+	_tired_chip.visible = GameState.tired
+	GameState.tired_changed.connect(_on_tired_changed)
 	_build_meals(column)
+
+
+## A status effect: a small dark plate with an icon and its name, right of the bar it works on.
+func _make_status(parent: Node, icon: Texture2D, caption: String, tint: Color) -> Control:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.05, 0.07, 0.8)
+	style.set_corner_radius_all(5)
+	style.content_margin_left = 6.0
+	style.content_margin_right = 8.0
+	panel.add_theme_stylebox_override("panel", style)
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(row)
+	var picture := TextureRect.new()
+	picture.texture = icon
+	picture.modulate = tint
+	picture.custom_minimum_size = Vector2(16, 16)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(picture)
+	var label := Label.new()
+	label.text = caption
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", tint)
+	row.add_child(label)
+	return panel
+
+
+func _on_tired_changed(tired: bool) -> void:
+	_tired_chip.visible = tired
+	if tired:
+		_throb(_energy_bar)
 
 
 func _make_bar(parent: Control, caption: String, fill_color: Color) -> ProgressBar:
@@ -132,7 +170,7 @@ var _hurt_tween: Tween = null
 var _was_exhausted: bool = false
 
 
-## A black overlay over everything, for fading out when the player passes out.
+## A black overlay over everything, for fading out when the player is knocked out.
 func _build_fade() -> void:
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
@@ -200,13 +238,9 @@ func _refresh_status(_unused1: Variant = null, _unused2: Variant = null) -> void
 	_health_bar.custom_minimum_size.x = BAR_PIXELS * GameState.max_health / GameState.BASE_MAX_HEALTH
 	_health_bar.max_value = GameState.max_health
 	_health_bar.value = GameState.health
-	var width := BAR_PIXELS * GameState.rested_max_energy / GameState.BASE_MAX_ENERGY
-	_energy_bar.custom_minimum_size.x = width
-	_energy_bar.max_value = GameState.rested_max_energy
+	_energy_bar.custom_minimum_size.x = BAR_PIXELS * GameState.max_energy / GameState.BASE_MAX_ENERGY
+	_energy_bar.max_value = GameState.max_energy
 	_energy_bar.value = GameState.energy
-	var tired := width * (1.0 - GameState.max_energy / GameState.rested_max_energy)
-	_tired_block.position = Vector2(width - tired, 0.0)
-	_tired_block.size = Vector2(tired, _energy_bar.size.y)
 	(_energy_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color(0.55, 0.45, 0.2) if GameState.winded else Color(0.95, 0.8, 0.2)
 	if GameState.on_shift:
 		status_label.text = "ON SHIFT   x%.2f   unpaid $%s" % [

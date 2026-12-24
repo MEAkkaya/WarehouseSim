@@ -35,14 +35,15 @@ var _flee_time: float = 0.0
 ## way (a wall, a parked car, a tree, a person, the player) they go ALONG its surface (the way the feeler's hit surface runs, towards the
 ## goal, or to the side with more room), keep that direction while it is still in the way (so they go along the obstacle instead of
 ## back and forth in front of it) and turn back to the goal once it is clear. A person who does not move for a while tries the other way. They stop at the kerb for a car that is coming for them (see _car_coming). Whoever fell behind the
-## schedule walks faster to catch up; and one that is far behind (LEASH) while nobody is looking is put back on the schedule.
+## schedule walks a little faster (CATCH_UP, still a walk: nobody runs to be on time, the day waits for them instead, see
+## TownFolk.WAITS_FROM); and one that is far behind (LEASH) while nobody is looking is put back on the schedule.
 const SENSE_HEIGHT := 0.55
 const SENSE_AHEAD := 1.6
 const SENSE_EVERY := 0.12
 const SIDE_REACH := 2.5            # how far the feelers along an obstacle look to tell which way has more room
 const SENSE_MASK := 1 | 2 | Combatant.PEOPLE_LAYER
 const LEASH := 9.0
-const CATCH_UP := 3.0
+const CATCH_UP := 1.45
 const CAR_LOOK := 22.0             # a car farther than this does not matter; one nearer than CAR_TOO_CLOSE is too late to wait for
 const CAR_TOO_CLOSE := 4.0
 
@@ -111,7 +112,7 @@ func get_health() -> float:
 
 ## Flung by an explosion or a car: a ragdoll for a few seconds, then they get up. `ignore` are bodies they pass through (the
 ## car that hit them) and `carry` is extra speed (m/s) for the whole body: with the car's speed they fly ahead of it.
-func blast(from: Vector3, force: float, ignore: Array[RID] = [], carry: Vector3 = Vector3.ZERO) -> void:
+func blast(from: Vector3, force: float, ignore: Array[RID] = [], carry: Vector3 = Vector3.ZERO, damage: float = 0.0, lethal: bool = true) -> void:
 	if _blasted or _combatant.down:
 		return
 	_blasted = true
@@ -123,6 +124,8 @@ func blast(from: Vector3, force: float, ignore: Array[RID] = [], carry: Vector3 
 	model.start_ragdoll(away * force + Vector3.UP * force * 0.45, ignore)
 	if carry != Vector3.ZERO:
 		model.add_ragdoll_velocity(carry)
+	if _combatant.hurt(damage, lethal):
+		_combatant.go_down_limp()   # (the last of their health: the ambulance comes)
 	await get_tree().create_timer(6.0).timeout
 	if _combatant.down:
 		return

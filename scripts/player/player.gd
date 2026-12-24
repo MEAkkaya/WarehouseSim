@@ -101,6 +101,7 @@ const THROW_MAX_SPEED := 15.0
 const THROW_CHARGE_SECONDS := 1.2
 ## How far you can place something with a left click.
 const PLACE_REACH := 2.5
+const PLACE_DROP := 4.0            ## how far below the place you aim at the ground is looked for
 const VEHICLE_PLACE_REACH := 3.4   ## a board goes on the ground, further from the eyes than a shelf
 ## Eating takes this long (you stand still - and a supervisor can catch you at it).
 const EAT_SECONDS := 3.0
@@ -152,7 +153,7 @@ var _local_velocity: Vector3 = Vector3.ZERO
 # height, smoothed every rendered frame so crouching looks fluid.
 var _crouching: bool = false
 
-## True while the player is knocked out (passing out): no movement or actions.
+## True while the player is knocked out: no movement or actions.
 var frozen: bool = false
 
 ## A timed action in progress ("smoking", "gambling"...): you cannot walk or use
@@ -193,7 +194,7 @@ const BOB_ROLL_DEGREES := 0.3
 ## Earthquake event: camera shake, fades out (`shake_decay` per second).
 var shake: float = 0.0
 var shake_decay: float = 0.6
-## Falling over (passing out, a knock-out): 0 = on your feet, 1 = lying on the floor, the camera on its
+## Falling over (a knock-out): 0 = on your feet, 1 = lying on the floor, the camera on its
 ## side. `faint_side` is the side you fall to (+1 / -1). See fall_over / get_up.
 var faint_blend: float = 0.0
 var faint_side: float = 1.0
@@ -254,6 +255,9 @@ const FIRST_PERSON_SHOULDERS := Vector3(0.08, -0.18, 0.2)
 enum Throw { NONE, FLYING, GETTING_UP }
 var throw_state: Throw = Throw.NONE
 var _throw_time: float = 0.0
+var _throw_prev_speed: float = 0.0   # the ragdoll's speed last frame: a sudden drop is a landing
+var _throw_hurt: float = 0.0         # health this throw has cost so far
+var _throw_hurt_wait: float = 0.0
 var _still_time: float = 0.0
 var _throw_origin: Vector3
 var _throw_focus: Vector3              # what the camera watches (follows the body smoothly)
@@ -271,6 +275,15 @@ var _rise_to: Vector3                  # ...to where there is room to stand
 var _view_blend_seconds: float = VIEW_BLEND_SECONDS
 const THROW_CAMERA_DISTANCE := 4.2
 const THROW_LONGEST := 7.0             ## seconds: get up even if still sliding
+## Falling hurts: on foot from a fall faster than FALL_SAFE_SPEED (m/s, about a 5 m drop); thrown off something, from every landing
+## that stops you faster than THROW_LANDING_SAFE in one frame. Riding never hurts, and a fall never takes the last health.
+const FALL_SAFE_SPEED := 10.0
+const FALL_DAMAGE_PER_SPEED := 4.0
+const FALL_DAMAGE_MAX := 40.0
+const THROW_LANDING_SAFE := 3.0
+const THROW_LANDING_PER_SPEED := 2.0
+const THROW_LANDING_MAX := 14.0
+const THROW_HURT_MAX := 30.0
 const GET_UP_BLEND := 0.9              ## seconds from lying to crouched
 const GET_UP_VIEW_SECONDS := 0.8       ## seconds for the camera to come back, once on your feet
 const THROW_CAMERA_ROOM := 2.8         ## closer than this to something, the camera looks for another angle
@@ -294,11 +307,14 @@ var _crouch_eye: float = 1.0
 ## Bare-handed fighting: hold the right mouse button (empty hands) for the guard, then left click jabs.
 var punch: PunchCombo = null
 
-## Lying in bed: 0 = the normal camera, 1 = the camera lies at `sleep_eye` (world position)
-## looking `sleep_pitch` up. The bed (HomeBed) blends it in and out.
+## Lying in bed: 0 = on your feet, 1 = on your back on the mattress, looking up past your own feet. The bed (HomeBed)
+## says where (`lie_down`), blends it in and out and calls `rise` when you are up again.
 var sleep_blend: float = 0.0
-var sleep_eye: Vector3 = Vector3.ZERO
-var sleep_pitch: float = 1.1
+## How far up from the line to your feet you look, lying (radians).
+const SLEEP_PITCH := 0.75
+var _bed_place: Transform3D = Transform3D.IDENTITY   # the model lying: its feet, turned face-up
+var _stood_place: Transform3D = Transform3D.IDENTITY
+var _in_bed: bool = false
 
 # Pulled from Project Settings so it matches the physics engine's default gravity.
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -351,11 +367,11 @@ func _ready() -> void:
 	var saved := SaveGame.take_pending_player()
 	if not saved.is_empty():
 		apply_save_data(saved)
-	# ...and the vehicles you pocket are where the save left them (once the whole world is ready).
-	SaveGame.restore_item_vehicles.call_deferred(get_parent())
+	# ...and the vehicles and things you left lying about are where the save says (once the whole world is ready).
+	SaveGame.restore_world.call_deferred(get_parent())
 	# "New Game": you start at home, in front of the mirror, making your character.
 	if SaveGame.take_new_game():
-		CharacterCreator.begin_new_game.call_deferred(self)
+		IntroCinematic.begin_new_game.call_deferred(self)
 
 
 # `_process` runs once per rendered frame (200 Hz on a 200 Hz monitor).
@@ -382,11 +398,36 @@ func _process(delta: float) -> void:
 	hud.set_underwater(underwater)
 	# The body: crouches with the crouch clip, hidden in bed or flat on the floor.
 	body.crouching = _crouching
-	body.visible = sleep_blend < 0.05 and faint_blend < 0.2
+	body.visible = faint_blend < 0.2
+	if _in_bed:
+		body.global_transform = _stood_place.interpolate_with(_bed_place, sleep_blend)
 	if throw_state == Throw.NONE:   # (flying back in from outside: whole until the camera is nearly in the head)
 		body.first_person = not (vehicle != null and third_person) and (not _blend_from_outside or _view_blend < 0.25)
 	body.holding_item = held != null or (vehicle == null and seat == null and inventory.get_selected() != null)   # (no arms through it)
 	hold_point.visible = hands_in_view()
+
+
+## Onto your back in a bed: `place` is where the model goes (see HomeBed.lying_place). Blend `sleep_blend` to 1 yourself.
+func lie_down(place: Transform3D) -> void:
+	_bed_place = place
+	_stood_place = body.global_transform
+	_in_bed = true
+	_crouching = false
+	body.pose_on_back()
+	body.top_level = true
+	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
+## Out of bed again (`sleep_blend` is back at 0).
+func rise() -> void:
+	if not _in_bed:
+		return
+	_in_bed = false
+	sleep_blend = 0.0
+	body.top_level = false
+	body.transform = Transform3D.IDENTITY
+	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	body.end_seated()
 
 
 ## May what you hold be drawn in front of the camera? Only once you are looking out of your own eyes again: not while
@@ -482,7 +523,10 @@ func _update_camera() -> void:
 			body_pos + Vector3.UP * _eye)
 	if sleep_blend > 0.0:
 		var breath := sin(Time.get_ticks_msec() / 1000.0 * 1.3) * 0.012 * sleep_blend  # slow breathing
-		var lying := Transform3D(Basis.from_euler(Vector3(sleep_pitch, _yaw, 0.0)), sleep_eye + Vector3.UP * breath)
+		# (the eyes of the lying body; it looks towards its feet and up)
+		var eyes := _bed_place * Vector3(0.0, eye_height, -0.09)
+		var to_feet := -_bed_place.basis.y
+		var lying := Transform3D(Basis.from_euler(Vector3(SLEEP_PITCH, atan2(-to_feet.x, -to_feet.z), 0.0)), eyes + Vector3.UP * breath)
 		head.global_transform = head.global_transform.interpolate_with(lying, sleep_blend)
 	if _step_strength > 0.001:
 		var bob := Vector3.UP * sin(_step_phase) * BOB_VERTICAL + head.global_basis.x * sin(_step_phase * 0.5) * BOB_SIDEWAYS
@@ -889,8 +933,22 @@ func _place_selected() -> void:
 		_drop_parent().add_child(bill)
 		inventory.remove_selected()
 	else:
-		# An item is a real physics object: it settles where it is put.
-		WorldItem.spawn_loose(entry.item, _drop_parent(), spot + Vector3.UP * 0.03)
+		# Put down, not dropped: it stands on whatever is there (or below, if you aimed at a wall or into the air), facing
+		# you, and lies still until something touches it.
+		if not on_floor:
+			if not hit.is_empty():
+				spot += hit.normal * 0.2   # (beside the wall, not in it)
+			var down := PhysicsRayQueryParameters3D.create(spot, spot + Vector3.DOWN * PLACE_DROP, WorldItem.SOLID_MASK, [get_rid()])
+			var ground := get_world_3d().direct_space_state.intersect_ray(down)
+			if not ground.is_empty():
+				spot = ground.position
+				on_floor = (ground.normal as Vector3).y > 0.7
+		else:
+			spot = hit.position
+		var placed := WorldItem.spawn_loose(entry.item, _drop_parent(), spot + Vector3.UP * 0.002)
+		placed.rotation.y = _yaw
+		if on_floor and entry.item.ball_bounce <= 0.0:
+			placed.sleeping = true
 		inventory.remove_selected()
 
 
@@ -1661,6 +1719,7 @@ func _leave_vehicle() -> void:
 
 ## Puts the player (and the body, back under it) on its feet at `spot`, facing `yaw`.
 func _stand_at(spot: Vector3, yaw: float) -> void:
+	_in_bed = false
 	body.top_level = false
 	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 	body.transform = Transform3D.IDENTITY
@@ -1729,7 +1788,8 @@ func take_punch(from: Vector3, amount: float, stance_damage: float = 0.0) -> voi
 
 ## The vehicle hit something hard: `impact` is the speed into it, `launch` and `spin` how you leave the saddle.
 func crash_off_vehicle(impact: float, launch: Vector3, spin: Vector3) -> void:
-	hurt_in_crash(clampf((impact - 4.0) * 4.0, 5.0, 30.0))
+	# the knock costs nothing itself: what hurts is landing (see _check_thrown_landing)
+	add_shake(clampf(impact * 0.08, 0.3, 1.4), 0.5)
 	throw_body(launch, spin)
 
 
@@ -1761,6 +1821,9 @@ func throw_body(launch: Vector3, spin: Vector3 = Vector3.ZERO) -> void:
 	_charging_throw = false
 	_throw_time = 0.0
 	_still_time = 0.0
+	_throw_prev_speed = launch.length()
+	_throw_hurt = 0.0
+	_throw_hurt_wait = 0.0
 	punch.set_guard(false)
 	hud.phone.close()
 	hud.set_throw_power(-1.0)
@@ -1810,11 +1873,31 @@ func _physics_thrown(delta: float) -> void:
 	_throw_time += delta
 	var hips := body.get_ragdoll_position()
 	velocity = body.get_ragdoll_velocity()
+	_check_thrown_landing(velocity.length(), delta)
 	_feel_motion(velocity, 0.5)   # (landing and bouncing off things jolt the camera too, less)
 	global_position = hips + Vector3.DOWN * 0.9
 	_still_time = _still_time + delta if _throw_time > 0.8 and velocity.length() < 0.7 else 0.0
 	if _still_time > 0.5 or _throw_time > THROW_LONGEST or hips.y < -20.0:
 		_get_up_from_throw()
+
+
+## A thrown body that is stopped hard (the ground, a wall) takes the speed it lost as damage; it never takes the last health.
+func _check_thrown_landing(speed_now: float, delta: float) -> void:
+	_throw_hurt_wait -= delta
+	var lost := _throw_prev_speed - speed_now
+	_throw_prev_speed = speed_now
+	if lost <= THROW_LANDING_SAFE or _throw_hurt_wait > 0.0 or _throw_time < 0.12 or _throw_hurt >= THROW_HURT_MAX:
+		return
+	var amount := minf(minf((lost - THROW_LANDING_SAFE) * THROW_LANDING_PER_SPEED, THROW_LANDING_MAX), THROW_HURT_MAX - _throw_hurt)
+	_throw_hurt += amount
+	_throw_hurt_wait = 0.3   # (one landing is a few frames of bouncing)
+	hurt_in_crash(amount)
+
+
+## On foot, down from a height: `speed_now` m/s into the ground.
+func _check_foot_landing(speed_now: float) -> void:
+	if speed_now > FALL_SAFE_SPEED:
+		hurt_in_crash(minf((speed_now - FALL_SAFE_SPEED) * FALL_DAMAGE_PER_SPEED, FALL_DAMAGE_MAX))
 
 
 ## The outside camera: behind the body as seen along `yaw` / `pitch`, or from another angle when something is in the
@@ -2166,7 +2249,7 @@ func _use_energy(delta: float, moving: bool, sprinting: bool) -> void:
 	GameState.exert(rate * delta)
 
 
-## Puts the player somewhere else instantly (waking up outside after passing out).
+## Puts the player somewhere else instantly (waking up after a knock-out, being thrown out).
 func teleport_to(position: Vector3, yaw: float) -> void:
 	_cancel_throw()
 	stand_up()
@@ -2347,6 +2430,8 @@ func _physics_process(delta: float) -> void:
 	var height_before := global_position.y
 	var was_on_floor := is_on_floor()
 	move_and_slide()
+	if is_on_floor() and not was_on_floor and vehicle == null and not swimming and throw_state == Throw.NONE:
+		_check_foot_landing(-move_velocity.y)
 	if _push_items(move_velocity) and was_on_floor and global_position.y > height_before:
 		# Walking into a low item must push it, not lift us over it: undo the climb.
 		global_position.y = height_before

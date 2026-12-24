@@ -1,5 +1,9 @@
 class_name Phone
 extends Control
+
+## The map app was opened (the tutorial listens).
+signal map_opened
+
 ## The player's phone: hidden at the bottom right of the screen, opened and put
 ## away with the Esc key. It slides up; the HOME page shows the date, time, weekday and weather and a grid
 ## of apps, four to a row, that scrolls when there are more than fit. The apps show
@@ -405,6 +409,7 @@ func _apply_page(page: Control) -> void:
 	if page == _graphics_page:
 		_graphics_panel.refresh()
 	if page == _map_page:
+		map_opened.emit()
 		_map.player = _player
 		_map.ensure_snapshot()   # the top-down picture, taken once (the first time the map opens)
 	if page == _settings_page:
@@ -510,7 +515,7 @@ func _build_ui() -> void:
 	map_bar.add_theme_constant_override("separation", 6)
 	_map_page.add_child(map_bar)
 	_make_label(map_bar, "MAP", 22)
-	var map_hint := _make_label(map_bar, "   Wheel: zoom   Drag: move", 13)
+	var map_hint := _make_label(map_bar, "   Wheel: zoom   Drag: move   Click: pin", 13)
 	map_hint.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
 	map_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var map_gap := Control.new()

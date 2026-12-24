@@ -31,6 +31,8 @@ var _drawn_pose := Vector3(INF, INF, INF)
 var _zoom: float = 1.0
 var _centre := Vector2.ZERO        ## the world point in the middle of the view
 var _dragging: bool = false
+var _press_at: Vector2 = Vector2.ZERO        ## where the button went down: a click that did not travel is a click, not a drag
+var _press_moved: bool = false
 var _places: Array[Dictionary] = []     ## MapPlaces.resolve: the icons and where they are
 var _icons: Dictionary = {}              ## icon id -> Texture2D (or null when the file is missing)
 var _icon_boxes: Array[Dictionary] = []  ## the icons drawn last time: {rect, name}, for pointing at them
@@ -61,6 +63,8 @@ const ICON_FOLDER := "res://assets/icons/map/"
 const GROUND_COLOR := Color(0.36, 0.52, 0.32)
 const ROAD_COLOR := Color(0.86, 0.86, 0.88)
 const LABEL_COLOR := Color.WHITE
+const CLICK_SLOP := 6.0       ## a press that moves less than this (pixels) is a click
+const REMOVE_RADIUS := 16.0   ## clicking this close (pixels) to your own point takes it away
 
 
 func _ready() -> void:
@@ -75,6 +79,7 @@ func _ready() -> void:
 	resized.connect(func() -> void:
 		_clamp_centre()
 		queue_redraw())
+	Navigation.changed.connect(queue_redraw)
 
 
 # ---- Zoom and move ------------------------------------------------------------------------
@@ -136,11 +141,18 @@ func _gui_input(event: InputEvent) -> void:
 			_zoom_at(1.0 / ZOOM_STEP, button.position)
 			accept_event()
 		elif button.button_index == MOUSE_BUTTON_LEFT:
+			if button.pressed:
+				_press_at = button.position
+				_press_moved = false
+			elif _dragging and not _press_moved:
+				_click(button.position)
 			_dragging = button.pressed
 			accept_event()
 	elif event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		if _dragging:
+			if motion.position.distance_to(_press_at) > CLICK_SLOP:
+				_press_moved = true
 			_centre -= motion.relative / _scale()
 			_clamp_centre()
 			queue_redraw()
@@ -154,6 +166,24 @@ func _gui_input(event: InputEvent) -> void:
 			if found != _hover:
 				_hover = found
 				queue_redraw()
+
+
+## A click on the map: puts your own point there (on a place's icon it goes to the place), or takes it away again when you
+## click close to it. The 3D arrow follows it while nothing else (a job, a tutorial step) is pointing somewhere.
+func _click(at: Vector2) -> void:
+	if Navigation.has_point(Navigation.PERSONAL):
+		var mine: Vector3 = Navigation.get_point(Navigation.PERSONAL).at
+		if _to_map(Vector2(mine.x, mine.z)).distance_to(at) < REMOVE_RADIUS:
+			Navigation.clear_point(Navigation.PERSONAL)
+			return
+	var world := _to_world(at)
+	var label := "My point"
+	for box in _icon_boxes:
+		if (box.rect as Rect2).has_point(at):
+			world = box.at
+			label = box.name
+			break
+	Navigation.drop_point(Navigation.PERSONAL, world, Navigation.Importance.PLAYER, Navigation.PERSONAL_COLOR, label)
 
 
 ## Redraw only when something changed: the player moved or turned, or the picture arrived.
@@ -293,6 +323,7 @@ func _draw() -> void:
 	_label("Farmland", Vector2(250, 20))
 	_draw_street_names()
 	_draw_places()
+	_draw_points()
 	# North marker
 	_text("N", Vector2(size.x - 14, 14), Color.WHITE)
 	_draw_scale_bar()
@@ -369,7 +400,7 @@ func _draw_places() -> void:
 		if clash:
 			continue
 		taken.append(box)
-		_icon_boxes.append({"rect": box, "name": place.name})
+		_icon_boxes.append({"rect": box, "name": place.name, "at": place.at})
 		draw_circle(centre + Vector2(0.0, 1.3), diameter * 0.5 + 1.3, Color(0.0, 0.0, 0.0, 0.4))
 		draw_circle(centre, diameter * 0.5, place.color as Color)
 		draw_arc(centre, diameter * 0.5, 0.0, TAU, 28, Color.WHITE, 1.5, true)
@@ -414,6 +445,24 @@ func _draw_schematic(s: float) -> void:
 	draw_polyline(_polyline_to_map(TownLayout.RAIL), Color(0.12, 0.12, 0.14), 2.2, true)
 	draw_polyline(_polyline_to_map(TownLayout.RAIL), Color(0.9, 0.9, 0.9), 0.8, true)
 	draw_rect(_rect_to_map(Rect2(-24, -52, 76, 62)), Color(0.15, 0.3, 0.75))
+
+
+## The places the game points you at (a job, a tutorial step, your own click): a pin each, the one the arrow follows bigger.
+func _draw_points() -> void:
+	var active: Dictionary = Navigation.active_point()
+	for point in Navigation.all_points():
+		var at := _to_map(Vector2(point.at.x, point.at.z))
+		if not Rect2(Vector2.ZERO, size).grow(20.0).has_point(at):
+			continue
+		var big: bool = not active.is_empty() and point.id == active.id
+		var r := 9.0 if big else 6.5
+		var colour: Color = point.color
+		var head := at + Vector2(0.0, -r * 2.0)
+		draw_colored_polygon(PackedVector2Array([at, head + Vector2(-r * 0.8, r * 0.45), head + Vector2(r * 0.8, r * 0.45)]), Color(0.0, 0.0, 0.0, 0.45))
+		draw_colored_polygon(PackedVector2Array([at + Vector2(0.0, -1.0), head + Vector2(-r * 0.75, r * 0.4), head + Vector2(r * 0.75, r * 0.4)]), colour)
+		draw_circle(head, r, colour)
+		draw_arc(head, r, 0.0, TAU, 22, Color.WHITE, 1.6, true)
+		draw_circle(head, r * 0.38, Color.WHITE)
 
 
 func _draw_player() -> void:

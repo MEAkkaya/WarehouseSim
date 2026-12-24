@@ -201,6 +201,8 @@ var _music_fade: Tween = null
 
 
 func _ready() -> void:
+	person_damage = 0.8
+	lethal_to_people = false
 	_board = $Visual/Board as Node3D
 	for wheel in _board.find_children("Wheel*", "Node3D", false):
 		_wheels.append(wheel as Node3D)

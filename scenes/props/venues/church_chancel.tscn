@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/venues/church_chancel.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="top"]
+size = Vector3(8, 0.36, 3.2)
+
+[sub_resource type="ConvexPolygonShape3D" id="ramp"]
+points = PackedVector3Array(-4, 0.36, 1.6, 4, 0.36, 1.6, -4, 0, 1.6, 4, 0, 1.6, -4, 0, 2.8, 4, 0, 2.8)
+
+[node name="ChurchChancel" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Top" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("top")
+
+[node name="Ramp" type="CollisionShape3D" parent="."]
+shape = SubResource("ramp")

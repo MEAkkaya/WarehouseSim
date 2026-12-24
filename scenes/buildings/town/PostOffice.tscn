@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="PackedScene" path="res://assets/models/buildings/postoffice_shell.glb" id="shell_glb"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="fit6"]
 [ext_resource type="PackedScene" path="res://scenes/props/decals/crack.tscn" id="fit7"]
 [ext_resource type="Script" path="res://scripts/world/shop_schedule.gd" id="shop_sched"]
+[ext_resource type="Script" path="res://scripts/props/interior_prop.gd" id="dress_ip"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.74, 0.7, 0.64, 1)
@@ -182,6 +183,87 @@ locked_text = "Closed"
 
 [node name="Interior" type="Node3D" parent="."]
 
+[node name="Dress_PoCounter" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0, -1.360)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_counter.glb"
+
+[node name="Dress_PoBoxes" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -1.500, 0, -4.670)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_boxes.glb"
+
+[node name="Dress_PoClock" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.400, 0, -4.695)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_clock.glb"
+solid = false
+lift = 3.060
+
+[node name="Dress_PoSortingTable" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.300, 0, -3.500)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_sorting_table.glb"
+
+[node name="Dress_PoCart" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.600, 0, -4.200)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_cart.glb"
+collider_fit = 0.9
+
+[node name="Dress_PoParcelShelf" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -4.000, 0, -3.200)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_parcel_shelf.glb"
+
+[node name="Dress_PoStanchions" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -1.700, 0, 1.200)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_stanchions.glb"
+collider_fit = 0.8
+
+[node name="Dress_PoStanchions2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 1.700, 0, 1.200)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_stanchions.glb"
+collider_fit = 0.8
+
+[node name="Dress_PoTicketMachine" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -3.500, 0, 3.300)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_ticket_machine.glb"
+collider_fit = 0.8
+
+[node name="Dress_PoWritingDesk" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 3.880, 0, 1.400)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_writing_desk.glb"
+
+[node name="Dress_PoWritingDesk2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 3.880, 0, 2.900)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_writing_desk.glb"
+
+[node name="Dress_PoScale" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.500, 0, 0.200)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_scale.glb"
+collider_fit = 0.8
+
+[node name="Dress_PoNoticeBoard" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -4.205, 0, 1.500)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_notice_board.glb"
+solid = false
+lift = 2.170
+
+[node name="Dress_PoNoticeBoard2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 4.205, 0, 4.000)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/po_notice_board.glb"
+solid = false
+lift = 2.170
+
 [node name="Mailbox" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.6, 5.7)
 
@@ -238,3 +320,41 @@ script = ExtResource("shop_sched")
 open_days = Array[int]([0, 1, 2, 3, 4])
 open_from = 9.0
 open_to = 17.0
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Lamp1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 3.1, -2.8)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.5
+omni_range = 6.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.1, -2.8)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.5
+omni_range = 6.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 3.1, 2.4)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.5
+omni_range = 6.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.1, 2.4)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.5
+omni_range = 6.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0

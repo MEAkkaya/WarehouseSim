@@ -1,7 +1,13 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/storage_units.glb" id="1_model"]
 [ext_resource type="PackedScene" path="res://assets/models/signs/storage.glb" id="x_storage"]
+[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="near_only"]
+[ext_resource type="PackedScene" path="res://assets/models/home/trim_storage.glb" id="home_trim"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/leak.tscn" id="d_leak"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="d_grime"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/mould.tscn" id="d_mould"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/crack.tscn" id="d_crack"]
 
 [sub_resource type="BoxShape3D" id="Box_body"]
 size = Vector3(24, 3.3, 8)
@@ -18,3 +24,133 @@ shape = SubResource("Box_body")
 
 [node name="NameSign" parent="." instance=ExtResource("x_storage")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.8, 4.003)
+
+[node name="Outside" type="Node3D" parent="."]
+script = ExtResource("near_only")
+distance = 110
+slack = 4.0
+
+[node name="Fittings" parent="Outside" instance=ExtResource("home_trim")]
+
+[node name="Leak1" parent="Outside" instance=ExtResource("d_leak")]
+transform = Transform3D(1.4, 0, 0, 0, 0, -1.3, 0, 1, 0, -3, 1.4, 4.05)
+
+[node name="Grime2" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(1.568, 0, 0, 0, 0, -0.95, 0, 1, 0, -9.6, 0.36, 4)
+
+[node name="Grime3" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(1.568, 0, 0, 0, 0, -0.95, 0, 1, 0, -4.8, 0.36, 4)
+
+[node name="Grime4" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(1.568, 0, 0, 0, 0, -0.95, 0, 1, 0, 0, 0.36, 4)
+
+[node name="Grime5" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(1.568, 0, 0, 0, 0, -0.95, 0, 1, 0, 4.8, 0.36, 4)
+
+[node name="Grime6" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(1.568, 0, 0, 0, 0, -0.95, 0, 1, 0, 9.6, 0.36, 4)
+
+[node name="Grime7" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(-1.568, 0, 0, 0, 0, -0.95, 0, -1, 0, 9.6, 0.36, -4)
+
+[node name="Grime8" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(-1.568, 0, 0, 0, 0, -0.95, 0, -1, 0, 4.8, 0.36, -4)
+
+[node name="Grime9" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(-1.568, 0, 0, 0, 0, -0.95, 0, -1, 0, 0, 0.36, -4)
+
+[node name="Grime10" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(-1.568, 0, 0, 0, 0, -0.95, 0, -1, 0, -4.8, 0.36, -4)
+
+[node name="Grime11" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(-1.568, 0, 0, 0, 0, -0.95, 0, -1, 0, -9.6, 0.36, -4)
+
+[node name="Grime12" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(0, 1, 0, 0, 0, -0.95, -1.30667, 0, 0, 12, 0.36, 2)
+
+[node name="Grime13" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(0, 1, 0, 0, 0, -0.95, -1.30667, 0, 0, 12, 0.36, -2)
+
+[node name="Grime14" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(0, -1, 0, 0, 0, -0.95, 1.30667, 0, 0, -12, 0.36, -2)
+
+[node name="Grime15" parent="Outside" instance=ExtResource("d_grime")]
+transform = Transform3D(0, -1, 0, 0, 0, -0.95, 1.30667, 0, 0, -12, 0.36, 2)
+
+[node name="Mould16" parent="Outside" instance=ExtResource("d_mould")]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, -7.44, 0.85, -4)
+
+[node name="Leak17" parent="Outside" instance=ExtResource("d_leak")]
+transform = Transform3D(-1.2, 0, 0, 0, 0, -1, 0, -1, 0, 1.44, 1.55, -4)
+
+[node name="Crack18" parent="Outside" instance=ExtResource("d_crack")]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 12, 1.67, 2.2)
+
+[node name="Leak19" parent="Outside" instance=ExtResource("d_leak")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1.2, 0, 0, -12, 1.6, 1.2)
+
+[node name="Numbers" type="Node3D" parent="Outside"]
+
+[node name="Number1" type="Label3D" parent="Outside/Numbers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.306, 2.62, 4.042)
+pixel_size = 0.004
+modulate = Color(0.09, 0.1, 0.13, 1)
+outline_size = 0
+text = "1"
+font_size = 60
+
+[node name="Number2" type="Label3D" parent="Outside/Numbers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.361, 2.62, 4.042)
+pixel_size = 0.004
+modulate = Color(0.09, 0.1, 0.13, 1)
+outline_size = 0
+text = "2"
+font_size = 60
+
+[node name="Number3" type="Label3D" parent="Outside/Numbers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.417, 2.62, 4.042)
+pixel_size = 0.004
+modulate = Color(0.09, 0.1, 0.13, 1)
+outline_size = 0
+text = "3"
+font_size = 60
+
+[node name="Number4" type="Label3D" parent="Outside/Numbers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.472, 2.62, 4.042)
+pixel_size = 0.004
+modulate = Color(0.09, 0.1, 0.13, 1)
+outline_size = 0
+text = "4"
+font_size = 60
+
+[node name="Number5" type="Label3D" parent="Outside/Numbers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.472, 2.62, 4.042)
+pixel_size = 0.004
+modulate = Color(0.09, 0.1, 0.13, 1)
+outline_size = 0
+text = "5"
+font_size = 60
+
+[node name="Number6" type="Label3D" parent="Outside/Numbers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.417, 2.62, 4.042)
+pixel_size = 0.004
+modulate = Color(0.09, 0.1, 0.13, 1)
+outline_size = 0
+text = "6"
+font_size = 60
+
+[node name="Number7" type="Label3D" parent="Outside/Numbers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.361, 2.62, 4.042)
+pixel_size = 0.004
+modulate = Color(0.09, 0.1, 0.13, 1)
+outline_size = 0
+text = "7"
+font_size = 60
+
+[node name="Number8" type="Label3D" parent="Outside/Numbers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.306, 2.62, 4.042)
+pixel_size = 0.004
+modulate = Color(0.09, 0.1, 0.13, 1)
+outline_size = 0
+text = "8"
+font_size = 60

@@ -194,5 +194,5 @@ func get_effect_text() -> String:
 	if health_restore > 0.0:
 		parts.append("heals %d" % roundi(health_restore))
 	if wakes > 0.0:
-		parts.append("less tired")
+		parts.append("holds off tiredness")
 	return ", ".join(parts)

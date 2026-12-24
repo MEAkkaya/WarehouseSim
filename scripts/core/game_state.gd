@@ -36,13 +36,12 @@ signal phone_toggled(open: bool)
 ## something the player did - that is shown by the world itself (see Cues).
 signal announcement(text: String)
 ## Something at work knocked the player out (wrecking ball, burning floor...). The
-## warehouse carries them outside, like passing out but without losing the rest of the night.
+## warehouse carries them outside.
 signal knocked_out(reason: String)
 ## Set before emitting `knocked_out`: the hit points you wake up with (negative = leave them as they are).
 var knockout_health: float = -1.0
-## Emitted once when you are too tired to stand while on shift (the warehouse then carries
-## the player out - see WarehouseSite).
-signal passed_out
+## You got the "Tired" status, or slept it off (see `tired`).
+signal tired_changed(tired: bool)
 
 ## Hour of day the first day starts at.
 const START_HOUR: float = 8.0
@@ -64,30 +63,32 @@ const REGEN_DELAY: float = 1.5
 const REGEN_PER_SECOND: float = 16.0
 ## Run it down to nothing and you are winded: no sprinting until this share is back.
 const RECOVERED_AT: float = 0.25
-## TIREDNESS (0..100) builds slowly while you are awake, faster at work and with every effort. It takes away up to
-## TIRED_SHARE of the energy bar until you sleep.
+## TIREDNESS (0..100, hidden) builds slowly while you are awake, faster at work. Until it is full it does nothing.
+## At 100 you get the "Tired" status (see `tired`): half the energy until you sleep.
 const TIRED_PER_HOUR: float = 2.5
 const WORK_TIRED_PER_HOUR: float = 5.0
 const TIRED_PER_ENERGY: float = 0.0   # (effort no longer makes you tired: running out of breath only costs a breather)
-const TIRED_SHARE: float = 0.3
 ## Only the last this many meals count.
 const MEAL_SLOTS: int = 3
-## Passing out from tiredness at work: the pay for that shift is cut to this fraction, the player wakes up
-## outside this tired, and this many hours have gone by.
-const PASSED_OUT_PAY_FACTOR: float = 0.5
-const WAKE_UP_TIREDNESS: float = 70.0
-const PASSED_OUT_HOURS: float = 2.0
+## The share of your maximum energy that is left while you are tired.
+const TIRED_ENERGY_SHARE: float = 0.5
+## Sleep removes the "Tired" status once tiredness is down to this (about an hour in the starter bed). A short nap
+## buys a few hours, a full night more than a day.
+const SLEPT_OFF_AT: float = 90.0
+## Knocked out at work: the pay for that shift is cut to this fraction.
+const KNOCKED_OUT_PAY_FACTOR: float = 0.5
 
 ## Money in the bank. Money earned during a shift is only paid out when you
 ## leave the warehouse; until then it is "unpaid" (see `shift_earnings`).
 var bank: int = 0
 var max_health: float = BASE_MAX_HEALTH
 var health: float = BASE_MAX_HEALTH
-## The energy you can have right now, and what it would be if you were not tired at all.
+## The energy you can have right now: never less than BASE_MAX_ENERGY, unless you are tired (then half).
 var max_energy: float = BASE_MAX_ENERGY
-var rested_max_energy: float = BASE_MAX_ENERGY
 var energy: float = BASE_MAX_ENERGY
 var tiredness: float = 0.0
+## The "Tired" status, shown on the HUD: comes when tiredness is full, goes only by sleeping.
+var tired: bool = false
 var winded: bool = false
 ## What you ate, oldest first: {"item": ItemData, "until": total in-game hours}.
 var meals: Array[Dictionary] = []
@@ -105,7 +106,7 @@ var shift_earnings: int = 0
 var multiplier: float = 1.0
 var orders_this_shift: int = 0
 ## Multiplies the payout of the shift that is about to end (1.0 normally, lower after
-## passing out). Reset after every payout.
+## a knock-out). Reset after every payout.
 var shift_pay_factor: float = 1.0
 ## True while the phone is out. The game keeps running, so a supervisor can
 ## catch you using it.
@@ -129,7 +130,6 @@ var on_shift: bool = false
 var shift_start_hour: float = 0.0
 
 var _last_minute: int = -1
-var _passing_out: bool = false
 
 
 func _process(delta: float) -> void:
@@ -248,10 +248,25 @@ func refresh_world() -> void:
 	world_refreshed.emit()
 
 
-## Takes tiredness away (sleep, a break, coffee...).
+## Takes tiredness away (a break, coffee...). It puts off the "Tired" status but does not cure it: only sleep does.
 func rest(amount: float) -> void:
 	tiredness = clampf(tiredness - amount, 0.0, 100.0)
 	_recompute()
+
+
+## The same, by sleeping: this also ends the "Tired" status.
+func sleep_off(amount: float) -> void:
+	rest(amount)
+	if tiredness <= SLEPT_OFF_AT:
+		set_tired(false)
+
+
+func set_tired(on: bool) -> void:
+	if tired == on:
+		return
+	tired = on
+	_recompute()
+	tired_changed.emit(tired)
 
 
 ## One moment of being alive: tiredness, breath, the meals in your stomach.
@@ -274,20 +289,20 @@ func _live(delta: float, hours: float) -> void:
 		winded = false
 	if not before.is_equal_approx(Vector3(energy, max_energy, tiredness)):
 		energy_changed.emit(energy, max_energy)
-	if on_shift and tiredness >= 100.0 and not _passing_out:
-		_passing_out = true
-		passed_out.emit()
+	if tiredness >= 100.0:
+		set_tired(true)
 
 
-## The maximums, from furniture, meals and tiredness.
+## The maximums, from furniture and meals. Never below the base, except that being tired halves the energy.
 func _recompute(tell: bool = true) -> void:
 	var meal_energy := 0.0
 	var meal_health := 0.0
 	for meal in meals:
 		meal_energy += (meal.item as ItemData).meal_energy
 		meal_health += (meal.item as ItemData).meal_health
-	rested_max_energy = BASE_MAX_ENERGY + furniture_energy + meal_energy
-	max_energy = rested_max_energy * (1.0 - TIRED_SHARE * tiredness / 100.0)
+	max_energy = BASE_MAX_ENERGY + maxf(0.0, furniture_energy + meal_energy)
+	if tired:
+		max_energy *= TIRED_ENERGY_SHARE
 	energy = minf(energy, max_energy)
 	if not is_equal_approx(max_health, BASE_MAX_HEALTH + meal_health):
 		max_health = BASE_MAX_HEALTH + meal_health
@@ -338,17 +353,6 @@ func _count_meals() -> void:
 	for meal in meals:
 		_meal_recovery += (meal.item as ItemData).meal_recovery
 		_meal_healing += (meal.item as ItemData).meal_healing
-
-
-## The player has been carried outside after passing out: some rest, some time lost.
-func wake_up() -> void:
-	_passing_out = false
-	tiredness = WAKE_UP_TIREDNESS
-	winded = false
-	_recompute(false)
-	energy = max_energy
-	energy_changed.emit(energy, max_energy)
-	advance_hours(PASSED_OUT_HOURS)
 
 
 # ---- Shift (the warehouse entrance is the boundary) --------------------------
@@ -446,7 +450,7 @@ func get_save_data() -> Dictionary:
 	var eaten: Array = []
 	for meal in meals:
 		eaten.append([String(meal.item.id), get_meal_hours_left(meal)])
-	return {"bank": bank, "health": health, "energy": energy, "tiredness": tiredness, "meals": eaten, "day": day, "hour": hour}
+	return {"bank": bank, "health": health, "energy": energy, "tiredness": tiredness, "tired": tired, "meals": eaten, "day": day, "hour": hour}
 
 
 ## Call after reset(). Career.load_save_data() must follow (it fixes the energy limit).
@@ -456,6 +460,7 @@ func load_save_data(data: Dictionary) -> void:
 	hour = clampf(float(data.get("hour", START_HOUR)), 0.0, 23.99)
 	_last_minute = -1
 	tiredness = clampf(float(data.get("tiredness", 0.0)), 0.0, 100.0)
+	tired = bool(data.get("tired", false))
 	meals.clear()
 	for saved: Array in data.get("meals", []):
 		var path := "res://data/items/%s.tres" % saved[0]
@@ -469,6 +474,7 @@ func load_save_data(data: Dictionary) -> void:
 	bank_changed.emit(bank)
 	health_changed.emit(health, max_health)
 	energy_changed.emit(energy, max_energy)
+	tired_changed.emit(tired)
 	time_changed.emit()
 
 
@@ -479,6 +485,7 @@ func reset() -> void:
 	CharacterRegistry.reset()   # (a new game: nobody is remembered, the player makes a new face)
 	bank = 0
 	tiredness = 0.0
+	tired = false
 	winded = false
 	sleeping = false
 	meals.clear()
@@ -494,7 +501,6 @@ func reset() -> void:
 	on_shift = false
 	phone_open = false
 	shift_pay_factor = 1.0
-	_passing_out = false
 	gravity_scale = 1.0
 	blackout = false
 	Stats.reset()
@@ -505,6 +511,8 @@ func reset() -> void:
 	Contacts.reset()
 	CoolKids.reset()
 	HomeStorage.reset()
+	Navigation.reset()
+	Tutorial.reset()
 	_reset_shift_pay()
 	SaveGame.pending_vehicles = {}
 	Weather.reset()
@@ -512,5 +520,6 @@ func reset() -> void:
 	bank_changed.emit(bank)
 	health_changed.emit(health, max_health)
 	energy_changed.emit(energy, max_energy)
+	tired_changed.emit(tired)
 	meals_changed.emit()
 	time_changed.emit()

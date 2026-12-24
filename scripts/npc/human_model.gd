@@ -407,6 +407,11 @@ func _wear_hat() -> void:
 	_update_view_meshes()
 
 
+## The model of what is worn on the head (to tip it over the eyes), or null.
+func hat_piece() -> Node3D:
+	return _hat.get_child(0) as Node3D if _hat != null and _hat.get_child_count() > 0 else null
+
+
 ## The material the body wears now.
 func get_look_material() -> ShaderMaterial:
 	return _meshes[0].material_override as ShaderMaterial if not _meshes.is_empty() else null
@@ -610,6 +615,38 @@ func seat_on(place: Transform3D, pose: RiderPose) -> void:
 func apply_seated_pose(pose: RiderPose) -> void:
 	var vehicle_space := global_transform * Transform3D(Basis(Vector3.UP, -pose.facing), Vector3.ZERO)
 	RiderIK.apply(skeleton, skeleton.global_transform.affine_inverse() * vehicle_space, pose)
+
+
+## Lying on the back: the bones of the idle stance with both hands on the belly. No clip plays from here on, so whoever calls
+## this turns the model face-up itself (see LYING_ON_BACK); `end_seated()` puts it back on its feet.
+func pose_on_back() -> void:
+	begin_seated()
+	animations.active = true
+	animations.play(&"idle")
+	animations.seek(0.0, true)
+	animations.stop(true)
+	animations.active = false
+	skeleton.force_update_all_bone_transforms()
+	# both forearms across the belly: the upper arm aims at the elbow, the forearm at the hand
+	for side: String in ["Left", "Right"]:
+		var s := 1.0 if side == "Left" else -1.0
+		aim_bone(side + "UpperArm", side + "LowerArm", Vector3(0.21 * s, 1.25, 0.03))
+		aim_bone(side + "LowerArm", side + "Hand", Vector3(0.04 * s, 1.12, 0.14))
+
+
+## Turns `bone` so that the line to its `child` bone points at `target` (in skeleton space).
+func aim_bone(bone: String, child: String, target: Vector3) -> void:
+	var b := skeleton.find_bone(bone)
+	var c := skeleton.find_bone(child)
+	if b < 0 or c < 0:
+		return
+	var here := skeleton.get_bone_global_pose(b)
+	var along := (skeleton.get_bone_global_pose(c).origin - here.origin).normalized()
+	var want := (target - here.origin).normalized()
+	var turned := Basis(Quaternion(along, want)) * here.basis
+	var parent_basis := skeleton.get_bone_global_pose(skeleton.get_bone_parent(b)).basis
+	skeleton.set_bone_pose_rotation(b, (parent_basis.inverse() * turned).get_rotation_quaternion())
+	skeleton.force_update_all_bone_transforms()
 
 
 func end_seated() -> void:

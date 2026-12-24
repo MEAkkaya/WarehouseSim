@@ -24,7 +24,6 @@ var _player: Player = null
 func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("players") as Player
 	GameState.multiplier_changed.connect(_on_multiplier_changed)
-	GameState.passed_out.connect(_release_player)
 	Career.caught.connect(_on_caught)
 	_update_count()
 

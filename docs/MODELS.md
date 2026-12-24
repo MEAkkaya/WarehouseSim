@@ -26,8 +26,8 @@ development. Ordered by when the game needs it. Make them when you have time.
   straight to the end of it.
 
 ## Blender-built props, signs and items (2026-12-16)
-Objects are exported from Blender rather than assembled from Godot primitives. Scripts are in `RAW/WarehouseSim/blender_scripts/`
-(run them with `blender -b --factory-startup --python <script>`), Blender sources in `RAW/WarehouseSim/`.
+Objects are exported from Blender rather than assembled from Godot primitives. Scripts are in `RAW/Phantoss/blender_scripts/`
+(run them with `blender -b --factory-startup --python <script>`), Blender sources in `RAW/Phantoss/`.
 
 | Models | Made by | What |
 |---|---|---|
@@ -38,7 +38,7 @@ Objects are exported from Blender rather than assembled from Godot primitives. S
 | `assets/models/baked/baseball_bat_model.glb` | `baseball_bat.py` (replaces the old baked placeholder) | the chunky bat, 0.86 m, standing on its knob |
 | `assets/models/baked/golf_drone.glb` (scene `scenes/props/golf_drone_model.tscn`) | `golf_drone.py` | the golf drone, 0.36 m across, camera to the front |
 | `assets/models/seasonal/*.glb` | `seasonal.py` | snowman, Christmas tree, gift, pumpkin, bat, balloons, heart |
-| `assets/models/signs/` | `signs.py` + `signkit.py` (fonts in `RAW/WarehouseSim/fonts/`) | named shop signs, warehouse posters, plates, the small `PaperLabel` tag |
+| `assets/models/signs/` | `signs.py` + `signkit.py` (fonts in `RAW/Phantoss/fonts/`) | named shop signs, warehouse posters, plates, the small `PaperLabel` tag |
 | `assets/models/baked/` (from scenes) | `dump_primitives.gd` -> `box2model.py plan` -> `bake.py` -> `box2model.py apply` | furniture and props that were boxes in the .tscn files; single boxes got a modelled version from `propkit.py` |
 | `assets/models/baked/` (from code) | `codeprops.py` -> `bake.py` | ATM, gambling machines, lockers, vending machines, dock doors, robot arm, street lamp, pole, event props... |
 | `assets/models/items/` | `items.py` -> `bake.py` -> `items.py --apply` | the 33 items that were coloured boxes; one vertex-coloured material each (`assets/materials/painted.tres`, set in each `.import`); 48 to 284 triangles each (a whey protein tub is 180) |
@@ -47,7 +47,7 @@ Objects are exported from Blender rather than assembled from Godot primitives. S
 
 - To change one object: edit its function in the script and run the pipeline again, or edit the `.glb` source in Blender.
 - `bake.py` takes lists of simple solids, merges them (no hidden or doubled faces) and chamfers the small ones.
-- The scenes as they were before the swap are in `RAW/WarehouseSim/box_sources/`, with `dump.json` (the list of boxes they
+- The scenes as they were before the swap are in `RAW/Phantoss/box_sources/`, with `dump.json` (the list of boxes they
   held; `box2model.py plan dump.json jobs.json edits.json` makes the jobs from it again). Do not run `box2model.py plan` on a dump
   of the already-converted scenes (there is nothing left to find, and `jobs.json` would come out empty).
 - Code loads models with `PropModel.add(parent, slug)`; a material named `tint` in a model takes a colour from `PropModel.tint`.
@@ -63,7 +63,7 @@ Objects are exported from Blender rather than assembled from Godot primitives. S
 - [x] `pallet.glb` - wooden pallet (modelled large, scaled 0.2146 in Godot)
 
 ### Added 2026-12-15 (Blender agent)
-All real size (1 unit = 1 m, scale applied), flat shading, colour materials only (no textures), front = -Y in Blender (+Z in Godot), sources in `RAW/WarehouseSim/<same name>.blend`. Meshes named below are separate objects the game can find. Buildings have a 6 cm floor slab (edges slope down over 0.3 m so there is no kerb), a door opening (no door leaf), opaque `glass` windows, no interior; `sign` = blank dark plane with UVs 0..1 (u right, v up) 5 mm in front of its board, for painting text.
+All real size (1 unit = 1 m, scale applied), flat shading, colour materials only (no textures), front = -Y in Blender (+Z in Godot), sources in `RAW/Phantoss/<same name>.blend`. Meshes named below are separate objects the game can find. Buildings have a 6 cm floor slab (edges slope down over 0.3 m so there is no kerb), a door opening (no door leaf), opaque `glass` windows, no interior; `sign` = blank dark plane with UVs 0..1 (u right, v up) 5 mm in front of its board, for painting text.
 - [x] `mirror_wall_tall.glb` - wall mirror 0.8 x 1.7 x 0.04 m, origin at the back, middle of the bottom edge. Meshes `frame` (`mirror_frame`, dark wood, 5 cm border) and `glass` (`mirror_glass`, one quad 0.70 x 1.60 m, normal -Y, UV 0..1, 1 mm in front of the frame's back plate)
 - [x] `mirror_wall_small.glb` - bathroom mirror 0.6 x 0.8 x 0.03 m, same layout, light frame 3 cm; glass quad 0.54 x 0.74 m
 - [x] `traffic_light.glb` - signal pole 0.55 x 0.59 x 3.98 m, origin = floor in the middle of the pole. Vehicle head faces -Y with meshes `lamp_red`/`lamp_yellow`/`lamp_green` (materials of the same names, dim colours; origin of each = lamp centre); pedestrian head (faces +X) with `ped_red`/`ped_green`; push button on the pole
@@ -81,7 +81,7 @@ All real size (1 unit = 1 m, scale applied), flat shading, colour materials only
 - [x] `street_banner_pole.glb` - pole 6.1 m with two arms to +X holding a banner (0.8 x 1.8 m, mesh `banner`: two quads, front -Y and back +Y, UV 0..1; the cloth `banner_cloth` can be swapped for a texture), origin = floor in the middle of the pole
 
 ### Free assets, 2026-12-15 (assets)
-Everything in `assets/models/street/`, credits in `docs/CREDITS.md`. All real size (1 unit = 1 m, scale applied), origin = middle of the footprint on the ground (z = 0), front / "face" looks to -Y in Blender (+Z in Godot), flat shading, flat palette-colour materials only (no textures), named `<model>_<colour>` (e.g. `car_sedan_red_body`). Sources: `RAW/WarehouseSim/<name>.blend`. All materials are opaque except `glass` and `chain_link_fence_wire` (alpha-blended). Tris include wheels/glass.
+Everything in `assets/models/street/`, credits in `docs/CREDITS.md`. All real size (1 unit = 1 m, scale applied), origin = middle of the footprint on the ground (z = 0), front / "face" looks to -Y in Blender (+Z in Godot), flat shading, flat palette-colour materials only (no textures), named `<model>_<colour>` (e.g. `car_sedan_red_body`). Sources: `RAW/Phantoss/<name>.blend`. All materials are opaque except `glass` and `chain_link_fence_wire` (alpha-blended). Tris include wheels/glass.
 **Vehicles** (front = -Y, left side = +X; wheels = separate objects `wheel_fl/fr/bl/br`, origin at the hub centre, axle along X so they can be spun around X; windows = object `glass`; paint = material `<file>_body`, swap its colour for more colourways):
 - `car_sedan_red|blue|white.glb` 1.8 x 4.46 x 1.46 m, 1036 tris
 - `car_hatch_green|grey.glb` 1.72 x 4.13 x 1.43 m, 1108 tris
@@ -192,7 +192,7 @@ about the leather couch and stool describe the earlier models.
 - **Pickup feed icons** (`assets/ui/feed/money.png`, `bill.png`, placeholders): 64 x 64, transparent background.
 
 ### Town buildings, 2026-12-15 (fill)
-Not enterable (closed doors, windows are dark glass in recessed niches, no interior). One glb per building in `assets/models/buildings/`, sources `RAW/WarehouseSim/<name>.blend`, generated by `RAW/WarehouseSim/blender_scripts/*.py` (library `bld_lib.py`; `run_blender.sh <script>`). 1 unit = 1 m, scale applied, flat shading, colour materials only (named `<building>_<part>`), backface culling on, origin = middle of the footprint on the ground, front = -Y in Blender = +Z in Godot. Meshes: `body` (walls, trim, steps...), `roof`, `glass` (alpha blended material `<b>_glass`), `door` (the door leaves / roller doors, flat slabs recessed in their niche), `sign` (blank quad(s) with UV 0..1, u right, v up, 2 cm in front of a dark board; material `<b>_sign`). All sit on y = 0 with no slab (add a pavement or lot yourself). Walls are real (windows/doors are true niches 0.2-0.3 m deep, glass recessed 8-12 cm, sills, lintels, trim stands off the wall by 2 cm or more), no coplanar overlaps (checked by a scanner in `bld_lib.py` for every model: 0 same-facing and 0 back-to-back overlaps).
+Not enterable (closed doors, windows are dark glass in recessed niches, no interior). One glb per building in `assets/models/buildings/`, sources `RAW/Phantoss/<name>.blend`, generated by `RAW/Phantoss/blender_scripts/*.py` (library `bld_lib.py`; `run_blender.sh <script>`). 1 unit = 1 m, scale applied, flat shading, colour materials only (named `<building>_<part>`), backface culling on, origin = middle of the footprint on the ground, front = -Y in Blender = +Z in Godot. Meshes: `body` (walls, trim, steps...), `roof`, `glass` (alpha blended material `<b>_glass`), `door` (the door leaves / roller doors, flat slabs recessed in their niche), `sign` (blank quad(s) with UV 0..1, u right, v up, 2 cm in front of a dark board; material `<b>_sign`). All sit on y = 0 with no slab (add a pavement or lot yourself). Walls are real (windows/doors are true niches 0.2-0.3 m deep, glass recessed 8-12 cm, sills, lintels, trim stands off the wall by 2 cm or more), no coplanar overlaps (checked by a scanner in `bld_lib.py` for every model: 0 same-facing and 0 back-to-back overlaps).
 
 **Collision**: use a `BoxShape3D` of the footprint W (x) x D (z) and height H from the table, centred at (0, H/2, 0). Extras that stick out of the box (porch, terrace, ramp, flag pole...) are listed in the notes: add a second box if you need them solid. Roofs with overhangs stick out about 0.4-0.6 m beyond W x D.
 
@@ -255,21 +255,21 @@ Not made from the wish list: a separate `community_hall` (`library_small` is the
 
 ### Houses and street props, 2026-12-16
 - **Detached houses** (`assets/models/buildings/house_a/b/c.glb`, wrapper scenes `scenes/buildings/fill/house_*.tscn`, collider = one box, roughly sized): `house_a` brick, gable along the street, porch, chimney (10 x 8.6 m body + 1.8 m porch, 1390 tris);
-  `house_b` sage siding, gable end to the street, bay window (8.2 x 10.4, 1244 tris); `house_c` peach bungalow, hip roof, porch (11 x 7.6 + 1.6 porch, 770 tris). Front = +Z. Source: `RAW/WarehouseSim/blender_scripts/houses.py`.
+  `house_b` sage siding, gable end to the street, bay window (8.2 x 10.4, 1244 tris); `house_c` peach bungalow, hip roof, porch (11 x 7.6 + 1.6 porch, 770 tris). Front = +Z. Source: `RAW/Phantoss/blender_scripts/houses.py`.
 - **Street props**: wrapper scenes `scenes/props/street/<model>.tscn` for the 47 free models of `assets/models/street/` (credits: docs/CREDITS.md) and the earlier props (traffic light, hydrant, ATM, bus stop, phone booth, gas station,
   pizzeria, tobacco kiosk, theatre front, pigeon). Each is the model + a few box colliders (cars: one box, 85 % of the height; trees: a trunk box; poles and signs: a thin box; the gas station: only the shop block; the pigeon has none).
   The colliders are rough on purpose: adjust them in the editor.
 
 ## Apartment shell and cars, 2026-12-16
-- `assets/models/buildings/apartment_shell.glb` (2774 tris, source `RAW/WarehouseSim/blender_scripts/apartments.py`): exterior of the two walk-in apartment
+- `assets/models/buildings/apartment_shell.glb` (2774 tris, source `RAW/Phantoss/blender_scripts/apartments.py`): exterior of the two walk-in apartment
   blocks. Materials ending `_wall` are recoloured by `ApartmentFacade`.
 - `assets/models/vehicles/car_sedan.glb` (about 1260 tris, 4.5 x 1.82 m), `car_suv.glb` (about 1660 tris, 4.6 x 1.96 m), `car_wheel_sedan.glb`,
-  `car_wheel_suv.glb`, `car_steering_wheel.glb`; source `RAW/WarehouseSim/blender_scripts/cars.py`. Nose towards -z, origin on the ground between the
+  `car_wheel_suv.glb`, `car_steering_wheel.glb`; source `RAW/Phantoss/blender_scripts/cars.py`. Nose towards -z, origin on the ground between the
   axles. Materials ending `_paint` take the car's `paint`; `_headlight` / `_taillight` glow. To replace a model keep those endings and the wheel positions.
 
 ## Town buildings, 2026-12-15 (shops)
 
-Exterior + interior-skin shells for the 15 enterable town buildings (`assets/models/buildings/<name>_shell.glb`, sources `RAW/WarehouseSim/<name>_shell.blend`, built by the scripts in `RAW/WarehouseSim/blender_scripts/` - `shelllib.py`, `shopkit.py`, `flatshop.py`, `roofs.py`, one `<name>.py` per building, `convert_scene.py`). Each shell replaces the old plain BoxMesh walls/plinth/cornice/mullions/sills/roof/parapet/awning/sign board of the scene; it is added as the child node `Shell` (instance of the glb) of the building scene `scenes/buildings/town/<Name>.tscn` (diner: `scenes/buildings/waffle_diner.tscn`). The scenes keep every StaticBody/collision shape, SwingDoor, glass/shutter slab, label, interior object, light and marker (Clinic `WakeSpot`, Bank vault); only the visual meshes of the wall pieces were removed, so footprints, doors and openings are exactly as before.
+Exterior + interior-skin shells for the 15 enterable town buildings (`assets/models/buildings/<name>_shell.glb`, sources `RAW/Phantoss/<name>_shell.blend`, built by the scripts in `RAW/Phantoss/blender_scripts/` - `shelllib.py`, `shopkit.py`, `flatshop.py`, `roofs.py`, one `<name>.py` per building, `convert_scene.py`). Each shell replaces the old plain BoxMesh walls/plinth/cornice/mullions/sills/roof/parapet/awning/sign board of the scene; it is added as the child node `Shell` (instance of the glb) of the building scene `scenes/buildings/town/<Name>.tscn` (diner: `scenes/buildings/waffle_diner.tscn`). The scenes keep every StaticBody/collision shape, SwingDoor, glass/shutter slab, label, interior object, light and marker (Clinic `WakeSpot`, Bank vault); only the visual meshes of the wall pieces were removed, so footprints, doors and openings are exactly as before.
 
 Common: 1 unit = 1 m, origin at the centre of the footprint at floor level (building local, front = +Z, the glb carries the front on +Z). Walls 0.25 thick with real openings and reveals; the inner faces form the interior wall (material `<name>_inner`, same colour as the old room walls). Two mesh objects per file: `shell` (walls, trim, frames, awnings, sign panel, ...) and `roof` (roof deck only, material `<name>_roof`). Materials: `<name>_wall`, `_inner`, `_trim`, `_roof`, `_frame`, `_dark`, `_awning`, `_awning2`, `_slat` (shutter slats), plus `_stone` (bank, hardware, church), `_chim` (pub), `_band` (diner), `_stained` (church). No glass mesh: the window glass is still the scene's own glass slab (`Walls/Window*`), shutters of the closed shops are the scene's dark boxes with slats added in the shell. Colour materials only, flat shading, no textures. The sign text is the scene's `Sign` label (paper_label.gd) sitting on the sign panel of the shell (Bank: on the portico slab).
 
@@ -301,7 +301,7 @@ Checks done in Blender (`shelllib.Shell.check`): no same-facing overlapping copl
 - A shop's sign is only the text (plain `Label3D`, no `PaperLabel`): the sign board is part of the shell.
 - Boxes that cross (crosses, crossbars, wall corners) are cut so that only one of them fills the crossing. The diner's counter top is one `CSGPolygon3D`, not a row of boxes.
 - `ShopStand` / `ShopBasket` space their goods by the goods' size and put out fewer if they do not fit.
-- The shop builders read the original shop layouts from `RAW/WarehouseSim/blender_scripts/shop_sources/`.
+- The shop builders read the original shop layouts from `RAW/Phantoss/blender_scripts/shop_sources/`.
 
 The same day in the fill buildings (`civic.py`, `misc.py`, `sheds.py`): the community hall's columns end inside the roof slab instead of poking through it, the chapel tower has a back wall above the nave roof, and the sheds have a flashing strip under each gable (the flat gable and the ribbed wall left a slit).
 
@@ -324,17 +324,17 @@ Map icons (`assets/icons/map/*.svg`, 37 white-on-colour drawings) are original; 
 | `assets/models/signs/pizzeria.glb` | `signs.py` | "Mario's Pizza" sign (arch, script lettering) |
 | `cafe.glb`, `diner_small.glb`, `library_small.glb`, `auto_repair.glb`, `fire_station.glb` | `cafe.py`, `shops_misc.py`, `civic.py`, `garages.py`, `fire_station.py` | re-exported with a real doorway instead of the blind door niche, plus inner walls, floor and ceiling (`interior.room`) |
 | (helper) | `interior.py` | `room(M, W, D, H, T, front=[(s0, s1, height)])`; matching Godot side is `BuildingShell` |
-| `assets/models/props/nav_arrow.glb` | `nav_arrow.py` | the flat 3D guide arrow of timed jobs (white rim + orange face, 1.6 x 1.8 m, tip towards -Z), shown by `DeliveryGuide` |
+| `assets/models/props/nav_arrow.glb` | `nav_arrow_3d.py` | the 3D guide arrow (thick, bevelled, green and about half transparent: light green top, dark green sides, pale bevel, 1.3 x 2.0 x 0.4 m, 192 tris, tip towards -Z), shown in a HUD viewport by the `Navigation` autoload for every pointer (jobs, the tutorial, your own map point). The older flat arrow is `nav_arrow.py` / `nav_arrow_v1.py` |
 | `assets/models/items/pizza.glb`, `pizza_box.glb` | `pizza_items.py` | a whole pizza (the meal Mario sells) and the closed pizza box of the delivery job (items; `data/items/pizza.tres`, `pizza_box.tres`) |
-| `assets/models/props/trafficsigns.glb` | `RAW/WarehouseSim/trafficsigns.blend` (by hand) | nine traffic signs with poles, textures embedded (Godot extracted them next to it as `trafficsigns_*.png/jpg`); shown by `TrafficSign`. Textures from the `traffic-sign-boards-collection` pack in Downloads: CHECK ITS LICENCE before publishing |
-| `assets/models/human_female.glb` | `RAW/WarehouseSim/human_female_slim.blend` (made by `blender_scripts/femalize.py` from your `human_female.blend`) | slimmer body on the SAME 18-bone armature, same 3 meshes (`upperbody`, `arms`, `lowerbody`), same vertex order and UVs as `human_male.glb`, so every animation and every texture layer works on it unchanged; import settings copied from the male (same humanoid bone map). Worn by every person whose `CharacterLook.body` is `female` (`HumanModel` picks it) |
-| `assets/models/props/boulders_single.glb`, `boulders_group.glb` | yours (copied from `RAW/WarehouseSim/props`; re-export over these copies) | one boulder (2.2 x 3.3 m) and a cluster (6 x 10 m), no material; `BorderBoulders` colours them and lines the map edge |
+| `assets/models/props/trafficsigns.glb` | `RAW/Phantoss/trafficsigns.blend` (by hand) | nine traffic signs with poles, textures embedded (Godot extracted them next to it as `trafficsigns_*.png/jpg`); shown by `TrafficSign`. Textures from the `traffic-sign-boards-collection` pack in Downloads: CHECK ITS LICENCE before publishing |
+| `assets/models/human_female.glb` | `RAW/Phantoss/human_female_slim.blend` (made by `blender_scripts/femalize.py` from your `human_female.blend`) | slimmer body on the SAME 18-bone armature, same 3 meshes (`upperbody`, `arms`, `lowerbody`), same vertex order and UVs as `human_male.glb`, so every animation and every texture layer works on it unchanged; import settings copied from the male (same humanoid bone map). Worn by every person whose `CharacterLook.body` is `female` (`HumanModel` picks it) |
+| `assets/models/props/boulders_single.glb`, `boulders_group.glb` | yours (copied from `RAW/Phantoss/props`; re-export over these copies) | one boulder (2.2 x 3.3 m) and a cluster (6 x 10 m), no material; `BorderBoulders` colours them and lines the map edge |
 | `assets/models/props/cliff_lookout.glb`, `cliff_a.glb`, `cliff_b.glb`, `cliff_c.glb` | `cliffs.py` (in the look of your `cliff.blend`) | the drivable lookout and three plain cliffs, real size, materials `Grass` and `Dirt` (the game swaps in its own); shapes and heights are tables at the top of the script |
 
 ## Sports shop building and props (2026-12-22)
 
 Vertex coloured, materials swapped in the `.import` files: `painted` -> `assets/materials/painted.tres`, `glass` ->
-`shop_glass.tres`, `glow` (lamp bulbs, screens) -> `shop_glow.tres`. Sources in `RAW/WarehouseSim/blender_scripts/`:
+`shop_glass.tres`, `glow` (lamp bulbs, screens) -> `shop_glow.tres`. Sources in `RAW/Phantoss/blender_scripts/`:
 
 | Script | Makes | Run |
 |---|---|---|
@@ -351,7 +351,7 @@ lamp, duct, pennants, shop door, and for the street: A-frame board, planter, bik
 
 ## Pizzeria building and props (2026-12-22)
 
-Sources in `RAW/WarehouseSim/blender_scripts/` (same kit and material names as the sports shop props):
+Sources in `RAW/Phantoss/blender_scripts/` (same kit and material names as the sports shop props):
 
 | Script | Makes | Run |
 |---|---|---|
@@ -364,7 +364,7 @@ The front door and the bench, planters, chalkboard, lanterns, bike rack, crates 
 
 ## Diner and shop fittings (2026-12-22)
 
-Sources in `RAW/WarehouseSim/blender_scripts/`; the shelves and props are all made by script, so edit the script and re-run.
+Sources in `RAW/Phantoss/blender_scripts/`; the shelves and props are all made by script, so edit the script and re-run.
 
 | Script | Makes | Run |
 |---|---|---|
@@ -389,7 +389,7 @@ All names and posters are made up.
 
 ## Cool Kids event and head accessories (2026-12-22)
 
-Sources in `RAW/WarehouseSim/blender_scripts/` (same kit and material names as the sports shop props):
+Sources in `RAW/Phantoss/blender_scripts/` (same kit and material names as the sports shop props):
 
 | Script | Makes | Run |
 |---|---|---|
@@ -398,11 +398,11 @@ Sources in `RAW/WarehouseSim/blender_scripts/` (same kit and material names as t
 | `hats.py` | `assets/models/accessories/hat_*.glb` | `blender -b --python hats.py -- <project dir>` |
 
 The BMX and skateboard posters in the sports shop are cut from your two pictures (`shop_art.py`); your originals are kept in
-`RAW/WarehouseSim/poster_sources/`.
+`RAW/Phantoss/poster_sources/`.
 
 ## Street props and street marks (2026-12-22)
 
-- Models: `RAW/WarehouseSim/blender_scripts/street_props.py` -> `assets/models/street/` (post_box, news_box,
+- Models: `RAW/Phantoss/blender_scripts/street_props.py` -> `assets/models/street/` (post_box, news_box,
   parking_meter, utility_cabinet, trash_bags, tree_pit, name_post, roadworks, pallets, street_tree_leafy_a/b) and
   `guy_anchor.py` -> `guy_anchor.glb`. Scenes in `scenes/props/street/`.
 - Pictures: `street_art.py` -> `assets/textures/street/` (seals, patch, oil, damp, drain, plate, cracks, gum, slab,
@@ -412,3 +412,37 @@ The BMX and skateboard posters in the sports shop are cut from your two pictures
 ## Rusty bicycle and the low globe (2026-12-23)
 - `scenes/props/bike_rusty.tscn` uses the bicycle model with its green and iron materials replaced in code (`RustyBike`: orange-brown rust with darker patches, a dull frame); no new Blender file.
 - `assets/models/street/roundabout_globe.glb` (`roundabout_globe.py`): the top of a huge globe, 2.7 m across at the foot and 1 m high, inside the ring of kerb stones, with a brass band at the foot. Africa and Europe face the warehouse end.
+
+## Ambulance and venue props (2026-12-24)
+- `ambulance.py` -> `assets/models/vehicles/car_ambulance.glb`: a van body with rounded roof corners, a cab-over fairing, a blue Star of Life
+  and "AMBULANCE" block letters on both sides, belt stripes, side and rear doors with windows, red/yellow rear chevrons, step and bumper bar, roof
+  vent, aerial, a big light bar (materials `beacon_red`/`beacon_blue` still flash in `car.gd`) and a push bar with wig-wag lights. The scene and
+  its collision are unchanged. The old model is kept as `ambulance_v1.py`.
+- `venue_props.py` -> `assets/models/venues/`: the pub, post office, barber and church furniture (46 models, listed in `MAKE` at the bottom).
+  Wall pieces have their back at z = 0; hanging pieces have their lowest point at y = 0. Pairs: `pub_pendant` / `pub_pendant_long`.
+
+## Starlit Curios (2026-12-24)
+- `mystic_shell.py` -> `assets/models/buildings/mystic_shell.glb`: the octagonal cottage (faces numbered by `sin 45k, cos 45k`; face 0 holds the door
+  and faces +z). Inner faces and the roof lining are flipped on purpose (shared materials cull back faces).
+- `mystic_props.py` -> `assets/models/mystic/` (35 models; `cord.glb` is a 1 m cord to scale in y for hanging things). Wall pieces have their back at
+  z = 0, hanging pieces their lowest point at y = 0. The `.glb.import` files map the materials to the shared ones (chrome, glass, glow, painted),
+  or the models come out white.
+- `signs.py`: new `mystic` sign (crescent, "Starlit Curios", "FORTUNES & CURIOSITIES").
+- Vine cards are textures, not models: `assets/textures/vines/` (made by a small Pillow script; edit the PNGs freely), `scenes/props/vines/`.
+- Forest card: `assets/textures/trees/pine_card.png`, the side view of `tree2.glb` (480 x 800 px for 4.8 x 8 m).
+- `hats.py`: `hat_straw.glb` (the farmer's straw hat: ringed crown, band, wide drooping brim with a bound edge, a wheat ear in the band) and
+  `straw_stalk.glb` (the wheat between his teeth; origin = the end in his mouth). Their `.glb.import` files map the shared materials like the other hats.
+- `hammock.py` -> `assets/models/props/hammock.glb`: striped canvas hammock slung between two trees (the rope ends wrap round trunks at x = +-2.5; the trees are scene instances, not part of the
+  model), rolled blanket pillow at -x, a stool and
+  a jug on the +z side. Origin on the ground in the middle; the cloth's lowest point is y = 0.62.
+
+- `intro_props.py` (built with signkit; run `blender -b --python intro_props.py`): `props/phantoss_box.glb` (the PHANTOSS medicine carton, 7.4 x 11.5 x 3 cm:
+  indigo with a violet moon-and-stars panel, a teal name band, small print; front +Z, origin in the middle of the back, 3.2k tris) and `items/apartment_key.glb`
+  (a brass key with a red tag marked 3, lying flat, 9 cm long, 0.4k tris).
+
+## Homes and yards (2026-12-24)
+- `home_props.py` -> `assets/models/home/` (46 models: garden, doorstep, balcony, children's, storage and farm things; the list is the `@prop`
+  functions). Run `blender -b --python home_props.py -- <out dir> [names]`, then copy the glb files over. Two-sided sheets are added twice.
+- `home_trim.py` -> `assets/models/home/trim_*.glb`: the wall fittings of one building type each, in the building's own coordinates.
+- `signs.py`: `shed_a` "Bolt & Barrel Freight", `shed_b` "Frosty Bros Cold Store".
+- The `.glb.import` files map the materials to the shared ones, as in the other prop folders.

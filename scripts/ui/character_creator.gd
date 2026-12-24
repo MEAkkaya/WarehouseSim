@@ -367,6 +367,8 @@ func _build_hat_page() -> Control:
 	box.add_child(none)
 	_hat_buttons = {&"": none}
 	for item in HeadAccessories.LIST:
+		if item.get("hidden", false):
+			continue   # (somebody else's hat, like the farmer's)
 		var open := HeadAccessories.is_unlocked(item.id)
 		var title: String = item.name
 		if not open:

@@ -21,6 +21,7 @@ radius = 0.4
 floor_snap_length = 0.25
 script = ExtResource("car")
 display_name = "ambulance"
+person_damage = 4.5
 chase_distance = 7.6
 chase_height = 2.4
 chase_view = true

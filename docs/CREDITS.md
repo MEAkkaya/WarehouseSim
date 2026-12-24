@@ -3,8 +3,8 @@
 Everything below is CC0 1.0 (public domain dedication). Credit is not required but given anyway. Each asset was
 restyled in Blender to the game's flat low-poly look: textures removed, colours snapped to the game's palette
 (the colours of the apartment block / town buildings), scale in metres, origin on the ground, front = -Y,
-duplicate / hidden / coplanar faces removed, flat shading. Sources of the restyle are in `RAW/WarehouseSim/*.blend`,
-scripts in `RAW/WarehouseSim/blender_scripts/assets_*.py`.
+duplicate / hidden / coplanar faces removed, flat shading. Sources of the restyle are in `RAW/Phantoss/*.blend`,
+scripts in `RAW/Phantoss/blender_scripts/assets_*.py`.
 
 | Output file(s) in `assets/models/street/` | Original asset | Author | Source (licence checked on the page / in the pack's License.txt) | Changes |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@ Blender (a script, `blender_scripts/assets_proc.py`): `school_bus`, `fence_picke
 
 ## Fonts (SIL Open Font License 1.1)
 Used only to build the 3D lettering of the sign models (the font files are not shipped with the game). From
-https://github.com/google/fonts (`ofl/` folder); the files and their licences are in `RAW/WarehouseSim/fonts/`.
+https://github.com/google/fonts (`ofl/` folder); the files and their licences are in `RAW/Phantoss/fonts/`.
 Lilita One, Bebas Neue, Alfa Slab One, Pacifico, Rye.
 
 ## Looked at and rejected

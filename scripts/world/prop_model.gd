@@ -2,7 +2,7 @@
 class_name PropModel
 extends RefCounted
 ## The Blender models of the objects that the game places from code (assets/models/baked/; built by
-## RAW/WarehouseSim/blender_scripts/codeprops.py). Models stand on their own origin, front = +z.
+## RAW/Phantoss/blender_scripts/codeprops.py). Models stand on their own origin, front = +z.
 ##
 ## A material called "tint" in a model takes the colour given to `tint` (and "shade" a darker one), so that
 ## one model serves things that differ only in colour.

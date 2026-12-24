@@ -6,7 +6,7 @@ extends Node3D
 ## box over the whole thing) and you can walk in through the door.
 ##
 ## The local frame is the one of the Blender shells: the origin is the middle of the footprint on the floor, the FRONT is +z.
-## Make the model with the same size, wall thickness and doors (see RAW/WarehouseSim/blender_scripts/interior.py).
+## Make the model with the same size, wall thickness and doors (see RAW/Phantoss/blender_scripts/interior.py).
 ## Everything is built when the scene loads (and in the editor when you change a number); nothing is saved in the scene.
 
 ## Outside size of the footprint (x = width, y = depth) in metres.

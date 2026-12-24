@@ -62,6 +62,7 @@ const LIST: Array[Dictionary] = [
 	{"name": "Car park", "icon": "parking", "color": ROAD, "zoom": 1.7, "node": "Town/Props/ParkingLot"},
 	{"name": "Motel", "icon": "bed", "color": SHOP, "zoom": 1.7, "node": "Town/Buildings/FillTown/Motel1"},
 	{"name": "Auto repair", "icon": "wrench", "color": ROAD, "zoom": 1.7, "node": "Town/Buildings/FillTown/AutoRepair1"},
+	{"name": "Starlit Curios", "icon": "crystal", "color": NIGHT, "zoom": 1.7, "node": "Town/Buildings/Outskirts/MysticShop"},
 	{"name": "Cafe", "icon": "cafe", "color": FOOD, "zoom": 1.7, "node": "Town/Buildings/Fill/Cafe1"},
 	{"name": "Corner shop", "icon": "shop", "color": SHOP, "zoom": 2.2, "node": "Town/Buildings/Fill/CornerShop1"},
 	{"name": "Small library", "icon": "library", "color": CIVIC, "zoom": 2.2, "node": "Town/Buildings/Fill/LibrarySmall1"},

@@ -9,6 +9,8 @@ const LIST: Array[Dictionary] = [
 	{"id": &"bonnet", "name": "Bonnet", "model": "res://assets/models/accessories/hat_bonnet.glb", "unlock": &"fish"},
 	{"id": &"cone", "name": "Traffic cone", "model": "res://assets/models/accessories/hat_cone.glb", "unlock": &"smash_10"},
 	{"id": &"helmet", "name": "Skate helmet", "model": "res://assets/models/accessories/hat_helmet.glb", "unlock": &"cool_kid"},
+	# the old farmer's hat: worn by him alone, not offered in the creator (`hidden`) and with nothing to unlock
+	{"id": &"straw", "name": "Straw hat", "model": "res://assets/models/accessories/hat_straw.glb", "unlock": &"", "hidden": true},
 ]
 
 ## Where the crown is from the head bone (the bone's rest has no turn): x, y, z and the size, per body.

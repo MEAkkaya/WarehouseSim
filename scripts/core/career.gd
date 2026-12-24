@@ -278,7 +278,7 @@ func _recompute_perks() -> void:
 ## Sleeping at home: time passes, tiredness goes according to the best bed.
 func sleep_for(hours: float) -> void:
 	GameState.advance_hours(hours)
-	GameState.rest(sleep_restore)
+	GameState.sleep_off(sleep_restore)
 	GameState.restore_energy(GameState.max_energy)
 	GameState.heal(GameState.max_health)
 

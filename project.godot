@@ -10,8 +10,10 @@ config_version=5
 
 [application]
 
-config/name="WarehouseSimulator"
+config/name="PHANTOSS"
 run/main_scene="res://scenes/ui/main_menu.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="WarehouseSimulator"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -31,6 +33,8 @@ Quests="*res://scripts/core/quests.gd"
 Messages="*res://scripts/core/messages.gd"
 Contacts="*res://scripts/core/contacts.gd"
 HomeStorage="*res://scripts/core/home_storage.gd"
+Navigation="*res://scripts/core/navigation.gd"
+Tutorial="*res://scripts/core/tutorial.gd"
 Graphics="*res://scripts/core/graphics.gd"
 
 [display]
@@ -179,6 +183,7 @@ eat={
 3d_physics/layer_5="ragdoll"
 3d_physics/layer_6="debris"
 3d_physics/layer_7="wires"
+3d_physics/layer_8="doorstep"
 
 [physics]
 

@@ -6,7 +6,7 @@ extends Node
 
 ## key -> number. Keys used: shifts_worked, hours_worked, orders_correct, orders_wrong,
 ## money_earned, rent_paid, best_multiplier, best_employee_days, times_caught,
-## times_passed_out, times_knocked_out, trash_fished, trash_handed_in, trash_money, gambles, gambled_wagered, gambled_won, dances,
+## times_tired, times_knocked_out, trash_fished, trash_handed_in, trash_money, gambles, gambled_wagered, gambled_won, dances,
 ## drinks, snacks, play_seconds.
 ## A counter went up (see add).
 signal counted(key: StringName)
@@ -16,7 +16,9 @@ var counters: Dictionary = {}
 
 func _ready() -> void:
 	GameState.payout_made.connect(func(amount: int, _m: float) -> void: add(&"money_earned", amount))
-	GameState.passed_out.connect(func() -> void: add(&"times_passed_out"))
+	GameState.tired_changed.connect(func(on: bool) -> void:
+		if on:
+			add(&"times_tired"))
 	GameState.knocked_out.connect(func(_r: String) -> void: add(&"times_knocked_out"))
 	GameState.shift_changed.connect(func(on: bool) -> void:
 		if on:
@@ -76,8 +78,8 @@ func get_text() -> String:
 	lines.append("Earned at work: $%d" % int(get_value(&"money_earned")))
 	lines.append("Best employee: %d x   Trucks loaded: %d" % [int(get_value(&"best_employee_days")), int(get_value(&"trucks_loaded"))])
 	lines.append("")
-	lines.append("Caught: %d   Passed out: %d   Knocked out: %d" % [
-			int(get_value(&"times_caught")), int(get_value(&"times_passed_out")), int(get_value(&"times_knocked_out"))])
+	lines.append("Caught: %d   Got tired: %d   Knocked out: %d" % [
+			int(get_value(&"times_caught")), int(get_value(&"times_tired")), int(get_value(&"times_knocked_out"))])
 	lines.append("Gambling: %d bets, $%d staked, $%d won back" % [
 			int(get_value(&"gambles")), int(get_value(&"gambled_wagered")), int(get_value(&"gambled_won"))])
 	lines.append("Fishing: %d pieces pulled out, %d handed in for $%d" % [

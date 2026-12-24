@@ -62,7 +62,7 @@ func _define_all() -> void:
 	_add(g[1], &"best_employee", "Employee of the day", "Be the best employee of a day.", &"best_employee_days")
 	_add(g[1], &"load_truck", "Heavy lifting", "Load a truck.", &"trucks_loaded")
 	_add(g[1], &"caught", "Busted", "Get caught by a supervisor.", &"times_caught")
-	_add(g[1], &"pass_out", "Lights out", "Pass out from exhaustion.", &"times_passed_out")
+	_add(g[1], &"tired", "Running on fumes", "Stay up until you are tired.", &"times_tired")
 	_add_event_entries()
 	# Fighting
 	_add(g[2], &"punch", "Hands up", "Punch someone.", &"punches_landed")
@@ -192,7 +192,7 @@ func load_save_data(data: Dictionary) -> void:
 	_unlocked.clear()
 	_new.clear()
 	for id in data.get("unlocked", []):
-		_unlocked[StringName(id)] = true
+		_unlocked[&"tired" if id == "pass_out" else StringName(id)] = true   # (older saves: "pass_out")
 	for id in data.get("new", []):
 		_new[StringName(id)] = true
 	for key in _by_stat:

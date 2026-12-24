@@ -14,6 +14,8 @@ var item: ItemData = null
 
 ## The collider of an item is at least this thick in every direction, in metres.
 const MIN_THICKNESS := 0.05
+## What loose things lie on: the world, and the doorsteps of the houses (those only stop things, not people: see `Doorstep` in the house scenes).
+const SOLID_MASK := 1 | 128
 ## A thrown skateboard (an item with a `vehicle_scene`): it tumbles like any object and may land on its wheels, on its back or on
 ## its side. Lying still wheels down it becomes the rideable vehicle again; any other way up it stays an item: pick it up and place it.
 var turns_into_vehicle: bool = false
@@ -32,6 +34,7 @@ func setup(p_item: ItemData, p_shelf: Shelf = null, frozen_in_place: bool = true
 	mass = maxf(0.05, item.weight)
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = frozen_in_place
+	collision_mask = SOLID_MASK
 	gravity_scale = GameState.gravity_scale
 	# Thrown items are fast and small: without continuous collision detection a bar thrown
 	# at 15 m/s moves more than a wall is thick in one physics step and slips through it.
@@ -91,6 +94,17 @@ static func spawn_loose(p_item: ItemData, parent: Node, at: Vector3, velocity: V
 	world_item.global_position = at
 	world_item.linear_velocity = velocity
 	return world_item
+
+
+## Somebody of the town takes it in (a delivered pizza): it cannot be picked up any more and is gone a moment later.
+func take_in(after: float = 1.5) -> void:
+	remove_from_group("world_items")
+	freeze = true
+	collision_layer = 0
+	set_physics_process(false)
+	var tween := create_tween()
+	tween.tween_interval(after)
+	tween.tween_callback(queue_free)
 
 
 ## Makes the item a free physics body (it falls from where it is).

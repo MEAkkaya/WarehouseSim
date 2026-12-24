@@ -26,7 +26,7 @@ const SHOE_COLORS: Array[Color] = [
 ## First names that get the female body (everybody else the male one): town folk are named from a list, the shopkeepers by hand.
 ## Any word of a name counts, so "Nurse Odile" and "Coach Dee" work.
 const FEMALE_NAMES: PackedStringArray = ["Ada", "Cleo", "Edda", "Hana", "Lena", "Nia", "Pia", "Rhea", "Tess", "Uma", "Xena", "Bea",
-		"Dot", "Fay", "Isla", "Jo", "Mae", "Wren", "Rosa", "Patty", "Nora", "Marge", "Ines", "Edith", "Odile", "Dee"]
+		"Dot", "Fay", "Isla", "Jo", "Mae", "Wren", "Rosa", "Patty", "Nora", "Marge", "Ines", "Edith", "Odile", "Dee", "Odalys", "Madame"]
 
 ## The first names of the town's people (TownFolk, the paramedics, the passers-by), the common ones in the USA and England in the 2000s and 2010s;
 ## a person gets the body of the list their first name is in.
@@ -116,7 +116,8 @@ static func _scan(layer: StringName) -> Array[String]:
 	for file in dir.get_files():
 		# (an exported game lists "name.png.import" / "name.png.remap" instead of the png)
 		var stem := file.trim_suffix(".import").trim_suffix(".remap")
-		if stem.ends_with(".png") and not found.has(stem.get_basename()):
+		# ("npc_..." textures are drawn for one particular person: the farmer. Not offered, not handed out at random.)
+		if stem.ends_with(".png") and not stem.begins_with("npc_") and not found.has(stem.get_basename()):
 			found.append(stem.get_basename())
 	found.sort()
 	return found

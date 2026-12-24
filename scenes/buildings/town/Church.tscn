@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/props/swing_door.gd" id="swing_door"]
 [ext_resource type="PackedScene" path="res://assets/models/buildings/church_shell.glb" id="shell_glb"]
@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://scenes/props/shop/bench.tscn" id="fit4"]
 [ext_resource type="PackedScene" path="res://scenes/props/decals/leak.tscn" id="fit5"]
 [ext_resource type="PackedScene" path="res://scenes/props/decals/grime.tscn" id="fit6"]
+[ext_resource type="Script" path="res://scripts/props/interior_prop.gd" id="dress_ip"]
+[ext_resource type="PackedScene" path="res://scenes/props/venues/church_chancel.tscn" id="dress_scn_ChurchChancel"]
 
 [sub_resource type="StandardMaterial3D" id="M_floor"]
 albedo_color = Color(0.74, 0.7, 0.64, 1)
@@ -176,6 +178,162 @@ locked_text = "Closed"
 
 [node name="Interior" type="Node3D" parent="."]
 
+[node name="Dress_ChurchChancel" parent="Interior" instance=ExtResource("dress_scn_ChurchChancel")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0, -6.650)
+
+[node name="Dress_ChurchAltar" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0, -7.350)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_altar.glb"
+lift = 0.375
+
+[node name="Dress_ChurchCross" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0, -8.215)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_cross.glb"
+solid = false
+lift = 4.450
+
+[node name="Dress_ChurchPulpit" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -3.040, 0, -5.590)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pulpit.glb"
+collider_fit = 0.8
+lift = 0.375
+
+[node name="Dress_ChurchLectern" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.000, 0, -5.800)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_lectern.glb"
+collider_fit = 0.8
+lift = 0.375
+
+[node name="Dress_ChurchOrgan" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 3.450, 0, -2.200)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_organ.glb"
+
+[node name="Dress_ChurchPew" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.550, 0, -2.515)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pew.glb"
+
+[node name="Dress_ChurchPew2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.550, 0, -2.515)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pew.glb"
+
+[node name="Dress_ChurchPew3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.550, 0, -0.865)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pew.glb"
+
+[node name="Dress_ChurchPew4" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.550, 0, -0.865)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pew.glb"
+
+[node name="Dress_ChurchPew5" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.550, 0, 0.785)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pew.glb"
+
+[node name="Dress_ChurchPew6" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.550, 0, 0.785)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pew.glb"
+
+[node name="Dress_ChurchPew7" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.550, 0, 2.435)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pew.glb"
+
+[node name="Dress_ChurchPew8" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.550, 0, 2.435)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pew.glb"
+
+[node name="Dress_ChurchPew9" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.550, 0, 4.085)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pew.glb"
+
+[node name="Dress_ChurchPew10" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.550, 0, 4.085)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_pew.glb"
+
+[node name="Dress_ChurchFont" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.300, 0, 7.000)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_font.glb"
+collider_fit = 0.9
+
+[node name="Dress_ChurchCandleStand" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -3.400, 0, -3.675)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_candle_stand.glb"
+collider_fit = 0.8
+
+[node name="Dress_ChurchCandleStand2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.400, 0, -3.675)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_candle_stand.glb"
+collider_fit = 0.8
+
+[node name="Dress_ChurchCandleStand3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.300, 0, 5.625)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_candle_stand.glb"
+collider_fit = 0.8
+
+[node name="Dress_ChurchHymnBoard" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 4.195, 0, -4.300)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_hymn_board.glb"
+solid = false
+lift = 3.150
+
+[node name="Dress_ChurchBanner" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.400, 0, -8.250)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_banner.glb"
+solid = false
+lift = 1.100
+
+[node name="Dress_ChurchBanner2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.400, 0, -8.250)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_banner.glb"
+solid = false
+lift = 1.100
+
+[node name="Dress_ChurchChandelier" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0, -1.500)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_chandelier.glb"
+solid = false
+lift = 3.900
+
+[node name="Dress_ChurchChandelier2" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0, 2.500)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_chandelier.glb"
+solid = false
+lift = 3.900
+
+[node name="Dress_ChurchChandelier3" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0, 6.400)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_chandelier.glb"
+solid = false
+lift = 3.900
+
+[node name="Dress_ChurchConfessional" type="StaticBody3D" parent="Interior"]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -3.635, 0, 6.300)
+script = ExtResource("dress_ip")
+model_path = "res://assets/models/venues/church_confessional.glb"
+
 [node name="Tower" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.1, 7.325)
 
@@ -220,3 +378,50 @@ size = Vector3(1, 0.24, 2.4)
 [node name="Grime" parent="Outside" instance=ExtResource("fit6")]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 4, 0.5, 8.5)
 size = Vector3(2.8, 0.24, 1)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Lamp1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 4.5, -6.0)
+light_color = Color(1, 0.88, 0.66, 1)
+light_energy = 1.7
+omni_range = 8.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 4.5, -2.0)
+light_color = Color(1, 0.88, 0.66, 1)
+light_energy = 1.7
+omni_range = 8.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 4.5, 2.0)
+light_color = Color(1, 0.88, 0.66, 1)
+light_energy = 1.7
+omni_range = 8.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 4.5, 6.0)
+light_color = Color(1, 0.88, 0.66, 1)
+light_energy = 1.7
+omni_range = 8.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0
+
+[node name="Lamp5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 3.4, -7.6)
+light_color = Color(1, 0.88, 0.66, 1)
+light_energy = 1.7
+omni_range = 8.5
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+distance_fade_length = 8.0

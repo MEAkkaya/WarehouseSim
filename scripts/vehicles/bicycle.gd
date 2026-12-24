@@ -61,7 +61,7 @@ extends Vehicle
 @export var hop_speed_max: float = 4.4           ## ...held down first
 @export var hop_charge_seconds: float = 0.35
 @export var standing_hop: float = 0.7            ## share of the hop from a standstill
-@export var hard_landing_speed: float = 6.0      ## coming down faster than this (m/s) hurts...
+@export var hard_landing_speed: float = 6.0      ## coming down faster than this (m/s) jolts you and slows the bike...
 @export var crash_landing_speed: float = 9.5     ## ...and faster than this throws you off
 @export_group("Feel")
 @export var rain_grip_loss: float = 0.3
@@ -79,7 +79,7 @@ extends Vehicle
 @export_group("Crashing")
 ## The angle between your path and the wall: steeper than this is a crash, flatter is a scrape (90 = straight into it).
 @export_range(10.0, 85.0) var throw_angle_degrees: float = 50.0
-@export var throw_speed: float = 5.5             ## ...and a steep hit only throws you when faster than this (m/s)
+@export var throw_speed: float = 7.5             ## ...and only throws you when you go INTO it faster than this (m/s; 27 km/h)
 @export var scrape_keep: float = 0.92            ## share of the speed along the wall that survives a scrape
 @export var scrape_hurt_speed: float = 2.5       ## hitting INTO the wall faster than this (m/s) costs health
 @export var wall_align_speed: float = 7.0        ## rad/s the bike swings round to lie along the wall
@@ -117,6 +117,7 @@ var _wheel_angle: float = 0.0
 var _crank_angle: float = 0.0
 var _foot_down: float = 1.0    # 1 = stopped with the left foot on the ground
 var _standing: float = 0.0     # 1 = up on the pedals
+var _real_speed: float = 0.0   # how fast it really moved in the last physics tick (m/s, along the ground)
 var _fall_side: float = 0.0    # +1 / -1: thrown over by a crash, lies on that side until you get on again
 var _pose := RiderPose.new()
 var _align_left: float = 0.0   # > 0: swinging round to lie along a wall we scraped
@@ -137,6 +138,8 @@ var _kick: float = 0.0         # a punch of speed to the view
 
 
 func _ready() -> void:
+	person_damage = 1.2
+	lethal_to_people = false
 	super()
 	_skeleton = visual.find_child("Skeleton3D", true, false) as Skeleton3D
 	if _skeleton == null:
@@ -258,6 +261,8 @@ func _drive(delta: float) -> void:
 	_step_up(delta)
 	move_and_slide()
 	_collide(delta, before, forward)
+	var moved := get_real_velocity()
+	_real_speed = Vector2(moved.x, moved.z).length()
 	if rider == null:
 		return
 	if is_on_floor():
@@ -333,7 +338,7 @@ func _touch_down(falling: float, forward: Vector3) -> void:
 		_crash(falling, forward * speed)
 		return
 	if falling > hard_landing_speed:
-		rider.hurt_in_crash((falling - hard_landing_speed) * 5.0)
+		rider.add_shake(clampf(falling * 0.1, 0.3, 0.9), 0.35)   # (a rider is not hurt by a landing: only by being thrown)
 		speed *= 0.8
 	elif falling > 1.5:
 		rider.add_shake(clampf(falling * 0.07, 0.1, 0.4), 0.2)
@@ -494,11 +499,12 @@ func _flat(normal: Vector3) -> Vector3:
 
 ## Ran steeply into something: `impact` m/s into it. Fast enough, you are thrown off; else the bike just stops.
 func _hit_head_on(impact: float, before: float, travel: Vector3, barrier: bool) -> void:
-	if rider != null and not barrier and absf(before) > throw_speed:
+	# (`speed` is what the pedals say; pushing against something you may really be hardly moving)
+	if rider != null and not barrier and minf(impact, _real_speed) > throw_speed:
 		_crash(impact, travel * absf(before))
 		return
 	if rider != null and not barrier and impact > scrape_hurt_speed and _scrape_wait <= 0.0:
-		rider.hurt_in_crash((impact - scrape_hurt_speed) * 2.0)
+		rider.add_shake(clampf(impact * 0.08, 0.2, 0.7), 0.3)
 		_scrape_wait = 0.6
 	speed = 0.0
 
@@ -559,7 +565,7 @@ func _collide(delta: float, before: float, forward: Vector3) -> void:
 	if _scrape_wait <= 0.0:
 		speed = before * sqrt(1.0 - into * into) * scrape_keep
 		if rider != null and not barrier and impact > scrape_hurt_speed:
-			rider.hurt_in_crash(minf((impact - scrape_hurt_speed) * 2.5, 12.0))
+			rider.add_shake(clampf(impact * 0.08, 0.2, 0.7), 0.3)
 		# the jolt rocks the bike away from the wall
 		var side := signf(wall.dot(Vector3(-forward.z, 0.0, forward.x)))
 		_lean_velocity += side * minf(impact * 0.45, 2.2)
