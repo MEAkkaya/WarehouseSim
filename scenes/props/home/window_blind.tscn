@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/home_curtain.gd" id="s"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_blind_roll.glb" id="blind_roll"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_blind_sheet.glb" id="blind_sheet"]
+
+[node name="WindowBlind" type="StaticBody3D"]
+script = ExtResource("s")
+rod = ExtResource("blind_roll")
+drawn = ExtResource("blind_sheet")
+is_blind = true
+aim_size = Vector3(1.26, 1.3, 0.1)
+aim_middle = Vector3(0, -0.62, 0.06)
+

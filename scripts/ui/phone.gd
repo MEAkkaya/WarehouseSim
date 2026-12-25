@@ -744,7 +744,24 @@ func _refresh_contacts() -> void:
 		if person.role != "":
 			var role := _make_label(column, person.role, 13)
 			role.add_theme_color_override("font_color", Color(0.7, 0.74, 0.84))
+		if person.can_call:
+			var button := Button.new()
+			button.text = "Call"
+			button.focus_mode = Control.FOCUS_NONE
+			button.size_flags_horizontal = Control.SIZE_SHRINK_END
+			button.custom_minimum_size = Vector2(84, 30)
+			var id := person.id
+			button.pressed.connect(func() -> void: _call(id))
+			column.add_child(button)
 		_contacts_list.add_child(panel)
+
+
+## Calls somebody from the Contacts app: whoever answers for them in the world (group "phone_lines") does the talking.
+func _call(id: StringName) -> void:
+	for line in get_tree().get_nodes_in_group("phone_lines"):
+		if line.get("phone_id") == id and not _player.busy and not _player.hud.dialogue.is_open:
+			line.call(&"take_call", _player)
+			return
 
 
 ## Rebuilds the message list, newest on top, and the dot on the app's icon.

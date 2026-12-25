@@ -241,6 +241,9 @@ NACTO / local corner radii, rounded to the game's scale): bends at least **15 m*
   half globe of the Earth (`scenes/props/street/roundabout_globe.tscn`, model `roundabout_globe.py`) in place of its arrow signs;
   signs, lights, street trees and furniture were put back on the pavements.
 
+## Changes, 2026-12-25 (Emir's camp)
+- `Town/Props/FarmerCamp` at (231, 125) on the lake's east shore, facing the water: chair, rod, bucket, campfire. The hammock behind it is empty now.
+
 ## Changes, 2026-12-24 (Emir's hammock)
 - `Town/Props/FarmerHammock` at (244, 127), yaw -90 degrees (the cloth runs north-south), on the lake's east shore towards Barn 2. No map icon.
 

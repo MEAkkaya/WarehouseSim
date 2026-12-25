@@ -37,7 +37,7 @@ static func get_tier_chances(rod_tier: int = 0, luck: float = 0.0) -> Array[floa
 	return weights
 
 
-## Picks a catch: {tier, id, heavy}.
+## Picks a catch: {tier, id (with its size, see FishSizes), heavy, length (m, 0 = not a fish)}.
 static func roll(rod_tier: int = 0, luck: float = 0.0) -> Dictionary:
 	var chances := get_tier_chances(rod_tier, luck)
 	var pick := randf()
@@ -55,4 +55,12 @@ static func roll(rod_tier: int = 0, luck: float = 0.0) -> Dictionary:
 	var chosen := matches[0] if fish else matches[1]
 	if ItemCatalog.find(chosen.id) == null:
 		chosen = matches[1 - (0 if fish else 1)]
-	return chosen
+	var caught := chosen.duplicate()
+	var item := ItemCatalog.find(caught.id)
+	caught["length"] = 0.0
+	if item != null and item.sized:
+		item = ItemCatalog.sized(item, FishSizes.roll(item))
+		caught["id"] = String(item.id)
+		caught["length"] = item.length
+		caught["heavy"] = clampf(caught.heavy + 0.12 * log(item.size_factor) / log(2.0), 0.0, 1.0)
+	return caught

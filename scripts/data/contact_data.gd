@@ -7,6 +7,8 @@ extends Resource
 @export var id: StringName
 @export var person_name: String
 @export var role: String = ""                       ## a few words under the name
+## You can call them: a node in the group "phone_lines" with `phone_id` = this id answers (`take_call(player)`, see PizzaCook).
+@export var can_call: bool = false
 @export_group("Gets in touch (leave the stat empty for never)")
 @export var reminder_stat: StringName               ## doing this counts as having helped them, e.g. pizzas_delivered
 @export var reminder_min_days: int = 5              ## they write after this many to...

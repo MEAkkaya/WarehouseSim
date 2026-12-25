@@ -18,7 +18,25 @@ static func get_all() -> Array[ItemData]:
 
 static func find(id: String) -> ItemData:
 	_load()
+	if not _by_id.has(id) and FishSizes.MARK in id:
+		var parts := id.split(FishSizes.MARK)
+		var plain: ItemData = _by_id.get(parts[0])
+		if plain != null and plain.sized and parts[1].is_valid_float():
+			return sized(plain, parts[1].to_float())
 	return _by_id.get(id)
+
+
+## A fish `factor` times its ordinary size (made once, then kept: the same size is always the same object).
+static func sized(item: ItemData, factor: float) -> ItemData:
+	_load()
+	var plain := item.base_item if item.base_item != null else item
+	factor = FishSizes.clamp_factor(plain, factor)
+	if factor <= 1.0:
+		return _by_id.get(String(plain.id), plain)
+	var made := FishSizes.make(plain, factor)
+	if not _by_id.has(String(made.id)):
+		_by_id[String(made.id)] = made
+	return _by_id[String(made.id)]
 
 
 static func _load() -> void:
@@ -31,5 +49,7 @@ static func _load() -> void:
 		if name.ends_with(".tres"):
 			var item := load("res://data/items/" + name) as ItemData
 			if item != null:
+				if item.sized:
+					item = FishSizes.make(item, 1.0)
 				_items.append(item)
 				_by_id[String(item.id)] = item

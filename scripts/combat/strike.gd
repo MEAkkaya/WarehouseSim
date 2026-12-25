@@ -4,15 +4,15 @@ extends RefCounted
 ## "fighters"), cars (dented and worn down) and the light street props a car can smash (signs, bins, cones, bushes...).
 
 
-## Everybody within `reach` metres and `cone` degrees of `forward` (level) from `origin`.
-static func people_in_arc(tree: SceneTree, origin: Vector3, forward: Vector3, reach: float, cone: float) -> Array[Node3D]:
+## Everybody within `reach` metres and `cone` degrees of `forward` (level) from `origin`, at most `height` higher or lower.
+static func people_in_arc(tree: SceneTree, origin: Vector3, forward: Vector3, reach: float, cone: float, height: float = 1.6) -> Array[Node3D]:
 	var found: Array[Node3D] = []
 	for node in tree.get_nodes_in_group("fighters"):
 		var fighter := node as Node3D
 		if fighter == null or not fighter.can_be_hit():
 			continue
 		var to := fighter.global_position - origin
-		if absf(to.y) > 1.6:
+		if absf(to.y) > height:
 			continue
 		to.y = 0.0
 		var distance := to.length()

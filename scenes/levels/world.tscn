@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/animals/juan.tscn" id="an_juan"]
 [ext_resource type="PackedScene" path="res://scenes/animals/wilson.tscn" id="an_wilson"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/apartment_block.tscn" id="apartment_block"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/apartment_home.tscn" id="apartment_home"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/apartment_block_gamble.tscn" id="apartment_gamble"]
 [ext_resource type="PackedScene" uid="uid://eimuj7scnueq" path="res://assets/models/signs/auto_dealer.glb" id="auto_dealer_sign"]
 [ext_resource type="PackedScene" uid="uid://jr2koenx41dl" path="res://assets/models/baked/barn.glb" id="bk_barn"]
@@ -171,6 +172,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/props/street/roundabout_globe.tscn" id="roundabout_globe"]
 [ext_resource type="PackedScene" path="res://scenes/props/farmer_hammock.tscn" id="farmer_hammock"]
+[ext_resource type="PackedScene" path="res://scenes/props/farmer_camp.tscn" id="farmer_camp"]
 [ext_resource type="Script" uid="uid://dsm88vfxbkjjy" path="res://scripts/world/drive_street.gd" id="drive_street"]
 [ext_resource type="PackedScene" path="res://assets/models/home/balcony_garden.glb" id="hm_balcony_garden"]
 [ext_resource type="PackedScene" path="res://assets/models/home/balcony_laundry.glb" id="hm_balcony_laundry"]
@@ -275,6 +277,15 @@ ssil_enabled = true
 ssil_radius = 6.0
 sdfgi_enabled = true
 sdfgi_energy = 1.3
+glow_enabled = true
+glow_levels/2 = 0.5
+glow_levels/3 = 1.0
+glow_levels/4 = 0.8
+glow_levels/5 = 0.6
+glow_intensity = 1.3
+glow_strength = 1.1
+glow_blend_mode = 1
+glow_hdr_threshold = 1.3
 fog_enabled = true
 fog_light_color = Color(0.72, 0.83, 0.93, 1)
 fog_density = 0.0016
@@ -845,6 +856,7 @@ environment = SubResource("Environment_main")
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=1919545395]
 transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
 shadow_enabled = true
+shadow_blur = 0.3
 
 [node name="Moon" type="DirectionalLight3D" parent="." unique_id=598124925]
 light_color = Color(0.6, 0.7, 1, 1)
@@ -2521,7 +2533,7 @@ transform = Transform3D(-0.0066801244, 0, -0.9999778, 0, 1, 0, 0.9999778, 0, -0.
 
 [node name="Apartments" type="Node3D" parent="Town/Buildings" unique_id=610279891]
 
-[node name="HomeApartment" parent="Town/Buildings/Apartments" unique_id=1668394198 instance=ExtResource("apartment_block")]
+[node name="HomeApartment" parent="Town/Buildings/Apartments" unique_id=1668394198 instance=ExtResource("apartment_home")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33.5, 0.09, 113.3)
 
 [node name="Yard" type="Node3D" parent="Town/Buildings/Apartments/HomeApartment"]
@@ -3090,6 +3102,9 @@ script = ExtResource("crosswalk_script")
 
 [node name="FarmerHammock" parent="Town/Props" instance=ExtResource("farmer_hammock")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 244, 0.0, 127)
+
+[node name="FarmerCamp" parent="Town/Props" instance=ExtResource("farmer_camp")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 231, 0.1, 125)
 
 [node name="Street" type="Node3D" parent="Town/Props" unique_id=1828333681]
 

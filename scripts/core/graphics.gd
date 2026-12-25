@@ -2,7 +2,7 @@ extends Node
 ## (Autoload "Graphics".) Puts GameSettings.graphics into effect, live: nothing needs a restart.
 ## The world registers what can be changed:
 ##   - DayNightCycle calls `register_world(environment, sun)` (global illumination, ambient
-##     occlusion, bounce light, shadows),
+##     occlusion, bounce light, bloom, shadows),
 ##   - TownScenery and HillForest call `register_thinnable(holder, "grass" / "forest")` for each
 ##     MultiMesh they draw (a MultiMesh can show just its first N instances; the scatter order is
 ##     random, so showing fewer thins them out evenly),
@@ -59,11 +59,14 @@ func apply() -> void:
 	root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][aa]
 	root.screen_space_aa = [Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA,
 			Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_DISABLED][aa]
+	# the nearest lamp or beam with shadows gets a big share of the shadow map (sharp edges indoors)
+	root.positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1
 	# the lighting of the world
 	if _environment != null:
 		_environment.sdfgi_enabled = g.sdfgi
 		_environment.ssao_enabled = g.ssao
 		_environment.ssil_enabled = g.ssil
+		_environment.glow_enabled = g.glow
 	var quality := clampi(g.shadows as int, 0, 3)
 	RenderingServer.directional_shadow_atlas_set_size(SHADOW_ATLAS[quality], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(SHADOW_SOFTNESS[quality])

@@ -101,6 +101,7 @@ const THROW_MAX_SPEED := 15.0
 const THROW_CHARGE_SECONDS := 1.2
 ## How far you can place something with a left click.
 const PLACE_REACH := 2.5
+const LONG_ITEM := 0.8             ## m: a fish longer than this is laid down and thrown with room for all of it
 const PLACE_DROP := 4.0            ## how far below the place you aim at the ground is looked for
 const VEHICLE_PLACE_REACH := 3.4   ## a board goes on the ground, further from the eyes than a shelf
 ## Eating takes this long (you stand still - and a supervisor can catch you at it).
@@ -828,6 +829,8 @@ func _refresh_hand_item() -> void:
 		if grip > 0.0:   # (held by one end: its real size, turned about that point - see ItemData.hand_grip)
 			hand_scale = 1.0
 			held_point.y = bounds.position.y + grip
+			if wanted.item.hand_tail:   # (a fish: by the end of its tail)
+				held_point = Vector3(bounds.get_center().x, bounds.position.y + bounds.size.y * 0.47, bounds.end.z - bounds.size.z * 0.06)
 		visual.scale = Vector3.ONE * hand_scale
 		visual.position = -held_point * hand_scale
 		var turned := Node3D.new()
@@ -945,11 +948,39 @@ func _place_selected() -> void:
 				on_floor = (ground.normal as Vector3).y > 0.7
 		else:
 			spot = hit.position
+		if entry.item.length > LONG_ITEM:
+			_put_long_item(entry.item, Vector3.ZERO)
+			return
 		var placed := WorldItem.spawn_loose(entry.item, _drop_parent(), spot + Vector3.UP * 0.002)
 		placed.rotation.y = _yaw
 		if on_floor and entry.item.ball_bounce <= 0.0:
 			placed.sleeping = true
 		inventory.remove_selected()
+
+
+## A fish longer than you can reach: laid (or thrown, with a `velocity`) in front of you, tail towards you, where there is room
+## for all of it. False = there is no room; it stays in your hand.
+func _put_long_item(item: ItemData, launch: Vector3) -> bool:
+	var size := WorldItem._collision_size(item)
+	var turn := Basis(Vector3.UP, _yaw)
+	var box := BoxShape3D.new()
+	box.size = size * 0.94
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = box
+	query.collision_mask = WorldItem.SOLID_MASK
+	query.exclude = [get_rid()]
+	var spot := global_position - turn.z * (size.z * 0.5 + 0.6) + Vector3.UP * (0.12 if launch == Vector3.ZERO else 0.9)
+	for lift: float in [0.0, 0.08, 0.2, 0.35]:
+		var at := spot + Vector3.UP * lift * size.z
+		query.transform = Transform3D(turn, at + Vector3.UP * size.y * 0.5)
+		if not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+			continue
+		inventory.remove_selected()
+		var thing := WorldItem.spawn_loose(item, _drop_parent(), at, launch)
+		thing.rotation.y = _yaw
+		return true
+	hud.deny(true)
+	return false
 
 
 # ---- A vehicle as an item (the skateboard) -----------------------------------------
@@ -1047,6 +1078,13 @@ func _update_throw(delta: float) -> void:
 func _throw_selected(power: float) -> void:
 	if inventory.get_selected() != null and inventory.get_selected().is_vehicle() and GameState.on_shift:
 		hud.deny(true)
+		return
+	var long := inventory.get_selected()
+	if long != null and long.kind == InventoryEntry.Kind.ITEM and long.item.length > LONG_ITEM:
+		var metres := long.item.length
+		var fling := lerpf(THROW_MIN_SPEED, THROW_MAX_SPEED, clampf(power, 0.0, 1.0)) / (1.0 + 0.05 * metres)
+		if _put_long_item(long.item, -camera.global_transform.basis.z * fling + Vector3.UP * (1.0 + fling * 0.2)):
+			GameState.exert(THROW_ENERGY + metres + THROW_POWER_ENERGY * clampf(power, 0.0, 1.0))
 		return
 	var entry := inventory.remove_selected()
 	if entry == null or entry.kind != InventoryEntry.Kind.ITEM:
@@ -1351,6 +1389,9 @@ func put_down() -> void:
 		# An item is dropped as a real physics object: it falls, bounces and stays
 		# where it lands (you can pick it up again, or use it as a stepping stone).
 		var ahead := -facing.z
+		if entry.item.length > LONG_ITEM:
+			_put_long_item(entry.item, Vector3.ZERO)
+			return
 		WorldItem.spawn_loose(entry.item, _drop_parent(), global_position + ahead * 0.8 + Vector3.UP * 1.3, ahead * 1.5)
 		inventory.remove_selected()
 

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/fish_trout_cooked.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"fish_trout_cooked"
+display_name = "Grilled Rainbow Trout"
+edible = true
+energy_restore = 15.0
+health_restore = 8.0
+meal_hours = 8.0
+meal_health = 20.0
+meal_energy = 12.0
+meal_recovery = 0.10
+meal_healing = 0.0
+sized = true
+warehouse = false
+size = 2
+weight = 0.5
+price = 22
+model = ExtResource("2_model")
+placeholder_size = Vector3(0.07, 0.09, 0.42)
+placeholder_color = Color(0.72, 0.46, 0.24, 1)

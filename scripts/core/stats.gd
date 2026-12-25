@@ -7,7 +7,7 @@ extends Node
 ## key -> number. Keys used: shifts_worked, hours_worked, orders_correct, orders_wrong,
 ## money_earned, rent_paid, best_multiplier, best_employee_days, times_caught,
 ## times_tired, times_knocked_out, trash_fished, trash_handed_in, trash_money, gambles, gambled_wagered, gambled_won, dances,
-## drinks, snacks, play_seconds.
+## drinks, snacks, play_seconds, biggest_fish (metres), fish_slaps, fish_cooked.
 ## A counter went up (see add).
 signal counted(key: StringName)
 
@@ -84,6 +84,8 @@ func get_text() -> String:
 			int(get_value(&"gambles")), int(get_value(&"gambled_wagered")), int(get_value(&"gambled_won"))])
 	lines.append("Fishing: %d pieces pulled out, %d handed in for $%d" % [
 			int(get_value(&"trash_fished")), int(get_value(&"trash_handed_in")), int(get_value(&"trash_money"))])
+	lines.append("Biggest fish: %s   Cooked: %d" % [
+			FishSizes.length_text(get_value(&"biggest_fish")) if get_value(&"biggest_fish") > 0.0 else "none yet", int(get_value(&"fish_cooked"))])
 	lines.append("Dances: %d   Drinks: %d   Snacks: %d" % [
 			int(get_value(&"dances")), int(get_value(&"drinks")), int(get_value(&"snacks"))])
 	return "\n".join(lines)

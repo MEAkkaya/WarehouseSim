@@ -42,6 +42,7 @@ func _ready() -> void:
 	_check(column, "sdfgi", "Global illumination (SDFGI) - heavy")
 	_check(column, "ssao", "Ambient occlusion (SSAO)")
 	_check(column, "ssil", "Bounce light (SSIL) - heavy")
+	_check(column, "glow", "Glow (bloom)")
 	_shadows = _option(column, "Shadows", SHADOW_NAMES, func(index: int) -> void: _change("shadows", index))
 
 	_section(column, "World")

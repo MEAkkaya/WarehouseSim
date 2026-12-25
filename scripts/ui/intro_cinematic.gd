@@ -177,10 +177,23 @@ func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 
 
+## Nora says a line: the words come one letter at a time with her voice, then stay for the rest of `hold`.
 func _say(text: String, hold: float) -> void:
 	_subtitle.text = text
+	_subtitle.visible_characters = 0
+	_subtitle.modulate.a = 1.0
+	var voice := SpeechVoice.new()
+	add_child(voice)
+	voice.start(_nora.person_name)
+	var shown := 0.0
+	while _subtitle.visible_characters < text.length():
+		await get_tree().process_frame
+		shown += get_process_delta_time() * DialogueBox.LETTERS_PER_SECOND
+		for i in range(_subtitle.visible_characters, mini(int(shown), text.length())):
+			_subtitle.visible_characters = i + 1
+			voice.letter(text, i)
+	hold = maxf(1.2, hold - shown / DialogueBox.LETTERS_PER_SECOND)
 	var tween := create_tween()
-	tween.tween_property(_subtitle, "modulate:a", 1.0, 0.35)
 	tween.tween_interval(hold)
 	tween.tween_property(_subtitle, "modulate:a", 0.0, 0.35)
 	await tween.finished

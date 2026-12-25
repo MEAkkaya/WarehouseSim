@@ -44,9 +44,7 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	panel.add_child(column)
-	column.add_child(_title("Wardrobe", 28))
-	_stored = _grid()
-	column.add_child(_stored)
+	_add_contents(column)
 	column.add_child(_title("Hotbar", 20))
 	_hotbar = _grid()
 	column.add_child(_hotbar)
@@ -57,6 +55,13 @@ func _ready() -> void:
 	close.add_theme_font_size_override("font_size", 20)
 	close.pressed.connect(close_panel)
 	column.add_child(close)
+
+
+## What stands above the hotbar. (CampfirePanel puts its two places and the button here.)
+func _add_contents(column: VBoxContainer) -> void:
+	column.add_child(_title("Wardrobe", 28))
+	_stored = _grid()
+	column.add_child(_stored)
 
 
 func open(player: Player) -> void:

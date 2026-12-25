@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/light_switch.gd" id="s"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_switch.glb" id="switch"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_switch_rocker.glb" id="switch_rocker"]
+
+[sub_resource type="BoxShape3D" id="Box"]
+size = Vector3(0.16, 0.2, 0.06)
+
+[node name="LightSwitch" type="StaticBody3D" node_paths=PackedStringArray("rocker")]
+script = ExtResource("s")
+rocker = NodePath("Rocker")
+
+[node name="Plate" parent="." instance=ExtResource("switch")]
+
+[node name="Rocker" parent="." instance=ExtResource("switch_rocker")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+shape = SubResource("Box")

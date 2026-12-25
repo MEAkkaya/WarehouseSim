@@ -45,6 +45,8 @@ var inside_point: Vector3 = Vector3.INF
 @export var door_name: String = "door"
 ## How far away you may walk before an open door shuts again (metres).
 @export var close_distance: float = 9.0
+## Not 0: the door is only for show. It stands open by this many degrees (minus = the other way) and nobody can use it.
+@export var stands_open: float = 0.0
 
 var _is_open: bool = false
 var _swing: float = 0.0          ## the current angle in degrees (0 = shut)
@@ -64,6 +66,8 @@ func _ready() -> void:
 	collision.position = Vector3(door_size.x / 2.0, door_size.y / 2.0, 0.0)
 	add_child(collision)
 	set_process(false)
+	if stands_open != 0.0:
+		_apply_swing(stands_open)
 
 
 ## The Blender leaf, stretched to the door's size and painted.
@@ -101,6 +105,10 @@ func set_open_even_locked(open: bool) -> void:
 	_set_open(open, 1.0)
 
 
+func can_interact(_who: Node) -> bool:
+	return stands_open == 0.0
+
+
 func get_prompt(who: Node) -> String:
 	if locked and _known_locked and not is_inside((who as Node3D).global_position):
 		return "%s (%s)" % [locked_text, door_name]
@@ -134,7 +142,7 @@ func is_open() -> bool:
 
 ## Open or shut it from code (quests, events). `direction` is +1 or -1 (which way it swings).
 func set_open(open: bool, direction: float = 1.0) -> void:
-	if not locked:
+	if not locked and stands_open == 0.0:
 		_set_open(open, direction)
 
 

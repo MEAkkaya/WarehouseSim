@@ -25,6 +25,8 @@ const SKIPPED_LAYERS := (1 << (WeatherView.LAYER - 1)) | OWN_LAYER
 ## Where the glass sits: the model's mesh nodes.
 @export var glass_name: StringName = &"glass"
 @export var frame_name: StringName = &"frame"
+## Off = just a pane of glass on the wall: no reflection is drawn and you cannot use it.
+@export var works: bool = true
 
 @onready var _viewport: SubViewport = $Reflection
 @onready var _camera: Camera3D = $Reflection/Camera
@@ -42,6 +44,14 @@ func _ready() -> void:
 	process_priority = 1000   # after the player has placed its camera this frame
 	_glass = find_child(String(glass_name), true, false) as MeshInstance3D
 	var frame := find_child(String(frame_name), true, false) as MeshInstance3D
+	if not works:
+		set_process(false)
+		if _glass != null:
+			var pane := StandardMaterial3D.new()
+			pane.albedo_color = Color(0.6, 0.68, 0.7)
+			pane.roughness = 0.35
+			_glass.material_override = pane
+		return
 	if _glass == null:
 		push_warning("Mirror: no '%s' mesh in %s" % [glass_name, get_path()])
 		set_process(false)
@@ -76,7 +86,7 @@ func _ready() -> void:
 
 
 func can_interact(who: Node) -> bool:
-	return not ("frozen" in who and who.frozen)
+	return works and not ("frozen" in who and who.frozen)
 
 
 func interact(who: Node) -> void:

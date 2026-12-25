@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/wall_clock.gd" id="s"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_clock_face.glb" id="clock_face"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_clock_hour.glb" id="clock_hour"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_clock_minute.glb" id="clock_minute"]
+
+[node name="WallClock" type="Node3D" node_paths=PackedStringArray("hour_hand", "minute_hand")]
+script = ExtResource("s")
+hour_hand = NodePath("Hour")
+minute_hand = NodePath("Minute")
+
+[node name="Face" parent="." instance=ExtResource("clock_face")]
+
+[node name="Hour" parent="." instance=ExtResource("clock_hour")]
+
+[node name="Minute" parent="." instance=ExtResource("clock_minute")]

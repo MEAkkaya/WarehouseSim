@@ -120,6 +120,10 @@ func _ready() -> void:
 	_section(column, "Items")
 	var things := _grid(column)
 	# (no quest or easter egg gives the glasses yet, so this is the only way to try them)
+	for metres: float in [1.0, 5.0, 20.0]:
+		_button(things, "Give a %d m koi" % roundi(metres), func() -> void:
+			var koi := ItemCatalog.find("fish_koi")
+			_give(ItemCatalog.sized(koi, metres / koi.length).id))
 	_button(things, "Give odd glasses", func() -> void: _give(&"glasses"))
 
 	_section(column, "Warehouse event")

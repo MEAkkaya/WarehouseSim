@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/fish_carp_cooked.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"fish_carp_cooked"
+display_name = "Grilled Golden Carp"
+edible = true
+energy_restore = 20.0
+health_restore = 12.0
+meal_hours = 10.0
+meal_health = 30.0
+meal_energy = 18.0
+meal_recovery = 0.20
+meal_healing = 1.0
+sized = true
+warehouse = false
+size = 2
+weight = 1.0
+price = 60
+model = ExtResource("2_model")
+placeholder_size = Vector3(0.1, 0.14, 0.5)
+placeholder_color = Color(0.72, 0.46, 0.24, 1)

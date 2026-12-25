@@ -78,6 +78,7 @@ func _ready() -> void:
 		if not on:
 			_queue_save())
 	get_tree().auto_accept_quit = not active
+	add_child(AutoPause.new())
 
 
 func _notification(what: int) -> void:
@@ -171,6 +172,7 @@ func load_game() -> bool:
 	Contacts.load_save_data(data.get("contacts", {}))
 	CoolKids.load_save_data(data.get("coolkids", {}))
 	HomeStorage.load_save_data(data.get("storage", []))
+	Campfire.load_save_data(data.get("campfires", {}))
 	Tutorial.load_save_data(data.get("tutorial", {}))
 	CharacterRegistry.load_save_data(data.get("characters", {}))
 	pending_player = data.get("player", {})
@@ -324,6 +326,7 @@ func save() -> void:
 		"contacts": Contacts.get_save_data(),
 		"coolkids": CoolKids.get_save_data(),
 		"storage": HomeStorage.get_save_data(),
+		"campfires": Campfire.get_save_data(),
 		"tutorial": Tutorial.get_save_data(),
 		"characters": CharacterRegistry.get_save_data(),
 	}

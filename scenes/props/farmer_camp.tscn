@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/camp/camp_chair.glb" id="1_chair"]
+[ext_resource type="PackedScene" path="res://assets/models/camp/rod_rest.glb" id="2_rest"]
+[ext_resource type="PackedScene" path="res://assets/models/camp/bucket.glb" id="3_bucket"]
+[ext_resource type="Script" path="res://scripts/props/waiting_rod.gd" id="4_rod"]
+[ext_resource type="PackedScene" path="res://scenes/props/campfire.tscn" id="5_fire"]
+[ext_resource type="PackedScene" path="res://scenes/npc/talker.tscn" id="6_talker"]
+[ext_resource type="Script" path="res://scripts/npc/farmer.gd" id="7_farmer"]
+
+[sub_resource type="BoxShape3D" id="Box_chair"]
+size = Vector3(0.6, 0.45, 0.5)
+
+[sub_resource type="CylinderShape3D" id="Cyl_bucket"]
+height = 0.29
+radius = 0.15
+
+[node name="FarmerCamp" type="Node3D"]
+
+[node name="Chair" parent="." instance=ExtResource("1_chair")]
+
+[node name="RodRest" parent="." instance=ExtResource("2_rest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, -1.15)
+
+[node name="Rod" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 0.900, -0.6255, 0.6471, 0, -0.6471, -0.6255, 0, 0.75, 0.05, -0.5)
+script = ExtResource("4_rod")
+
+[node name="Bucket" parent="." instance=ExtResource("3_bucket")]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, -0.62, 0, -0.5)
+
+[node name="Solids" type="StaticBody3D" parent="."]
+
+[node name="Chair" type="CollisionShape3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("Box_chair")
+
+[node name="Bucket" type="CollisionShape3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.145, -0.5)
+shape = SubResource("Cyl_bucket")
+
+[node name="Campfire" parent="." instance=ExtResource("5_fire")]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, -2.1, 0, -0.2)
+
+[node name="Emir" parent="." instance=ExtResource("6_talker")]
+script = ExtResource("7_farmer")
+person_name = "Emir"
+role = "farmer"
+shirt = Color(0.5, 0.38, 0.25, 1)
+pants = Color(0.28, 0.21, 0.16, 1)
+small_talk = PackedStringArray("Same as yesterday, only wetter.")
+farewell = PackedStringArray("Mind the float.")

@@ -11,17 +11,18 @@ const PATH := "user://settings.cfg"
 
 ## The three presets. Keys:
 ##   sdfgi, ssao, ssil   true/false   global illumination, ambient occlusion, bounce light
+##   glow                true/false   bloom: lamps, neon and fire glow softly
 ##   clouds, wind        true/false   the clouds of the sky shader; moving grass and leaves
 ##   grass, forest       0.2 .. 1.0   how much of the grass / of the hill forest is drawn
 ##   shadows             0 .. 3       off, low, medium, high (sun shadows: size and distance)
 ##   scale               0.5 .. 1.0   3D render scale (upscaled with FSR when below 1)
 ##   aa                  0 .. 4       smoothing of edges: off, FXAA, SMAA, MSAA 2x, MSAA 4x
 const PRESETS := {
-	"Low": {"sdfgi": false, "ssao": false, "ssil": false, "clouds": false, "wind": false,
+	"Low": {"sdfgi": false, "ssao": false, "ssil": false, "glow": false, "clouds": false, "wind": false,
 			"grass": 0.4, "forest": 0.5, "shadows": 1, "scale": 0.75, "aa": 1},
-	"Medium": {"sdfgi": false, "ssao": true, "ssil": false, "clouds": true, "wind": true,
+	"Medium": {"sdfgi": false, "ssao": true, "ssil": false, "glow": true, "clouds": true, "wind": true,
 			"grass": 0.7, "forest": 0.75, "shadows": 2, "scale": 1.0, "aa": 2},
-	"High": {"sdfgi": true, "ssao": true, "ssil": true, "clouds": true, "wind": true,
+	"High": {"sdfgi": true, "ssao": true, "ssil": true, "glow": true, "clouds": true, "wind": true,
 			"grass": 1.0, "forest": 1.0, "shadows": 3, "scale": 1.0, "aa": 4},
 }
 

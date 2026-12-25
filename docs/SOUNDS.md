@@ -1,7 +1,7 @@
 # Sounds
 
-The game ships **without any sound effects**. Every place that should make a noise asks for one by name; put a file called
-`<name>.ogg`, `<name>.wav` or `<name>.mp3` into **`assets/sounds/`** (or any folder inside it: names must be unique) and it
+Every place that should make a noise asks for one by name; put a file called
+`<name>.ogg`, `<name>.wav` or `<name>.mp3` into **`assets/sounds/`** or **`assets/audio/`** (or any folder inside them: names must be unique) and it
 plays. No file means silence. Nothing else to
 wire up (`Cues`, scripts/core/cues.gd). The volume and pitch of each call are set where it is played; adjust them there if a
 recording comes out too loud or quiet.
@@ -97,16 +97,28 @@ before the attack, under a second each, and about the same loudness.
 | `message` | a phone message pops up |
 | `pizza_delivered` | the pizza box lies at the customer's door |
 | `pizza_failed` | a pizza order ran 100 s late and the box was taken from you |
-| `farmer_snore` | old Emir snoring in his hammock (every 3-5 s while you are within 28 m; from him) |
+| `campfire_loop` | the campfire by the lake burning (loops while you are within 45 m) |
+| `fish_sizzle` | a fish starts cooking on the campfire |
+| `fish_cooked` | it is done |
+| `fish_slap` | a raw fish hits something |
 | `tutorial_step` | a tutorial card was done |
 | `door_unlock` | your flat door is unlocked with the key (from the door) |
+| `switch` | the light switches at home (you have it) |
+| `curtain` | the curtains and the blind at home (**no file yet**) |
 | `intro_handover` | Nora holds out the PHANTOSS box in the opening |
 | `smash_metal` | a sign, lamp, hydrant or traffic light going over |
 | `smash_wood` | a bench breaking |
 | `smash_plastic` | a bin, cone or planter knocked flying |
 | `smash_leaves` | a bush crushed |
+| `clock_tick` | the clock in your flat, every 5 in-game minutes, only while you are inside (you have it) |
+| `door_knock` | the pizza you ordered is at your door (you have it) |
+| `rain_loop` | rain, looped; muffled under a roof (you have it) |
+| `ambience_1`, `ambience_2`... | the air outside, now and then, from a place near you; muffled indoors (you have 4; just add `ambience_5` and so on) |
+| `wind_gust` | a gust that blows past, outside (you have it) |
 
-Not asked for anywhere yet: weather, footsteps, punches, music, ambience.
+Voices are in `assets/audio/voice/<voice>/` (see "Voices" in docs/SYSTEMS.md).
+
+Not asked for anywhere yet: footsteps, punches, music.
 
 
 ## Credits of the stand-in horns (`assets/sounds/honks/`)

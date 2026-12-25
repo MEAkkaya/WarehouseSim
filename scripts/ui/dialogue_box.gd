@@ -20,11 +20,14 @@ extends Control
 ## animated by BubbleArt). `begin(speaker, player, &"red")` picks one for the whole conversation, `set_skin(&"glitch")`
 ## switches in the middle of it (a different skin per line is fine). The bubble pops in, the name tag rides on its top edge,
 ## the arrow bobs when a line is finished.
+## A CALL: `begin(null, player)` is a conversation on the phone: there is nobody to look at.
 ## FACING: while the bubble is open the player's view keeps turning smoothly to the speaker's eyes (the speaker, if it has
 ## `get_eye_point()`, turns to the player by itself: see Talker).
 
-## The words show at this many letters a second (a click shows the whole line at once).
-const LETTERS_PER_SECOND := 70.0
+## The words appear at this many letters a second, spoken as they come (SpeechVoice). A click shows the whole line at once.
+const LETTERS_PER_SECOND := 32.0
+## A short breath after these (s).
+const BREATHS := {",": 0.12, ".": 0.26, "!": 0.26, "?": 0.26, ":": 0.18}
 const BUBBLE_WIDTH := 780.0
 const TURN_RATE := 7.0
 
@@ -43,6 +46,9 @@ var _bubble: PanelContainer
 var _tag: PanelContainer
 var _pad: StyleBoxEmpty
 var _shown: float = 0.0
+var _breath: float = 0.0
+var _voice: SpeechVoice
+var _was_frozen: bool = false
 var skin: DialogueSkin = DialogueSkin.get_skin(&"standard")
 var _time: float = 0.0
 var _pop_tween: Tween = null
@@ -91,6 +97,8 @@ func _ready() -> void:
 	_name_label.add_theme_font_size_override("font_size", 22)
 	_tag.add_child(_name_label)
 	add_child(_tag)
+	_voice = SpeechVoice.new()
+	add_child(_voice)
 	_apply_skin()
 
 
@@ -123,7 +131,7 @@ func _apply_skin() -> void:
 	_bubble.queue_redraw()
 
 
-## Starts a conversation with `speaker` (the person in the world). The player stops, looks at them and gets the mouse.
+## Starts a conversation with `speaker` (the person in the world, null = on the phone). The player stops, looks at them and gets the mouse.
 func begin(speaker: Node3D, player: Player, skin_id: StringName = &"standard") -> void:
 	if is_open:
 		return
@@ -131,8 +139,9 @@ func begin(speaker: Node3D, player: Player, skin_id: StringName = &"standard") -
 	is_open = true
 	_player = player
 	_speaker_node = speaker
-	player.frozen = true
 	player.hud.phone.close()
+	_was_frozen = player.frozen
+	player.frozen = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	visible = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -149,11 +158,12 @@ func end() -> void:
 	is_open = false
 	_waiting_for_line = false
 	_choice_count = 0
+	_voice.hush()
 	_tag.visible = false
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if is_instance_valid(_player):
-		_player.frozen = false
+		_player.frozen = _was_frozen
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_resumed.emit(-1)
 
@@ -174,7 +184,7 @@ func say(speaker: String, words: String) -> void:
 		return
 	_present(speaker, words)
 	_clear_answers()
-	_hint.text = "Click to continue      Esc: walk away"
+	_hint.text = "Click to continue      Esc: %s" % _leave_word()
 	_waiting_for_line = true
 	await _resumed
 	_waiting_for_line = false
@@ -202,10 +212,14 @@ func ask(speaker: String, words: String, options: Array) -> int:
 		var number := i
 		button.pressed.connect(func() -> void: _choose(number))
 		_answers.add_child(button)
-	_hint.text = "Click or press a number      Esc: walk away"
+	_hint.text = "Click or press a number      Esc: %s" % _leave_word()
 	var pick: int = await _resumed
 	_choice_count = 0
 	return pick if is_open else -1
+
+
+func _leave_word() -> String:
+	return "walk away" if is_instance_valid(_speaker_node) else "hang up"
 
 
 func _answer_style(colour: Color) -> StyleBoxFlat:
@@ -224,6 +238,8 @@ func _present(speaker: String, words: String) -> void:
 	_text.text = words
 	_text.visible_characters = 0
 	_shown = 0.0
+	_breath = 0.0
+	_voice.start(speaker, skin == DialogueSkin.get_skin(&"glitch"))
 	if not _bubble.visible:
 		_bubble.visible = true
 		_pop(0.86, true)
@@ -275,11 +291,26 @@ func _process(delta: float) -> void:
 	_tag.position = pivot + (wanted - pivot) * _bubble.scale.x
 	_tag.modulate = _bubble.modulate
 	_tag.visible = _bubble.visible
-	if not _bubble.visible:
+	if not _bubble.visible or AutoPause.is_away:
 		return
 	if _text.visible_characters < _text.get_total_character_count():
-		_shown += delta * LETTERS_PER_SECOND
-		_text.visible_characters = int(_shown)
+		_breath -= delta
+		if _breath <= 0.0:
+			_reveal(delta)
+
+
+## The next letters appear and are spoken; after a comma or a full stop the speaker takes a breath.
+func _reveal(delta: float) -> void:
+	var words := _text.text
+	var before := _text.visible_characters
+	_shown += delta * LETTERS_PER_SECOND
+	for i in range(before, mini(int(_shown), words.length())):
+		_text.visible_characters = i + 1
+		_voice.letter(words, i)
+		if BREATHS.has(words[i]) and i + 1 < words.length() and words[i + 1] == " ":
+			_breath = BREATHS[words[i]]
+			_shown = i + 1
+			return
 
 
 func _input(event: InputEvent) -> void:
@@ -312,5 +343,6 @@ func _next() -> void:
 	if _text.visible_characters < _text.get_total_character_count():
 		_shown = float(_text.get_total_character_count())
 		_text.visible_characters = _text.get_total_character_count()
+		_voice.hush()
 		return
 	_resumed.emit(-1)

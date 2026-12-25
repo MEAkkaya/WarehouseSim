@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/home_curtain.gd" id="s"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_rod_short.glb" id="rod_short"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_curtain_short_tied.glb" id="curtain_short_tied"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_curtain_short_drawn.glb" id="curtain_short_drawn"]
+
+[node name="CurtainsShort" type="StaticBody3D"]
+script = ExtResource("s")
+rod = ExtResource("rod_short")
+tied = ExtResource("curtain_short_tied")
+drawn = ExtResource("curtain_short_drawn")
+width = 1.5
+aim_size = Vector3(1.56, 1.5, 0.14)
+aim_middle = Vector3(0, -0.72, 0.09)
+

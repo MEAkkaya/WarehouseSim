@@ -70,6 +70,7 @@ var _reel_from: Vector3
 var _prize: Node3D = null
 var _prize_from: Vector3
 var _prize_seconds: float = 0.6
+var _prize_length: float = 0.0      # of a fish, in metres (0 = something else)
 
 
 ## Called by the player in its _ready.
@@ -337,6 +338,7 @@ func _splash_down(at: Vector3) -> void:
 
 # ---- waiting and biting ----------------------------------------------------------------------------------------
 func _begin_wait() -> void:
+	_catch = FishingCatches.roll(_rod_tier(), 0.35 * Weather.rain)   # (known already: its shadow is as big as it is)
 	_approach = randf_range(approach_min, approach_max)
 	_wait_left = randf_range(wait_min, wait_max) * lerpf(1.0, rain_wait_factor, Weather.rain) + _approach
 	_hide_wake()
@@ -359,8 +361,10 @@ func _update_float(delta: float) -> void:
 	at.y = Water.level()
 	var shade := clampf((1.0 - left) * 5.0, 0.0, 1.0)
 	_shadow.visible = true
+	var long := maxf(0.5, _catch.length)
 	_shadow.global_transform = Transform3D(
-			Basis.looking_at(along, Vector3.UP).scaled_local(Vector3(0.2, 0.02, 0.55) * shade), at + Vector3.UP * 0.006)
+			Basis.looking_at(along, Vector3.UP).scaled_local(Vector3(0.36 * long, 0.02, 1.1 * long) * shade),
+			at - along * (long - 0.5) * 0.5 + Vector3.UP * 0.006)
 	_spray.global_position = at + along * 0.2 + Vector3.UP * 0.02
 	_spray.emitting = true
 	_wake_wait -= delta
@@ -397,10 +401,9 @@ func _rod_tier() -> int:
 
 
 func _bite() -> void:
-	_catch = FishingCatches.roll(_rod_tier(), 0.35 * Weather.rain)
 	_hide_wake()
 	_enter(State.BITE)
-	Water.splash(self, _spot, 0.7)
+	Water.splash(self, _spot, 0.7 + minf(0.8, 0.1 * _catch.length))
 	Water.ripple(self, _spot, 1.3, 0.9)
 	_sound(&"bite", -5.0)
 	player.add_shake(0.18, 0.2)
@@ -434,14 +437,19 @@ func _start_reel(hooked: bool) -> void:
 	var visual := item.create_visual()
 	var bounds := item.measure_visual(visual)
 	var longest := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
-	var shown := clampf(0.4 / maxf(longest, 0.01), 0.35, 3.0)   # big things shrink, a watch is blown up
+	_prize_length = item.length
+	_prize_seconds += minf(1.5, 0.12 * _prize_length)
+	# A fish comes at its real size: you see what you have caught. Of the rest, big things shrink and a watch is blown up.
+	var shown := 1.0 if _prize_length > 0.0 else clampf(0.4 / maxf(longest, 0.01), 0.35, 3.0)
 	visual.scale = Vector3.ONE * shown
 	visual.position = -bounds.get_center() * shown
 	_prize = Node3D.new()
 	_prize.add_child(visual)
 	add_child(_prize)
 	_prize.global_position = _prize_from
-	Water.splash(self, _prize_from, 0.9)
+	Water.splash(self, _prize_from, 0.9 + minf(1.6, 0.2 * _prize_length))
+	if _prize_length > 2.0:
+		Water.ripple(self, _prize_from, _prize_length, 1.6)
 	player.add_shake(0.15 + 0.3 * heavy, 0.25)
 
 
@@ -454,13 +462,30 @@ func _update_reel(delta: float) -> void:
 	var t := clampf(_time / _prize_seconds, 0.0, 1.0)
 	var to := player.global_position + Vector3.UP * 0.95 \
 			- Basis(Vector3.UP, player.get_look_yaw()) * Vector3(-0.1, 0.0, 0.45)
-	var height := 0.9 + _prize_from.distance_to(to) * 0.14
+	var height := 0.9 + _prize_from.distance_to(to) * 0.14 + minf(4.0, _prize_length * 0.3)
 	_prize.global_position = _prize_from.lerp(to, t) + Vector3.UP * sin(PI * t) * height
-	_prize.rotate_y(delta * 7.0)
-	_prize.rotation.x += delta * 4.0
+	if _prize_length <= 0.0:
+		_prize.rotate_y(delta * 7.0)
+		_prize.rotation.x += delta * 4.0
+	else:
+		_fly_fish(t, to)
 	if t >= 1.0:
 		_give()
 		_ready_again()
+
+
+## The fish leaps out nose first, wriggling, rolls over on its side at the top (so you see all of it) and comes down to
+## you. It only gets smaller when it would run into your face.
+func _fly_fish(t: float, to: Vector3) -> void:
+	var way := to - _prize_from
+	way.y = 0.0
+	var steer := Basis.looking_at(way.normalized() if way.length() > 0.1 else Vector3.FORWARD, Vector3.UP)
+	var slow := 1.0 + 0.25 * _prize_length
+	var broadside := sin(PI * clampf(t * 1.15, 0.0, 1.0)) * 1.25
+	var nose := lerpf(1.1, -0.7, t)
+	_prize.global_basis = steer * Basis(Vector3.UP, broadside + sin(_time * 24.0 / slow) * 0.16) * Basis(Vector3.RIGHT, nose)
+	var room := _prize.global_position.distance_to(player.camera.global_position) * 1.5
+	_prize.scale = Vector3.ONE * clampf(room / _prize_length, minf(1.0, 0.3 / _prize_length), 1.0)
 
 
 func _give() -> void:
@@ -469,8 +494,10 @@ func _give() -> void:
 		player.inventory.add(InventoryEntry.make_item(item, null))
 	else:
 		var forward := Basis(Vector3.UP, player.get_look_yaw()) * Vector3.FORWARD
-		WorldItem.spawn_loose(item, player.get_parent(), player.global_position + forward * 0.8 + Vector3.UP)
+		WorldItem.spawn_loose(item, player.get_parent(), player.global_position + forward * (0.8 + item.length * 0.6) + Vector3.UP)
 	Stats.add(&"trash_fished")
+	if item.length > 0.0:
+		Stats.set_max(&"biggest_fish", item.length)
 	_sound(&"catch", -6.0)
 	_prize.queue_free()
 	_prize = null

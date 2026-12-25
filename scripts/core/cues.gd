@@ -5,21 +5,23 @@ extends RefCounted
 ## objects show it. The only banner left is the company's announcement, GameState.announcement.)
 ##
 ## SOUNDS: the game ships without any. Every place that should make a noise asks for it by name here; put a file called
-## <name>.ogg, .wav or .mp3 into assets/sounds/ (or any folder inside it) and it plays (the names: docs/SOUNDS.md).
+## <name>.ogg, .wav or .mp3 into assets/sounds/ or assets/audio/ (or any folder inside them) and it plays (the names:
+## docs/SOUNDS.md).
 ## No file = silence.
 
-const FOLDER := "res://assets/sounds/"
+const FOLDERS: Array[String] = ["res://assets/sounds/", "res://assets/audio/"]
 const EXTENSIONS: Array[String] = ["ogg", "wav", "mp3"]
 
 static var _found: Dictionary = {}
-static var _files: Dictionary = {}   # sound name -> path, everything under FOLDER (listed once)
+static var _files: Dictionary = {}   # sound name -> path, everything under FOLDERS (listed once)
 
 
 ## The sound of that name, or null while there is no file for it.
 static func fetch(sound: StringName) -> AudioStream:
 	if not _found.has(sound):
 		if _files.is_empty():
-			_list(FOLDER)
+			for folder in FOLDERS:
+				_list(folder)
 		_found[sound] = load(_files[sound]) as AudioStream if _files.has(sound) else null
 	return _found[sound]
 

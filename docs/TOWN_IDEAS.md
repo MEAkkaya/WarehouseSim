@@ -65,7 +65,7 @@ pigeons, the haunted house and a gas station (cars need no fuel) are big changes
 ## Gameplay ideas (added 2026-12-03)
 The user gave these as titles. Anything marked "reading" is a guess to confirm before building.
 - **Fishing**: PARTLY. Done: casting, waiting for the float to be pulled under (Minecraft style), trash catches and the trash
-  collection bin (docs/SYSTEMS.md "Fishing"). Still open: real fish, better float model, recorded sounds, and the "state property" egg above.
+  collection bin (docs/SYSTEMS.md "Fishing"). Real fish with sizes and the campfire: done. Still open: better float model, recorded sounds, and the "state property" egg above.
 - **Sledgehammer and breaking store windows**: LATER. Needs a sledgehammer (item, model, swing) and shop glass that
   shatters. Reading: breaking a window should get the police involved (see "Cops and stealth").
 - **The grass plant from Resident Evil**: LATER. Reading: our own version of the green healing herb, a plant you find

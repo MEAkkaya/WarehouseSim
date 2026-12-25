@@ -33,7 +33,8 @@ Objects are exported from Blender rather than assembled from Godot primitives. S
 |---|---|---|
 | `assets/models/vehicles/car_hatch.glb`, `car_coupe.glb`, `car_wheel_hatch.glb` | `cars_extra.py` (uses `cars.car()`) | the dealer's hatchback and sports coupe |
 | `assets/models/vehicles/car_truck.glb`, `car_wheel_truck.glb` | `cars_truck.py` | the highway box truck (cab from the SUV generator + a cargo box) |
-| `assets/models/items/fish_*.glb` | `items.py` (`ITEMS_ONLY=fish_perch,...`) | the four fish |
+| `assets/models/items/fish_*.glb` | `camp.py -- <project folder> [names]` | the four fish, raw and `_cooked` (they must look right at 20 m) |
+| `assets/models/camp/*.glb` | `camp.py` | campfire with a grate, folding chair, rod rest, bucket |
 | `assets/models/baked/golf_club.glb` (scene `scenes/props/golf_club_model.tscn`) | `golf_club.py` | the golf club, 0.95 m, standing on its head: shaft up, toe to +X, face to -Z (the golf stance relies on that) |
 | `assets/models/baked/baseball_bat_model.glb` | `baseball_bat.py` (replaces the old baked placeholder) | the chunky bat, 0.86 m, standing on its knob |
 | `assets/models/baked/golf_drone.glb` (scene `scenes/props/golf_drone_model.tscn`) | `golf_drone.py` | the golf drone, 0.36 m across, camera to the front |
@@ -446,3 +447,6 @@ The BMX and skateboard posters in the sports shop are cut from your two pictures
 - `home_trim.py` -> `assets/models/home/trim_*.glb`: the wall fittings of one building type each, in the building's own coordinates.
 - `signs.py`: `shed_a` "Bolt & Barrel Freight", `shed_b` "Frosty Bros Cold Store".
 - The `.glb.import` files map the materials to the shared ones, as in the other prop folders.
+
+## The player's flat (`assets/models/flat/`)
+`flat_shell`, `flat_kitchen`, `flat_bath` and `flat_art` are built in place (building coordinates, y = 0 on the flat's floor). `flat_rod_*`, `flat_curtain_*_tied` / `_drawn` (the left half; the right one is mirrored), `flat_blind_*`, `flat_bulb` + `flat_bulb_glass`, `flat_switch` + `flat_switch_rocker` and `flat_clock_face` / `_hour` / `_minute` are the parts of scenes in `scenes/props/home/`: keep their origins when you change them (the hands turn round theirs). The others are loose props with their origin where they touch: floor or table pieces at the bottom, wall pieces at the wall, front = +Z. Vertex colours (`painted`), glass and glow as in the shops. How they are used: docs/SYSTEMS.md, "Furniture models and the player's home".

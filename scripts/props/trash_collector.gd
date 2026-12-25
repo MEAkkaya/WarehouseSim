@@ -38,7 +38,7 @@ func get_prompt(who: Node) -> String:
 	var worth := 0
 	for i in slots:
 		worth += player.inventory.slots[i].item.price
-	return "Hand in %s (+$%d)" % ["1 piece of trash" if slots.size() == 1 else "%d pieces of trash" % slots.size(), worth]
+	return "Hand in %s (+$%d)" % ["1 catch" if slots.size() == 1 else "%d catches" % slots.size(), worth]
 
 
 func interact(who: Node) -> void:

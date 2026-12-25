@@ -17,6 +17,9 @@ const TIMEOUT := 90.0
 ## Frames kept after everything is ready, so the first frames behind the cover are drawn and the pipelines are warm.
 const SETTLE_FRAMES := 4
 
+## The cover is up (AutoPause waits for it).
+static var is_showing: bool = false
+
 var _scene_path: String = ""
 var _wait_for_creator: bool = false
 var _shown: float = 0.0
@@ -35,6 +38,14 @@ static func start(tree: SceneTree, scene_path: String, wait_for_creator: bool) -
 	screen.process_mode = Node.PROCESS_MODE_ALWAYS
 	tree.root.add_child(screen)
 	screen._run()
+
+
+func _enter_tree() -> void:
+	is_showing = true
+
+
+func _exit_tree() -> void:
+	is_showing = false
 
 
 func _ready() -> void:

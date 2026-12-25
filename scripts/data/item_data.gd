@@ -74,6 +74,13 @@ extends Resource
 ## Cannot be put away in the wardrobe at home (something you are carrying for somebody).
 @export var no_storage: bool = false
 
+@export_group("Fish")
+## It comes in sizes (see FishSizes): each one caught has its own, and the numbers here are those of the ordinary one.
+## `placeholder_size.z` is its length in metres.
+@export var sized: bool = false
+## Raw: what it turns into over a campfire (an item id). Raw fish are for slapping.
+@export var cooks_into: StringName = &""
+
 @export_group("Wearing it")
 ## Something you wear: used from the hotbar it goes to its equipment slot (Z shows those) instead of being placed.
 @export var equippable: bool = false
@@ -84,6 +91,14 @@ extends Resource
 @export_group("Placeholder (used when no model is set)")
 @export var placeholder_size: Vector3 = Vector3(0.25, 0.25, 0.25)
 @export var placeholder_color: Color = Color(0.8, 0.8, 0.8)
+
+
+## Set by FishSizes.make, never in a file: the plain item this one was made from, how many times bigger it is, how long (m).
+var base_item: ItemData = null
+var size_factor: float = 1.0
+var length: float = 0.0
+## Held by the tail (the +z end), at its real size, pointing away from you.
+var hand_tail: bool = false
 
 
 ## Like create_visual(), but shrunk (never enlarged) and turned 90 degrees if that

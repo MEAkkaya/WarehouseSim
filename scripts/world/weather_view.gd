@@ -73,6 +73,8 @@ func _ready() -> void:
 	_field.update_mode = GPUParticlesCollisionHeightField3D.UPDATE_MODE_WHEN_MOVED
 	add_child(_field)
 	_set_raining(false)
+	add_child(RainSound.new())
+	add_child(OutdoorSounds.new())
 
 
 func _build_rain() -> void:

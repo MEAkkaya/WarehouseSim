@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"mario"
 person_name = "Mario"
 role = "Pizzeria"
+can_call = true
 reminder_stat = &"pizzas_delivered"
 reminder_min_days = 5
 reminder_max_days = 7

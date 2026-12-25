@@ -1,57 +1,47 @@
 class_name Farmer
 extends Talker
-## Emir, the old farmer: always asleep in his hammock by the lake on the barn side, his straw hat over his eyes and a stalk of
-## wheat between his teeth. He is a Talker (scene `scenes/npc/talker.tscn` with this script) placed in `scenes/props/farmer_hammock.tscn`.
+## Emir, the old farmer: he sits in his folding chair on the lake's barn side, straw hat on and a stalk of wheat between his
+## teeth, watching a float that never goes under (WaitingRod). He is a Talker (scene `scenes/npc/talker.tscn` with this script)
+## placed in `scenes/props/farmer_camp.tscn`, at the chair's origin and facing the water (-z).
 ##
-## ASLEEP: he lies on the cloth (the model is turned onto its back, the bones posed with the hands on his belly: no clip is
-## played), snores now and then (`farmer_snore`, silent until the file exists) and breathes. You can talk to him and he mumbles
-## in his sleep, or shake him awake. A punch wakes him at once (the blow still lands: he jumps up and fights like anybody).
-## AWAKE: he stands beside the hammock, grumbling. A while after the player has left him alone he lies back down.
+## SITTING: the bones are posed (RiderPose, no clip), he breathes and now and then looks along the shore. Talk to him and only
+## his head turns. A punch gets him to his feet at once (the blow still lands: he fights like anybody).
+## STANDING: beside the chair. A while after the player has left him alone he sits down again.
 ## His looks (drawn from the reference picture) are `tools/make_farmer_textures.py`: the textures named `npc_farmer*`.
 
-## Where he stands when awake, and where he lies (the hammock's middle), in the parent's space.
-@export var stand_spot: Vector3 = Vector3(-0.6, 0.0, 1.05)
-## Seconds awake and left alone before he lies down again.
-@export var nap_after: float = 25.0
+## Where he stands when he is up, from the chair.
+@export var stand_spot: Vector3 = Vector3(-0.75, 0.0, -0.1)
+@export var seat_height: float = 0.42
+## Seconds on his feet and left alone before he sits down again.
+@export var sit_after: float = 20.0
 
-## Lying on his back along the hammock (x), head to -x: the model turned face-up. Position of the model's feet, and height of
-## his spine above the ground.
-const LYING_BASIS := Vector3(PI / 2.0, -PI / 2.0, 0.0)
-const LYING_FEET := Vector3(0.72, 0.76, 0.0)
-const LYING_COLLIDER := Vector3(-0.17, 0.78, 0.0)
-## The hat tipped forward over his eyes (the beard stays in view): the angle from upright and where it sits on the head.
-const HAT_TIP_DEGREES := 40.0
-const HAT_OVER_EYES := Vector3(0.0, 0.245, 0.035)
-const SNORE_GAP := Vector2(3.4, 5.2)
-## Closer than this (m) he breathes and snores (so nothing runs for him when you are far away).
-const NEAR := 28.0
-const TOSS_SECONDS := 1.4
+## Closer than this (m) he breathes and looks about (so nothing runs for him when you are far away).
+const NEAR := 32.0
+const SIT_SECONDS := 1.1
 
-enum State { ASLEEP, AWAKE, MOVING }
+enum State { SITTING, STANDING, MOVING }
 
-var state: State = State.ASLEEP
-var _snore_in: float = 2.0
+var state: State = State.SITTING
+var _pose := RiderPose.new()
 var _clock: float = 0.0
-var _awake_for: float = 0.0
-var _spine_rest: Quaternion = Quaternion.IDENTITY
+var _up_for: float = 0.0
+var _chair := Transform3D.IDENTITY
 var _stalk: BoneAttachment3D = null
 var _move_tween: Tween = null
-var _hat_rest := Transform3D.IDENTITY
-var _shaken: bool = false
 
 
-## The fighting side: a blow wakes him first (see `jolt_awake`).
-class SleeperCombatant extends Combatant:
+## The fighting side: a blow gets him out of the chair first (see `jump_up`).
+class SitterCombatant extends Combatant:
 	var farmer: Node = null
 
 	func take_hit(from: Vector3, damage: float, knockdown: bool = false, stance_damage: float = 0.0, push: float = 0.0) -> void:
-		if farmer != null and farmer.has_method("jolt_awake"):
-			farmer.call("jolt_awake")
+		if farmer != null and farmer.has_method("jump_up"):
+			farmer.call("jump_up")
 		super(from, damage, knockdown, stance_damage, push)
 
 
 func _make_combatant() -> Combatant:
-	var fighter := SleeperCombatant.new()
+	var fighter := SitterCombatant.new()
 	fighter.farmer = self
 	return fighter
 
@@ -72,8 +62,9 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super()
+	_chair = transform
 	_attach_stalk()
-	_fall_asleep(true)
+	_sit()
 
 
 ## The wheat in his mouth: a model hung on the head bone (origin = the end that is in his mouth).
@@ -97,188 +88,135 @@ func can_interact(who: Node) -> bool:
 	return state != State.MOVING and super(who)
 
 
-# ---- the lying pose ---------------------------------------------------------------------------------------------------
-
-## Poses the skeleton lying down: the idle stance with the arms folded over the belly and the head a little to one side.
-func _pose_asleep() -> void:
-	var skeleton := _model.skeleton
-	_model.pose_on_back()
-	var head := skeleton.find_bone("Head")
-	skeleton.set_bone_pose_rotation(head, skeleton.get_bone_pose_rotation(head) * Quaternion(Vector3.UP, 0.3) * Quaternion(Vector3.FORWARD, 0.12))
-	skeleton.force_update_all_bone_transforms()
-	var spine := skeleton.find_bone("Spine")
-	_spine_rest = skeleton.get_bone_pose_rotation(spine)
-	# the hat over his face: its crown points where the face does (up, when he lies on his back)
-	var hat := _model.hat_piece()
-	if hat != null:
-		_hat_rest = hat.transform
-		hat.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(HAT_TIP_DEGREES)), HAT_OVER_EYES)
+func get_eye_point() -> Vector3:
+	return global_position + Vector3.UP * (seat_height + 0.75) if state == State.SITTING else super()
 
 
-func _lying_transform() -> Transform3D:
-	return Transform3D(Basis.from_euler(LYING_BASIS), LYING_FEET)
+# ---- the chair ----------------------------------------------------------------------------------------------------------
+
+## Leaning back, the arms on the rests, the feet out in front.
+func _fill_pose() -> void:
+	var breath := sin(_clock * 1.6)
+	_pose.hips = Vector3(0.0, seat_height + 0.1, 0.03)
+	_pose.pelvis_lean = -0.24
+	_pose.spine_lean = -0.02 + 0.012 * breath
+	_pose.head_lean = 0.12
+	_pose.head_turn = 0.0 if _talking_to != null else 0.45 * smoothstep(0.72, 0.95, sin(_clock * 0.23)) - 0.4 * smoothstep(0.75, 0.95, sin(_clock * 0.17 + 2.0))
+	_pose.left_hand = Vector3(-0.29, seat_height + 0.31, -0.2)
+	_pose.right_hand = Vector3(0.29, seat_height + 0.31, -0.2)
+	_pose.left_foot = Vector3(-0.15, 0.09, -0.56)
+	_pose.right_foot = Vector3(0.17, 0.09, -0.47)
+	_pose.loose_hands = true
+	_pose.hand_top_up = 4.0
 
 
-## Lies down in the hammock (`instant`: no walk to it, for the start).
-func _fall_asleep(instant: bool) -> void:
-	if _move_tween != null:
-		_move_tween.kill()
-	_pose_asleep()
+func _sit() -> void:
+	state = State.SITTING
+	transform = _chair
+	_model.transform = Transform3D.IDENTITY
+	_model.begin_seated()
 	_set_collider(true)
-	if instant:
-		position = Vector3.ZERO
-		rotation = Vector3.ZERO
-		_model.transform = _lying_transform()
-		state = State.ASLEEP
-		_snore_in = randf_range(SNORE_GAP.x, SNORE_GAP.y)
-		return
-	state = State.MOVING
-	var from := _model.transform
-	var from_position := position
-	var from_yaw := rotation.y
-	var goal := _lying_transform()
-	_move_tween = create_tween()
-	_move_tween.tween_method(func(k: float) -> void:
-		_model.transform = Transform3D(from.basis.get_rotation_quaternion().slerp(goal.basis.get_rotation_quaternion(), k), from.origin.lerp(goal.origin, k))
-		position = from_position.lerp(Vector3.ZERO, k)
-		rotation.y = lerp_angle(from_yaw, 0.0, k), 0.0, 1.0, TOSS_SECONDS).set_trans(Tween.TRANS_SINE)
-	_move_tween.finished.connect(func() -> void:
-		state = State.ASLEEP
-		_snore_in = 2.0)
+	_fill_pose()
+	_model.seat_on(global_transform, _pose)
 
 
-## He is up: standing beside the hammock. `instant` is a blow (no time to get up).
-func _wake_up(instant: bool) -> void:
-	if state == State.AWAKE:
+## A blow: he is up before it lands.
+func jump_up() -> void:
+	if state == State.STANDING:
 		return
 	if _move_tween != null:
 		_move_tween.kill()
-	_awake_for = 0.0
-	_model.end_seated()
-	var hat := _model.hat_piece()
-	if hat != null:
-		hat.transform = _hat_rest
+	if state == State.SITTING:
+		_model.end_seated()
+	_model.transform = Transform3D.IDENTITY
+	position = _chair * stand_spot
 	_set_collider(false)
-	var upright := Transform3D.IDENTITY
-	if instant:
-		_model.transform = upright
-		position = stand_spot
-		state = State.AWAKE
-		return
+	_up_for = 0.0
+	state = State.STANDING
+
+
+## Back to the chair: a step sideways, then down.
+func _go_and_sit() -> void:
 	state = State.MOVING
-	var from := _model.transform
-	var from_position := position
+	var from := transform
 	_move_tween = create_tween()
 	_move_tween.tween_method(func(k: float) -> void:
-		_model.transform = Transform3D(from.basis.get_rotation_quaternion().slerp(Quaternion.IDENTITY, k), from.origin.lerp(Vector3.ZERO, k))
-		position = from_position.lerp(stand_spot, k), 0.0, 1.0, TOSS_SECONDS).set_trans(Tween.TRANS_SINE)
-	_move_tween.finished.connect(func() -> void: state = State.AWAKE)
+		position = from.origin.lerp(_chair.origin, k)
+		rotation.y = lerp_angle(from.basis.get_euler().y, _chair.basis.get_euler().y, k), 0.0, 1.0, SIT_SECONDS).set_trans(Tween.TRANS_SINE)
+	_move_tween.finished.connect(_sit)
 
 
-## Called by the combatant just before a blow lands.
-func jolt_awake() -> void:
-	if state != State.AWAKE:
-		_wake_up(true)
-
-
-## The collider: a capsule on its side along the cloth, or upright.
-func _set_collider(lying: bool) -> void:
+func _set_collider(sitting: bool) -> void:
 	var shape := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if shape == null:
 		return
-	if lying:
-		shape.rotation = Vector3(0.0, 0.0, PI / 2.0)
-		shape.position = LYING_COLLIDER
-	else:
-		shape.rotation = Vector3.ZERO
-		shape.position = Vector3(0.0, 0.9, 0.0)
+	# (its own shape: the one in talker.tscn belongs to everybody)
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.35 if sitting else 1.8
+	shape.shape = capsule
+	shape.position = Vector3(0.0, capsule.height / 2.0, 0.0)
 
 
 # ---- while time passes ---------------------------------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	super(delta)
 	var player := get_tree().get_first_node_in_group("players") as Player
-	var near := player != null and player.global_position.distance_to(global_position) < NEAR
-	match state:
-		State.ASLEEP:
-			if not near:
-				return
-			_clock += delta
-			var spine := _model.skeleton.find_bone("Spine")
-			if spine >= 0:
-				_model.skeleton.set_bone_pose_rotation(spine, _spine_rest * Quaternion(Vector3.RIGHT, sin(_clock * 1.7) * 0.014))
-			_snore_in -= delta
-			if _snore_in <= 0.0:
-				_snore_in = randf_range(SNORE_GAP.x, SNORE_GAP.y)
-				Cues.at(self, &"farmer_snore", -4.0, randf_range(0.95, 1.05))
-		State.AWAKE:
-			if _combatant.is_busy() or _talking_to != null or player == null:
-				_awake_for = 0.0
-				return
-			if player.global_position.distance_to(global_position) < 8.0:
-				_awake_for = minf(_awake_for, nap_after * 0.5)
-				return
-			_awake_for += delta
-			if _awake_for >= nap_after:
-				_fall_asleep(false)
+	if state == State.SITTING:
+		if player == null or player.global_position.distance_to(global_position) > NEAR:
+			return
+		_clock += delta
+		if _talking_to != null and _head_target != null and player.camera != null:
+			_head_target.global_position = player.camera.global_position   # (only the head turns to you)
+		_fill_pose()
+		_model.apply_seated_pose(_pose)
+		return
+	super(delta)
+	if state != State.STANDING or player == null:
+		return
+	if _combatant.is_busy() or _talking_to != null:
+		_up_for = 0.0
+		return
+	_up_for += delta
+	if _up_for >= sit_after:
+		_go_and_sit()
 
 
 # ---- talking -------------------------------------------------------------------------------------------------------------
 
-## While he sleeps he does not turn to you, and his head does not follow your eyes.
-func _start_facing(player: Player) -> void:
-	if state == State.ASLEEP:
-		return
-	super(player)
-
-
 func _stop_facing() -> void:
-	if state == State.ASLEEP:
+	if state == State.SITTING:
 		_talking_to = null
+		_blend_head(0.0, 0.5)
 		return
 	super()
 
 
-func _blend_head(influence: float, seconds: float) -> void:
-	if state != State.ASLEEP:
-		super(influence, seconds)
-
-
 func _greet(_player: Player, dialogue: DialogueBox) -> void:
-	if state == State.ASLEEP:
-		var mumble := ["...zzz... not the north field, Dolores... it floods...", "...hm? ...no, the cows can wait...", "...zzz... five more minutes... zzz...",
-				"...mmf... tell the goat... it is Sunday..."]
-		await dialogue.say(person_name, mumble[randi() % mumble.size()])
+	if state != State.SITTING:
+		await dialogue.say(person_name, "You have scared the fish now. I hope you are proud.")
 		return
-	await dialogue.say(person_name, "Mm? What? ...Can't a man have a nap in peace around here?")
+	var lines := ["Shh. I nearly had one. In March.", "Mm. Sit, stand, do as you like. Just do it quietly.", "If you see that float move, you tell me. My eyes are not what they were.",
+			"The secret of fishing is to not need the fish."]
+	await dialogue.say(person_name, lines[randi() % lines.size()])
 
 
 func _prompt_line() -> String:
-	return "Zzz..." if state == State.ASLEEP else "Well?"
+	return "Well?"
 
 
 func _extra_answers(_player: Player, dialogue: DialogueBox) -> Array[Dictionary]:
-	if state == State.ASLEEP:
-		return [{"text": "Shake his shoulder.", "run": func() -> void: await _shake_awake(dialogue)}]
 	return [
-		{"text": "Nice hammock.", "run": func() -> void:
-			await dialogue.say(person_name, "Made it myself. The pole on the left leans. Don't tell it I said so.")},
+		{"text": "Any luck?", "run": func() -> void:
+			await dialogue.say(person_name, "One boot. Left foot. Still, a man can dream of the right one.")},
+		{"text": "How big do they get in here?", "run": func() -> void:
+			await dialogue.say(person_name, "My uncle hooked one as long as a bus. Pulled him clean out of his trousers.")
+			if dialogue.is_open:
+				await dialogue.say(person_name, "We found the trousers.")},
+		{"text": "Can I use your fire?", "run": func() -> void:
+			await dialogue.say(person_name, "Go on. Put your fish on it, the raw ones are only good for slapping people.")
+			if dialogue.is_open:
+				await dialogue.say(person_name, "Mine will join it. Any year now.")},
 		{"text": "What do you grow?", "run": func() -> void:
 			await dialogue.say(person_name, "Wheat, mostly. Some corn. Worries, in bulk. The barn is full of all three.")},
-		{"text": "Sorry. Go back to sleep.", "run": func() -> void:
-			await dialogue.say(person_name, "Intended to.")
-			_end_conversation = true
-			_awake_for = nap_after - 1.5},
 	]
-
-
-func _shake_awake(dialogue: DialogueBox) -> void:
-	_wake_up(false)
-	await get_tree().create_timer(TOSS_SECONDS + 0.2).timeout
-	if not dialogue.is_open:
-		return
-	await dialogue.say(person_name, "Hrrmph. Who... what... ah. You. What do you want, at this hour?")
-	if _shaken:
-		await dialogue.say(person_name, "This is the second time you have done that. I am keeping count.")
-	_shaken = true

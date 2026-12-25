@@ -14,6 +14,8 @@ enum Stage { IDLE, DELIVERING, RETURNING }
 const BIKE_SCENE := "res://scenes/props/bike.tscn"
 const BIKE_ID := &"pizza_bike"
 const BOX_ITEM := "res://data/items/pizza_box.tres"
+## What he brings to your door when you call him (his pizza, in its box; not the BOX_ITEM of the job).
+const HOME_ITEM := "res://data/items/pizza_order.tres"
 const FAIL_SECONDS := 100.0    ## this long late the pay is down to nothing: the pizza is gone and the order is failed
 const BIKE_SPEED := 5.2        ## the pace the time limit is worked out with (m/s), a bit under the real thing
 const EXTRA_SECONDS := 25.0    ## time to get on the bike and find the door
@@ -25,6 +27,8 @@ const FURTHEST := 330.0
 
 @export var bike_spot_path: NodePath = ^"../PizzaBikeSpot"
 
+## The contact you call to get him (see Phone._call).
+var phone_id: StringName = &"mario"
 var stage: Stage = Stage.IDLE
 var _target: Vector3 = Vector3.ZERO    # in front of the customer's door
 var _target_name: String = ""
@@ -37,12 +41,14 @@ var _guide: DeliveryGuide = null
 var _pay_now: int = 0
 var _owed: int = 0             # delivered: what Mario has for you when you are back
 var _look_in: float = 0.0
+var _schedule: ShopSchedule = null
 var _still_box: WorldItem = null    # lay still at the door at the last look
 
 
 func _ready() -> void:
 	super._ready()
 	add_to_group("pizza_cook")
+	add_to_group("phone_lines")
 	_guide = DeliveryGuide.new()
 	add_child(_guide)
 	_join_the_pizzeria.call_deferred()
@@ -60,6 +66,7 @@ func _join_the_pizzeria() -> void:
 			best_distance = building.global_position.distance_to(global_position)
 			best = schedule
 	if best != null:
+		_schedule = best
 		best.adopt(self)
 
 
@@ -204,6 +211,44 @@ func _loose_boxes() -> Array[WorldItem]:
 		if thing != null and thing.item != null and thing.item.id == &"pizza_box" and not thing.is_queued_for_deletion():
 			boxes.append(thing)
 	return boxes
+
+
+# ---------------------------------------------------------------------------------------------------- on the phone
+## You call him from the Contacts app: he takes an order, and the pizza is at your door at once (paid from the bank).
+func take_call(player: Player) -> void:
+	var dialogue := player.hud.dialogue
+	dialogue.begin(null, player, bubble_style)
+	await _phone_talk(dialogue)
+	dialogue.end()
+
+
+func _phone_talk(dialogue: DialogueBox) -> void:
+	if _schedule != null and not _schedule.is_open():
+		await dialogue.say(person_name, "Kid, the oven's cold. We open %s." % _schedule.get_hours().describe())
+		return
+	var pizza := load(HOME_ITEM) as ItemData
+	var pick := await dialogue.ask(person_name, "Mario's! What can I get you?", ["One pizza, please. ($%d)" % pizza.price, "Nothing, wrong button."])
+	if pick < 0:
+		return
+	if pick == 1:
+		await dialogue.say(person_name, "Happens to the best of us.")
+		return
+	var spot := get_tree().get_first_node_in_group("home_doorstep") as Node3D
+	if spot == null:
+		return
+	if not GameState.spend_money(pizza.price):
+		await dialogue.say(person_name, "Your card says no, kid. Call me on payday.")
+		return
+	Stats.add(&"shop_purchases")
+	_bring_home(pizza, spot)
+	await dialogue.say(person_name, "Done. Open your door.")
+
+
+## The pizza lies in front of your door, and somebody knocks.
+func _bring_home(pizza: ItemData, spot: Node3D) -> void:
+	var about := Vector3(randf_range(-0.05, 0.05), 0.0, randf_range(-0.05, 0.05))
+	WorldItem.spawn_loose(pizza, get_tree().current_scene, spot.global_position + about)
+	Cues.at(spot, &"door_knock", 4.0)
 
 
 # ---------------------------------------------------------------------------------------------------- the ride

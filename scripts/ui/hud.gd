@@ -19,6 +19,8 @@ var dialogue: DialogueBox
 var shop_panel: ShopPanel
 ## The wardrobe at home, open.
 var storage_panel: StoragePanel
+## The campfire's: one place in, the Cook button, one place out.
+var campfire_panel: CampfirePanel
 
 const SLOT_SIZE := Vector2(92, 64)
 const SLOT_GAP := 8
@@ -483,6 +485,8 @@ func _refresh_meals() -> void:
 
 ## A square picture of `item`, rendered once.
 func _item_picture(item: ItemData) -> Texture2D:
+	if item.base_item != null:
+		item = item.base_item   # (a fish looks the same in a slot whatever its size)
 	if not _pictures.has(item):
 		var viewport := _new_picture_viewport(Vector2i(96, 96))
 		add_child(viewport)
@@ -821,6 +825,9 @@ func _build_conversation_ui() -> void:
 	storage_panel = StoragePanel.new()
 	storage_panel.name = "StoragePanel"
 	$Root.add_child(storage_panel)
+	campfire_panel = CampfirePanel.new()
+	campfire_panel.name = "CampfirePanel"
+	$Root.add_child(campfire_panel)
 
 
 ## A picture of a scene or model (a piece of furniture), tinted, rendered once.

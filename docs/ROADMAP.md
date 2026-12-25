@@ -54,7 +54,8 @@ Goal: the push-your-luck loop works with packing alone. Decide here whether the 
 - [x] Bicycle (rideable, with weight: lean, steering, pedalling rider; not allowed at work), home with a bed, sleeping
 - [x] Furniture shop (5 pieces in `data/furniture`): sleep quality, rest regen, max energy
 - [x] Fishing (arcade cast / bite / reel minigame, trash catches, trash collection bin); wading and floating in the lakes
-- [ ] Later: swim animation, real fish, float model, fishing sounds
+- [x] Real fish in sizes from 30 cm to 25 m, slapping with raw fish, cooking them on the campfire
+- [ ] Later: swim animation, float model, fishing sounds
 - [ ] SKIPPED: other vehicles (need models); fence for stolen goods (needs the stealing mechanic designed); home interior model; town culling
 - [x] Take items out of a box (R) and peel the bill off (T) to repack into another box
 - [x] Main menu: Continue / New Game (asks before overwriting) / Settings (volume, fullscreen, sensitivity) / Exit, with autosave

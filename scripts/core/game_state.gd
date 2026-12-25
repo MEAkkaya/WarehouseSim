@@ -511,6 +511,7 @@ func reset() -> void:
 	Contacts.reset()
 	CoolKids.reset()
 	HomeStorage.reset()
+	Campfire.reset()
 	Navigation.reset()
 	Tutorial.reset()
 	_reset_shift_pay()

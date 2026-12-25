@@ -16,6 +16,14 @@ extends ItemUse
 @export var car_damage: float = 4.0
 @export var car_damage_full: float = 12.0
 @export var smash_limit: float = 4.5          ## breaks the props a car breaks at this speed (m/s) or slower
+@export var force: float = 6.0                ## how hard (m/s) it lands on things
+@export var force_full: float = 14.0
+@export var heft: float = 1.0                 ## the swing takes this many times as long
+## Long enough to take everything in its arc along: all the things in it are hit, not just the first straight ahead, and
+## people behind a wall are left alone.
+@export var sweeps: bool = false
+@export var verb: String = "Swing"            ## for the hint
+@export var hit_sound: StringName = &"swing_hit"
 @export var hit_stat: StringName = &""        ## counted when it hurts somebody
 
 

@@ -117,6 +117,10 @@ Weather.remove_condition(&"my_id")
 Conditions are checked every in-game minute; the one added last wins. Forced weather is saved; conditions are not (add them again from code,
 for example in an autoload's `_ready`; note `GameState.reset()` (new game) clears them). `Weather.changed(kind)` fires on a change.
 
+**Sound**: `OutdoorSounds` (made by `WeatherView`) plays the air outside: one of `ambience_1`, `ambience_2`... (never the same twice in a row, 12-40 s of quiet in between) and on its own time a
+`wind_gust` that blows 14 m past you. Each plays at a real place 8-20 m from the camera with open sky over it, so indoors it comes from outside the building. Everything on its sound bus "Outside" goes
+through a low-pass filter and gets softer under a roof (`Weather.indoors`; `WALLS_HZ`, `WALLS_DB`). `RainSound` loops `rain_loop` on the same bus, as loud as it rains. More recordings: add `ambience_5.ogg`...
+
 **Looks** (no textures): `DayNightCycle` greys the sky (`overcast` in sky_clouds.gdshader), weakens sun and moon and thickens the distance
 fog; `WeatherView` (node in world.tscn, `scripts/world/weather_view.gd`) rains GPU particles around the camera with ring splashes, stopped by a
 particle height field (so no rain indoors, under tunnels), and fades the weather fog away while there is a roof over the
@@ -221,7 +225,7 @@ can be climbed without knocking the stock off.
 - **Terraced ground** (`scripts/world/terrace_block.gd`, class `TerraceBlock`, a MeshInstance3D): a rectangle of ground whose height follows a profile along z (flat, slope, flat, slope), tapering to the normal ground at the sides. A generated mesh with a trimesh collider, vertex-coloured grass, no shadows. Used by `scenes/buildings/american_suburb.tscn`. Roads, curbs and the old ground stay at y = 0.09: only put blocks BETWEEN streets, and put things on them at `height + 0.012`.
 - **Graphics settings** (`scripts/core/game_settings.gd` data + presets, `scripts/core/graphics.gd` autoload `Graphics`, `scripts/ui/graphics_panel.gd` UI): Low / Medium / High / Custom and
   every option behind them, in the phone's Settings app > "Graphics..." and in the main menu's Settings. Everything applies live, no restart; saved in `user://settings.cfg` ([graphics]).
-  Options: SDFGI, SSAO, SSIL (Environment flags), sun shadows (off/low/medium/high: atlas size, distance, softness), clouds and wind (two shader globals in project.godot
+  Options: SDFGI, SSAO, SSIL, bloom ("Glow"; Environment flags), sun shadows (off/low/medium/high: atlas size, distance, softness), clouds and wind (two shader globals in project.godot
   `[shader_globals]`: `sky_clouds`, `wind_amount`, read by sky_clouds / foliage / grass_wind shaders), grass and distant forest density (`MultiMesh.visible_instance_count`, the scatter order is random so
   it thins evenly; `Graphics.register_thinnable(holder, "grass"|"forest")`), render scale (FSR below 100%) and anti-aliasing (off, FXAA, SMAA, MSAA 2x/4x; Low uses FXAA, Medium SMAA, High MSAA 4x). DayNightCycle registers the Environment and sun. Not covered (need
   a restart or a different export): the rendering method (Forward+ / Mobile / Compatibility; Compatibility has no SDFGI/SSAO/SSIL).
@@ -229,7 +233,8 @@ can be climbed without knocking the stock off.
   a warm horizon at sunrise/sunset, drifting clouds lit from the sun's side, sun and moon discs, a few stars at night); DayNightCycle feeds it the time of day and its colours are
   exports of that node (`cloud_cover` too). The sky also lights the world (ambient light source = Sky) and the fog takes the horizon colour (`fog_sky_affect` 0, or the fog
   would hide the sky). Sun: warm white at noon, orange when low. Moon: icy blue. Rendering: AgX tonemap (exposure 1.1, AgX contrast 1.3), SSAO (radius 1.4, intensity 2.4),
-  SSIL (radius 6), SDFGI (energy 1.3). Foliage: the crown parts (green) of tree1/tree2/bush1 get the foliage shader through `Foliage` (`foliage.gd`): normals from the canopy centre
+  SSIL (radius 6), SDFGI (energy 1.3), bloom (glow, HDR threshold 1.3: only what is brighter than a sunlit white wall glows - neon, lamps, fire; to make a thing glow give it an emission energy
+  of 2 or more). The sun's shadows have hard edges (`shadow_blur` 0.3). Foliage: the crown parts (green) of tree1/tree2/bush1 get the foliage shader through `Foliage` (`foliage.gd`): normals from the canopy centre
   (smooth round shading on a low-poly crown, darker underside) and a tiny sway of the outer leaves, each tree out of step. Hand-placed trees do it in `FoliageTree`
   (the script on tree.tscn); the batches (TownScenery, HillForest) get the same materials. Grass tufts are 0.2-0.45 (they were 0.28-0.6). Before/after pictures:
   docs/env_before_after/.
@@ -510,7 +515,7 @@ back into your eyes and the game goes on from the same spot, behind a loading sc
   stats, places, quests, pause, settings, menu) and it replaces the letter on the button. Apps: Bank, Messages, Map, Job, **Stats**,
   **Places**, **Quests**, **Pause** (freezes the whole game, the phone keeps working; putting the phone away resumes), **Settings** (volume,
   fullscreen, sensitivity, saved when you leave the page) and **Main Menu** (`SaveGame.exit_to_main_menu()`: clocks you out if you are in the
-  warehouse, saves, leaves). The game does NOT pause while the phone is out. Settings and Main Menu do not count as phone use for the supervisors.
+  warehouse, saves, leaves). The game does NOT pause while the phone is out. It does pause while its window is not in front (Alt+Tab) and goes on when you are back (`AutoPause`, made by SaveGame; not in the menu, not while loading, and a game you paused yourself stays paused). Settings and Main Menu do not count as phone use for the supervisors.
   Every app's Back button returns to the home page. To add an app: one `_add_app(...)` line and a page in `_build_ui`.
 
 ## Loading the warehouse in slices
@@ -576,6 +581,28 @@ sofa, coffee machine, memory foam bed, reading chair, luxury bed. `Career.buy_fu
 (scripts/props/home_furniture.gd, node `Flat3/Furniture/Owned`) listens and puts every owned piece on the Marker3D of its `slot` (`living`, `rug_a`, `rug_b`, `corner`, `kitchen`, `reading`),
 tints it (`FurnitureData.tint`) and gives it collision; beds swap the model of the bed you sleep in (the best owned bed wins). A piece can improve sleep (`sleep_restore`), recovery
 (`regen_multiplier`) or `max_energy_bonus`. To add a piece: a `.tres` in data/furniture, and a Marker3D with a new slot name if no slot fits.
+
+**The player's flat is dressed.** `HomeApartment` uses its own scene, `scenes/buildings/apartment_home.tscn`: it inherits `apartment_block.tscn` (the other blocks keep using
+that one, unchanged) and only changes `Flat3`. The old kitchen, bathroom and floor models are hidden there but keep their collision; everything new is under `Flat3/Dressing`,
+a `NearOnly` (26 m, no shadows), so it costs nothing from across town. `Shell` (plank floor, tiles, striped wallpaper, skirting, cornice, radiators),
+`KitchenUnits`, `Bathroom` and `Pictures` are fitted to the room and stay at (0, 3, 0); the rest are loose props you can move or delete. `Dressing/Solid` holds the boxes
+for the pieces you bump into. The pictures share one atlas (`assets/textures/flat/flat_art.png`, material `flat_art.tres`). The TV shows `assets/textures/art/tvscreen.png`.
+The slots of the bought furniture moved so that all of it fits at once: the sofa faces the TV, the rugs no longer overlap, and the reading chair stands by the front windows
+(it used to block the bathroom door, and everything together cut the door off from the bed). Leave the floor in front of the tall mirror and the bed's open side free: the character
+creator and the intro use them. Sources in `RAW/Phantoss/blender_scripts`: `flat_art.py` (pictures), `flat_props.py` (models), `flat_scene.py` (wrote the scene once;
+running it again throws away changes made in the editor, and `flat_props.py` those made to the models in `assets/models/flat/`).
+The bathroom is only for show: its door is a `SwingDoor` with `stands_open` (degrees; nobody can use it) and its mirror has `works` off (plain glass, nothing is drawn for it).
+
+**Light in the flat** (`HomeFlat`, scripts/world/home_flat.gd, node `Flat3/Daylight`). There is one bulb, in the middle of the room, worked by the two `LightSwitch`es (by the front
+door and by the bed). The four windows have a `HomeCurtain` each (scenes `curtains_long`, `curtains_short`, `window_blind` in `scenes/props/home/`; E opens and closes). Outdoors the sky lights
+everything evenly, walls or not; in the flat an ambient-only `ReflectionProbe` replaces that with what comes in through the windows (sun height, weather, how open the curtains are) plus the bulb. Each window
+also has a weak soft spot light. **The sun in the room** is a light of its own (`_beam`, a spotlight 60 m away, so its rays are parallel): it follows the clock (the moon at night), leaves sharp window
+patterns on the floor and furniture throws hard shadows in it. The town's sun leaves the rooms out, houses and trees across the street do not block the beam, and it never stands higher than `BEAM_HIGHEST` (40 degrees),
+so the patches stay long. What it shines through are invisible paper-thin walls with window crosses (`front_windows`, `side_windows`, `back_windows`, `window_heights` on `Daylight`: change them when you move a window).
+A closed curtain makes its window light-tight. Strengths are exports on `Daylight` (`sun_energy`, `moon_energy`, `window_energy`, `day_ambient`...). The rooms are on visual layer 14 and the outer walls on 15, so the
+stairwell's lamps do not shine through the wall. The switch and the curtains are not saved.
+
+**The wall clock** (`WallClock`, `scenes/props/home/wall_clock.tscn`) shows the game's time; the hands move every in-game minute; every fifth one it ticks (`TICK_EVERY`, `clock_tick`), heard only while you are in the flat (`HomeFlat.is_home`).
 
 ## Sidewalks and poles (changed)
 - **Sidewalks are nodes of the scene**: each piece is a `Sidewalk` (scripts/world/sidewalk.gd, a Path3D tool script) under
@@ -689,6 +716,11 @@ Ground node. Edit the grass on `Town/Ground`'s mesh material.
   the view to the speaker; `say(name, words)` types a line (click, Space, Enter or E = next); `ask(name, words, options)` shows the answers as buttons INSIDE the same bubble (or keys 1-9) and returns the
   index; Esc ends it. `await` both. Something bigger than a line opens its own container: `ShopPanel` (`hud.shop_panel`, `await open(title, provider)`) is a list of goods with
   a Buy button, redrawn when the bank changes; the dialogue bubble hides behind it and comes back when it closes.
+- **Voices** (`SpeechVoice`, scripts/core/speech_voice.gd): the words appear at 32 letters a second (`LETTERS_PER_SECOND`; a short breath after commas and full stops) and every vowel plays the sound of that
+  vowel from `assets/audio/voice/<voice>/` (`..._a`, `_e`, `_i`, `_o`, `_u`); after 4 letters without one a random vowel fills the hole. Every person has a pitch of their own (from the name), every sound a random
+  one around it, and the line falls at the end or rises for a question. `VOICES` says which voice each body uses (male1, female1). Silence at the start of a file and its loudness are measured and evened out,
+  so a new recording needs no preparation. Nora speaks the same way in the opening. The first click on a line shows all of it and stops the voice.
+- **On the phone**: `begin(null, player)` is a conversation with nobody in front of you (Esc hangs up).
 - **Bubble looks** (`DialogueSkin`, scripts/ui/dialogue_skin.gd; drawn and animated by `BubbleArt`, scripts/ui/bubble_art.gd): `standard` (cream, blue name tag that rides on the top edge, a lopsided wobbly body that breathes (`Shape.WOBBLY`, no sparks),
   a blue arrow that bobs when the line is finished), `red` (dark, jagged outline that boils, flickering lightning) and `glitch` (dark, wobbling outline with a colour fringe, scan lines, flashing bars, a hooded
   silhouette on the left that slips sideways). Every bubble pops in and bounces a little on each new line. `dialogue.begin(speaker, player, &"red")` picks one for a conversation, `dialogue.set_skin(&"glitch")`
@@ -764,6 +796,19 @@ Works like Minecraft's: cast, wait, and click when the float is pulled under. Th
 - **Catches, four tiers:** common, rare, epic, legendary (`FishingCatches.TIER_ODDS` 64 / 25 / 9 / 2 %). Each tier has ONE fish and ONE trash
   item, 50:50: common perch / tin can, rare trout / boot, epic carp / old phone, legendary koi / watch (`data/items/fish_*.tres`, models
   `assets/models/items/fish_*.glb`; the bin pays for all of them: perch $6, trout $16, carp $45, koi $140). Rain adds a little luck.
+- **Every fish has a size** (`FishSizes`, scripts/fishing/fish_sizes.gd). Plain ones are 30-60 cm. A catch is that size times a rolled
+  factor that gets exponentially rarer: 2x or more 37 %, 4x 13 %, 8x 4.5 %, 16x 1.5 %, 33x 0.5 %, at most 25 m. With the first rod 10 m or
+  more is about 1 catch in 280, 20 m about 1 in 860. The shadow in the water already shows how big it is.
+  - A sized fish is its own item: id `fish_koi@8.0` ("Moonfin Koi 4.8 m"), made by `ItemCatalog.find` / `ItemCatalog.sized`. So the hotbar,
+    wardrobe, campfire, dropped things and saves keep the size by keeping the id. The model is that much bigger in the hand and in the world;
+    the hotbar picture is always the plain fish.
+  - Price grows a little faster than length (perch 30 cm $6, 2.4 m $66; koi 60 cm $140, 4.8 m $1530, 20 m $7887).
+- **The catch flies out of the water at its real size**, on the line, over the rod into your hands (longer flight for big ones).
+- **Raw fish slap** (left click, `MeleeUse` made by `FishSizes._slap`): longer = more reach, damage and push, and more energy. 30 cm: reach 2 m,
+  damage 5, energy 2. 4.8 m: 6 m, 32, 8. 20 m: 19 m, 123, 31. The long ones sweep: everybody in front in the open is hit, and cars and props too.
+  Hold right click throws. A fish longer than `Player.LONG_ITEM` (0.8 m) is laid down in front of you and refused where there is no room.
+- **Cooked fish** (`data/items/fish_*_cooked.tres`, "Grilled ...") are food and cannot slap. A bigger one is a better meal, up to 2.5x.
+- Achievement "The big one": a fish longer than two metres. Dev app: "Give a 1 / 5 / 20 m koi".
 - **Rods** (`ItemData.rod_tier`) shift the odds towards rarer tiers a little (`ROD_SHIFT`): the Old Rod $45, Angler's Rod $120, Master Rod $320,
   Legendary Rod $800, all at Old Finn's (a `Talker` with `goods`). A legendary catch goes from ~1.9 % with the first rod to ~4.8 % with the best.
 - **Trash collection** (`scenes/props/trash_collector.tscn`, `Town/Props/TrashCollector`, left of the fishing shop door): click it to hand
@@ -1172,6 +1217,9 @@ in its place, `broken = false`); at most 36 are loose at once (the oldest is put
   words under it, and optionally a reminder). **Mario** gives his the first time you talk to him (`PizzaCook._greet`). When no pizza has been
   delivered for 5 to 7 days he writes "I could use a hand." (at 10:00, again after another 5 to 7 days; a delivery removes the note and
   starts the count again).
+  **Calls**: a contact with `can_call` has a Call button; the node in the group `phone_lines` whose `phone_id` is that contact answers (`take_call(player)`). Mario takes an order for a
+  pizza ($16, from the bank): it lies in front of your flat door at once (`data/items/pizza_order.tres`, at the marker in the group `home_doorstep`) and somebody knocks (`door_knock`). Outside opening
+  hours he only tells you when they open.
 - The weekly rent is gone (no bills: see the economy rule), with its stat and achievement.
 
 ## The sports shop and environment detail (2026-12-22)
@@ -1356,7 +1404,7 @@ and the run-ups and ground checkpoints of the BMX course clear.
   Move a building and its garden goes with it; move or delete single props in the editor. Each home has its own story (a gardener with a
   greenhouse, families with a trampoline and a pool, a dog owner, a caravan, a neglected house with a sofa outside...).
 - **Wall fittings**: each building scene in `scenes/buildings/fill/` has an `Outside` holder (`NearOnly`) with one `Fittings` model for its type
-  (gutters, downpipes, lamps, shutters, window boxes, meters, vents, aerials) and leak, grime, mould and crack decals. The two sheds have names now
+  (gutters, downpipes, lamps, shutters, meters, vents, aerials) and leak, grime, mould and crack decals. The two sheds have names now
   ("Bolt & Barrel Freight", "Frosty Bros Cold Store"), the storage doors are numbered 1 to 8.
 - **Props** are in `scenes/props/home/` (model + collision; light ones are `Breakable`), small things without collision are the glb itself.
   The older `scenes/props/street/garden_shed.tscn` shows the new planked shed too.
@@ -1392,7 +1440,7 @@ and the run-ups and ground checkpoints of the BMX course clear.
   fewer triangles than before (442k against 591k, 189k against 380k, 777k against 840k) with the same or fewer draw calls. If `tree2.glb`
   changes, render it again (a side view, 480 x 800 px, y -1 to 7) and darken its trunk.
 
-## Emir, the sleeping farmer, and his hammock (2026-12-24)
+## Emir, the farmer, at the lake (2026-12-24, awake and fishing since 2026-12-25)
 - **Who:** an old weathered farmer drawn from your picture `RAW/phantoss-refs/assets/ref/farmer.png`: tanned wrinkled face, bushy grey
   brows, grey-white moustache and beard, brown hair, an olive work shirt with the sleeves rolled up, dark bib overalls with a belt, dark
   trousers, boots, a straw hat and a stalk of wheat in his mouth. It is the normal male body with four new layer textures made by
@@ -1401,22 +1449,22 @@ and the run-ups and ground checkpoints of the BMX course clear.
   (`CharacterLibrary._scan`). His look is made in `Farmer._enter_tree` (`CharacterRegistry.set_look`), so it never changes.
 - **Straw hat:** `HeadAccessories` entry `straw` (`hat_straw.glb`) marked `hidden`: the creator's Hats tab skips it, nothing unlocks it. The
   wheat stalk (`straw_stalk.glb`) hangs on his head bone. Both are made by `blender_scripts/hats.py` (`straw()`, `stalk()`).
-- **Hammock:** `scenes/props/farmer_hammock.tscn` = `hammock.glb` (striped cloth, rolled blanket for a pillow, rope ends wrapped twice round
-  a trunk, a stool and a jug; `blender_scripts/hammock.py`) + two real trees (`scenes/props/tree.tscn`, 5 m apart: they are its poles and
-  solid like any tree) + a solid stool + Emir (`scenes/npc/talker.tscn` with `scripts/npc/farmer.gd`).
-  It stands at `Town/Props/FarmerHammock`, (244, 127), on the lake's EAST shore (the barn side; the road side is the north-west), running
-  north-south along the shore. The cloth is not solid: he lies on it.
-- **`Farmer`** (a `Talker`): ASLEEP, AWAKE or MOVING.
-  - *Asleep* he lies on his back (the model turned onto it, the skeleton posed by code: idle stance, forearms aimed across his belly, head
-    turned, the hat tipped over his eyes), breathes (a small swing of the spine bone) and snores (`farmer_snore`, silent until you add the file)
-    while you are within 28 m. No animation is played and nothing runs when you are further away. His collider is a capsule on its side.
-  - *Talking:* he does not turn to you and mumbles in his sleep. The answer "Shake his shoulder." gets him up (1.4 s) beside the hammock; awake
-    he grumbles and has two answers ("Nice hammock.", "What do you grow?"), and "Sorry. Go back to sleep." ends the talk.
-  - *Punched:* `SleeperCombatant` (a `Combatant` made by the new `Talker._make_combatant()`) wakes him instantly just before the blow lands;
-    then he is a normal angry non-mobile person (guard, jabs, floored, ragdoll, up again at the hammock).
-  - *Back to sleep:* 25 s (`nap_after`) after he was last busy, and with you more than 8 m away, he lies down again (1.4 s).
-- `HumanModel.hat_piece()` gives the model worn on the head (to tip it). Test: `farmer_talk.gd` (asleep, mumble, shake, awake answers, nap
-  again, punch wakes and angers him, knocked out and up again).
+- **Camp:** `scenes/props/farmer_camp.tscn` at `Town/Props/FarmerCamp`, (231, 125), on the lake's EAST shore (the barn side), its -z towards
+  the water: folding chair, Emir, his rod on a forked stick, an empty bucket and the campfire. Move the camp as one thing; the float
+  is put on the water at `WaitingRod.float_spot`, so keep the lake in front of it.
+- **`Farmer`** (a `Talker`): SITTING, STANDING or MOVING. Sitting is a `RiderPose` (no clip); he breathes and looks along the shore while you are
+  within 32 m. Talk to him and only his head turns. A punch gets him to his feet beside the chair (`SitterCombatant`) and he fights like
+  anybody; 20 s (`sit_after`) after he was last busy he sits down again.
+- **`WaitingRod`** (scripts/props/waiting_rod.gd): the leaning rod with its line and a bobbing float. It twitches now and then; nothing bites.
+- **Hammock:** `scenes/props/farmer_hammock.tscn` at `Town/Props/FarmerHammock` (244, 127) is decoration now: `hammock.glb`, its two trees, the stool.
+
+## Campfire and cooking (2026-12-25)
+- **`Campfire`** (`scenes/props/campfire.tscn`, scripts/props/campfire.gd): E opens `CampfirePanel`: one place for the raw fish, the **Cook** button (a bar
+  fills in `cook_seconds`, 6 s) and one place for what is done; click things to move them between there and your hotbar. It goes on cooking
+  with the panel shut, and the fish lies on the grate. The place for what is done has to be empty to cook the next one.
+- **What can be cooked is data:** an `ItemData` with `cooks_into` (only the four raw fish so far). The size stays.
+- **Fire, smoke, sparks and the flickering light** run only while you are within `near` (45 m).
+- What lies on it is kept per `fire_id` and saved (`SaveGame` "campfires"). Give a second campfire its own `fire_id`.
 
 ## PHANTOSS: the new-game opening, the tutorial and the navigation arrow (2026-12-24)
 - **The game is called PHANTOSS** (`config/name`, the main menu title, the export preset). The folder of saves and settings keeps its old name

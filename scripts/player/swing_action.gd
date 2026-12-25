@@ -45,7 +45,7 @@ func is_swinging() -> bool:
 
 
 func get_hint() -> String:
-	return "[Left click] Swing"
+	return "[Left click] " + use.verb
 
 
 func speed_factor() -> float:
@@ -58,10 +58,10 @@ func _process(delta: float) -> void:
 	if not can_act():
 		cancel()
 		return
-	_time += delta
+	_time += delta / use.heft
 	match _state:
 		State.WINDUP:
-			_charge = clampf((_time - WINDUP_SECONDS) / use.charge_seconds, 0.0, 1.0)
+			_charge = clampf((_time - WINDUP_SECONDS) * use.heft / use.charge_seconds, 0.0, 1.0)
 			_released = _released or not Input.is_action_pressed("interact")
 			if _time > WINDUP_SECONDS + 0.1:
 				player.hud.set_throw_power(_charge)
@@ -85,8 +85,8 @@ func _strike() -> void:
 	_time = 0.0
 	_landed = false
 	GameState.exert(use.energy * (1.0 + _charge))
-	player.body.play_upper_action(&"jab_right", 1.1)   # (what others and the mirrors see)
-	Cues.play(player, &"swing", -10.0)
+	player.body.play_upper_action(&"jab_right", 1.1 / use.heft)   # (what others and the mirrors see)
+	Cues.play(player, &"swing", -10.0, 1.0 / sqrt(use.heft))
 
 
 ## The moment it connects.
@@ -96,25 +96,58 @@ func _land() -> void:
 	var stance := lerpf(use.stance_damage, use.stance_damage_full, _charge)
 	var push := lerpf(use.push, use.push_full, _charge)
 	var connected := false
-	for person in Strike.people_in_arc(get_tree(), player.global_position, forward, use.reach, use.cone_degrees):
+	for person in Strike.people_in_arc(get_tree(), player.global_position, forward, use.reach, use.cone_degrees, maxf(1.6, use.reach * 0.3)):
+		if use.sweeps and not _in_the_open(person):
+			continue
 		person.take_hit(player.global_position, damage, false, stance, push)
 		if use.hit_stat != &"":
 			Stats.add(use.hit_stat)
 		connected = true
-	# things: what is straight ahead of the eyes, or else at waist height
+	if use.sweeps:
+		connected = _sweep_things(forward) or connected
+	# things (a short weapon): what is straight ahead of the eyes, or else at waist height
 	var eye := player.camera.global_position
 	var waist := player.global_position + Vector3.UP * 0.7
 	var space := player.get_world_3d().direct_space_state
-	for ray: Array in [[eye, -player.camera.global_transform.basis.z], [waist, forward], [player.global_position + Vector3.UP * 0.3, forward]]:
+	for ray: Array in [] if use.sweeps else [[eye, -player.camera.global_transform.basis.z], [waist, forward], [player.global_position + Vector3.UP * 0.3, forward]]:
 		var query := PhysicsRayQueryParameters3D.create(ray[0], ray[0] + ray[1] * use.reach, 0xFFFFFFFF, [player.get_rid()])
 		var hit := space.intersect_ray(query)
-		if not hit.is_empty() and Strike.object(hit, forward, lerpf(6.0, 14.0, _charge),
+		if not hit.is_empty() and Strike.object(hit, forward, lerpf(use.force, use.force_full, _charge),
 				lerpf(use.car_damage, use.car_damage_full, _charge), use.smash_limit):
 			connected = true
 			break
 	if connected:
-		Cues.play(player, &"swing_hit", -6.0)
+		Cues.play(player, use.hit_sound if Cues.fetch(use.hit_sound) != null else &"swing_hit", -6.0)
 		player.add_shake(0.25 + 0.35 * _charge, 0.2)
+
+
+## No wall between you and them?
+func _in_the_open(person: Node3D) -> bool:
+	var from := player.global_position + Vector3.UP * 1.2
+	var query := PhysicsRayQueryParameters3D.create(from, person.global_position + Vector3.UP * 1.0, 1, [player.get_rid()])
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit.collider == person.get_parent() or hit.collider is WorldItem
+
+
+## A long thing comes round: every car and prop in the arc, each once.
+func _sweep_things(forward: Vector3) -> bool:
+	var space := player.get_world_3d().direct_space_state
+	var seen := {}
+	var any := false
+	for height: float in [0.35, 1.1]:
+		var from := player.global_position + Vector3.UP * height
+		for step in range(-5, 6):
+			var way := forward.rotated(Vector3.UP, deg_to_rad(use.cone_degrees) * step / 5.0)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way * use.reach, 0xFFFFFFFF, [player.get_rid()]))
+			if hit.is_empty():
+				continue
+			var key := "%d:%d" % [hit.collider_id, 0 if hit.collider is Car else int(hit.shape)]
+			if seen.has(key):
+				continue
+			seen[key] = true
+			any = Strike.object(hit, way, lerpf(use.force, use.force_full, _charge),
+					lerpf(use.car_damage, use.car_damage_full, _charge), use.smash_limit) or any
+	return any
 
 
 func hand_pose() -> Transform3D:

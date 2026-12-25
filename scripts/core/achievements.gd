@@ -87,7 +87,7 @@ func _define_all() -> void:
 	_add(g[4], &"atm", "Cash point", "Use the cash machine.", &"atm_uses")
 	_add(g[4], &"fish", "Gone fishing", "Pull something out of a lake.", &"trash_fished")
 	_add(g[4], &"recycle", "Clean-up crew", "Hand in something you fished out.", &"trash_handed_in")
-	_add(g[4], &"real_fish", "The big one", "Catch a real fish.", &"", 1.0, true)
+	_add(g[4], &"real_fish", "The big one", "Catch a fish longer than two metres.", &"biggest_fish", 2.0)
 	# Fun and games
 	_add(g[5], &"cool_kid", "Cool kid", "Win a tournament at the Cool Kids event.", &"tourneys_won")
 	_add(g[5], &"old_dog", "New tricks", "Learn every move the guest skater teaches.", &"tricks_learned", 4.0)

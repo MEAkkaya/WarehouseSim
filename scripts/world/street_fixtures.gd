@@ -118,7 +118,7 @@ static func pool_material() -> StandardMaterial3D:
 
 ## 0 = day (lamps dark), 1 = night (lamps shine, pools of light on the ground).
 static func set_night(night: float) -> void:
-	glow_material().emission_energy_multiplier = 3.0 * night
+	glow_material().emission_energy_multiplier = 7.0 * night
 	pool_material().albedo_color = Color(1.0, 0.8, 0.5, 0.45 * night)
 
 
