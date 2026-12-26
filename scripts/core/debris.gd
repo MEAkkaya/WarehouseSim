@@ -29,10 +29,11 @@ func _process(delta: float) -> void:
 	for i in range(_active.size() - 1, -1, -1):
 		var entry: Dictionary = _active[i]
 		entry.age += CHECK_SECONDS
-		var body: RigidBody3D = entry.body
-		if not is_instance_valid(body):
+		# (checked before it gets a type: leaving for the main menu frees the loose copies with the world)
+		if not is_instance_valid(entry.body):
 			_finish(i)
 			continue
+		var body: RigidBody3D = entry.body
 		var source: Smashable = entry.source
 		var far := true
 		if watcher != null:
@@ -147,13 +148,15 @@ func throw_piece(mesh: Mesh, xf: Transform3D, velocity: Vector3, spin: Vector3, 
 func _finish(i: int) -> void:
 	var entry: Dictionary = _active[i]
 	_active.remove_at(i)
-	if is_instance_valid(entry.body):
+	# (only a closing world takes the loose copy away before us: then the original is gone too and there is nothing to put back)
+	var world_gone := not is_instance_valid(entry.body)
+	if not world_gone:
 		(entry.body as Node).queue_free()
 	for extra: Node in entry.extras:
 		if is_instance_valid(extra):
 			extra.queue_free()
 	var thing: Smashable = entry.source
-	if thing == null:
+	if thing == null or world_gone:
 		return
 	if thing.show.is_valid():
 		thing.show.call()

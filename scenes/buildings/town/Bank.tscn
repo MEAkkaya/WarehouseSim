@@ -505,6 +505,9 @@ shape = SubResource("BS_94")
 [node name="VaultDoor" type="StaticBody3D" parent="Vault"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -1.5)
 script = ExtResource("swing_door")
+gap_top = 0.06
+wall_faces = Vector2(-0.12, 0.12)
+lining_colour = Color(0.42, 0.44, 0.47, 1)
 door_size = Vector2(1.6, 2.4)
 door_name = "vault door"
 locked = true

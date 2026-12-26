@@ -23,6 +23,8 @@ uniform float cloud_speed = 0.006;
 // Bad weather (DayNightCycle): a grey lid over the sky that also hides the sun, the moon and the stars.
 uniform float overcast : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 overcast_color : source_color = vec3(0.6, 0.63, 0.67);
+// lightning: the whole lid of clouds lights up
+uniform float flash : hint_range(0.0, 1.0) = 0.0;
 // The graphics setting "Clouds": 1 = on, 0 = a clear sky (project.godot > shader_globals).
 global uniform float sky_clouds;
 
@@ -112,6 +114,10 @@ void sky() {
 		float patches = fbm(lid);
 		vec3 grey = overcast_color * (0.82 + 0.36 * patches * smoothstep(0.0, 0.25, h));
 		col = mix(col, grey, overcast);
+		// (not in the picture the world's ambient light is made from: that one lags behind, DayNightCycle brightens it itself)
+		if (!AT_CUBEMAP_PASS) {
+			col = mix(col, vec3(0.62, 0.75, 1.0) * (0.55 + 0.9 * patches), flash * 0.9);
+		}
 	}
 
 	COLOR = col;

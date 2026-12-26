@@ -66,7 +66,7 @@ const PROBE_MARGIN := 0.3        ## room each side of the car's body that a box 
 const PROBE_STEPS: Array[float] = [0.5, 1.0, 1.6, 2.2, 2.8]   ## the sideways shifts tried, smallest first
 const PROBE_HEIGHT := Vector2(0.55, 1.45)   ## the box spans these heights above the car's origin: kerbs and the ground are not in it
 const HONK_PAUSE := 1.2
-## The horn of each kind of vehicle (its `display_name`): a sound of that name in assets/sounds, else plain `car_honk`.
+## The horn of each kind of vehicle (its `display_name`): a sound of that name in assets/audio, else plain `car_honk`.
 const HONKS := {
 	"sedan": &"car_honk_sedan", "SUV": &"car_honk_suv", "hatchback": &"car_honk_hatch", "sports coupe": &"car_honk_coupe",
 	"police SUV": &"car_honk_police", "delivery truck": &"truck", "ambulance": &"",   # (the ambulance has its siren instead)

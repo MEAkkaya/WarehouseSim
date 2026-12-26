@@ -40,6 +40,10 @@ extends Node
 ## Fog density added by heavy fog and by rain (the clear day's own density is the environment's).
 @export var fog_weather_density: float = 0.065
 @export var rain_weather_density: float = 0.007
+## Lightning (Weather.flash): the light it throws, with shadows, and how many times brighter the ambient light gets by night and by day.
+@export var flash_energy: float = 1.6
+@export var flash_ambient_night: float = 9.0
+@export var flash_ambient_day: float = 1.6
 
 var _darkness: float = 0.0
 var _clear_density: float = 0.0016
@@ -73,6 +77,14 @@ func _process(delta: float) -> void:
 		sun.light_energy = max_sun_energy * day * (1.0 - 0.8 * overcast)
 		sun.light_color = sun_noon_color.lerp(sun_low_color, warmth)
 		sun.visible = day > 0.001
+	var towards_sun := sun.global_transform.basis.z if sun != null else Vector3.UP
+	# Lightning borrows the sun's light for a moment (it has shadows, so it does not shine into rooms without windows).
+	var flash := Weather.flash
+	if sun != null and flash_energy * flash > sun.light_energy:
+		sun.rotation_degrees = Vector3(-38.0, Weather.flash_yaw, 0.0)
+		sun.light_energy = flash_energy * flash
+		sun.light_color = Thunder.FLASH_COLOUR
+		sun.visible = true
 	if moon != null:
 		moon.rotation_degrees = Vector3(height * 60.0, (GameState.hour - 12.0) * 15.0 + 180.0, 0.0)
 		moon.light_energy = max_moon_energy * (1.0 - day) * (1.0 - _darkness) * (1.0 - 0.8 * overcast)
@@ -87,7 +99,8 @@ func _process(delta: float) -> void:
 		material = env.sky.sky_material as ShaderMaterial
 	if material != null:
 		# (the light points along its -Z, so "towards the sun" is its +Z)
-		material.set_shader_parameter("sun_dir", sun.global_transform.basis.z if sun != null else Vector3.UP)
+		material.set_shader_parameter("sun_dir", towards_sun)
+		material.set_shader_parameter("flash", flash)
 		material.set_shader_parameter("moon_dir", moon.global_transform.basis.z if moon != null else Vector3.DOWN)
 		material.set_shader_parameter("day", day)
 		material.set_shader_parameter("warmth", warmth * (1.0 - _darkness))
@@ -104,9 +117,12 @@ func _process(delta: float) -> void:
 	else:
 		env.background_color = horizon
 		env.ambient_light_energy = lerpf(night_ambient_energy, day_ambient_energy, day) * (1.0 - 0.92 * _darkness) * 0.4
+	# (indoors the ambient light comes through walls: less of the flash there, and none in the warehouse)
+	env.ambient_light_energy *= lerpf(1.0, lerpf(flash_ambient_night, flash_ambient_day, day),
+			flash * (1.0 - Weather.indoors * (1.0 if GameState.on_shift else 0.7)))
 	# Distance fog takes the colour of the horizon, so far things melt into the sky (and
 	# the edge of the world is never visible) at any hour.
-	env.fog_light_color = horizon
+	env.fog_light_color = horizon.lerp(Thunder.FLASH_COLOUR, flash * 0.6)
 	# Weather fog stays outside: inside a building it is (almost) gone.
 	var outside := 1.0 - 0.92 * Weather.indoors
 	env.fog_density = _clear_density + (Weather.fog * fog_weather_density + Weather.rain * rain_weather_density) * outside

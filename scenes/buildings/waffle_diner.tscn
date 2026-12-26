@@ -321,6 +321,10 @@ leaf_model = ExtResource("r4")
 [node name="WcDoor" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.02, 0, -2.4)
 script = ExtResource("r3")
+gap_hinge = 0.02
+gap_handle = 0.02
+gap_top = 0.02
+wall_faces = Vector2(-0.07, 0.07)
 door_size = Vector2(0.96, 2.1)
 door_name = "restroom door"
 

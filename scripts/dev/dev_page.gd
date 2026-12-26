@@ -145,6 +145,7 @@ func _ready() -> void:
 	var weather := _grid(column)
 	_button(weather, "Rain", func() -> void: _set_weather(Weather.RAIN))
 	_button(weather, "Fog", func() -> void: _set_weather(Weather.FOG))
+	_button(weather, "Lightning", func() -> void: get_tree().call_group("thunder", "strike"))
 	_button(weather, "Clear", func() -> void: _set_weather(Weather.CLEAR))
 	_button(weather, "Today's real weather", func() -> void: Weather.release())
 

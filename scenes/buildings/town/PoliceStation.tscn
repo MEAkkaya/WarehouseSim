@@ -392,6 +392,9 @@ shape = SubResource("BS_67")
 [node name="CellBlockDoor" type="StaticBody3D" parent="Interior/Rooms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.42, 0, -1)
 script = ExtResource("swing_door")
+gap_hinge = 0.03
+gap_handle = 0.03
+gap_top = 0.1
 door_size = Vector2(0.94, 2.1)
 door_name = "cell block door"
 locked = true
@@ -400,6 +403,9 @@ locked_text = "Authorised personnel only"
 [node name="OfficeDoor" type="StaticBody3D" parent="Interior/Rooms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 0, -1)
 script = ExtResource("swing_door")
+gap_hinge = 0.03
+gap_handle = 0.03
+gap_top = 0.1
 door_size = Vector2(0.94, 2.1)
 door_name = "office door"
 
@@ -862,6 +868,8 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7, 0, -5.3)
 [node name="ChiefDoor" type="StaticBody3D" parent="Interior/Rooms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.226, 0, -2.9)
 script = ExtResource("swing_door")
+gap_handle = 0.024
+gap_top = 0.1
 door_size = Vector2(1.1, 2.1)
 door_name = "chief's office"
 locked = true

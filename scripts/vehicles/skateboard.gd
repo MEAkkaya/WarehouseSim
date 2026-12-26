@@ -102,7 +102,7 @@ const POINTS := {
 	&"fifty": 150, &"five_o": 200, &"nosegrind": 220, &"boardslide": 210, &"crooked": 240,
 }
 const SPIN_POINTS: Array[int] = [150, 420, 750, 1200]
-## Every trick has its own sound: assets/sounds/trick_<name>.ogg / .wav / .mp3 (docs/SOUNDS.md). These are the moves
+## Every trick has its own sound: assets/audio/skateboard/tricks/trick_<name>.ogg / .wav / .mp3 (docs/SOUNDS.md). These are the moves
 ## whose file is not simply named after their key.
 const SOUND_NAMES := {
 	&"tre_flip": "360_flip", &"coffin": "coffin_ride", &"double_flip": "double_kickflip", &"jesus": "jesus_pose", &"indy": "indy_grab",

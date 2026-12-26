@@ -31,6 +31,10 @@ var rain: float = 0.0
 var fog: float = 0.0
 ## How far indoors the camera is, 0..1 (set by WeatherView): fog is kept out of buildings.
 var indoors: float = 0.0
+## Lightning, 0..1: jumps up and dies away within half a second (set by Thunder; the sky, the lights and the flat read it).
+var flash: float = 0.0
+## Where the lightning stands, in degrees round the compass.
+var flash_yaw: float = 0.0
 
 var _forced: StringName = &""
 var _forced_until: float = -1.0   ## total in-game hours; negative = until release()

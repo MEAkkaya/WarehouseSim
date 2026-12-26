@@ -1,45 +1,48 @@
-[gd_scene load_steps=49 format=3]
+[gd_scene format=3 uid="uid://dodemso5cryqk"]
 
 [ext_resource type="PackedScene" path="res://scenes/buildings/apartment_block.tscn" id="block"]
-[ext_resource type="Script" path="res://scripts/world/near_only.gd" id="near"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_shell.glb" id="flat_shell"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_kitchen.glb" id="flat_kitchen"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_bath.glb" id="flat_bath"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_art.glb" id="flat_art"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_cafe_curtain.glb" id="flat_cafe_curtain"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_tv_corner.glb" id="flat_tv_corner"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_deck_wall.glb" id="flat_deck_wall"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_guitar.glb" id="flat_guitar"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_amp.glb" id="flat_amp"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_coat_rack.glb" id="flat_coat_rack"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_shoe_rack.glb" id="flat_shoe_rack"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_doormat.glb" id="flat_doormat"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_bedside_set.glb" id="flat_bedside_set"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_bed_shelf.glb" id="flat_bed_shelf"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_fairy_lights.glb" id="flat_fairy_lights"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_laundry.glb" id="flat_laundry"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_slippers.glb" id="flat_slippers"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_under_bed.glb" id="flat_under_bed"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_desk_set.glb" id="flat_desk_set"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_pc_tower.glb" id="flat_pc_tower"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_table_set.glb" id="flat_table_set"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_bulb.glb" id="flat_bulb"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_bulb_glass.glb" id="flat_bulb_glass"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_counter_right.glb" id="flat_counter_right"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_counter_left.glb" id="flat_counter_left"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_rail_tools.glb" id="flat_rail_tools"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_fruit_bowl.glb" id="flat_fruit_bowl"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_kitchen_bin.glb" id="flat_kitchen_bin"]
-[ext_resource type="PackedScene" path="res://assets/models/flat/flat_kitchen_mat.glb" id="flat_kitchen_mat"]
-[ext_resource type="PackedScene" path="res://scenes/props/home/wall_clock.tscn" id="h_wall_clock"]
-[ext_resource type="PackedScene" path="res://scenes/props/home/light_switch.tscn" id="h_light_switch"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/crack.tscn" id="dc_crack"]
+[ext_resource type="PackedScene" path="res://scenes/props/decals/stain.tscn" id="dc_stain"]
+[ext_resource type="Script" uid="uid://7ctrg8pkain6" path="res://scripts/world/home_flat.gd" id="flatlight"]
+[ext_resource type="PackedScene" uid="uid://323uodrbp608" path="res://assets/models/flat/flat_amp.glb" id="flat_amp"]
+[ext_resource type="PackedScene" uid="uid://dl1ldvhuf4kvh" path="res://assets/models/flat/flat_art.glb" id="flat_art"]
+[ext_resource type="PackedScene" uid="uid://rrshjafrg71s" path="res://assets/models/flat/flat_bath.glb" id="flat_bath"]
+[ext_resource type="PackedScene" uid="uid://cs17n7g2y6tka" path="res://assets/models/flat/flat_bedside_set.glb" id="flat_bedside_set"]
+[ext_resource type="PackedScene" uid="uid://b6476hxw67mth" path="res://assets/models/flat/flat_bed_shelf.glb" id="flat_bed_shelf"]
+[ext_resource type="PackedScene" uid="uid://dw6ja2umrhqw8" path="res://assets/models/flat/flat_bulb.glb" id="flat_bulb"]
+[ext_resource type="PackedScene" uid="uid://cnjlmwfpui8vq" path="res://assets/models/flat/flat_bulb_glass.glb" id="flat_bulb_glass"]
+[ext_resource type="PackedScene" uid="uid://b8xkhyv7k3qpg" path="res://assets/models/flat/flat_coat_rack.glb" id="flat_coat_rack"]
+[ext_resource type="PackedScene" uid="uid://dcsa5kcvkgji2" path="res://assets/models/flat/flat_counter_left.glb" id="flat_counter_left"]
+[ext_resource type="PackedScene" uid="uid://ivb48ykd650r" path="res://assets/models/flat/flat_counter_right.glb" id="flat_counter_right"]
+[ext_resource type="PackedScene" uid="uid://bc1pruf2bt3s8" path="res://assets/models/flat/flat_deck_wall.glb" id="flat_deck_wall"]
+[ext_resource type="PackedScene" uid="uid://cr5nihd4pchp" path="res://assets/models/flat/flat_desk_set.glb" id="flat_desk_set"]
+[ext_resource type="PackedScene" uid="uid://dwew4dcdxfkno" path="res://assets/models/flat/flat_doormat.glb" id="flat_doormat"]
+[ext_resource type="PackedScene" uid="uid://dhjsgli0xcfog" path="res://assets/models/flat/flat_fairy_lights.glb" id="flat_fairy_lights"]
+[ext_resource type="PackedScene" uid="uid://bfx3tmphnhucp" path="res://assets/models/flat/flat_fruit_bowl.glb" id="flat_fruit_bowl"]
+[ext_resource type="PackedScene" uid="uid://ds3a2q8gi1wfd" path="res://assets/models/flat/flat_guitar.glb" id="flat_guitar"]
+[ext_resource type="PackedScene" uid="uid://u5vwv7e17uvo" path="res://assets/models/flat/flat_kitchen.glb" id="flat_kitchen"]
+[ext_resource type="PackedScene" uid="uid://stk8ek3vs2q7" path="res://assets/models/flat/flat_kitchen_bin.glb" id="flat_kitchen_bin"]
+[ext_resource type="PackedScene" uid="uid://7i04ip0fk2p3" path="res://assets/models/flat/flat_kitchen_mat.glb" id="flat_kitchen_mat"]
+[ext_resource type="PackedScene" uid="uid://cuy6vea3ww6w3" path="res://assets/models/flat/flat_laundry.glb" id="flat_laundry"]
+[ext_resource type="PackedScene" uid="uid://2ryv8ycu7bku" path="res://assets/models/flat/flat_pc_tower.glb" id="flat_pc_tower"]
+[ext_resource type="PackedScene" uid="uid://i2qi2qj3t474" path="res://assets/models/flat/flat_rail_tools.glb" id="flat_rail_tools"]
+[ext_resource type="PackedScene" uid="uid://qnrpu0ggh7pg" path="res://assets/models/flat/flat_shell.glb" id="flat_shell"]
+[ext_resource type="PackedScene" uid="uid://by3nj8hgv6it4" path="res://assets/models/flat/flat_shoe_rack.glb" id="flat_shoe_rack"]
+[ext_resource type="PackedScene" uid="uid://c3k472yx8doig" path="res://assets/models/flat/flat_slippers.glb" id="flat_slippers"]
+[ext_resource type="PackedScene" uid="uid://4cem86isvb7x" path="res://assets/models/flat/flat_table_set.glb" id="flat_table_set"]
+[ext_resource type="PackedScene" uid="uid://bufi211hny7c0" path="res://assets/models/flat/flat_tv_corner.glb" id="flat_tv_corner"]
+[ext_resource type="PackedScene" uid="uid://8b68dcewvpyi" path="res://assets/models/flat/flat_under_bed.glb" id="flat_under_bed"]
 [ext_resource type="PackedScene" path="res://scenes/props/home/curtains_long.tscn" id="h_curtains_long"]
 [ext_resource type="PackedScene" path="res://scenes/props/home/curtains_short.tscn" id="h_curtains_short"]
+[ext_resource type="PackedScene" path="res://scenes/props/home/light_switch.tscn" id="h_light_switch"]
+[ext_resource type="PackedScene" path="res://scenes/props/home/wall_clock.tscn" id="h_wall_clock"]
 [ext_resource type="PackedScene" path="res://scenes/props/home/window_blind.tscn" id="h_window_blind"]
-[ext_resource type="Script" path="res://scripts/world/home_flat.gd" id="flatlight"]
-[ext_resource type="Texture2D" path="res://assets/textures/art/tvscreen.png" id="tvpic"]
-[ext_resource type="PackedScene" path="res://scenes/props/decals/stain.tscn" id="dc_stain"]
-[ext_resource type="PackedScene" path="res://scenes/props/decals/crack.tscn" id="dc_crack"]
+[ext_resource type="Script" uid="uid://bj7uw7qu7hx1s" path="res://scripts/world/near_only.gd" id="near"]
+[ext_resource type="Texture2D" uid="uid://c1sjl8v22jet4" path="res://assets/textures/art/tvscreen.png" id="tvpic"]
+[ext_resource type="Script" uid="uid://bss5fqp5mqdpd" path="res://scripts/props/tv_screen.gd" id="tvscript"]
+[ext_resource type="Script" path="res://scripts/props/tv_set.gd" id="tvset"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_blind_roll.glb" id="flat_blind_roll"]
+[ext_resource type="PackedScene" path="res://assets/models/flat/flat_blind_sheet.glb" id="flat_blind_sheet"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Tv"]
 shading_mode = 0
@@ -56,6 +59,9 @@ size = Vector3(0.44, 0.48, 1.14)
 [sub_resource type="BoxShape3D" id="Box_Television"]
 size = Vector3(0.4, 0.56, 0.66)
 
+[sub_resource type="BoxShape3D" id="Box_TvSet"]
+size = Vector3(0.44, 0.6, 0.7)
+
 [sub_resource type="BoxShape3D" id="Box_Shoes"]
 size = Vector3(1.02, 0.44, 0.27)
 
@@ -68,290 +74,306 @@ size = Vector3(0.42, 0.5, 0.42)
 [sub_resource type="BoxShape3D" id="Box_Bin"]
 size = Vector3(0.32, 0.58, 0.32)
 
-[node name="ApartmentBlock" instance=ExtResource("block")]
+[node name="ApartmentBlock" unique_id=1389260042 instance=ExtResource("block")]
 
-[node name="Mesh" parent="Flat3/Furniture/Fridge"]
+[node name="Model" parent="Flat3/Rooms" index="0"]
 visible = false
 
-[node name="Mesh" parent="Flat3/Furniture/CounterA"]
+[node name="BedsideBooks" parent="Flat3/Furniture" index="2"]
 visible = false
 
-[node name="Mesh" parent="Flat3/Furniture/Stove"]
+[node name="DeskChair" parent="Flat3/Furniture" index="5"]
+transform = Transform3D(0.28681928, 0, -0.9579847, 0, 1, 0, 0.9579847, 0, 0.28681928, -5.45, 3, -0.024119318)
+
+[node name="DeskBooks" parent="Flat3/Furniture" index="8"]
 visible = false
 
-[node name="Mesh" parent="Flat3/Furniture/CounterB"]
-visible = false
-
-[node name="Mesh" parent="Flat3/Furniture/WallCabinet"]
-visible = false
-
-[node name="Mesh" parent="Flat3/Furniture/Toilet"]
-visible = false
-
-[node name="Mesh" parent="Flat3/Furniture/BathSink"]
-visible = false
-
-[node name="Mesh" parent="Flat3/Furniture/ShowerTray"]
-visible = false
-
-[node name="Model" parent="Flat3/Furniture"]
-visible = false
-
-[node name="Model" parent="Flat3/Rooms"]
-visible = false
-
-[node name="BedsideBooks" parent="Flat3/Furniture"]
-visible = false
-
-[node name="Table" parent="Flat3/Furniture"]
+[node name="Table" parent="Flat3/Furniture" index="9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 3, 3.3)
 
-[node name="TableChair" parent="Flat3/Furniture"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.2, 3, 3.3)
+[node name="TableChair" parent="Flat3/Furniture" index="10"]
+transform = Transform3D(-0.4740049, 0, -0.8805222, 0, 1, 0, 0.8805222, 0, -0.4740049, -3.1344717, 3, 3.3)
 
-[node name="TableChair2" parent="Flat3/Furniture"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.9, 3, 3.3)
+[node name="TableChair2" parent="Flat3/Furniture" index="11"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.608334, 3, 3.3)
 
-[node name="Beanbag" parent="Flat3/Furniture"]
-transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -5.3, 3, 0.86)
+[node name="Beanbag" parent="Flat3/Furniture" index="12"]
+transform = Transform3D(-0.97471523, 0, 0.22335243, 0, 1, 0, -0.22335243, 0, -0.97471523, -5.3729253, 3, 1.5286173)
 
-[node name="Living" parent="Flat3/Furniture/Owned"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.19, 3, 1)
-
-[node name="RugA" parent="Flat3/Furniture/Owned"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.2, 3.01, 1.2)
-
-[node name="RugB" parent="Flat3/Furniture/Owned"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.4, 3.01, -2)
-
-[node name="Corner" parent="Flat3/Furniture/Owned"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 3, 2.3)
-
-[node name="Kitchen" parent="Flat3/Furniture/Owned"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 3.91, -0.38)
-
-[node name="Reading" parent="Flat3/Furniture/Owned"]
-transform = Transform3D(-0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, -0.9063, -5.85, 3, 3.24)
-
-[node name="Light" parent="Flat3/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 5.22, 0.1)
-omni_range = 7.5
-shadow_enabled = true
-
-[node name="Light2" parent="Flat3/Lights"]
+[node name="Mesh" parent="Flat3/Furniture/Fridge" index="0"]
 visible = false
 
-[node name="Light3" parent="Flat3/Lights"]
+[node name="Mesh" parent="Flat3/Furniture/CounterA" index="0"]
 visible = false
 
-[node name="DeskBooks" parent="Flat3/Furniture"]
+[node name="Mesh" parent="Flat3/Furniture/Stove" index="0"]
 visible = false
 
-[node name="Collision" parent="Flat3/Furniture/WallCabinet"]
+[node name="Mesh" parent="Flat3/Furniture/CounterB" index="0"]
+visible = false
+
+[node name="Model" parent="Flat3/Furniture" index="17"]
+visible = false
+
+[node name="Mesh" parent="Flat3/Furniture/WallCabinet" index="0"]
+visible = false
+
+[node name="Collision" parent="Flat3/Furniture/WallCabinet" index="1"]
 disabled = true
 
-[node name="MirrorBath" parent="Flat3/Furniture"]
+[node name="Mesh" parent="Flat3/Furniture/Toilet" index="0"]
+visible = false
+
+[node name="Mesh" parent="Flat3/Furniture/BathSink" index="0"]
+visible = false
+
+[node name="Mesh" parent="Flat3/Furniture/ShowerTray" index="0"]
+visible = false
+
+[node name="MirrorBath" parent="Flat3/Furniture" index="23"]
 works = false
 prompt_text = ""
 
-[node name="BathDoor" parent="Doors"]
-stands_open = -24.0
+[node name="Living" parent="Flat3/Furniture/Owned" index="0"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.19, 3, 1)
 
-[node name="Dressing" type="Node3D" parent="Flat3"]
+[node name="RugA" parent="Flat3/Furniture/Owned" index="1"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.2, 3.01, 1.2)
+
+[node name="RugB" parent="Flat3/Furniture/Owned" index="2"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.4, 3.01, -2)
+
+[node name="Corner" parent="Flat3/Furniture/Owned" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 3, 2.3)
+
+[node name="Kitchen" parent="Flat3/Furniture/Owned" index="4"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 3.91, -0.38)
+
+[node name="Reading" parent="Flat3/Furniture/Owned" index="5"]
+transform = Transform3D(-0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, -0.9063, -5.85, 3, 3.24)
+
+[node name="Light" parent="Flat3/Lights" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 5.22, 0.1)
+shadow_enabled = true
+omni_range = 7.5
+
+[node name="Light2" parent="Flat3/Lights" index="1"]
+visible = false
+
+[node name="Light3" parent="Flat3/Lights" index="2"]
+visible = false
+
+[node name="Dressing" type="Node3D" parent="Flat3" index="5" unique_id=396831500]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 script = ExtResource("near")
 distance = 26.0
 casts_shadows = false
 
-[node name="Shell" parent="Flat3/Dressing" instance=ExtResource("flat_shell")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="Shell" parent="Flat3/Dressing" index="0" unique_id=85938726 instance=ExtResource("flat_shell")]
 
-[node name="KitchenUnits" parent="Flat3/Dressing" instance=ExtResource("flat_kitchen")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="KitchenUnits" parent="Flat3/Dressing" index="1" unique_id=247427108 instance=ExtResource("flat_kitchen")]
 
-[node name="Bathroom" parent="Flat3/Dressing" instance=ExtResource("flat_bath")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="Bathroom" parent="Flat3/Dressing" index="2" unique_id=1953983417 instance=ExtResource("flat_bath")]
 
-[node name="Pictures" parent="Flat3/Dressing" instance=ExtResource("flat_art")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="Pictures" parent="Flat3/Dressing" index="3" unique_id=866133400 instance=ExtResource("flat_art")]
 
-[node name="CurtainBath" parent="Flat3/Dressing" instance=ExtResource("flat_cafe_curtain")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.52, -3.945)
+[node name="BlindBath" parent="Flat3/Dressing" index="4" instance=ExtResource("flat_blind_roll")]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.16, -3.95)
 
-[node name="TvCorner" parent="Flat3/Dressing" instance=ExtResource("flat_tv_corner")]
+[node name="TvCorner" parent="Flat3/Dressing" index="5" unique_id=427445245 instance=ExtResource("flat_tv_corner")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.32, 0, 1.35)
 
-[node name="SkateDeck" parent="Flat3/Dressing" instance=ExtResource("flat_deck_wall")]
+[node name="SkateDeck" parent="Flat3/Dressing" index="6" unique_id=548585196 instance=ExtResource("flat_deck_wall")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.545, 1.86, 1.62)
 
-[node name="Guitar" parent="Flat3/Dressing" instance=ExtResource("flat_guitar")]
+[node name="Guitar" parent="Flat3/Dressing" index="7" unique_id=2011127122 instance=ExtResource("flat_guitar")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.72, 0, -2.3)
 
-[node name="Amp" parent="Flat3/Dressing" instance=ExtResource("flat_amp")]
+[node name="Amp" parent="Flat3/Dressing" index="8" unique_id=1483434824 instance=ExtResource("flat_amp")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.61, 0, -2.78)
 
-[node name="CoatRack" parent="Flat3/Dressing" instance=ExtResource("flat_coat_rack")]
+[node name="CoatRack" parent="Flat3/Dressing" index="9" unique_id=284048459 instance=ExtResource("flat_coat_rack")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.32, 1.62, 3.945)
 
-[node name="ShoeRack" parent="Flat3/Dressing" instance=ExtResource("flat_shoe_rack")]
+[node name="ShoeRack" parent="Flat3/Dressing" index="10" unique_id=1940844967 instance=ExtResource("flat_shoe_rack")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.38, 0, 3.79)
 
-[node name="Doormat" parent="Flat3/Dressing" instance=ExtResource("flat_doormat")]
+[node name="Doormat" parent="Flat3/Dressing" index="11" unique_id=1251845434 instance=ExtResource("flat_doormat")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.12, 0, 3.1)
 
-[node name="BedsideThings" parent="Flat3/Dressing" instance=ExtResource("flat_bedside_set")]
+[node name="BedsideThings" parent="Flat3/Dressing" index="12" unique_id=463381196 instance=ExtResource("flat_bedside_set")]
 transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, -4.95, 0.525, -3.7)
 
-[node name="BedShelf" parent="Flat3/Dressing" instance=ExtResource("flat_bed_shelf")]
+[node name="BedShelf" parent="Flat3/Dressing" index="13" unique_id=1647505165 instance=ExtResource("flat_bed_shelf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.85, 1.42, -3.945)
 
-[node name="FairyLights" parent="Flat3/Dressing" instance=ExtResource("flat_fairy_lights")]
+[node name="FairyLights" parent="Flat3/Dressing" index="14" unique_id=156016399 instance=ExtResource("flat_fairy_lights")]
 transform = Transform3D(0, 0, 0.72, 0, 0.72, 0, -0.72, 0, 0, -6.535, 2.12, -1.76)
 
-[node name="LaundryBasket" parent="Flat3/Dressing" instance=ExtResource("flat_laundry")]
+[node name="LaundryBasket" parent="Flat3/Dressing" index="15" unique_id=1099297839 instance=ExtResource("flat_laundry")]
 transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, -3.74, 0, -1.95)
 
-[node name="Slippers" parent="Flat3/Dressing" instance=ExtResource("flat_slippers")]
+[node name="Slippers" parent="Flat3/Dressing" index="16" unique_id=205934511 instance=ExtResource("flat_slippers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.004, -3.22)
 
-[node name="UnderBed" parent="Flat3/Dressing" instance=ExtResource("flat_under_bed")]
+[node name="UnderBed" parent="Flat3/Dressing" index="17" unique_id=1702894708 instance=ExtResource("flat_under_bed")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, -2.7)
 
-[node name="DeskThings" parent="Flat3/Dressing" instance=ExtResource("flat_desk_set")]
+[node name="DeskThings" parent="Flat3/Dressing" index="18" unique_id=345716887 instance=ExtResource("flat_desk_set")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.13, 0.772, 0)
 
-[node name="ComputerTower" parent="Flat3/Dressing" instance=ExtResource("flat_pc_tower")]
+[node name="ComputerTower" parent="Flat3/Dressing" index="19" unique_id=1132682992 instance=ExtResource("flat_pc_tower")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.27, 0, 0.43)
 
-[node name="Breakfast" parent="Flat3/Dressing" instance=ExtResource("flat_table_set")]
+[node name="Breakfast" parent="Flat3/Dressing" index="20" unique_id=156368203 instance=ExtResource("flat_table_set")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 0.772, 3.3)
 
-[node name="Bulb" parent="Flat3/Dressing" instance=ExtResource("flat_bulb")]
+[node name="Bulb" parent="Flat3/Dressing" index="21" unique_id=172096900 instance=ExtResource("flat_bulb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 2.745, 0.1)
 
-[node name="BulbGlass" parent="Flat3/Dressing" instance=ExtResource("flat_bulb_glass")]
+[node name="BulbGlass" parent="Flat3/Dressing" index="22" unique_id=1045357863 instance=ExtResource("flat_bulb_glass")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 2.745, 0.1)
 
-[node name="KettleAndToaster" parent="Flat3/Dressing" instance=ExtResource("flat_counter_right")]
+[node name="KettleAndToaster" parent="Flat3/Dressing" index="23" unique_id=261157413 instance=ExtResource("flat_counter_right")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.98, 0.906, 1.82)
 
-[node name="DishRack" parent="Flat3/Dressing" instance=ExtResource("flat_counter_left")]
+[node name="DishRack" parent="Flat3/Dressing" index="24" unique_id=2040262512 instance=ExtResource("flat_counter_left")]
 transform = Transform3D(0, 0, -0.78, 0, 0.78, 0, 0.78, 0, 0, -1.98, 0.906, -0.04)
 
-[node name="PansAndSpices" parent="Flat3/Dressing" instance=ExtResource("flat_rail_tools")]
+[node name="PansAndSpices" parent="Flat3/Dressing" index="25" unique_id=1977343422 instance=ExtResource("flat_rail_tools")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.712, 1.4, 0.3)
 
-[node name="FruitBowl" parent="Flat3/Dressing" instance=ExtResource("flat_fruit_bowl")]
+[node name="FruitBowl" parent="Flat3/Dressing" index="26" unique_id=372530890 instance=ExtResource("flat_fruit_bowl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.75, -0.9)
 
-[node name="KitchenBin" parent="Flat3/Dressing" instance=ExtResource("flat_kitchen_bin")]
+[node name="KitchenBin" parent="Flat3/Dressing" index="27" unique_id=782094992 instance=ExtResource("flat_kitchen_bin")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.99, 0, -1.45)
 
-[node name="KitchenMat" parent="Flat3/Dressing" instance=ExtResource("flat_kitchen_mat")]
+[node name="KitchenMat" parent="Flat3/Dressing" index="28" unique_id=1175084153 instance=ExtResource("flat_kitchen_mat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.64, 0, 0.4)
 
-[node name="WallClock" parent="Flat3/Dressing" instance=ExtResource("h_wall_clock")]
+[node name="WallClock" parent="Flat3/Dressing" index="29" unique_id=933101779 instance=ExtResource("h_wall_clock")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.705, 2.42, 3.1)
 
-[node name="SwitchDoor" parent="Flat3/Dressing" instance=ExtResource("h_light_switch")]
+[node name="SwitchDoor" parent="Flat3/Dressing" index="30" unique_id=736206345 instance=ExtResource("h_light_switch")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.705, 1.2, 2.42)
 
-[node name="SwitchBed" parent="Flat3/Dressing" instance=ExtResource("h_light_switch")]
+[node name="SwitchBed" parent="Flat3/Dressing" index="31" unique_id=2045664213 instance=ExtResource("h_light_switch")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.465, 1.2, -1.92)
 
-[node name="Curtains" type="Node3D" parent="Flat3"]
+[node name="TvPicture" type="MeshInstance3D" parent="Flat3/Dressing" index="32" unique_id=342447145 node_paths=PackedStringArray("cabinet")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.146, 0.788, 1.525)
+mesh = SubResource("Quad_Tv")
+script = ExtResource("tvscript")
+cabinet = NodePath("../TvCorner")
+
+[node name="CeilingStain" parent="Flat3/Dressing" index="33" unique_id=378964141 instance=ExtResource("dc_stain")]
+transform = Transform3D(0.8, 0, 0, 0, -1, 0, 0, 0, -0.8, -3.1, 2.745, -0.9)
+
+[node name="CrackByWindow" parent="Flat3/Dressing" index="34" unique_id=1242882164 instance=ExtResource("dc_crack")]
+transform = Transform3D(0, 0.7, 0, 0, 0, -0.7, -0.7, 0, 0, -6.545, 2.3, 0.98)
+
+[node name="Solid" type="StaticBody3D" parent="Flat3/Dressing" index="35" unique_id=133213515]
+
+[node name="TvCabinet" type="CollisionShape3D" parent="Flat3/Dressing/Solid" index="0" unique_id=1462064651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 0.24, 1.35)
+shape = SubResource("Box_TvCabinet")
+
+[node name="Television" type="CollisionShape3D" parent="Flat3/Dressing/Solid" index="1" unique_id=773479178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.77, 1.5)
+shape = SubResource("Box_Television")
+
+[node name="Shoes" type="CollisionShape3D" parent="Flat3/Dressing/Solid" index="2" unique_id=1917784989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.38, 0.22, 3.79)
+shape = SubResource("Box_Shoes")
+
+[node name="GuitarAmp" type="CollisionShape3D" parent="Flat3/Dressing/Solid" index="3" unique_id=365637539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.66, 0.22, -2.55)
+shape = SubResource("Box_GuitarAmp")
+
+[node name="Laundry" type="CollisionShape3D" parent="Flat3/Dressing/Solid" index="4" unique_id=802621525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.74, 0.25, -1.95)
+shape = SubResource("Box_Laundry")
+
+[node name="Bin" type="CollisionShape3D" parent="Flat3/Dressing/Solid" index="5" unique_id=1596074699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.99, 0.29, -1.45)
+shape = SubResource("Box_Bin")
+
+[node name="BlindBathSheet" parent="Flat3/Dressing" instance=ExtResource("flat_blind_sheet")]
+transform = Transform3D(0.9, 0, 0, 0, 1.3, 0, 0, 0, 1, -2.5, 2.16, -3.95)
+
+[node name="TvSet" type="StaticBody3D" parent="Flat3/Dressing" node_paths=PackedStringArray("screen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.77, 1.5)
+script = ExtResource("tvset")
+screen = NodePath("../TvPicture")
+
+[node name="Collision" type="CollisionShape3D" parent="Flat3/Dressing/TvSet"]
+shape = SubResource("Box_TvSet")
+
+[node name="Curtains" type="Node3D" parent="Flat3" index="6" unique_id=1722020673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 script = ExtResource("near")
 distance = 45.0
 
-[node name="Front1" parent="Flat3/Curtains" instance=ExtResource("h_curtains_long")]
+[node name="Front1" parent="Flat3/Curtains" index="0" unique_id=1031981962 instance=ExtResource("h_curtains_long")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5.6, 2.32, 3.95)
 
-[node name="Front2" parent="Flat3/Curtains" instance=ExtResource("h_curtains_long")]
+[node name="Front2" parent="Flat3/Curtains" index="1" unique_id=453012593 instance=ExtResource("h_curtains_long")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.7, 2.32, 3.95)
 
-[node name="West" parent="Flat3/Curtains" instance=ExtResource("h_curtains_short")]
+[node name="West" parent="Flat3/Curtains" index="2" unique_id=924814454 instance=ExtResource("h_curtains_short")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.55, 2.3, 2.6)
 
-[node name="DeskBlind" parent="Flat3/Curtains" instance=ExtResource("h_window_blind")]
+[node name="DeskBlind" parent="Flat3/Curtains" index="3" unique_id=2133421592 instance=ExtResource("h_window_blind")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.545, 2.13, 0.1)
 
-[node name="Doorstep" type="Marker3D" parent="Flat3" groups=["home_doorstep"]]
+[node name="Doorstep" type="Marker3D" parent="Flat3" index="7" unique_id=236780677 groups=["home_doorstep"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 3.06, 3.05)
 
-[node name="Daylight" type="Node3D" parent="Flat3" node_paths=PackedStringArray("lamp", "bulb_glass", "stair_lights", "window_lights", "curtains")]
+[node name="Daylight" type="Node3D" parent="Flat3" index="8" unique_id=1072845980 node_paths=PackedStringArray("lamp", "bulb_glass", "stair_lights", "window_lights", "curtains")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.125, 3, 0)
 script = ExtResource("flatlight")
 lamp = NodePath("../Lights/Light")
 bulb_glass = NodePath("../Dressing/BulbGlass")
 stair_lights = NodePath("../../CoreLights")
 window_lights = [NodePath("Front1"), NodePath("Front2"), NodePath("West"), NodePath("Desk")]
+back_windows = PackedFloat32Array()
 curtains = [NodePath("../Curtains/Front1"), NodePath("../Curtains/Front2"), NodePath("../Curtains/West"), NodePath("../Curtains/DeskBlind")]
 
-[node name="Front1" type="SpotLight3D" parent="Flat3/Daylight"]
-transform = Transform3D(1.0000, -0.0000, 0.0000, 0.0000, 0.8829, 0.4695, -0.0000, -0.4695, 0.8829, -1.4750, 1.7500, 3.9000)
+[node name="Front1" type="SpotLight3D" parent="Flat3/Daylight" index="0" unique_id=1416322955]
+transform = Transform3D(1, 0, 0, 0, 0.8829, 0.4695, 0, -0.4695, 0.8829, -1.475, 1.75, 3.9)
 light_specular = 0.2
 spot_range = 6.0
 spot_attenuation = 0.8
 spot_angle = 68.0
 spot_angle_attenuation = 0.6
 
-[node name="Front2" type="SpotLight3D" parent="Flat3/Daylight"]
-transform = Transform3D(1.0000, -0.0000, 0.0000, 0.0000, 0.8829, 0.4695, -0.0000, -0.4695, 0.8829, 0.4250, 1.7500, 3.9000)
+[node name="Front2" type="SpotLight3D" parent="Flat3/Daylight" index="1" unique_id=1400298473]
+transform = Transform3D(1, 0, 0, 0, 0.8829, 0.4695, 0, -0.4695, 0.8829, 0.425, 1.75, 3.9)
 light_specular = 0.2
 spot_range = 6.0
 spot_attenuation = 0.8
 spot_angle = 68.0
 spot_angle_attenuation = 0.6
 
-[node name="West" type="SpotLight3D" parent="Flat3/Daylight"]
-transform = Transform3D(0.0000, 0.4695, -0.8829, 0.0000, 0.8829, 0.4695, 1.0000, -0.0000, 0.0000, -2.3750, 1.7500, 2.6000)
+[node name="West" type="SpotLight3D" parent="Flat3/Daylight" index="2" unique_id=1066741605]
+transform = Transform3D(0, 0.4695, -0.8829, 0, 0.8829, 0.4695, 1, 0, 0, -2.375, 1.75, 2.6)
 light_specular = 0.2
 spot_range = 6.0
 spot_attenuation = 0.8
 spot_angle = 68.0
 spot_angle_attenuation = 0.6
 
-[node name="Desk" type="SpotLight3D" parent="Flat3/Daylight"]
-transform = Transform3D(0.0000, 0.4695, -0.8829, 0.0000, 0.8829, 0.4695, 1.0000, -0.0000, 0.0000, -2.3750, 1.7500, 0.1000)
+[node name="Desk" type="SpotLight3D" parent="Flat3/Daylight" index="3" unique_id=841537974]
+transform = Transform3D(0, 0.4695, -0.8829, 0, 0.8829, 0.4695, 1, 0, 0, -2.375, 1.75, 0.1)
 light_specular = 0.2
 spot_range = 6.0
 spot_attenuation = 0.8
 spot_angle = 68.0
 spot_angle_attenuation = 0.6
 
-[node name="TvPicture" type="MeshInstance3D" parent="Flat3/Dressing"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.146, 0.788, 1.525)
-mesh = SubResource("Quad_Tv")
+[node name="Flat3Door" parent="Doors" index="0"]
+inside_path = NodePath("../../Flat3/Furniture/Bed")
 
-[node name="CeilingStain" parent="Flat3/Dressing" instance=ExtResource("dc_stain")]
-transform = Transform3D(0.8, 0, 0, 0, -1, 0, 0, 0, -0.8, -3.1, 2.745, -0.9)
-
-[node name="CrackByWindow" parent="Flat3/Dressing" instance=ExtResource("dc_crack")]
-transform = Transform3D(0, 0.7, 0, 0, 0, -0.7, -0.7, 0, 0, -6.545, 2.3, 0.98)
-
-[node name="Solid" type="StaticBody3D" parent="Flat3/Dressing"]
-
-[node name="TvCabinet" type="CollisionShape3D" parent="Flat3/Dressing/Solid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 0.24, 1.35)
-shape = SubResource("Box_TvCabinet")
-
-[node name="Television" type="CollisionShape3D" parent="Flat3/Dressing/Solid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.77, 1.5)
-shape = SubResource("Box_Television")
-
-[node name="Shoes" type="CollisionShape3D" parent="Flat3/Dressing/Solid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.38, 0.22, 3.79)
-shape = SubResource("Box_Shoes")
-
-[node name="GuitarAmp" type="CollisionShape3D" parent="Flat3/Dressing/Solid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.66, 0.22, -2.55)
-shape = SubResource("Box_GuitarAmp")
-
-[node name="Laundry" type="CollisionShape3D" parent="Flat3/Dressing/Solid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.74, 0.25, -1.95)
-shape = SubResource("Box_Laundry")
-
-[node name="Bin" type="CollisionShape3D" parent="Flat3/Dressing/Solid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.99, 0.29, -1.45)
-shape = SubResource("Box_Bin")
+[node name="BathDoor" parent="Doors" index="1"]
+stands_open = -24.0

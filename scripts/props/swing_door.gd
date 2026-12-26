@@ -23,6 +23,12 @@ const HOME_STYLES: Array[Style] = [Style.PANELLED, Style.COTTAGE, Style.PANELLED
 const PAINTS: Array[Color] = [Color(0.45, 0.26, 0.14), Color(0.58, 0.17, 0.14), Color(0.16, 0.34, 0.24),
 		Color(0.85, 0.80, 0.68), Color(0.17, 0.22, 0.35), Color(0.62, 0.44, 0.18), Color(0.30, 0.30, 0.32)]
 const LEAF_THICKNESS := 0.1
+## The leaf you see is this much bigger than `door_size` at the hinge, the handle and the top: it reaches into the wall (or the
+## lining), so no light shows round a shut door.
+const OVERLAP := 0.012
+const SILL_HEIGHT := 0.014
+## A hole over the door higher than this gets a window (a bar and a pane) instead of a thick beam.
+const WINDOW_FROM := 0.4
 
 ## The leaf: width (hinge to handle) and height in metres.
 @export var door_size: Vector2 = Vector2(0.95, 2.05)
@@ -47,6 +53,18 @@ var inside_point: Vector3 = Vector3.INF
 @export var close_distance: float = 9.0
 ## Not 0: the door is only for show. It stands open by this many degrees (minus = the other way) and nobody can use it.
 @export var stands_open: float = 0.0
+@export_group("Lining")
+## Where the hole in the wall is wider than the leaf: how much (m) at the hinge, at the handle and over the top. A lining (the
+## frame inside the hole) fills that; high over the door it is a window. 0 = none. It stays where it is when the door swings.
+@export var gap_hinge: float = 0.0
+@export var gap_handle: float = 0.0
+@export var gap_top: float = 0.0
+## The two faces of the wall, seen from the leaf (z- and z+): the lining is this deep.
+@export var wall_faces: Vector2 = Vector2(-0.075, 0.075)
+@export var lining_colour: Color = Color(0.86, 0.84, 0.79)
+## A wooden strip on the floor from the leaf to the wall's z- face.
+@export var sill: bool = false
+@export_group("")
 
 var _is_open: bool = false
 var _swing: float = 0.0          ## the current angle in degrees (0 = shut)
@@ -59,6 +77,7 @@ func _ready() -> void:
 	add_to_group("doors")
 	_rest_basis = transform.basis
 	_add_leaf()
+	_add_lining()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(door_size.x, door_size.y, LEAF_THICKNESS)
 	var collision := CollisionShape3D.new()
@@ -87,8 +106,53 @@ func _add_leaf() -> void:
 
 
 func _stretch(model: Node3D) -> void:
-	model.scale = Vector3(door_size.x / MODEL_SIZE.x, door_size.y / MODEL_SIZE.y, LEAF_THICKNESS / MODEL_SIZE.z)
+	model.scale = Vector3((door_size.x + OVERLAP * 2.0) / MODEL_SIZE.x, (door_size.y + OVERLAP) / MODEL_SIZE.y, LEAF_THICKNESS / MODEL_SIZE.z)
+	model.position.x = -OVERLAP
 	add_child(model)
+
+
+## The frame inside the hole in the wall, as thick as the gap, and the sill.
+func _add_lining() -> void:
+	if gap_hinge + gap_handle + gap_top <= 0.0 and not sill:
+		return
+	var lining := Node3D.new()
+	lining.name = "Lining"
+	add_child(lining)
+	lining.top_level = true   # (it does not swing with the leaf)
+	lining.global_transform = global_transform
+	var high := door_size.y + gap_top
+	_lining_piece(lining, "Hinge", Vector2(-gap_hinge, 0.0), Vector2(0.0, high), wall_faces, lining_colour)
+	_lining_piece(lining, "Handle", Vector2(door_size.x, door_size.x + gap_handle), Vector2(0.0, high), wall_faces, lining_colour)
+	var head := high if gap_top < WINDOW_FROM else door_size.y + 0.1
+	_lining_piece(lining, "Top", Vector2(0.0, door_size.x), Vector2(door_size.y, head), wall_faces, lining_colour)
+	if head < high:
+		_lining_piece(lining, "Glass", Vector2(-gap_hinge, door_size.x + gap_handle), Vector2(head, high), Vector2(-0.01, 0.01), Color(0.62, 0.74, 0.8, 0.28))
+	if sill:
+		_lining_piece(lining, "RoomSill", Vector2(-gap_hinge, door_size.x + gap_handle), Vector2(0.0, SILL_HEIGHT), Vector2(wall_faces.x, 0.0), Color(0.42, 0.25, 0.13))
+
+
+func _lining_piece(lining: Node3D, piece_name: String, x: Vector2, y: Vector2, z: Vector2, colour: Color) -> void:
+	if x.y - x.x < 0.002 or y.y - y.x < 0.002:
+		return
+	# A door with a sill leads into a room with its own light: cut at the leaf, so each half is lit by its own side (HomeFlat).
+	if sill and z.x < 0.0 and z.y > 0.0:
+		_lining_piece(lining, "Room" + piece_name, x, y, Vector2(z.x, 0.0), colour)
+		_lining_piece(lining, piece_name, x, y, Vector2(0.0, z.y), colour)
+		return
+	var material := StandardMaterial3D.new()
+	material.albedo_color = colour
+	material.roughness = 0.8
+	if colour.a < 1.0:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.roughness = 0.1
+	var box := BoxMesh.new()
+	box.size = Vector3(x.y - x.x, y.y - y.x, z.y - z.x)
+	box.material = material
+	var piece := MeshInstance3D.new()
+	piece.name = piece_name
+	piece.mesh = box
+	piece.position = Vector3(x.x + x.y, y.x + y.y, z.x + z.y) / 2.0
+	lining.add_child(piece)
 
 
 ## Is `at` on the inside of the door (see `inside_point`)?

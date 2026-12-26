@@ -98,13 +98,13 @@ static func _load(voice: String) -> Dictionary:
 			if vowel.length() == 1 and VOWELS.contains(vowel):
 				var stream := load(FOLDER + voice + "/" + file) as AudioStream
 				if stream != null:
-					sounds[vowel] = _measure(stream)
+					sounds[vowel] = measure(stream)
 		_voices[voice] = sounds
 	return _voices[voice]
 
 
 ## Listens through a file once: where the sound begins, and how much louder it has to be to match the others.
-static func _measure(stream: AudioStream) -> Dictionary:
+static func measure(stream: AudioStream) -> Dictionary:
 	var found := {"stream": stream, "from": 0.0, "gain": 0.0}
 	var playback := stream.instantiate_playback()
 	if playback == null:

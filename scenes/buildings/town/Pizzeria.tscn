@@ -224,6 +224,9 @@ shape = SubResource("s17")
 [node name="FrontDoor" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.98, 0, 5.375)
 script = ExtResource("r4")
+gap_top = 0.05
+wall_faces = Vector2(-0.12, 0.12)
+lining_colour = Color(0.09, 0.2, 0.14, 1)
 door_size = Vector2(1.44, 2.28)
 door_name = "pizzeria door"
 leaf_model = ExtResource("r5")

@@ -78,7 +78,7 @@ name, count, green in, red out.
   most `max_rows`); they wait while the screen is black. The key hints sit a little above the middle to leave it room.
 
 Tools (`Cues`, scripts/core/cues.gd). **The game ships without sound effects** (the user adds their own): sounds are asked for
-by name and play once a file of that name is in `assets/sounds/` (docs/SOUNDS.md).
+by name and play once a file of that name is in `assets/audio/` (docs/SOUNDS.md).
 - `Cues.play(node, &"coin")` a sound that is yours; `Cues.at(node3d, &"rattle")` a sound from a place.
 - `Cues.say(speaker, words, height)` words over a character or a machine; `Cues.shake(thing)` a refusing wobble.
 - `PlayerHUD.deny(hotbar)` "that does not work": the `deny` sound, with `true` the slots shake red. `pulse_quests()` flashes the log.
@@ -116,6 +116,11 @@ Weather.remove_condition(&"my_id")
 ```
 Conditions are checked every in-game minute; the one added last wins. Forced weather is saved; conditions are not (add them again from code,
 for example in an autoload's `_ready`; note `GameState.reset()` (new game) clears them). `Weather.changed(kind)` fires on a change.
+
+**Lightning and thunder** (`Thunder`, scripts/world/thunder.gd, made by `WeatherView`): while it rains properly it strikes every 15-55 s (`PAUSE`), 200-2200 m away (`DISTANCE`). `Weather.flash` jumps to 1 two or three
+times within half a second; `DayNightCycle` brightens the sky and the ambient light with it and borrows the sun's light (with shadows, from `Weather.flash_yaw`), `HomeFlat` sends a beam through the flat's windows. Strengths: `flash_energy`,
+`flash_ambient_night`, `flash_ambient_day` on DayNightCycle, `flash_energy` on `Daylight`. `thunder_clap` plays with the flash (`NEAR_DB`, `FAR_DB`; `thunder_clap_2`... are found by themselves). To see it: phone, Dev app, "Rain", then "Lightning";
+from code `get_tree().call_group("thunder", "strike", 300.0)`.
 
 **Sound**: `OutdoorSounds` (made by `WeatherView`) plays the air outside: one of `ambience_1`, `ambience_2`... (never the same twice in a row, 12-40 s of quiet in between) and on its own time a
 `wind_gust` that blows 14 m past you. Each plays at a real place 8-20 m from the camera with open sky over it, so indoors it comes from outside the building. Everything on its sound bus "Outside" goes
@@ -572,6 +577,8 @@ Exports: `door_size`, `style`, `paint`, `locked`, `locked_text`, `open_angle`, `
 `scenes/props/flat_door.tscn` (0.95 x 2.05, unlocked) and `shop_door.tscn` (1.3 x 2.1, locked: the shops are empty). The American house has a front and a back
 door, the apartment block a front door, the bathroom door and flat 3's door (all open) and five locked flat doors.
 
+**No gaps round a shut door.** The leaf you see is 1.2 cm bigger than `door_size` at the hinge, the handle and the top (`OVERLAP`; the collision box keeps the exact size). Where the hole in the wall is wider than that, fill it with a lining, in the door's `Lining` group in the Inspector: `gap_hinge`, `gap_handle` and `gap_top` (metres), `wall_faces` (the wall's two faces seen from the leaf), `lining_colour`. A gap of 0.4 m or more over the door becomes a bar with a window above it (the small library). `sill` adds a wooden strip on the floor and cuts the lining at the leaf, so the room's half takes the room's light (your flat). The lining stays put when the door swings and has no collision.
+
 ## Furniture models and the player's home
 Your bedroom models live as small wrapper scenes in `scenes/props/furniture/` (scale, facing, collision). `scenes/props/home_bed.tscn` is the bed with the sleeping script
 (`home_bed.gd`), now in flat 3 of the apartment block (docs/BUILDING_SIZES.md). Sleeping works as before.
@@ -591,7 +598,7 @@ The slots of the bought furniture moved so that all of it fits at once: the sofa
 (it used to block the bathroom door, and everything together cut the door off from the bed). Leave the floor in front of the tall mirror and the bed's open side free: the character
 creator and the intro use them. Sources in `RAW/Phantoss/blender_scripts`: `flat_art.py` (pictures), `flat_props.py` (models), `flat_scene.py` (wrote the scene once;
 running it again throws away changes made in the editor, and `flat_props.py` those made to the models in `assets/models/flat/`).
-The bathroom is only for show: its door is a `SwingDoor` with `stands_open` (degrees; nobody can use it) and its mirror has `works` off (plain glass, nothing is drawn for it).
+The bathroom is only for show: its door is a `SwingDoor` with `stands_open` (degrees; nobody can use it) and its mirror has `works` off (plain glass, nothing is drawn for it). Its window is covered by a blind that stays down (`BlindBath`, `BlindBathSheet` under `Flat3/Dressing`; so `back_windows` on `Daylight` is empty: no sun comes in there).
 
 **Light in the flat** (`HomeFlat`, scripts/world/home_flat.gd, node `Flat3/Daylight`). There is one bulb, in the middle of the room, worked by the two `LightSwitch`es (by the front
 door and by the bed). The four windows have a `HomeCurtain` each (scenes `curtains_long`, `curtains_short`, `window_blind` in `scenes/props/home/`; E opens and closes). Outdoors the sky lights
@@ -600,7 +607,9 @@ also has a weak soft spot light. **The sun in the room** is a light of its own (
 patterns on the floor and furniture throws hard shadows in it. The town's sun leaves the rooms out, houses and trees across the street do not block the beam, and it never stands higher than `BEAM_HIGHEST` (40 degrees),
 so the patches stay long. What it shines through are invisible paper-thin walls with window crosses (`front_windows`, `side_windows`, `back_windows`, `window_heights` on `Daylight`: change them when you move a window).
 A closed curtain makes its window light-tight. Strengths are exports on `Daylight` (`sun_energy`, `moon_energy`, `window_energy`, `day_ambient`...). The rooms are on visual layer 14 and the outer walls on 15, so the
-stairwell's lamps do not shine through the wall. The switch and the curtains are not saved.
+stairwell's lamps do not shine through the wall. The moon has no shadows either, so it leaves out the rooms and, on layer 16, your doors and the door frames (they still get the stairwell's lamps on their other side). While you are inside, the moon also leaves out the outer walls, and your shut front door counts as part of the rooms.
+You and what is in your hand move to layer 14 while you are home. The switch and the curtains are not saved.
+**The TV** (`TvScreen` on `Flat3/Dressing/TvPicture`): the picture glows and throws a faint wavering light without shadows; change the picture with the material's texture, then `brightness` until it glows but stays readable. E on the TV turns it on and off (`TvSet`, scripts/props/tv_set.gd; not saved, like the lamp). With lamp and TV off and the curtains closed only the alarm clock and the toy robot's eyes still glow.
 
 **The wall clock** (`WallClock`, `scenes/props/home/wall_clock.tscn`) shows the game's time; the hands move every in-game minute; every fifth one it ticks (`TICK_EVERY`, `clock_tick`), heard only while you are in the flat (`HomeFlat.is_home`).
 
@@ -1026,7 +1035,7 @@ punches (4 each, halved with the guard up): ten quick ones put you on the ground
   stop in time goes on, a siren car and a car whose goal is at the junction ignore it. A junction nobody is waiting at gives the first car its green at
   once; with traffic the green lasts at least 2 s and at most 14 s while another street waits, then ALL are red for 2.6 s (`CLEARANCE`), so the cars already in
   the junction get out, and the street that has waited longest is next. A junction is made from the graph the first time a car asks.
-- **Siren:** the ambulance on a call has the group `sirens` and a looping `ambulance_siren` (assets/sounds/emergency, CC0 stand-in, see SOUNDS.md; cars
+- **Siren:** the ambulance on a call has the group `sirens` and a looping `ambulance_siren` (assets/audio/vehicles, CC0 stand-in, see SOUNDS.md; cars
   with no `Siren` sound still pull over). Any other driver within 60 m of it, ahead of or beside it (and 14 m behind it at most), stops
   and pulls onto free pavement (any free ground beside the road when there is none), waits until it has passed (`CarDriver._scan_sirens`, `_pull`), and
   drives on. The ambulance dodges nearly-stopped occupied cars itself.

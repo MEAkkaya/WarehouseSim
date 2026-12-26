@@ -1,12 +1,23 @@
 # Sounds
 
 Every place that should make a noise asks for one by name; put a file called
-`<name>.ogg`, `<name>.wav` or `<name>.mp3` into **`assets/sounds/`** or **`assets/audio/`** (or any folder inside them: names must be unique) and it
-plays. No file means silence. Nothing else to
+`<name>.ogg`, `<name>.wav` or `<name>.mp3` into **`assets/audio/`** and it plays. The folders inside it are only for order: the game
+finds a sound by its name wherever it lies, so no two may have the same name. No file means silence. Nothing else to
 wire up (`Cues`, scripts/core/cues.gd). The volume and pitch of each call are set where it is played; adjust them there if a
 recording comes out too loud or quiet.
 
 "Yours" sounds are heard the same wherever you look; "from a place" sounds are positioned in the world.
+
+| Folder in `assets/audio/` | What goes there |
+|---|---|
+| `ambience/` | the air outside (`ambience_1`...) |
+| `weather/` | rain, thunder, wind |
+| `home/` | your flat: clock, switches, curtains, door knock |
+| `vehicles/` | horns, siren, engine, doors, crashes |
+| `skateboard/`, `skateboard/tricks/` | the board and its tricks |
+| `voice/<voice>/` | the vowels of people talking (this one folder has to keep its place) |
+
+New kinds: make a folder of your own (`fishing/`, `golf/`, `ui/`...).
 
 ## Everyday
 | Name | When | Heard |
@@ -53,7 +64,7 @@ recording comes out too loud or quiet.
 | `deck_pop` | the jump off the tail (quieter and higher for an extra flip in the air) |
 | `deck_land` | landing, locking onto a grind, coming off |
 
-### Trick sounds (one per trick, 29 files, in `assets/sounds/skateboard/tricks/`)
+### Trick sounds (one per trick, 29 files, in `assets/audio/skateboard/tricks/`)
 
 Heard when the trick's name pops up: a flip when the board is back under your feet, a grab once you have hold of it, a
 grind as you lock on, spins and air bonuses on landing. Tricks that count at the same moment play one after another,
@@ -89,7 +100,7 @@ before the attack, under a second each, and about the same loudness.
 | `car_break_in` | the door of a locked car breaks open |
 | `car_start` | the hot-wired engine starts |
 | `car_honk` | a car in the traffic honks at somebody in its way (from the car); used by any vehicle that has no horn of its own below |
-| `car_honk_sedan`, `car_honk_suv`, `car_honk_hatch`, `car_honk_coupe`, `car_honk_police`, `truck` | the same, for that kind of vehicle (in `assets/sounds/honks/`; the delivery truck uses your `truck`) |
+| `car_honk_sedan`, `car_honk_suv`, `car_honk_hatch`, `car_honk_coupe`, `car_honk_police`, `truck` | the same, for that kind of vehicle (in `assets/audio/vehicles/`; the delivery truck uses your `truck`) |
 | `ambulance_siren` | the ambulance's siren while it drives to a scene (a LOOP, set Loop on import; from the car; the other drivers pull over for it) |
 | `car_crash` | hitting something (louder the harder) |
 | `car_explosion` | the burning car blowing up |
@@ -105,6 +116,7 @@ before the attack, under a second each, and about the same loudness.
 | `door_unlock` | your flat door is unlocked with the key (from the door) |
 | `switch` | the light switches at home (you have it) |
 | `curtain` | the curtains and the blind at home (**no file yet**) |
+| `tv_switch` | the TV at home turned on or off (**no file yet**) |
 | `intro_handover` | Nora holds out the PHANTOSS box in the opening |
 | `smash_metal` | a sign, lamp, hydrant or traffic light going over |
 | `smash_wood` | a bench breaking |
@@ -113,6 +125,7 @@ before the attack, under a second each, and about the same loudness.
 | `clock_tick` | the clock in your flat, every 5 in-game minutes, only while you are inside (you have it) |
 | `door_knock` | the pizza you ordered is at your door (you have it) |
 | `rain_loop` | rain, looped; muffled under a roof (you have it) |
+| `thunder_clap` | thunder, together with the flash; near strikes louder, muffled indoors (you have it; add `thunder_clap_2`, `thunder_clap_3`... and they take turns) |
 | `ambience_1`, `ambience_2`... | the air outside, now and then, from a place near you; muffled indoors (you have 4; just add `ambience_5` and so on) |
 | `wind_gust` | a gust that blows past, outside (you have it) |
 
@@ -121,8 +134,8 @@ Voices are in `assets/audio/voice/<voice>/` (see "Voices" in docs/SYSTEMS.md).
 Not asked for anywhere yet: footsteps, punches, music.
 
 
-## Credits of the stand-in horns (`assets/sounds/honks/`)
-Temporary sounds until you add your own (a file of the same name anywhere in `assets/sounds/` with the folder first wins, so put yours in `assets/sounds/` itself or delete these). Both recordings are public domain (CC0) from Wikimedia Commons, cut short and made mono; the other kinds are the same recordings played higher or lower.
+## Credits of the stand-in horns (`assets/audio/vehicles/`)
+Temporary sounds until you add your own (replace the file, keep its name). Both recordings are public domain (CC0) from Wikimedia Commons, cut short and made mono; the other kinds are the same recordings played higher or lower.
 - Car horn: [Car Horn.wav](https://commons.wikimedia.org/wiki/File:Car_Horn.wav) (CC0, from Freesound) - sedan, SUV (lower), hatchback (higher), coupe, police.
-- Siren: [Whelen.ogg](https://commons.wikimedia.org/wiki/File:Whelen.ogg) (CC0, Whelen emergency siren tones): the first wail cycle (5 s) looped, as `ambulance_siren` in `assets/sounds/emergency/`.
-- The delivery truck's horn is your own `assets/sounds/honks/truck.ogg`.
+- Siren: [Whelen.ogg](https://commons.wikimedia.org/wiki/File:Whelen.ogg) (CC0, Whelen emergency siren tones): the first wail cycle (5 s) looped, as `ambulance_siren` in `assets/audio/vehicles/`.
+- The delivery truck's horn is your own `assets/audio/vehicles/truck.ogg`.

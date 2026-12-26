@@ -75,6 +75,7 @@ func _ready() -> void:
 	_set_raining(false)
 	add_child(RainSound.new())
 	add_child(OutdoorSounds.new())
+	add_child(Thunder.new())
 
 
 func _build_rain() -> void:
@@ -190,7 +191,7 @@ func _process(delta: float) -> void:
 	var wobble := 0.002 if fmod(_nudge, 2.0) < 1.0 else 0.0
 	_field.global_position = Vector3(snappedf(at.x, FIELD_STEP), 17.0 + wobble, snappedf(at.z, FIELD_STEP))
 	# unshaded drops have to be told when it is dark
-	var day := smoothstep(-0.1, 0.35, GameState.get_sun_height())
+	var day := maxf(smoothstep(-0.1, 0.35, GameState.get_sun_height()), Weather.flash)
 	var colour := Color(0.2, 0.25, 0.36).lerp(Color(0.78, 0.83, 0.92), day)
 	_drop_material.albedo_color = Color(colour, 0.32)
 	_splash_material.set_shader_parameter("tint", Color(colour, 0.55))

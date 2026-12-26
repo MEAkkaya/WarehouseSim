@@ -52,6 +52,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 3.753)
 [node name="FrontDoor" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 3.6)
 script = ExtResource("r4")
+gap_top = 0.1
+wall_faces = Vector2(-0.15, 0.15)
 door_size = Vector2(1.2, 2.1999999999999997)
 door_name = "diner door"
 

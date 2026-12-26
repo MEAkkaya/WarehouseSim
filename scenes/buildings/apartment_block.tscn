@@ -1150,17 +1150,27 @@ shape = SubResource("BS_134")
 
 [node name="Flat3Door" parent="Doors" instance=ExtResource("flat_door")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.6, 3, 3.6)
+gap_hinge = 0.05
+gap_handle = 0.05
+gap_top = 0.05
+wall_faces = Vector2(-0.11, 0.1)
+sill = true
 door_size = Vector2(1, 2.05)
 door_name = "flat 3 door"
 script = ExtResource("home_door_script")
 
 [node name="BathDoor" parent="Doors" instance=ExtResource("flat_door")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 3, -1.75)
+gap_handle = 0.05
+gap_top = 0.05
+wall_faces = Vector2(-0.07, 0.07)
 door_size = Vector2(0.95, 2.05)
 door_name = "bathroom door"
 
 [node name="FrontDoor" parent="Doors" instance=ExtResource("flat_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0, 4.075)
+gap_top = 0.05
+wall_faces = Vector2(-0.125, 0.205)
 door_size = Vector2(1.3, 2.05)
 door_name = "front door"
 

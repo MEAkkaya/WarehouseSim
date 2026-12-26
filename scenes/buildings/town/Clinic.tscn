@@ -408,18 +408,27 @@ shape = SubResource("BS_70")
 [node name="RoomDoor" type="StaticBody3D" parent="Interior/Rooms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.02, 0, -1.5)
 script = ExtResource("swing_door")
+gap_hinge = 0.03
+gap_handle = 0.03
+gap_top = 0.1
 door_size = Vector2(1.24, 2.1)
 door_name = "room door"
 
 [node name="RoomDoor2" type="StaticBody3D" parent="Interior/Rooms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.22, 0, -1.5)
 script = ExtResource("swing_door")
+gap_hinge = 0.03
+gap_handle = 0.03
+gap_top = 0.1
 door_size = Vector2(1.24, 2.1)
 door_name = "room door"
 
 [node name="RoomDoor3" type="StaticBody3D" parent="Interior/Rooms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.13, 0, -1.5)
 script = ExtResource("swing_door")
+gap_hinge = 0.03
+gap_handle = 0.03
+gap_top = 0.1
 door_size = Vector2(1.24, 2.1)
 door_name = "room door"
 
